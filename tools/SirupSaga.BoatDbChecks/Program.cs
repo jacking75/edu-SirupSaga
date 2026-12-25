@@ -15,7 +15,7 @@ try
         await using var create=admin.CreateCommand();create.CommandText=$"CREATE DATABASE `{owned}` CHARACTER SET utf8mb4 COLLATE utf8mb4_bin";await create.ExecuteNonQueryAsync();b.Database=owned;options.Provider=DbProviderKind.MySql;options.ConnectionString=b.ConnectionString;
     }
     else{Directory.CreateDirectory("artifacts/boat-db-checks");options.ConnectionString="Data Source="+Path.GetFullPath("artifacts/boat-db-checks/"+Guid.NewGuid().ToString("N")+".sqlite");}
-    var content=ContentCatalog.Load(Environment.GetEnvironmentVariable("BoatContentRoot")??throw new PersistenceException("boat_content_root_missing"));var sessions=PersistenceSetup.Create(options);var repo=new GameRepository(sessions,content.Items,content.Abilities);await repo.MigrateAsync();
+    var content=ContentCatalog.Load(Environment.GetEnvironmentVariable("BoatContentRoot")??"content");var sessions=PersistenceSetup.Create(options);var repo=new GameRepository(sessions,content.Items,content.Abilities);await repo.MigrateAsync();
     Console.WriteLine("Boat DB content="+content.Hash+" abilities="+content.Abilities.Version);await Checks.Run(repo,sessions,content);Console.WriteLine("Boat DB "+sessions.Provider.Name+" PASS: atomic purchase/board, receipt/current replay, SQL clock/CAS, shared invasion, original channel admission recovery, rollback/fencing");return 0;
 }
 catch(Exception e){Console.Error.WriteLine("Boat DB FAIL: "+e.GetType().Name+" "+(e is PersistenceException p?p.Code:e is InventoryException i?i.Code:"")+(e is MySqlException sql?" SQL "+sql.Number+" "+sql.SqlState:""));Console.Error.WriteLine(e.StackTrace);return 1;}

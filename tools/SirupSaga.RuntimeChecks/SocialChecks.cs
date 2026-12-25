@@ -40,7 +40,7 @@ internal static class SocialChecks
                 var index=pending.FindIndex(v=>v is T typed && (match?.Invoke(typed)??true));
                 if(index>=0){var result=(T)pending[index];pending.RemoveAt(index);if(result is SocialFull full)Full=full;return result;}
                 Check(await output.MoveNextAsync(),"outbound_closed");Check(output.Current.Packet.Length>0,"peer_aborted");
-                var body=PacketCodec.Decode(output.Current.Packet).Body;Seen.Add(body);pending.Add(body);
+                foreach(var body in OutboundBodies.Unbatch(PacketCodec.Decode(output.Current.Packet).Body)){Seen.Add(body);pending.Add(body);}
             }
         }
         public SocialUse Use(SocialIntent intent)=>new(){Intent=intent,MapId=100000000,BaselineId=Baseline,OwnerEpoch=Epoch,SessionGeneration=31};

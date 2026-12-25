@@ -119,7 +119,7 @@ internal static class StructuredDropChecks
             async Task<T> Wait<T>(Player player,Func<T,bool> predicate)where T:class
             {
                 while(true){int index=pending.FindIndex(pair=>pair.Session==player.Session&&pair.Body is T typed&&predicate(typed));if(index>=0){var result=(T)pending[index].Body;pending.RemoveAt(index);return result;}
-                    Ensure(await outbound.MoveNextAsync(),"outbound-ended");var envelope=outbound.Current;Ensure(envelope.Packet.Length>0,"socket-closed");object body=PacketCodec.Decode(envelope.Packet).Body;pending.Add((envelope.SessionId,body));observed.Add((envelope.SessionId,body));}
+                    Ensure(await outbound.MoveNextAsync(),"outbound-ended");var envelope=outbound.Current;Ensure(envelope.Packet.Length>0,"socket-closed");foreach(var body in OutboundBodies.Unbatch(PacketCodec.Decode(envelope.Packet).Body)){pending.Add((envelope.SessionId,body));observed.Add((envelope.SessionId,body));}}
             }
             try
             {

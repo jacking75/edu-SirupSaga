@@ -8,7 +8,7 @@ var options = new DbOptions(); MySqlConnection? admin = null;
 string owned = "", sqlite = "";
 try
 {
-    var root = Environment.GetEnvironmentVariable("NpcScriptContentRoot") ?? ".runtime/p16-npc-grant-merged-candidate-v21";
+    var root = Environment.GetEnvironmentVariable("NpcScriptContentRoot") ?? "content";
     var content = ContentCatalog.Load(root);
     if(args.Contains("--inspect-content"))
     {

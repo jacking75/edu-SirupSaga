@@ -16,7 +16,7 @@ try
         builder.Database=owned;options.Provider=DbProviderKind.MySql;options.ConnectionString=builder.ConnectionString;
     }
     else {Directory.CreateDirectory("artifacts/worldnpc-db-checks");options.ConnectionString="Data Source="+Path.GetFullPath("artifacts/worldnpc-db-checks/"+Guid.NewGuid().ToString("N")+".sqlite");}
-    var content=ContentCatalog.Load(Environment.GetEnvironmentVariable("WorldNpcContentRoot")??throw new PersistenceException("world_npc_content_root_missing"));
+    var content=ContentCatalog.Load(Environment.GetEnvironmentVariable("WorldNpcContentRoot")??"content");
     var sessions=PersistenceSetup.Create(options);var repo=new GameRepository(sessions,content.Items,content.Abilities);await repo.MigrateAsync();await Checks.Run(repo,sessions,content);
     Console.WriteLine("WorldNPC DB "+sessions.Provider.Name+" PASS: jump/full rollback, atomic eye exchange, quest gates, current receipt and owner fences");return 0;
 }

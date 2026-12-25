@@ -73,8 +73,7 @@ internal static class CombatChecks
                 if(i>=0) { var result=(T)pending[i].Body; pending.RemoveAt(i); return result; }
                 Ensure(await outbound.MoveNextAsync(), "outbound ended"); var envelope=outbound.Current;
                 if(mode=="Retry" && envelope.SessionId==second.Session && envelope.Packet.Length==0) continue;
-                Ensure(envelope.Packet.Length>0,"socket unexpectedly closed"); var body=PacketCodec.Decode(envelope.Packet).Body;
-                observed.Add((envelope.SessionId,body)); pending.Add((envelope.SessionId,body));
+                Ensure(envelope.Packet.Length>0,"socket unexpectedly closed"); foreach(var body in OutboundBodies.Unbatch(PacketCodec.Decode(envelope.Packet).Body)) { observed.Add((envelope.SessionId,body)); pending.Add((envelope.SessionId,body)); }
             }
         }
         async Task Join(Player player)

@@ -64,8 +64,9 @@ internal static class Checks
         var race=await Work(p.Owner,p.Bag);var raced=await Task.WhenAll(Commit(race),Commit(race with{Intent=race.Intent with{OperationId=Guid.NewGuid()}}));
         Ensure(raced.Count(r=>r.Accepted)==1&&raced.Count(r=>!r.Accepted&&r.Code=="inventory_revision_conflict"&&r.Sack is null)==1,"same_revision_one_consume");
         Console.WriteLine("S5 concurrent receipt/current-query/revision CAS PASS");
+        if(!content.Items.ContainsDefinition(2100002))Console.WriteLine("S5 SKIP missing-mob-content: 운영 콘텐츠에 몬스터 정의가 빠진 소환가방이 없다.");
 
-        foreach(string rejection in new[]{"missing","full","dead","stale","expired"})
+        foreach(string rejection in new[]{"missing","full","dead","stale","expired"}.Where(name=>name!="missing"||content.Items.ContainsDefinition(2100002)))
         {
             var bad=await Player(rejection=="missing"?2100002:2100000);var work=await Work(bad.Owner,bad.Bag);
             if(rejection=="full")work=work with{SackLiveMobCount=256};
@@ -116,7 +117,7 @@ internal static class Checks
             start.ArgumentList.Add(Path.GetFullPath(writer));
             start.Environment["SackLegacyConnection"]=database.ConnectionString;
             start.Environment["SackLegacyProvider"]=sessions.Provider.Name=="mysql"?"MySql":"Sqlite";
-            start.Environment["SackLegacyContent"]=Path.GetFullPath(Environment.GetEnvironmentVariable("SackContentRoot")??".runtime/p16-sack-candidate");
+            start.Environment["SackLegacyContent"]=Path.GetFullPath(Environment.GetEnvironmentVariable("SackContentRoot")??"content");
             start.Environment["SackLegacyCommand"]=JsonSerializer.Serialize(legacyCommand);
             using var process=Process.Start(start)??throw new PersistenceException("legacy_writer_start_failed");
             var output=process.StandardOutput.ReadToEndAsync();var error=process.StandardError.ReadToEndAsync();

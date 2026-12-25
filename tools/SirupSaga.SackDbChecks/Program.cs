@@ -19,7 +19,7 @@ try
     {
         Directory.CreateDirectory("artifacts/sack-db-checks");sqlite=Path.GetFullPath("artifacts/sack-db-checks/"+Guid.NewGuid().ToString("N")+".sqlite");options.ConnectionString="Data Source="+sqlite;
     }
-    var sessions=PersistenceSetup.Create(options);var content=ContentCatalog.Load(Path.GetFullPath(Environment.GetEnvironmentVariable("SackContentRoot")??".runtime/p16-sack-candidate"));
+    var sessions=PersistenceSetup.Create(options);var content=ContentCatalog.Load(Path.GetFullPath(Environment.GetEnvironmentVariable("SackContentRoot")??"content"));
     var repo=new GameRepository(sessions,content.Items,content.Abilities);await repo.MigrateAsync();
     Console.WriteLine("S5 content="+content.Hash+" ability="+content.Abilities.Version);
     await Checks.Run(repo,sessions,content,options);Console.WriteLine("S5 "+sessions.Provider.Name+" named SQL PASS");return 0;

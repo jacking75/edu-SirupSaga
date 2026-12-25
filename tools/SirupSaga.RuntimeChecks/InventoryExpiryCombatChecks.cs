@@ -47,10 +47,12 @@ internal static class InventoryExpiryCombatChecks
                 int i=pending.FindIndex(p=>p is T value&&(predicate?.Invoke(value)??true));
                 if(i>=0){var value=(T)pending[i];pending.RemoveAt(i);return value;}
                 Check(await outbound.MoveNextAsync(),"outbound ended");Check(outbound.Current.Packet.Length>0,"session closed before receipt");
-                var body=PacketCodec.Decode(outbound.Current.Packet).Body;
-                if(body is SnapshotChunk snapshot)foreach(var actor in snapshot.Actors)positions[(actor.Slot,actor.Generation)]=(actor.X,actor.Y);
-                if(body is ActorDelta delta)positions[(delta.Slot,delta.Generation)]=(delta.X,delta.Y);
-                pending.Add(body);
+                foreach(var body in OutboundBodies.Unbatch(PacketCodec.Decode(outbound.Current.Packet).Body))
+                {
+                    if(body is SnapshotChunk snapshot)foreach(var actor in snapshot.Actors)positions[(actor.Slot,actor.Generation)]=(actor.X,actor.Y);
+                    if(body is ActorDelta delta)positions[(delta.Slot,delta.Generation)]=(delta.X,delta.Y);
+                    pending.Add(body);
+                }
             }
         }
         try

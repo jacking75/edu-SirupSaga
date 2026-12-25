@@ -90,7 +90,7 @@ internal static class ExtendedAbilityChecks
             while(true){int found=pending.FindIndex(v=>v is T value&&(predicate?.Invoke(value)??true));if(found>=0){var result=(T)pending[found];pending.RemoveAt(found);return result;}
                 try{Check(await output.MoveNextAsync()&&output.Current.Packet.Length>0,"소켓 종료다");}
                 catch(OperationCanceledException){throw new InvalidOperationException($"능력 출력 timeout job={job} money={money} runtime={runtime.Status} move={seen.OfType<MoveAck>().LastOrDefault()?.State.X},{seen.OfType<MoveAck>().LastOrDefault()?.State.Y} hp={seen.OfType<CombatFull>().LastOrDefault()?.Stats.Hp} actor={seen.OfType<ActorDelta>().LastOrDefault()?.X}");}
-                var body=PacketCodec.Decode(output.Current.Packet).Body;seen.Add(body);pending.Add(body);}
+                foreach(var body in OutboundBodies.Unbatch(PacketCodec.Decode(output.Current.Packet).Body)){seen.Add(body);pending.Add(body);}}
         }
         AbilityInputIntent Cast(AbilityFull full,int skill)=>new(){OperationId=Guid.NewGuid(),Action=(int)AbilityAction.Cast,SkillId=skill,CastSequence=++castSequence,Direction=1,
             ExpectedStatsRevision=full.StatsRevision,ExpectedInventoryRevision=full.InventoryRevision,ExpectedSkillRevision=full.SkillRevision,ExpectedEffectRevision=full.EffectRevision};

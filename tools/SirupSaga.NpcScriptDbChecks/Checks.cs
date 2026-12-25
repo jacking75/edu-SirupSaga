@@ -60,7 +60,7 @@ internal static partial class Checks
         Ensure(!invalid.Accepted && invalid.Code == "npc_choice_invalid" && invalid.Snapshot.Conversation.StepId == menu.Conversation.StepId,
             "out_of_range_selection_no_step_effect");
         var selected = await repository.ExecuteNpcAsync(Work(player, menu, NpcAction.Choose, 2), rules);
-        Ensure(selected.Accepted && string.Concat(selected.Snapshot.View.Markup.Select(node => node.Text)).Contains("NumPad", StringComparison.Ordinal),
+        Ensure(selected.Accepted && string.Concat(selected.Snapshot.View.Markup.Select(node => node.Text)).Contains("숫자 키패드", StringComparison.Ordinal),
             "source_selection_indexes_original_text");
 
         var removeMenu = await Open(repository, player, content, 9010000);
@@ -135,7 +135,7 @@ internal static partial class Checks
         await Execute(sessions, "INSERT INTO CharacterQuests(CharacterId,QuestId,Status,Record,Generation,CompletedAt) VALUES(@id,2048,1,'',1,0)",
             new { id = Guid.Parse(questReader.Character.CharacterId).ToString("N") });
         var activeQuest = await Open(repository, questReader, content, 1040001);
-        Ensure(string.Concat(activeQuest.View.Markup.Select(node => node.Text)).Contains("Piece of Ice", StringComparison.Ordinal),
+        Ensure(string.Concat(activeQuest.View.Markup.Select(node => node.Text)).Contains("얼음 조각", StringComparison.Ordinal),
             "quest_status_active_selects_original_instruction_branch");
         var poor = await NewPlayer(repository);
         var premium = await Open(repository, poor, content, 1052012);

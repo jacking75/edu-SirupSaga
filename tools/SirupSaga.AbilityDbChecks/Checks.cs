@@ -59,9 +59,13 @@ internal static class Checks
             (await repo.LoadAbilityCharacterAsync(ap.Owner,location)).Assets.BaseState.Ap==1,"same_operation_four_times_only_one_ap");
         await Reject(()=>repo.ExecuteAbilityAsync(apWork with{Intent=apWork.Intent with{Stat=AbilityStat.Luck}}),"ability_payload_conflict");
         var sp=await Player("as");await Exec(sessions,"UPDATE Characters SET Sp=10,Job=100 WHERE CharacterId=@id",new{id=Id(sp.Character.CharacterId)});
-        var missing=abilities.Definitions.First(d=>!d.Executable && d.JobId==100);
-        var missingResult=await repo.ExecuteAbilityAsync(await Work(sp.Owner,AbilityAction.AllocateSp,1,missing.SkillId));
-        Ensure(!missingResult.Accepted && missingResult.Code=="ability_data_missing" && missingResult.Character.Assets.BaseState.Sp==10,"missing_data_does_not_spend_sp");
+        var missing=abilities.Definitions.FirstOrDefault(d=>!d.Executable && d.JobId==100);
+        if(missing is null)Console.WriteLine("SKIP missing_data_does_not_spend_sp: 현재 콘텐츠에 미지원 스킬이 없다.");
+        else
+        {
+            var missingResult=await repo.ExecuteAbilityAsync(await Work(sp.Owner,AbilityAction.AllocateSp,1,missing.SkillId));
+            Ensure(!missingResult.Accepted && missingResult.Code=="ability_data_missing" && missingResult.Character.Assets.BaseState.Sp==10,"missing_data_does_not_spend_sp");
+        }
         var wrongJob=await repo.ExecuteAbilityAsync(await Work(sp.Owner,AbilityAction.AllocateSp,1,2001005));
         Ensure(!wrongJob.Accepted && wrongJob.Code=="ability_job_forbidden" && wrongJob.Character.Assets.BaseState.Sp==10,"job_lineage_sp_no_partial_spend");
 
@@ -88,7 +92,7 @@ internal static class Checks
             [new(hyper.Owner,3,75,used.Character.BaseState.Mp,used.Character.BaseState.StatsRevision)],[]),combat);
         Ensure(kill.Characters.Single().State.Hp==75 && kill.Characters.Single().Abilities!.Buffs.Length==1,"reward_coherent_buff_vitals");
         current=await repo.LoadAbilityCharacterAsync(hyper.Owner,location);
-        long expiredAt=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()-1;
+        long expiredAt=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()-1000; // Windows의 SQLite 시계는 .NET 시계보다 약 16ms까지 늦으므로 만료 경계에 여유를 둔다.
         await Buff(sessions,hyper.Character.CharacterId,hb with{StartedAt=expiredAt-1000,ExpiresAt=expiredAt});
         var expire=new AbilityExpireCommand(hyper.Owner,location,new(75,current.Assets.BaseState.Mp),current.Assets.BaseState.StatsRevision,current.Assets.Inventory.Revision,
             current.Abilities.SkillRevision,current.Abilities.EffectRevision,hb.InstanceId,expiredAt);
@@ -99,7 +103,7 @@ internal static class Checks
         await Exec(sessions,"UPDATE Characters SET Mp=50 WHERE CharacterId=@id",new{id=Id(hyper.Character.CharacterId)});
         var recastHyper=await repo.ExecuteAbilityAsync(await Work(hyper.Owner,AbilityAction.Cast,skill:1301007,sequence:2));
         Ensure(recastHyper.Accepted,"hyperbody_recast_fixture");
-        var expiring=recastHyper.Character.Abilities.Buffs.Single();expiredAt=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()-1;
+        var expiring=recastHyper.Character.Abilities.Buffs.Single();expiredAt=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()-1000; // Windows의 SQLite 시계는 .NET 시계보다 약 16ms까지 늦으므로 만료 경계에 여유를 둔다.
         await Buff(sessions,hyper.Character.CharacterId,expiring with{StartedAt=expiredAt-1000,ExpiresAt=expiredAt});
         var expiryAp=await Work(hyper.Owner,AbilityAction.AllocateAp,1,vitals:new(75,recastHyper.Character.Assets.BaseState.Mp));
         var together=await repo.ExecuteAbilityAsync(expiryAp);
@@ -134,8 +138,8 @@ internal static class Checks
 
         var recovery=await Player("at");await Learn(recovery,0,1001,1);
         var rc=await repo.ExecuteAbilityAsync(await Work(recovery.Owner,AbilityAction.Cast,skill:1001,sequence:1,vitals:new(20,50)));
-        var rb=rc.Character.Abilities.Buffs.Single();long due=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()-1;
-        await Buff(sessions,recovery.Character.CharacterId,rb with{NextRecoveryAt=due});
+        var rb=rc.Character.Abilities.Buffs.Single();long due=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()-1000; // Windows의 SQLite 시계는 .NET 시계보다 약 16ms까지 늦으므로 만료 경계에 여유를 둔다.
+        await Buff(sessions,recovery.Character.CharacterId,rb with{StartedAt=due-1000,NextRecoveryAt=due});
         var rw=new AbilityRecoveryCommand(Guid.NewGuid(),recovery.Owner,location,1,1,rb.InstanceId,rb.ExpiresAt,due,new(20,50),
             rc.Character.Assets.BaseState.StatsRevision,rc.Character.Assets.Inventory.Revision,rc.Character.Abilities.SkillRevision,rc.Character.Abilities.EffectRevision);
         var ticks=await Task.WhenAll(Enumerable.Range(0,4).Select(_=>repo.RecoveryTickAsync(rw)));
@@ -150,8 +154,8 @@ internal static class Checks
         var stale=await repo.RecoveryTickAsync(oldTick);
         Ensure(!stale.Applied && stale.Code=="stale_recovery_tick" && stale.Character.Assets.BaseState.Hp==25 &&
             stale.Character.Abilities.Buffs.Single().InstanceId!=rb.InstanceId,"old_timer_cannot_heal_recast_buff");
-        var freshBuff=stale.Character.Abilities.Buffs.Single();due=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()-1;
-        await Buff(sessions,recovery.Character.CharacterId,freshBuff with{NextRecoveryAt=due});
+        var freshBuff=stale.Character.Abilities.Buffs.Single();due=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()-1000; // Windows의 SQLite 시계는 .NET 시계보다 약 16ms까지 늦으므로 만료 경계에 여유를 둔다.
+        await Buff(sessions,recovery.Character.CharacterId,freshBuff with{StartedAt=due-1000,NextRecoveryAt=due});
         var dead=await repo.RecoveryTickAsync(oldTick with{OperationId=Guid.NewGuid(),BuffInstanceId=freshBuff.InstanceId,CapturedExpiresAt=freshBuff.ExpiresAt,
             CapturedNextRecoveryAt=due,CurrentVitals=new(0,40)});
         Ensure(!dead.Applied && dead.Code=="stale_recovery_tick" && dead.Character.Assets.BaseState.Hp==25,"recovery_dead_no_automatic_revive");

@@ -53,7 +53,7 @@ internal static class AbilityChecks
             while(true)
             {
                 int found=pending.FindIndex(v=>v is T item&&(condition?.Invoke(item)??true));if(found>=0){var result=(T)pending[found];pending.RemoveAt(found);return result;}
-                Check(await output.MoveNextAsync(),"출력이 종료됐다.");Check(output.Current.Packet.Length>0,"소켓이 종료됐다.");var body=PacketCodec.Decode(output.Current.Packet).Body;seen.Add(body);pending.Add(body);
+                Check(await output.MoveNextAsync(),"출력이 종료됐다.");Check(output.Current.Packet.Length>0,"소켓이 종료됐다.");foreach(var body in OutboundBodies.Unbatch(PacketCodec.Decode(output.Current.Packet).Body)){seen.Add(body);pending.Add(body);}
             }
         }
         AbilityUse Use(AbilityInputIntent intent)=>new(){Intent=intent,MapId=100000000,BaselineId=baseline,SessionGeneration=23,OwnerEpoch=epoch};

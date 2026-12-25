@@ -54,7 +54,7 @@ internal static class InventoryChecks
                 int i=pending.FindIndex(p=>p is T typed && (predicate?.Invoke(typed)??true));
                 if(i>=0){var result=(T)pending[i];pending.RemoveAt(i);return result;}
                 Ensure(await outbound.MoveNextAsync(),"outbound ended"); Ensure(outbound.Current.Packet.Length>0,"socket unexpectedly closed");
-                var body=PacketCodec.Decode(outbound.Current.Packet).Body;observed.Add(body);pending.Add(body);
+                foreach(var body in OutboundBodies.Unbatch(PacketCodec.Decode(outbound.Current.Packet).Body)){observed.Add(body);pending.Add(body);}
             }
         }
         InventoryUse Use(InventoryIntent intent,long? owner=null)=>new(){Intent=intent,MapId=mapId,BaselineId=baseline,SessionGeneration=12,OwnerEpoch=owner??epoch};

@@ -45,9 +45,11 @@ internal static class NpcChecks
                 int index=pending.FindIndex(v=>v is T typed&&(predicate?.Invoke(typed)??true));
                 if(index>=0){var result=(T)pending[index];pending.RemoveAt(index);return result;}
                 Ensure(await outbound.MoveNextAsync(),"출력이 종료됐다.");Ensure(outbound.Current.Packet.Length>0,"세션이 종료됐다.");
-                var body=PacketCodec.Decode(outbound.Current.Packet).Body;
-                if(body is SnapshotChunk chunk)actors.AddRange(chunk.Actors);
-                pending.Add(body);
+                foreach(var body in OutboundBodies.Unbatch(PacketCodec.Decode(outbound.Current.Packet).Body))
+                {
+                    if(body is SnapshotChunk chunk)actors.AddRange(chunk.Actors);
+                    pending.Add(body);
+                }
             }
         }
         NpcOpen Open(NpcOpenIntent intent)=>new(){Intent=intent,MapId=mapId,BaselineId=baseline,SessionGeneration=16,OwnerEpoch=epoch};

@@ -47,7 +47,9 @@ internal static class WorldChecks
                 if ((ushort)decoded.Header.PacketId >= 10 &&
                     (envelope.CharacterId == Guid.Empty || envelope.AdmissionId == Guid.Empty || envelope.CharacterOwnerEpoch < 1 || envelope.WorldId != 1 || envelope.ChannelId < 1))
                     throw new InvalidOperationException("projection lost fenced outbound identity");
-                pending.Add((envelope, decoded.Body));
+                // 서버는 한 프레임에 바뀐 actor가 둘 이상이면 ActorDeltaBatch로 묶어 보낸다. 개별 delta로 풀어 revision chain을 검사한다.
+                if (decoded.Body is ActorDeltaBatch batch) foreach (var item in batch.Deltas) pending.Add((envelope, item));
+                else pending.Add((envelope, decoded.Body));
             }
         }
         void Input<T>(Player player, PacketId id, T body)
