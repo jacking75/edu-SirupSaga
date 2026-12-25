@@ -19,6 +19,7 @@ try
         case "slow-receiver": return await FaultScenarios.SlowReceiverAsync(new Lab()) ? 0 : 1;
         case "rules-update": return await FaultScenarios.RulesUpdateAsync(new Lab()) ? 0 : 1;
         case "boundary": return await BoundaryScenario.RunAsync(new Lab(), int.Parse(Option("--seconds", "60")), Option("--label", "run")) ? 0 : 1;
+        case "shop": return await ShopScenario.RunAsync(new Lab()) ? 0 : 1;
         case "handin": return await HandinScenario.RunAsync(new Lab(Option("--content", ".runtime/exercise/collect"))) ? 0 : 1;
         case "skill": return await SkillScenario.RunAsync(new Lab(Option("--content", ".runtime/exercise/skill"))) ? 0 : 1;
         default:
@@ -32,6 +33,7 @@ try
                   slow-receiver                          읽지 않는 접속 하나가 다른 접속에 주는 영향을 본다
                   rules-update                           능력 규칙 갱신 뒤 기존 캐릭터의 재입장을 확인한다
                   boundary --seconds 60 --label 이름    section 경계를 오가며 두 사람이 같은 몬스터를 때린다
+                  shop                                   7장 실습: 상점 구매의 실패, 성공, 재전송
                   handin [--content 후보 경로]           종합 실습: 파티 사냥, 반납, 응답 유실, 채널 이동
                   skill [--content 후보 경로]            6장 실습: 추가한 공격 스킬, 동시 공격, 재전송, 재사용 대기
                 """);

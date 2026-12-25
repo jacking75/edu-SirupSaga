@@ -3,10 +3,11 @@ using SirupSaga.Content;
 using SirupSaga.Protocol;
 
 // 6장 실습: tools/exercises/add-skill.mjs가 만든 콘텐츠 후보로 띄운 서버에서 추가한 공격 스킬을 확인한다.
-// 두 사람의 동시 시전, 같은 요청의 재전송, 재사용 대기, 드롭 소유를 관찰한다.
+// 두 사람의 동시 시전, 같은 요청의 재전송, 드롭 소유, 재사용 대기, 사거리 밖, 효과 만료를 관찰한다.
 internal static class SkillScenario
 {
-    private const int Skill = 1901, MpCost = 2;
+    // 효과 만료는 초보자의 기존 버프 NimbleFeet(1002, 1레벨 10초)로 본다.
+    private const int Skill = 1901, MpCost = 2, Buff = 1002;
 
     public static async Task<bool> RunAsync(Lab lab)
     {
@@ -26,7 +27,8 @@ internal static class SkillScenario
         {
             var id = ("id", (object)Guid.Parse(player.Character.CharacterId).ToString("N"));
             await lab.SqlAsync("UPDATE Characters SET Hp=5000,MaxHp=5000 WHERE CharacterId=@id", false, id);
-            await lab.SqlAsync("INSERT INTO CharacterSkills(CharacterId,SkillId,Level) VALUES(@id,@skill,1)", false, id, ("skill", Skill));
+            foreach (int skill in new[] { Skill, Buff })
+                await lab.SqlAsync("INSERT INTO CharacterSkills(CharacterId,SkillId,Level) VALUES(@id,@skill,1)", false, id, ("skill", skill));
         }
         await using var a = await lab.JoinAsync("sa", 1, Prepare);
         await using var b = await lab.JoinAsync("sb", 1, Prepare);
@@ -56,7 +58,7 @@ internal static class SkillScenario
         }
 
         // 능력 상태의 revision을 읽어 시전 요청을 만든다. 요청은 초당 한 번만 받으므로 사이를 둔다.
-        async Task<AbilityUse> CastAsync(Bot bot, (int Slot, int Generation) target)
+        static async Task<AbilityFull> StateAsync(Bot bot)
         {
             await Task.Delay(1100);
             var player = bot.Player;
@@ -64,14 +66,18 @@ internal static class SkillScenario
             // 먼저 도착해 쌓인 상태가 아니라 요청 뒤의 마지막 상태를 쓴다.
             await Task.Delay(400);
             bot.Refresh();
-            var full = player.Seen.OfType<AbilityFull>().Last();
-            int direction = bot.Actors.TryGetValue(target, out var mob) && mob.X < bot.Self.X ? -1 : 1;
+            return player.Seen.OfType<AbilityFull>().Last();
+        }
+        async Task<AbilityUse> CastAsync(Bot bot, (int Slot, int Generation)? target, int skill = Skill)
+        {
+            var full = await StateAsync(bot);
+            int direction = target is { } aimed && bot.Actors.TryGetValue(aimed, out var mob) && mob.X < bot.Self.X ? -1 : 1;
             return new AbilityUse
             {
                 Intent = new AbilityInputIntent
                 {
-                    OperationId = Guid.NewGuid(), Action = (int)AbilityAction.Cast, SkillId = Skill, CastSequence = full.LastCastSequence + 1, Direction = direction,
-                    Targets = [new AbilityTargetView { Slot = target.Slot, Generation = target.Generation }],
+                    OperationId = Guid.NewGuid(), Action = (int)AbilityAction.Cast, SkillId = skill, CastSequence = full.LastCastSequence + 1, Direction = direction,
+                    Targets = target is { } chosen ? [new AbilityTargetView { Slot = chosen.Slot, Generation = chosen.Generation }] : [],
                     ExpectedStatsRevision = full.StatsRevision, ExpectedInventoryRevision = full.InventoryRevision,
                     ExpectedSkillRevision = full.SkillRevision, ExpectedEffectRevision = full.EffectRevision
                 },
@@ -137,6 +143,23 @@ internal static class SkillScenario
         // 같은 달팽이가 아직 살아 있다(8 - 5 = 3). 재사용 대기 3초 안에 다시 시전한다.
         var tooSoon = await SendAsync(a, await CastAsync(a, target));
         Row("곧바로 한 번 더 시전", "ability_cooldown", tooSoon.Code, tooSoon.Code == "ability_cooldown");
+
+        // 5. 사거리(가로 120) 밖에서는 비용 없이 거절된다.
+        a.Refresh();
+        int away = a.Actors[target].X > a.Self.X ? a.Actors[target].X - 220 : a.Actors[target].X + 220;
+        await a.WalkToAsync(away, 30);
+        await Task.Delay(3000);
+        long before = await Stat("Mp", aId);
+        var far = await SendAsync(a, await CastAsync(a, target));
+        long used = before - await Stat("Mp", aId);
+        Row("사거리 밖에서 시전", "ability_target_out_of_range, MP 소비 없음", $"{far.Code}, 소비 {used}", far.Code == "ability_target_out_of_range" && used <= 0);
+
+        // 6. 버프는 지속 시간이 지나면 서버가 지운다.
+        var boosted = await SendAsync(a, await CastAsync(a, null, Buff));
+        bool on = (await StateAsync(a)).Buffs.Any(v => v.SkillId == Buff);
+        await Task.Delay(11_000);
+        bool off = !(await StateAsync(a)).Buffs.Any(v => v.SkillId == Buff);
+        Row("10초짜리 버프를 걸고 12초 뒤 확인", "걸렸다가 사라짐", $"{boosted.Status}, 직후 {(on ? "있음" : "없음")}, 뒤 {(off ? "없음" : "있음")}", boosted.Accepted && on && off);
 
         report.AppendLine().AppendLine(ok ? "결과: PASS" : "결과: FAIL");
         var path = lab.Runtime("skill.md");
