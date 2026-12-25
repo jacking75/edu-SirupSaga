@@ -2,6 +2,8 @@
 
 2026-12-25에 SQLite 단일 구성(Graph 모드)에서 실제 서버를 띄우고 `tools/SirupSaga.PracticeClient`로 관찰했다. 브라우저 대신 같은 WebSocket 프로토콜을 쓰는 콘솔 클라이언트가 보냈다. 서버 단계는 `SIRUP_TRACE_ATTACK=1`일 때만 켜지는 추적(`SirupSaga.Transport/AttackTrace.cs`)이 남긴다. ticket, 패킷 본문, 계정 정보는 기록하지 않는다.
 
+아래 시간은 틱 주기를 고치기 전(`4a4ff5fc`)의 서버에서 얻었다. 그때는 틱이 평균 63.5ms마다 돌아서 입력 마감을 놓친 요청의 대기가 50ms를 넘는다. 지금은 50ms마다 돈다([성능 측정](performance.md) 3.1절).
+
 ![공격의 정상·거절·지연 순서](diagrams/edu-06-attack.png)
 
 ## 직접 해 보기

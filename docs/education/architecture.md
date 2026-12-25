@@ -10,7 +10,7 @@
 
 ## 2. 분산 검증 구성
 
-World와 GameNode 두 개를 함께 띄우는 구성은 `tools/SirupSaga.DistributedRuntimeChecks`가 만든다(포트 6500대). 로컬 시작 스크립트는 만들지 않으며, 그림의 L4 로드밸런서는 관찰 대상이 아니다.
+World와 GameNode 두 개를 함께 띄우는 구성은 두 가지다. 사람이 직접 띄워 채널을 옮겨 볼 때는 `tools/start-distributed.ps1`(포트 25042~25048, 분산용 DB는 [README](../../README.md)의 분산 실행 절차를 따른다)을 쓰고, 장애를 주입하는 자동 검증은 `tools/SirupSaga.DistributedRuntimeChecks`(포트 6500대)가 만든다. 그림의 L4 로드밸런서는 어느 쪽에도 없다.
 
 ![분산 검증 구성](diagrams/edu-02-distributed.png)
 
@@ -89,4 +89,13 @@ GameNode는 lease·Prepare·Ready·Activate를 `GameRepository`로 DB에 직접 
 | `Activated` 이후 대상 종료 | 없음(대상 lease 만료까지) | 클라이언트가 같은 채널을 골라 `POST /api/transfers/{transferId}/resume`로 재개 ticket(30초)을 받아 새 WebSocket으로 다시 붙는다 | 연결 종료, 채널 선택 뒤 같은 자산으로 복귀 |
 | Coordinator 일시 무응답 | 이미 입장한 세션은 계속 플레이한다(lease 갱신은 DB에 직접 한다) | 인계·route 조회만 실패한다. 인계는 `TargetReady`에서 재시도하다가 만료되면 취소 | 채널 이동·신규 입장 실패 |
 
-직접 관찰하는 방법은 `tools/SirupSaga.DistributedRuntimeChecks`이다. 원본·대상 종료, commit 응답 지연, Coordinator 재시작, Gateway 종료를 실제 5개 프로세스로 재현한다. 실행 결과는 [verification.md](verification.md)에 적는다.
+직접 관찰하는 방법은 `tools/SirupSaga.DistributedRuntimeChecks`이다. 실제 5개 프로세스를 띄우고 지점마다 프로세스를 종료하거나 응답을 붙잡는다. 2026-12-25 SQLite 실행에서 표의 각 행을 다음 확인 지점이 통과했다.
+
+| 표의 행 | 실행 인자 | 통과한 확인 지점 |
+|---|---|---|
+| Prepare 직후 원본 종료 | `--crashes` | `Prepared source crash/expiry rollback/new incarnation/explicit source reentry/assets` (`TargetReady`도 같음) |
+| commit 응답 유실 | `--commit-response-hold` | 응답을 붙잡은 동안 원본 heartbeat가 유예되고 `same WebSocket target Activated` |
+| `Activated` 이후 대상 종료 | `--crashes` | `target crash/new incarnation/explicit-channel resume/new WS/claim/asset preservation` |
+| Coordinator 무응답 | `--crashes` | World를 종료한 동안 기존 세션의 `Ping` 응답, 재시작 뒤 `fence advancement/pending same WS handoff recovery` |
+
+부분 실행의 조합과 실행하지 않은 것은 [검증 기록](verification.md)에 적는다.

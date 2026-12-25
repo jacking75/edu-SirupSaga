@@ -1,0 +1,93 @@
+# 틱의 실행 범위와 동기화 지점 (E06d)
+
+코드 경로의 접두어는 GN=`src/Server/SirupSaga.GameNode`, FW=`src/Framework/Mmo.Core`다. `src/Framework`는 수정하지 않는다.
+
+## 1. 누가 어느 thread에서 도는가
+
+GameNode는 `LongRunning` thread 하나에서 50ms 틱 루프를 돈다(`GN FrameRuntime.ExecuteAsync`/`Loop`). 다음 틱 시각을 누적해 정하므로 대기가 늦게 깨어나도 평균 주기는 50ms이고, 한 주기 넘게 밀리면 놓친 틱을 버려 몰아서 돌리지 않는다([성능 측정](performance.md) 3절).
+
+| 페이즈 | 실행 | 다음 페이즈로 넘어가는 조건 | 코드 |
+|---|---|---|---|
+| 0 Admin | 틱 thread 하나 | `Admin()` 반환 | `Admin`, `IoCompletionBridge.ApplyReady` |
+| A NonSpatial | ThreadPool. `ExclusiveTask`가 선언한 자원마다 FIFO | `PhaseLatch.CloseAndWait()` 뒤 `ThrowIfFaulted()` | `ProcessPing`, `RunMapAbilities` |
+| B Spatial | ThreadPool. section 의존 그래프(`Single`이면 틱 thread 하나) | `StaticGraph.RunFrame()` 반환 | `Spatial(section)`, `FW StaticGraph` |
+| C Migrate | 틱 thread 하나 | 마지막 `PublishViewSnapshot()` 반환 | `Publish*` |
+| D Deliver | `Parallel.ForEach(세션)`. 틱 thread도 참여한다 | `Parallel.ForEach` 반환 | `Deliver(session)` |
+
+동기화 지점은 세 곳이다.
+
+- **A**: `ExclusiveTask.Run`은 자원의 `Tail`을 `Interlocked.Exchange`로 바꿔 앞선 작업 뒤에 자신을 잇는다. 여러 자원을 잡을 때는 `ResourceId` 오름차순으로 잡아 교착을 막는다. 끝은 `PhaseLatch`가 센다.
+- **B**: 노드가 끝나면 `OnNodeFinished`가 후행의 남은 선행 수를 `Interlocked.Decrement`로 줄여 0이 된 노드만 큐에 넣는다. 남은 노드 수가 0이 되면 `_frameDone`(`ManualResetEventSlim`)을 켜고, `RunFrame`의 호출자가 그것을 기다린다.
+- **틱 밖 → 0**: 네트워크 thread와 DB worker는 큐(`_input`, `_closed`, `IoCompletionBridge`)에 넣기만 한다.
+
+## 2. 쓰기 대상과 충돌
+
+- **0·C**: thread가 하나이므로 session 목록, membership, section 소속, 게시 view를 바꾼다.
+- **A**: 선언한 자원만 쓴다. 현재 `ProcessPing`(세션 자원)과 맵 범위 기술(맵마다 `AbilityMapResource`)이 있다.
+- **B**: 자기 section의 소유물과 주위 3×3 안의 대상을 쓴다. section (x, y)의 색은 `(x%3)+3*(y%3)`이고, 3×3이 겹치는 두 section은 색이 낮은 쪽이 선행이다(`FW WavefrontGrid.PredecessorsOf`). 겹치지 않으면 동시에 돈다. 간선은 전이적으로 중복인 것을 뺀다.
+- **D**: 게시된 view를 읽고 자기 세션의 출력과 복제 기록만 쓴다.
+
+```text
+맵 6×3 section의 색          (0,0)이 끝나야 (1,0)·(0,1)… 가 시작한다
+ 0 1 2 0 1 2                 3칸 떨어진 (0,0)과 (3,0)은 같은 색 0 → 동시에 가능
+ 3 4 5 3 4 5
+ 6 7 8 6 7 8
+```
+
+같은 틱의 두 공격은 도착 순서가 아니라 **공격자 section의 색 순서**, 같은 section 안에서는 `Fighters` 배열 순서(세션 목록 순회 순)로 판정된다(`GN FrameCombat.StepCombat`). 도착 시각은 어느 틱에 들어가는지만 정한다. 쿨다운처럼 벽시계를 읽는 규칙은 같은 입력이라도 실행 시각에 따라 달라진다.
+
+## 3. `Single`이 바꾸는 것
+
+`Frame:Mode=Single`은 B의 `_spatial.RunFrame()`을 `RunFrameSingleThreaded()`로 바꾸는 것뿐이다. A와 D는 그대로 병렬이고 0·C는 원래 하나다. 그래서 Single/Graph 비교로 말할 수 있는 것은 B의 병렬화 효과뿐이며, 틱 전체 시간의 변화는 B가 틱에서 차지하는 비율만큼이다.
+
+## 4. 실험
+
+### 4.1 실행 순서 (서버 없음)
+
+```powershell
+dotnet run -c Release --project tools/SirupSaga.PracticeClient -- graph --layout spread
+dotnet run -c Release --project tools/SirupSaga.PracticeClient -- graph --layout hotspot
+```
+
+`graph`는 6×3 `WavefrontGrid`와 `StaticGraph`에 총 36ms의 가짜 작업을 올리고 section별 thread와 시작·끝 시각을 낸다. thread 번호와 순서는 실행마다 달라지므로 정답으로 고정하지 않는다. 확인하는 것은 **선행 위반 0, 3×3이 겹치는 section의 동시 실행 0**이다.
+
+2026-12-25 실행 결과(논리 프로세서 20개, Debug 빌드)는 다음과 같다.
+
+| 실행기 | 배치 | 전체 시간 | 사용한 thread | 선행 위반 | 겹치는 section 동시 실행 |
+|---|---|---:|---:|---:|---:|
+| Single | spread | 36.0 ms | 1 | 0 | 0 |
+| Graph | spread | 18.2 ms | 2 | 0 | 0 |
+| Single | hotspot | 36.0 ms | 1 | 0 | 0 |
+| Graph | hotspot | 36.1 ms | 1 | 0 | 0 |
+
+- `spread`에서 thread가 2개뿐인 것은 6×3 grid의 한계다. 가로로 3칸 이상 떨어진 section만 겹치지 않으므로 동시에 도는 section은 많아야 2개다.
+- `hotspot`에서는 `(1,1)`이 36 ms를 쓰고 그 뒤의 section은 선행 조건 때문에 기다린다. 워커가 남아도 줄일 수 없다.
+- Single의 시작 순서는 `3, 4, 5, 0, …`처럼 번호순이 아니었다. 위상 순서이기만 하면 되므로 특정 순서에 의존하는 코드를 두지 않는다.
+
+### 4.2 실제 서버의 Single/Graph
+
+봇 96개, Release 빌드, 3회 중앙값이다. 조건과 원자료는 [performance.md](performance.md)에 있다.
+
+| 배치 | 실행기 | 틱 p50 / p99 | B p50 / p99 | B 동시 워커 최대 |
+|---|---|---|---|---:|
+| spread | Graph | 2.35 / 7.77 ms | 0.44 / 3.62 ms | 8 |
+| spread | Single | 2.82 / 8.64 ms | 0.96 / 4.17 ms | 1 |
+| hotspot | Graph | 3.77 / 9.34 ms | 0.98 / 5.08 ms | 5 |
+| hotspot | Single | 3.74 / 10.43 ms | 0.86 / 4.78 ms | 1 |
+
+실제 틱은 가짜 작업과 다르다. 96명 규모에서 B는 1 ms 안팎이라 worker를 깨우는 비용과 비슷하고, Graph는 전체 틱 시간을 줄이지 않았다. 병렬 실행기의 이득은 section 작업이 스케줄링 비용보다 충분히 클 때 나온다. 그 규모는 이 PC에서 측정하지 않았다.
+
+## 5. 새 상태 변경 작업을 둘 때
+
+| 질문 | 예 | 둘 곳 |
+|---|---|---|
+| session 목록, membership, 소유권, DB 완료를 바꾸는가 | 입장·퇴장, 저장 완료 적용 | 0 |
+| 대상이 자기 위치의 3×3 section 안에 있는가 | 근접 공격, 발판 충돌, 몬스터 AI | B |
+| 넓지만 자원을 미리 셀 수 있는가 | 맵 전체 기술 | A (`ExclusiveTask`로 자원 선언) |
+| B의 결과를 모두가 보게 게시하는가 | 위치·섹션 이동 | C |
+| 게시된 것을 읽어 보내기만 하는가 | AOI 변화분 | D |
+| DB·네트워크를 기다리는가 | 저장, World 호출 | 어느 페이즈도 아니다. 0에서 복사한 값으로 요청하고 다음 0에서 완료를 적용한다 |
+
+선행 조건은 "앞 페이즈의 결과를 읽는가"로 정하고, 외부 효과는 `_io.Begin`으로만 낸다(용량 1024, `false`면 거절을 처리해야 한다). B·D의 작업에서 던진 예외는 페이즈 끝에서 다시 던져지고 틱 루프가 멈추며 모든 세션이 끊긴다(`Loop`의 `catch`). 예상 가능한 거절은 예외가 아니라 결과 코드로 만든다.
+
+같은 입력에서 결과가 보존되는지는 `tools/SirupSaga.RuntimeChecks`의 Single/Graph 전투 비교로 확인한다. 새 작업을 더하면 이 비교에 그 작업을 거치는 입력을 넣는다.

@@ -1,0 +1,135 @@
+# 주요 콘텐츠의 구현 흐름과 추가 실습 (E06e)
+
+각 기능을 **규칙 데이터 → 클라이언트 의도 → 서버 검증 → 상태 변경 → 저장·복제 → 실패와 복구** 순서로 적었다. 코드 경로의 접두어는 다음과 같다. GN=`src/Server/SirupSaga.GameNode`, PS=`src/Server/SirupSaga.Persistence`, CT=`src/Shared/SirupSaga.Content`.
+
+근거의 종류를 표에 적었다. **검사**는 저장소의 기존 검증 프로그램이 그 동작을 확인한다는 뜻이고, **실습**은 `tools/SirupSaga.PracticeClient`로 실행 서버에서 관찰했다는 뜻이고, **코드**는 소스를 읽어 판단했으며 실행으로 확인하지 않았다는 뜻이다.
+
+## 1. 이동과 포탈 (5장)
+
+| 단계 | 내용 |
+|---|---|
+| 규칙 데이터 | `content/preview.json`(서버 실행본)과 `content/rules/maps.json`의 발판·사다리·포탈. 설계 원본은 `assets-src/maps/designs/<mapId>.json` |
+| 의도 | `MoveInput`(가로·세로·점프·내려가기 + 입력 순번, 클라이언트 tick), `PortalUse`(intent ID, 포탈 ID) |
+| 검증 | 이전 baseline·세대·epoch 입력은 조용히 버린다. `MovementSystem`의 `Duplicate`·`RateLimited`는 클라이언트에 알리지 않는다. 포탈은 `PortalTooFar`(가로 48, 세로 72 초과), `AssetBusy`, `UnknownPortal` 등 |
+| 상태 | 세션의 물리 상태를 B에서 시뮬레이션(`PhysicsEngine`, 1/256 px, 틱당 5 substep)하고 C에서 위치·섹션을 게시, D에서 `MoveAck` |
+| 저장 | 위치는 매 틱 저장하지 않는다. 종료할 때의 final save(`GN SessionLifecycle`)와 포탈 이동의 트랜잭션(캐릭터 갱신 + 영수증)만 남는다 |
+| 복구 | 클라이언트는 `MoveAck`와 다르면 되돌린 뒤 이후 입력을 다시 적용한다(`MovementStore`). 같은 포탈 intent는 영수증으로 재응답한다 |
+
+| 입력 하나 | 이전 | 이후 | 실패하면 그대로인 값 | 근거 |
+|---|---|---|---|---|
+| 시작 위치에서 오른쪽 `MoveInput` | x=0, idle | x 증가, walk, `LastAcceptedInput` 갱신 | — | 실습(추적·부하 봇), 검사 `--movement` |
+| 포탈에서 먼 곳에서 `PortalUse` | map 100000000 | 변화 없음 | 맵, 위치, baseline | 검사 `--movement` |
+
+**과제: 발판 하나 더하기.** 운영 콘텐츠를 건드리지 않고 후보를 만든다.
+
+```powershell
+Copy-Item assets-src/maps/designs/100000000.json .runtime/my-map.json   # footholds에 겹치지 않는 id(예: 908)로 한 줄 추가
+node tools/content/apply-map-design.mjs .runtime/my-map.json --out .runtime/exercise/foothold
+node tools/content/verify-content.mjs .runtime/exercise/foothold
+dotnet run --project tools/SirupSaga.EventTool -- --reach .runtime/exercise/foothold 100000000
+powershell -File tools/start-local.ps1 -ContentRoot .runtime/exercise/foothold
+```
+
+코드 변경은 없다. 두 화면에서 새 발판에 오르내리고, 섹션(256px 칸) 경계를 넘을 때 상대 화면에 캐릭터가 나타나고 사라지는지 본다. 브라우저의 지형 그림과 asset manifest는 다시 만들어야 맞으며, 그 전에는 "게임 파일이 최신이 아닙니다" 안내가 뜬다.
+
+## 2. 몬스터, 공격, 스킬 (6장)
+
+| 단계 | 내용 |
+|---|---|
+| 규칙 데이터 | `content/rules/combat.json`(몬스터 속도·접촉·재등장, 드롭), `content/rules/abilities.json`(스킬), 맵 `spawns`의 `mob:<id>` |
+| 의도 | `AttackUse`(대상 handle, 방향, AttackId, 순번), `AbilityUse`(operation ID, cast 순번, 대상, 기대 revision 4종) |
+| 검증 | 접수 `QueueAttack`: `Replay`·`AttackConflict`·`AttackBusy`·`StaleAttack`·`AssetBusy`. 판정 `Attack`: `Cooldown`·`OutOfRange`·`TargetDead`·`Dead` 등. 스킬: `ability_cooldown`, `stale_cast_sequence`, `insufficient_ability_resources`, `ability_target_out_of_range` 등 |
+| 상태 | 몬스터는 섹션 소유로 B에서 움직이고(가로로 가장 가까운 생존 플레이어를 추적, 접촉 피해만 있다) C에서 게시 |
+| 저장 | 처치는 다음 0에서 `CommitKillRewardAsync`(EXP·드롭·영수증, 키는 `KillRewardId`). 스킬 비용·쿨다운·버프는 `AbilityOperations` 영수증과 함께 한 트랜잭션 |
+| 복구 | 모호한 커밋은 영수증을 조회한 뒤 같은 ID로 재시도. `lease_lost`는 3초 뒤 새 ID로 다시 평가 |
+
+| 입력 하나 | 이전 | 이후 | 실패하면 그대로인 값 | 근거 |
+|---|---|---|---|---|
+| 사거리 안 `AttackUse` | 달팽이 HP 8 | HP 2(피해 6, 무작위 범위) | — | 실습(추적) |
+| 사거리 밖 `AttackUse` | HP 2 | HP 2, `OutOfRange` | 몬스터 HP | 실습(추적) |
+| 같은 `AttackId` 재전송 | 처리 끝남 | 이전 결과를 다시 받음 | 몬스터 HP | 실습(`trace --scenario replay`) |
+| 쿨다운 중 스킬 | MP m | MP m, `ability_cooldown` | MP, 아이템, 쿨다운 만료 시각 | 검사 `AbilityTool` |
+
+**과제: 재사용 대기시간이 있는 공격 스킬 추가.** `tools/content/build-ability-rules.mjs`의 자체 제작 보충 블록에 Magic 계열(effect 3) 스킬을 더하고 `verify-content`의 보충 ID 목록과 pack hash를 함께 갱신한다. 새 메시지·서버 코드·DB migration은 필요 없다. 비교할 것: 사거리 밖(비용 없음), 같은 operation 재전송(영수증), 버프 만료(0에서 `ability-expire`). 이 과제는 여러 파일의 hash를 손으로 맞춰야 해 앞의 과제보다 어렵고, 이번에는 끝까지 실행해 보지 않았다(**코드**).
+
+> 능력 규칙을 바꾸면 규칙 버전이 달라진다. 저장돼 있던 buff·회복 타이머·상태이상은 다음 자산 읽기에서 만료로 확정된다. 이 처리가 없을 때 캐릭터가 입장하지 못한 재현과 수정은 [실패 재현 기록](failures.md) 3번에 있다. 배운 스킬을 삭제하거나 최대 레벨을 낮추는 변경은 이행 절차가 따로 필요하다.
+
+## 3. 드롭 획득과 인벤토리 (6·7장)
+
+| 단계 | 내용 |
+|---|---|
+| 규칙 데이터 | `combat.json` 드롭 표(소유 30초, 소멸 120초), `items.json`의 묶음 한도, 종류별 24칸 |
+| 의도 | `DropPickup`(operation ID, drop ID). 클라이언트는 40×30 안에서만 보낸다 |
+| 검증 | `AssetBusy`·`Pending`은 메모리에서, 나머지는 DB에서: `drop_owner_or_map`, `drop_too_far`(48·72), `drop_unavailable`, `inventory_full` |
+| 저장 | 조건부 `UPDATE … WHERE PickedBy IS NULL`, 인벤토리 지급, 영수증을 **한 트랜잭션**으로 |
+| 복구 | 메모리의 드롭은 커밋 영수증을 0에서 적용할 때만 지운다. 모호하면 Find 후 재시도 |
+
+| 상황 | 이전 | 이후 | 실패 쪽에서 그대로인 값 | 근거 |
+|---|---|---|---|---|
+| 두 캐릭터가 같은 드롭 | 드롭 1, 가방 A·B | 한 명만 지급, 다른 한 명 `drop_unavailable` | 진 쪽의 가방과 revision | 검사 `CombatDbChecks` |
+| 가방이 가득 참 | 24칸 사용 | `inventory_full` | 드롭은 남고 영수증 없음, 부분 지급 없음 | 검사 `InventoryDbChecks` |
+
+두 세션이 실행 서버에서 같은 드롭을 동시에 줍는 검사는 없다. 경합은 저장소 수준에서 확인돼 있다.
+
+## 4. NPC, 퀘스트, 상점, 거래 (7장)
+
+| 단계 | NPC 대화·상점·제작·퀘스트 | 플레이어 상점·교환 |
+|---|---|---|
+| 규칙 데이터 | `content/rules/npcs.json`(`scripts`, `crafts`, `quests`) | 없음(가격은 판매자가 정함). 수수료는 코드 |
+| 의도 | `NpcOpen`, `NpcUse`(conversation, 기대 step, action, choice, number, 기대 revision) | `EconomyUse`(action, group, item, 수량, mesos, 기대 revision) |
+| 검증 | `NpcOutOfRange`, `npc_step_conflict`, `inventory_revision_conflict`, `insufficient_mesos`, `npc_material_missing`, `inventory_full`, `quest_not_ready` | `economy_asset_busy`, `economy_revision_conflict`, `mesos_insufficient`, `inventory_full`, `trade_terminal` |
+| 저장 | 영수증 `NpcOperations`. 거절도 영수증으로 남긴다 | 영수증 `EconomyOperations`, world 잠금 아래 한 트랜잭션 |
+| 복구 | 대화가 살아 있는 동안 같은 `OperationId`는 저장된 결과를 돌려준다. 대화가 끝났거나 다시 접속한 뒤의 `NpcUse`는 `NpcConversationUnavailable`로 거절하며 결과는 `NpcQuery`로 확인한다. 끝난 대화의 새 요청은 `npc_step_conflict`·`npc_conversation_closed` | 접속 종료 시 걸어 둔 아이템·재화는 가방이 아니라 반환함으로 간다. 맵 이동만으로는 교환이 취소되지 않는다 |
+
+| 상황 | 실패하면 그대로인 값 | 근거 |
+|---|---|---|
+| Roger 퀘스트 수락·완료(HP 비용, 보상 사과와 EXP) | 조건 미달이면 HP·가방·퀘스트 상태 | 검사 `NpcDbChecks`, RuntimeChecks NPC |
+| 같은 단계의 동시 완료 | 두 번째는 `npc_step_conflict`, 보상 1회 | 검사 `NpcTool`, `NpcDbChecks` |
+| NPC 상점 잔액 부족 | mesos·가방 | 코드(`NpcRules`) |
+| 두 구매자가 같은 매물 | 진 쪽 mesos·가방 | 검사 `EconomyDbChecks` |
+| 교환 중 가방이 가득 찬 상태의 취소 | 아이템은 반환함으로, mesos는 즉시 | 검사 `EconomyDbChecks` |
+
+**데이터만으로 새 수집 퀘스트를 만들 수 있는가?** 없다. 퀘스트를 "진행 중"으로 만드는 노드가 대화 규칙에 없고(Roger와 이벤트 퀘스트만 코드에 있다), 목표 종류도 처치 수뿐이다. 데이터만으로 가능한 것은 **반복 가능한 반납**이며, 아래 종합 실습이 그것이다. 수락·진행·완료 상태가 있는 퀘스트는 `NpcRules`에 규칙을, 필요하면 메시지(C# DTO → TypeScript 생성 → 서버 분기 → 브라우저)를 더해야 한다.
+
+## 5. 파티 경험치 (6·8장)
+
+- 분배 대상은 **타격 시점이 아니라 처치 뒤 다음 0에서 보상을 예약할 때** 정해진다(`GN FrameCombat.PreparePartyReward`). 보상 ID마다 한 번만 계산하므로 첫 계산이 확정이다.
+- 살아 있는 대상의 조건: 같은 파티, lease 정상, 종료 중이 아님, 생존, **같은 채널·맵·instance**. 2명 미만이면 나누지 않는다.
+- 처치 경험치는 먼저 기여자마다 정해진다. 몬스터 최대 HP의 60%를 넘게 때렸으면 전액, 아니면 4분의 1(최소 1)이다(`GN CombatSystem`).
+- 파티원 기여분을 합쳐 살아 있는 파티원에게 균등 분배하고 나머지는 ID가 가장 작은 캐릭터에게 준다(`WorldSocialRules.SplitExperience`).
+- 처치가 저장되기 전에는 기여자의 맵 이동이 `AssetBusy`로 미뤄진다.
+- 저장할 때 파티 정보가 바뀌었으면(`party_reward_membership_conflict`) 전부 되돌리고 다시 계산한다.
+
+| 상황 | 결과 | 근거 |
+|---|---|---|
+| 2인 파티가 달팽이(EXP 3) 처치, 한 명만 공격 | 2와 1로 나뉨 | 검사 `--party`, 실습 `handin` |
+| 파티원이 다른 맵 | 남은 사람이 전부 받거나 분배 없음 | 코드 |
+| 파티 구성이 저장 직전에 바뀜 | 다시 계산 후 1회 지급 | 검사 `SocialDbChecks` |
+
+## 종합 실습: 두 사람의 사냥과 반납
+
+두 캐릭터가 파티를 맺고 달팽이를 잡아 **껍질 2개**를 모아 제작 NPC에게 **빨간 포션**으로 바꾼다. 새 메시지와 서버 코드 없이 규칙 데이터 한 건으로 만든다. 먼저 스스로 해 보고 해설을 본다.
+
+1. `crafts`의 group 2(수량을 고르는 조합식)에 무엇이 있는지 읽고 조합식 하나를 설계한다.
+2. 콘텐츠 후보를 만들어 검증하고 그 후보로 서버를 띄운다. 운영 `content/`는 바꾸지 않는다.
+3. 두 화면에서 파티 → 사냥 → 줍기 → 반납을 한다.
+4. 마지막 확인 직후 연결을 끊고 다른 채널로 들어가 소지품을 확인한다. **몇 가지 결과가 허용되는가?**
+
+<details>
+<summary>해설과 자동 실행</summary>
+
+해설은 `tools/exercises/collect-handin.mjs`다. 실행 방법과 기대 결과:
+
+```powershell
+node tools/exercises/collect-handin.mjs --out .runtime/exercise/collect
+node tools/content/verify-content.mjs .runtime/exercise/collect
+powershell -File tools/reset-practice-db.ps1
+powershell -File tools/start-local.ps1 -ContentRoot .runtime/exercise/collect
+dotnet run --project tools/SirupSaga.PracticeClient -- handin
+powershell -File tools/stop-local.ps1
+```
+
+허용되는 결과는 둘뿐이다. 영수증이 있고 껍질 −2·포션 +1이거나, 영수증이 없고 둘 다 그대로다. 같은 `OperationId`를 다시 보내도 포션은 한 번만 늘어난다. 도구는 사다리를 오르는 대신 접속을 끊고 저장 위치를 NPC 앞으로 옮긴다. 채널을 옮겨도 재료와 보상, 영수증은 DB에 있으므로 따라온다.
+</details>
+
+9장에서는 이 반납 과제를 반복 부하로 확장하지 않고, 같은 맵의 이동·공격 부하로 성능을 분석한다. 반납 반복 부하는 만들지 않았다.

@@ -6,7 +6,15 @@ SirupSaga는 2D 횡스크롤 온라인 RPG의 서버와 브라우저 클라이�
 
 [첫 코드 실습](#첫-코드-실습) · [서버 구조](#서버-구조) · [학습 순서](#학습-순서) · [로컬 실행](#로컬-실행) · [검증](#검증)
 
-> **교육판** · [9장짜리 HTML 기술서 계획](docs_working/server-education-plan-2026-12-25.md)에 맞춰 구성한다. 실습 환경은 [environment.md](docs/education/environment.md)에서 새 복제본으로 확인했다. 아래 첫 실습은 설치나 실행 없이 진행할 수 있다.
+## 어디서 시작할까
+
+| 경로 | 처음 열 것 | 얻는 것 |
+|---|---|---|
+| **책 읽기** | [docs/book/index.html](docs/book/index.html)을 내려받아 브라우저로 연다 | 공격 한 번이 저장되기까지를 9장으로 따라간다. 스크립트나 서버 없이 읽을 수 있다 |
+| **실습 시작** | [실습 환경](docs/education/environment.md) → 아래 [로컬 실행](#로컬-실행) → [실습 도구](tools/SirupSaga.PracticeClient/Program.cs) | 두 창 접속, 공격 추적, 장애 재현, 부하 측정 |
+| **서버 코드 탐색** | [코드 지도](docs/education/code-map.md) → [구조](docs/education/architecture.md) → [콘텐츠 흐름](docs/education/content-flows.md) | 요청 경로의 실제 타입·메서드·실행 주체·실패 책임 |
+
+> **교육판**은 [9장짜리 HTML 기술서 계획](docs_working/server-education-plan-2026-12-25.md)에 따라 정리했다. 무엇을 실행해 확인했고 무엇을 확인하지 못했는지는 [검증 기록](docs/education/verification.md), 사용 조건과 보류 항목은 [배포 판정표](docs/education/distribution.md)에 있다. 저장소의 자체 코드와 원고에는 아직 이용 조건을 정하지 않았다.
 
 ## 첫 코드 실습
 

@@ -1,0 +1,35 @@
+flowchart LR
+  subgraph B["브라우저"]
+    I["1 입력<br/>ControlSystem.attack"]
+    R["12 반영<br/>CombatStore.attackResult"]
+  end
+  subgraph A["API 프로세스"]
+    T["2 입장권<br/>IssueTicketAsync"]
+  end
+  subgraph G["Gateway 프로세스"]
+    S["3 인증<br/>GatewaySession.RunAsync"]
+    L["4 중계<br/>NodeRelay → NodeLane"]
+  end
+  subgraph N["GameNode 프로세스"]
+    Q["5 입력 큐<br/>TryEnqueue"]
+    Z["6 0: Admin"]
+    C["8 B: StepCombat"]
+    P["9 C: Publish*"]
+    D["11 D: Deliver"]
+    W["7·10 worker<br/>IoCompletionBridge"]
+  end
+  DB[("DB")]
+
+  I -->|HTTP| T
+  I -->|WebSocket| S
+  S -->|HTTP 소비| T
+  S --> L
+  L -->|TCP, 큐| Q
+  Q -->|틱 경계| Z
+  Z --> C --> P --> D
+  Z -.비동기 요청.-> W
+  W -.다음 0에서 완료.-> Z
+  W -->|SQL| DB
+  T -->|SQL| DB
+  D -->|TCP, 큐| L
+  L -->|WebSocket, 큐| R
