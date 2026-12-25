@@ -47,7 +47,9 @@
   - 산출물 [3장](../docs/book/03-gateway.html), [4장](../docs/book/04-task-graph.html), [5장](../docs/book/05-movement-aoi.html). 커밋 `a20fd0d0`·`232a5ef5`. `trace`·`graph`·`foothold`·`correction` 실습과 `RuntimeChecks --movement`가 통과했다.
   - 남은 제약: 실습 결과는 개발 PC 한 대의 SQLite 단일 구성에서 얻었다.
 - [ ] **E14** 6장부터 8장까지 전투·파티·퀘스트·경제 구현과 영속성, 서버 간 인계와 복구를 실습한다.
-- [ ] **E15** 9장의 성능 실험과 종합 실습, 해설을 완성한다.
+- [x] **E15** 9장의 성능 실험과 종합 실습, 해설을 완성한다.
+  - 산출물 [9장](../docs/book/09-performance.html), [performance.md](../docs/education/performance.md), `PracticeClient load [--quest]`. 커밋 `a20fd0d0`·`f21009f6`. 이동·공격 부하 12회와 파티 의뢰 부하 4회(봇 48+6, 20초)에서 이동 입력 전부 수락, 초당 20.0틱, 50ms 초과 0, 반납 실패 0이었다.
+  - 남은 제약: 파티 의뢰 부하는 조합마다 1회라 편차를 알 수 없다. 장시간 실행과 MySQL은 하지 않았다.
 - [ ] **E16** 전체 원고의 기술 감수·독자 실습·교정·접근성·인쇄 검수를 마친다.
 - [ ] **E17** 새 복제본과 출판용 묶음을 독립 검증하고 README, 고지, 정오표를 확정한다.
 
