@@ -15,7 +15,7 @@ async page => {
     assert(now.ability.skills.every(skill => saved.durable.abilities.skills.some(before => before.skillId === skill.skillId && before.level === skill.level)), '학습한 스킬 level이 재입장 뒤 달라졌다.');
     assert(now.ability.skillRevision === now.inventory.skillRevision && now.ability.effectRevision === now.inventory.effectRevision && now.ability.inventoryRevision <= now.inventory.revision && now.ability.statsRevision <= now.inventory.stats.statsRevision, '재시작 뒤 4revision 상태가 수렴하지 않았다.');
     assert(now.ability.buffs.every(buff => buff.expiresAt === 0n || buff.expiresAt > now.ability.serverNow), '과거 만료 효과를 새 세션에 재설치했다.');
-    await player.screenshot({ path: 'C:/github_dev/SirupSaga/.runtime/P08-restart.png', fullPage: true });
+    await player.screenshot({ path: '.runtime/P08-restart.png', fullPage: true });
     await player.click('#leave-world'); await player.waitForFunction(() => document.querySelector('#entry-status').textContent.includes('퇴장 저장을 확정했다')); await player.waitForFunction(() => !document.querySelector('#logout-account').disabled); await player.click('#logout-account'); await player.waitForFunction(() => document.querySelector('#world-controls').hidden);
     await page.evaluate(() => { delete window.__sirupAbilityRestart; delete window.__sirupAbilityPlayers; });
     return { processRestart: true, durableBaseApSpSkillInventoryRestored: true, expiredEffectsNotReapplied: true, fourRevisionConvergence: true, explicitChannelReselection: true, savedLeaveAndLogout: true };

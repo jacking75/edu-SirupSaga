@@ -16,7 +16,7 @@ async page => {
       if (credentials.role === 'competitor') assert(!restored.guild, '경쟁 구매자에게 다른 길드가 지급됐다.');
       else assert(JSON.stringify(guildCanonical(restored.guild)) === JSON.stringify(guildCanonical(saved.guild)), '재시작 뒤 길드 회원·직급·공지·문장·점수가 달라졌다.'); assert(restored.listings.length === 0 && restored.returns.length === 0 && restored.trades.every(trade => ['Committed', 'Cancelled'].includes(trade.state)), '종료된 교환·상점·수령한 반환이 재설치됐다.');
     }
-    stage = 'economy-restart-guild-disband'; await players[0].screenshot({ path: 'C:/github_dev/SirupSaga/.runtime/P10-economy-restart.png', fullPage: true });
+    stage = 'economy-restart-guild-disband'; await players[0].screenshot({ path: '.runtime/P10-economy-restart.png', fullPage: true });
     await players[0].click('#guild-disband'); for (const player of players) await player.waitForFunction(() => window.sirupSagaEconomy?.full && !window.sirupSagaEconomy.full.guild && !window.sirupSagaEconomy.pending);
     for (const player of players) { await player.click('#leave-world'); await player.waitForFunction(() => document.querySelector('#entry-status').textContent.includes('퇴장 저장을 확정했다')); await player.waitForFunction(() => !document.querySelector('#logout-account').disabled); await player.click('#logout-account'); }
     await page.evaluate(() => { delete window.__sirupEconomyRestart; delete window.__sirupEconomyPlayers; });

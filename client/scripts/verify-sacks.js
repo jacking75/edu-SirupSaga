@@ -48,7 +48,7 @@ async page => {
       await player.click('[data-inventory-category="2"]');await player.click(`.inventory-slot[data-instance="${bag.instanceId}"]`);await player.click('#inventory-use');
       await player.waitForFunction(()=>window.__sirupSackWire.lostResults>0&&window.sirupSagaInventory.pending&&window.sirupSagaWorld.actors.some(actor=>actor.kind===3&&actor.contentId==='mob:100100'&&actor.hp>0),undefined,{timeout:15000});
       credentials.operationId=await player.evaluate(()=>window.__sirupSackWire.originalId);
-      await player.screenshot({path:`C:/github_dev/SirupSaga/.runtime/P16-sack-${credentials.role}-spawn.png`,fullPage:true});
+      await player.screenshot({path:`.runtime/P16-sack-${credentials.role}-spawn.png`,fullPage:true});
       await player.evaluate(()=>{window.__sirupSackWire.hold=false;});await player.click('#inventory-query');await settled(player);
       const wire=await player.evaluate(()=>window.__sirupSackWire);
       assert(wire.uses.length===1&&wire.queries.includes(credentials.operationId)&&wire.fullIds.includes(credentials.operationId)&&wire.abilityIds.includes(credentials.operationId),'원래 ID readonly Inventory/Ability barrier가 없다.');
@@ -68,7 +68,7 @@ async page => {
       await settled(player);
       const durable=await player.evaluate(()=>({exp:String(window.sirupSagaInventory.snapshot.stats.exp),mesos:String(window.sirupSagaInventory.snapshot.stats.mesos),bag:window.sirupSagaInventory.snapshot.items.find(item=>item.itemId===2100000).quantity,alive:window.sirupSagaWorld.actors.filter(actor=>actor.kind===3&&actor.hp>0).map(actor=>actor.contentId).sort()}));
       Object.assign(credentials,durable);assert(durable.bag===3,'처치/줍기 뒤 가방 수량이 바뀌었다.');
-      await player.screenshot({path:`C:/github_dev/SirupSaga/.runtime/P16-sack-${credentials.role}-killed.png`,fullPage:true});
+      await player.screenshot({path:`.runtime/P16-sack-${credentials.role}-killed.png`,fullPage:true});
       await player.click('#leave-world');await player.waitForFunction(()=>document.querySelector('#entry-status').textContent.includes('퇴장 저장을 확정했다'));await player.click('#logout-account');
     }
     await page.evaluate(value=>{window.__sirupSackPlayers=value;},prepared);

@@ -85,7 +85,7 @@ async page => {
     proxy.suppress = false; await enter(first, primary, '1'); assert(proxy.lastUse.intent.operationId === originalId, '재접속이 원래 소셜 작업 ID를 버렸다.');
     assert(await second.locator('#social-messages li').filter({ hasText: `재접속-${token}` }).count() === 1, '미확정 작업 복구가 메시지를 다시 배달했다.');
     await first.waitForFunction(partyId => window.sirupSagaSocial.full.partyId === partyId && window.sirupSagaSocial.full.partyMembers.length === 2, partyId);
-    await first.screenshot({ path: 'C:/github_dev/SirupSaga/.runtime/P09-social.png', fullPage: true });
+    await first.screenshot({ path: '.runtime/P09-social.png', fullPage: true });
     await checkpoint('social-party-kick-leave'); await first.locator(`#social-party [data-character-id="${secondary.characterId}"] button`).click(); await settled(first);
     await second.waitForFunction(empty => window.sirupSagaSocial.full.partyId === empty && window.sirupSagaSocial.full.partyMembers.length === 0, empty);
     await first.waitForFunction(() => window.sirupSagaSocial.full.partyMembers.length === 1); await first.click('#party-leave'); await settled(first);

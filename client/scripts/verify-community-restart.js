@@ -26,7 +26,7 @@ async page => {
       },(_,value)=>typeof value==='bigint'?String(value):value));
       assert(state===credentials.durable,'P14 재시작 뒤 자산·전적·명성·운영 설정이 저장 상태와 다르다: '+credentials.role);
       assert(await player.evaluate(()=>!window.sirupSagaRoom.currentRoom&&!window.sirupSagaCommunity.currentWindow),'종료한 방 또는 대화창이 재시작 뒤 되살아났다.');
-      if(credentials.role==='gm')await player.screenshot({path:'C:/github_dev/SirupSaga/.runtime/P14-restart.png',fullPage:true});
+      if(credentials.role==='gm')await player.screenshot({path:'.runtime/P14-restart.png',fullPage:true});
       await player.click('#leave-world');await player.waitForFunction(()=>document.querySelector('#entry-status').textContent.includes('퇴장 저장을 확정했다'));await player.click('#logout-account');
     }
     return {actualAllServicesRestart:true,fourFreshContexts:true,explicitChannels:[1,1,1,2],sameAccountsAndSavedAssets:true,roomRecordsAndFamePreserved:true,worldSettingsAndNoticePreserved:true,ordinaryAuthorityNotElevated:true,closedRoomsAndConversationsStayClosed:true,allSavedLeave:true};

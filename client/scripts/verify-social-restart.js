@@ -14,7 +14,7 @@ async page => {
     await players[0].waitForFunction(id => window.sirupSagaSocial.full.buddies.length === 1 && window.sirupSagaSocial.full.buddies.some(buddy => buddy.characterId === id && buddy.online), saved.secondary.characterId);
     await players[1].waitForFunction(id => window.sirupSagaSocial.full.buddies.length === 1 && window.sirupSagaSocial.full.buddies.some(buddy => buddy.characterId === id && buddy.online), saved.primary.characterId);
     for (const player of players) assert(await player.evaluate(() => window.sirupSagaSocial.full.partyId === '00000000-0000-0000-0000-000000000000' && window.sirupSagaSocial.full.invitations.length === 0), '해산한 파티 또는 확정된 초대가 재시작 후 복원됐다.');
-    await players[0].screenshot({ path: 'C:/github_dev/SirupSaga/.runtime/P09-social-restart.png', fullPage: true });
+    await players[0].screenshot({ path: '.runtime/P09-social-restart.png', fullPage: true });
     for (const player of players) { await player.click('#leave-world'); await player.waitForFunction(() => document.querySelector('#entry-status').textContent.includes('퇴장 저장을 확정했다')); await player.waitForFunction(() => !document.querySelector('#logout-account').disabled); await player.click('#logout-account'); }
     await page.evaluate(() => { delete window.__sirupSocialRestart; });
     return { processRestart: true, durableBuddiesRestored: true, freshOnlinePresence: true, closedPartyAndResolvedInvitationsRemainClosed: true, explicitChannelReselection: true, savedLeaveAndLogout: true };

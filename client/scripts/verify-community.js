@@ -70,7 +70,7 @@ async page => {
         assert(state.baseline.channelId === credentials.channel && state.baseline.mapId === 103000000 && state.stats.level === 25 && state.stats.mesos === 6000000n, 'P14 owned fixture 입장 상태가 맞지 않는다.');
         assert(state.admin.authorized === (credentials.role === 'gm') && await player.locator('#admin-form').isVisible() === (credentials.role === 'gm'), '일반 계정의 운영 권한 또는 GM 메뉴 표시가 잘못됐다.');
       }
-      await gm.screenshot({path:'C:/github_dev/SirupSaga/.runtime/P14-entry.png',fullPage:true});
+      await gm.screenshot({path:'.runtime/P14-entry.png',fullPage:true});
       return { actualFourNativeEntries: true, explicitChannels: [1, 1, 1, 2], oneOwnedGmOnly: true, ordinaryAdminMenuHidden: true, characterIds: prepared.map(value => value.characterId) };
     }
     if (step === 'gomoku') {
@@ -91,7 +91,7 @@ async page => {
       }
       await Promise.all([peer, observer].map(player => player.waitForFunction(() => window.sirupSagaRoom.currentRoom?.winner === 0 && !window.sirupSagaRoom.currentRoom.active)));
       assert((await room(gm)).winner === 0 && await gm.evaluate(() => window.sirupSagaRoom.full.wins) === 1 && await peer.evaluate(() => window.sirupSagaRoom.full.losses) === 1 && await observer.evaluate(() => window.sirupSagaRoom.full.wins + window.sirupSagaRoom.full.losses) === 0, '오목 승패와 관전자 전적이 잘못됐다.');
-      await gm.screenshot({ path: 'C:/github_dev/SirupSaga/.runtime/P14-gomoku.png', fullPage: true });
+      await gm.screenshot({ path: '.runtime/P14-gomoku.png', fullPage: true });
       await action(observer, 'room', observer.locator('#room-leave')); await peer.waitForFunction(() => window.sirupSagaRoom.currentRoom.observers.length === 0);
       await action(peer, 'room', peer.locator('#room-leave')); await gm.waitForFunction(() => window.sirupSagaRoom.currentRoom.players.length === 1);
       await action(gm, 'room', gm.locator('#room-leave'));
@@ -110,7 +110,7 @@ async page => {
       await action(gm, 'room', gm.locator('#room-start')); await observer.waitForFunction(() => window.sirupSagaRoom.currentRoom?.active);
       const initial = await room(gm);
       assert(initial.cards.length === 12 && initial.cards.every(card => card === -1) && await observer.locator('#room-board button:enabled').count() === 0, '시작 전 카드가 공개되거나 관전자의 입력이 허용됐다.');
-      await gm.screenshot({path:'C:/github_dev/SirupSaga/.runtime/P14-card-start.png',fullPage:true});
+      await gm.screenshot({path:'.runtime/P14-card-start.png',fullPage:true});
       return { roomId: initial.roomId, nativeSixPairCardStart: true, originalHiddenCards: true, observerBoardDisabled: true };
     }
     if (step === 'card-pairs') {
@@ -127,7 +127,7 @@ async page => {
       const finished = await room(gm);
       assert(finished.scores[0] === 6 && finished.scores[1] === 0 && finished.matched.every(value => value === 1), '실제 카드 여섯 쌍의 승패와 점수가 맞지 않는다.');
       assert(await gm.evaluate(() => window.sirupSagaRoom.full.wins) === 2 && await peer.evaluate(() => window.sirupSagaRoom.full.losses) === 2 && await observer.evaluate(() => window.sirupSagaRoom.full.wins + window.sirupSagaRoom.full.losses) === 0, '오목 이후 카드 승패 또는 관전자 전적이 맞지 않는다.');
-      await gm.screenshot({ path: 'C:/github_dev/SirupSaga/.runtime/P14-card.png', fullPage: true });
+      await gm.screenshot({ path: '.runtime/P14-card.png', fullPage: true });
       await action(observer, 'room', observer.locator('#room-leave')); await peer.waitForFunction(() => window.sirupSagaRoom.currentRoom.observers.length === 0);
       await action(peer, 'room', peer.locator('#room-leave')); await gm.waitForFunction(() => window.sirupSagaRoom.currentRoom.players.length === 1); await action(gm, 'room', gm.locator('#room-leave'));
       return { nativeTwelveCardSelections: true, sixPairsMatched: true, nativeCardWinLoss: true, observerRecordUnchanged: true, privateAnswerNotPublished: true, allNativeRoomLeaves: true };
@@ -146,7 +146,7 @@ async page => {
       await action(gm, 'community', gm.locator('#fame-up')); await peer.waitForFunction(value => window.sirupSagaCommunity.full.fame.some(item => item.characterId === value.id && item.fame === value.before + 1), { id: prepared[1].characterId, before });
       const repeated = await action(gm, 'community', gm.locator('#fame-up'), false); assert(repeated.code==='fame_daily_limit', '명성 24시간 제한의 거절 코드가 다르다: '+repeated.code);
       assert(await peer.evaluate(value=>window.sirupSagaCommunity.full.fame.find(item=>item.characterId===value.id)?.fame===value.before+1,{id:prepared[1].characterId,before}),'명성 거절이 대상의 수치를 다시 바꿨다.');
-      await gm.screenshot({ path: 'C:/github_dev/SirupSaga/.runtime/P14-community.png', fullPage: true });
+      await gm.screenshot({ path: '.runtime/P14-community.png', fullPage: true });
       await action(remote, 'community', remote.locator('#community-leave')); await gm.waitForFunction(() => window.sirupSagaCommunity.currentWindow.members.length === 1); await action(gm, 'community', gm.locator('#community-leave'));
       return { nativeCrossNodeInvitation: true, currentAppearanceAndChannel: true, actualCrossNodeMessageUi: true, fameIncrementOnce: true, repeatedFameRejected: true, nativeConversationLeaves: true };
     }
@@ -160,7 +160,7 @@ async page => {
       const wire = await gm.evaluate(() => window.__sirupCommunityWire.admin);
       assert(wire.mutations.filter(id => id === wire.originalId).length === 1, '응답 유실 중 운영 자산 mutation을 자동 재전송했다.');
       prepared[0].lostOperationId = wire.originalId;
-      await gm.screenshot({path:'C:/github_dev/SirupSaga/.runtime/P14-admin-loss.png',fullPage:true});
+      await gm.screenshot({path:'.runtime/P14-admin-loss.png',fullPage:true});
       await page.evaluate(value => { window.__sirupCommunityPlayers = value; }, prepared);
       await gm.evaluate(() => window.__sirupCommunityDisconnect());
       await gm.waitForFunction(() => !window.sirupSagaWorld?.baseline);
@@ -183,7 +183,7 @@ async page => {
       assert(state.baseline.channelId === 1 && state.mesos === 6000100n && state.admin.lastResult?.operationId === originalId && state.admin.inventoryOperation === originalId && state.admin.abilityOperation === originalId, '새 owner의 원래 ID 조회와 현재 자산 barrier가 맞지 않는다.');
       assert(state.wire.mutations.filter(id => id === originalId).length === 1 && state.wire.queries.includes(originalId), '재접속 원래 ID를 읽기 조회만으로 복구하지 못했다.');
       assert(!await gm.evaluate(id => localStorage.getItem('sirupsaga.pending.admin.' + id) || localStorage.getItem('sirupsaga.p14.admin.' + id), prepared[0].characterId), '확정한 원래 요청을 LocalStorage에서 정리하지 않았다.');
-      await gm.screenshot({ path: 'C:/github_dev/SirupSaga/.runtime/P14-admin-reconnect.png', fullPage: true });
+      await gm.screenshot({ path: '.runtime/P14-admin-reconnect.png', fullPage: true });
       return { explicitChannelReselection: true, originalOperationIdReadOnlyQuery: true, inventoryAbilityOriginalIdBarrier: true, mesosAppliedOnce: true, noMutationReplay: true, durablePendingCleared: true };
     }
     if (step === 'admin-world') {
@@ -198,7 +198,7 @@ async page => {
       await action(gm, 'admin', gm.locator('#admin-submit'));
       await Promise.all(players.map(({ page: player }) => player.waitForFunction(text => window.sirupSagaAdmin.full.notices.some(notice => notice.text === text) && document.querySelector('#world-notices').textContent.includes(text), text)));
       for (const ordinary of [peer, observer, remote]) assert(!(await ordinary.evaluate(() => window.sirupSagaAdmin.full.authorized)) && !await ordinary.locator('#admin-form').isVisible(), '월드 설정 전파가 일반 계정의 권한을 승격했다.');
-      await gm.screenshot({ path: 'C:/github_dev/SirupSaga/.runtime/P14-admin.png', fullPage: true });
+      await gm.screenshot({ path: '.runtime/P14-admin.png', fullPage: true });
       return { nativeThreeRateChanges: true, exactSettingsRevision: true, nativeCrossNodeNoticeUi: true, ordinaryAuthorityUnchanged: true };
     }
     if (step === 'before-restart') {
@@ -218,7 +218,7 @@ async page => {
         await player.click('#logout-account');
       }
       await page.evaluate(value=>{window.__sirupCommunityPlayers=value;},prepared);
-      await gm.screenshot({path:'C:/github_dev/SirupSaga/.runtime/P14-before-restart.png',fullPage:true});
+      await gm.screenshot({path:'.runtime/P14-before-restart.png',fullPage:true});
       return {actualFourSavedLeaves:true,allNativeLogouts:true,ownedGmAuthorityOnly:true,durableSnapshotsInEphemeralMemory:true};
     }
     throw new Error('P14 브라우저 단계가 없다.');

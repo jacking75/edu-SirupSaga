@@ -20,7 +20,7 @@ async page => {
         exp:String(window.sirupSagaInventory.snapshot.stats.exp),mesos:String(window.sirupSagaInventory.snapshot.stats.mesos),bag:window.sirupSagaInventory.snapshot.items.find(item=>item.itemId===2100000)?.quantity,
         killedVisible:window.sirupSagaWorld.actors.some(actor=>actor.kind===3&&actor.contentId==='mob:100100'&&actor.hp>0)}));
       assert(actual.map===180000000&&actual.channel===saved.channel&&actual.exp===saved.exp&&actual.mesos===saved.mesos&&actual.bag===3&&!actual.killedVisible,'서비스 재시작 뒤 자산/채널/처치 seed 상태가 달라졌다.');
-      await player.screenshot({path:`C:/github_dev/SirupSaga/.runtime/P16-sack-${saved.role}-restart.png`,fullPage:true});
+      await player.screenshot({path:`.runtime/P16-sack-${saved.role}-restart.png`,fullPage:true});
       stage='restart-saved-leave-'+saved.role;
       await player.click('#leave-world');await player.waitForFunction(()=>document.querySelector('#entry-status').textContent.includes('퇴장 저장을 확정했다'));
       await player.waitForFunction(()=>!document.querySelector('#logout-account').disabled);await player.click('#logout-account');await player.waitForFunction(()=>document.querySelector('#world-controls').hidden);

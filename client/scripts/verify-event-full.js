@@ -96,18 +96,18 @@ async page => {
       for(const [name,amount] of Object.entries(evidence.defeated))progress.defeated[name]=(progress.defeated[name]??0)+amount;
       progress.actualMainThreadStallMs+=actualMainThreadStallMs; progress.complete=evidence.complete;
       await page.evaluate(({key,progress})=>{(window.__sirupFullFarmProgress??={})[key]=progress;},{key,progress});
-      await actor.page.screenshot({path:'C:/github_dev/SirupSaga/.runtime/P12-'+(final?'full-final':'full-coupon')+'.png',fullPage:true});
+      await actor.page.screenshot({path:'.runtime/P12-'+(final?'full-final':'full-coupon')+'.png',fullPage:true});
       if(!evidence.complete)return {role:actor.credentials.role,...progress,actualQuestionCouponConsumed:false};
       if(final) { assert(progress.defeated['mob:9300000']>0,'마지막 단계 King Slime을 실제 전투로 처치하지 않았다.'); return {role:actor.credentials.role,...progress,actualKingSlimeKilled:true}; }
       await move(member.page,250); await npc(member.page); const reward=await event(member.page,'#event-coupon'); assert(reward.code==='PersonalRewardClaimed'&&count(await snapshot(member.page),4001008)===1&&count(await snapshot(member.page),4001007)===0,'질문의 실제 획득 쿠폰을 한 번 소비하지 못했다.');
-      await member.page.screenshot({path:'C:/github_dev/SirupSaga/.runtime/P12-full-coupon.png',fullPage:true}); await page.evaluate(()=>{window.__sirupFullFarmIndex++;}); return {role:member.credentials.role,...progress,actualQuestionCouponConsumed:true,onePass:true};
+      await member.page.screenshot({path:'.runtime/P12-full-coupon.png',fullPage:true}); await page.evaluate(()=>{window.__sirupFullFarmIndex++;}); return {role:member.credentials.role,...progress,actualQuestionCouponConsumed:true,onePass:true};
     }
     if(step==='trade-stage') {
       stage='full-pq-native-three-pass-trades';
       for(const member of players.slice(1)) {
         await member.page.fill('#economy-target',players[0].credentials.name); await economy(member.page,member.page.locator('#trade-invite')); const id=(await snapshot(member.page)).economy.trades.find(trade=>trade.state==='Invited').tradeId; await economy(leader,tradeButton(leader,id,1)); const item=(await snapshot(member.page)).inventory.items.find(item=>item.itemId===4001008); await member.page.selectOption('#economy-item',item.instanceId); await member.page.fill('#economy-quantity','1'); await economy(member.page,tradeButton(member.page,id,2)); for(const action of [4,5]) { await economy(member.page,tradeButton(member.page,id,action)); await economy(leader,tradeButton(leader,id,action)); }
       }
-      await move(leader,250); await npc(leader); await event(leader,'#event-stage'); await next(103000801); await leader.screenshot({path:'C:/github_dev/SirupSaga/.runtime/P12-full-trade-stage.png',fullPage:true}); return {nativePassTrades:3,stageOneCleared:true,sameChannelPortal:true};
+      await move(leader,250); await npc(leader); await event(leader,'#event-stage'); await next(103000801); await leader.screenshot({path:'.runtime/P12-full-trade-stage.png',fullPage:true}); return {nativePassTrades:3,stageOneCleared:true,sameChannelPortal:true};
     }
     if(step==='puzzle') {
       const hints=await page.evaluate(()=>window.__sirupFullHints), map=(await snapshot(leader)).baseline.mapId; stage='full-pq-actual-puzzle-'+map;
@@ -131,19 +131,19 @@ async page => {
         await member.locator('#event-status').click(); await member.waitForFunction(()=>window.sirupSagaMovement.authoritativeState.vx===0&&window.sirupSagaMovement.authoritativeState.vy===0);
       }
       const before=(await snapshot(leader)).inventory.stats.exp; const clear=await event(leader,'#event-stage'); assert(clear.code==='StageCleared'&&(await snapshot(leader)).inventory.stats.exp===before+BigInt(hints.exp),'실제 발판 점유와 단계 EXP를 확정하지 못했다.');
-      await leader.screenshot({path:'C:/github_dev/SirupSaga/.runtime/P12-puzzle-'+map+'.png',fullPage:true}); await next(map+1); return {mapId:map,wrongOccupancyRejected:true,actualNativeLadderOccupants:3,stageCleared:true,exp:hints.exp,answerNotPublished:true};
+      await leader.screenshot({path:'.runtime/P12-puzzle-'+map+'.png',fullPage:true}); await next(map+1); return {mapId:map,wrongOccupancyRejected:true,actualNativeLadderOccupants:3,stageCleared:true,exp:hints.exp,answerNotPublished:true};
     }
     if(step==='final-clear') {
-      stage='full-pq-native-final-ten-passes'; assert((await page.evaluate(()=>window.__sirupFullFarmProgress?.final))?.complete,'마지막 통행증 실제 획득이 끝나지 않았다.'); await move(leader,250); await npc(leader); const clear=await event(leader,'#event-stage'); assert(clear.code==='StageCleared'&&count(await snapshot(leader),4001008)===0,'마지막 단계의 실제 통행증 비용을 소비하지 못했다.'); await leader.screenshot({path:'C:/github_dev/SirupSaga/.runtime/P12-full-final.png',fullPage:true}); return {finalTenPassesConsumed:true,stageFiveCleared:true};
+      stage='full-pq-native-final-ten-passes'; assert((await page.evaluate(()=>window.__sirupFullFarmProgress?.final))?.complete,'마지막 통행증 실제 획득이 끝나지 않았다.'); await move(leader,250); await npc(leader); const clear=await event(leader,'#event-stage'); assert(clear.code==='StageCleared'&&count(await snapshot(leader),4001008)===0,'마지막 단계의 실제 통행증 비용을 소비하지 못했다.'); await leader.screenshot({path:'.runtime/P12-full-final.png',fullPage:true}); return {finalTenPassesConsumed:true,stageFiveCleared:true};
     }
     if(step==='final-prize') {
       const index=await page.evaluate(()=>window.__sirupFullHints.index),member=players[index]; stage='full-pq-native-final-personal-prize-'+index;
       await move(member.page,250); await npc(member.page); const before=(await snapshot(member.page)).inventory.items.reduce((sum,item)=>sum+item.quantity,0); if(index===0)await member.page.evaluate(()=>window.__sirupLoseEventReward()); const reward=await event(member.page,'#event-prize'); await member.page.waitForFunction(()=>window.sirupSagaWorld.baseline?.mapId===103000805); await settled(member.page); assert(reward.code==='PersonalRewardClaimed'&&(await snapshot(member.page)).inventory.items.reduce((sum,item)=>sum+item.quantity,0)>before,'최종 개인 보상을 실제 현재 가방에 지급하지 못했다.'); if(index===0) { const wire=await member.page.evaluate(()=>window.__sirupFullEventWire()); assert(wire.originalId===reward.operationId&&wire.mutations===1&&wire.queries>0&&wire.lostResults===1&&wire.lostFulls===1,'최종 보상 응답/Full 유실을 원래 ID 읽기 조회만으로 복구하지 못했다.'); }
-      await member.page.screenshot({path:'C:/github_dev/SirupSaga/.runtime/P12-full-final.png',fullPage:true}); return {role:member.credentials.role,actualPersonalPrize:true,bonusMap:103000805,originalIdQueryWithoutMutationReplay:index===0};
+      await member.page.screenshot({path:'.runtime/P12-full-final.png',fullPage:true}); return {role:member.credentials.role,actualPersonalPrize:true,bonusMap:103000805,originalIdQueryWithoutMutationReplay:index===0};
     }
     if(step==='final-leave') {
       stage='full-pq-native-bonus-leave'; assert((await Promise.all(players.map(member=>snapshot(member.page)))).every(state=>state.baseline.mapId===103000805),'네 개인 최종 보상이 모두 끝나지 않았다.');
-      await leader.screenshot({path:'C:/github_dev/SirupSaga/.runtime/P12-full-final.png',fullPage:true}); await event(leader,'#event-leave'); for(const member of players) { await member.page.waitForFunction(()=>window.sirupSagaWorld.baseline?.mapId===103000890); await settled(member.page); assert(count(await snapshot(member.page),4001007)===0&&count(await snapshot(member.page),4001008)===0,'보너스 퇴장이 진행 아이템을 남겼다.'); member.credentials.durable=await member.page.evaluate(()=>JSON.stringify({map:window.sirupSagaWorld.baseline.mapId,items:window.sirupSagaInventory.snapshot.items,stats:window.sirupSagaInventory.snapshot.stats},(_,value)=>typeof value==='bigint'?String(value):value)); await member.page.click('#leave-world'); await member.page.waitForFunction(()=>document.querySelector('#entry-status').textContent.includes('퇴장 저장을 확정했다')); await member.page.click('#logout-account'); }
+      await leader.screenshot({path:'.runtime/P12-full-final.png',fullPage:true}); await event(leader,'#event-leave'); for(const member of players) { await member.page.waitForFunction(()=>window.sirupSagaWorld.baseline?.mapId===103000890); await settled(member.page); assert(count(await snapshot(member.page),4001007)===0&&count(await snapshot(member.page),4001008)===0,'보너스 퇴장이 진행 아이템을 남겼다.'); member.credentials.durable=await member.page.evaluate(()=>JSON.stringify({map:window.sirupSagaWorld.baseline.mapId,items:window.sirupSagaInventory.snapshot.items,stats:window.sirupSagaInventory.snapshot.stats},(_,value)=>typeof value==='bigint'?String(value):value)); await member.page.click('#leave-world'); await member.page.waitForFunction(()=>document.querySelector('#entry-status').textContent.includes('퇴장 저장을 확정했다')); await member.page.click('#logout-account'); }
       await page.evaluate(value=>{window.__sirupEventPlayers=value;},prepared); return {allFiveStagesCleared:true,fourOriginalPersonalPrizes:true,finalPrizeLostResultFullOriginalIdQuery:true,noPrizeMutationReplay:true,bonusExitAndCleanup:true,allSavedLeave:true};
     }
     throw new Error('PQ 검증 단계가 없다.');

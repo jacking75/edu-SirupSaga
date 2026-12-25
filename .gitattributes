@@ -11,3 +11,6 @@ src/Framework/** -text whitespace=cr-at-eol
 third-party/** -text
 # 이미 검증한 migration004의 끝 빈 줄과 byte checksum을 보존한다.
 src/Server/SirupSaga.Persistence/Migrations/004_inventory.sqlite.sql whitespace=-blank-at-eof
+# 출판 묶음(git archive)에서 제외하는 작업 지침과 작업 기록. 배포 판정은 docs/education/distribution.md에 있다.
+AGENTS.md export-ignore
+docs_working export-ignore

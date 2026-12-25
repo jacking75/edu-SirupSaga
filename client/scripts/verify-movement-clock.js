@@ -71,7 +71,7 @@ async page => {
     assert(state.clock.offset===state.inputOrigin.serverTick-state.inputOrigin.clientTick,'실제 서버 원점 대신 ACK 게시 시점으로 시계를 계산했다.');
     assert(state.inputSequence-state.acceptedInput<10n,'실제 이동 수락이 정체됐다.');
   }
-  await leader.screenshot({path:'C:/github_dev/SirupSaga/.runtime/movement-clock-browser.png',fullPage:true});
+  await leader.screenshot({path:'.runtime/movement-clock-browser.png',fullPage:true});
   const protocol=recovery.wire.protocol;
   for(const player of players){await player.click('#leave-world');await player.waitForFunction(()=>document.querySelector('#entry-status').textContent.includes('퇴장 저장을 확정했다'));await player.click('#logout-account');}
   return JSON.parse(JSON.stringify({protocol,actualFourNativeMovement:true,actual750msStallRecovery:true,actual64DroppedInputs:true,newBaselineSequenceRebase:true,sameBaselineSequenceMonotonic:true,originUnchangedAcrossBaseline:true,proof,recovery:{requests:recovery.wire.requests,dropped:recovery.wire.dropped,firstInput:after[0],accepted:recovery.state.acceptedInput,baseline:recovery.state.baselineId}},(_,value)=>typeof value==='bigint'?String(value):value));

@@ -13,7 +13,7 @@ async page => {
       assert(await player.evaluate(() => window.sirupSagaWorld.actors.filter(actor => actor.kind === 1).length === 1), '재시작 후 같은 채널의 원격 맵 AOI가 섞였다.'); await player.waitForFunction(() => window.sirupSagaSocial.full.partyMembers.length === 2);
     }
     stage = 'transfer-restart-cross-node-chat'; const text = '새incarnation소셜' + Date.now(); await players[0].selectOption('#social-channel', '4'); await players[0].fill('#social-text', text); await players[0].click('#social-chat-send'); await players[1].waitForFunction(text => [...document.querySelector('#social-messages').children].some(row => row.textContent.endsWith(': ' + text)), text, { timeout: 10000 });
-    await players[0].screenshot({ path: 'C:/github_dev/SirupSaga/.runtime/P11-map-restart.png', fullPage: true });
+    await players[0].screenshot({ path: '.runtime/P11-map-restart.png', fullPage: true });
     for (const player of players) { await player.click('#leave-world'); await player.waitForFunction(() => document.querySelector('#entry-status').textContent.includes('퇴장 저장을 확정했다')); await player.click('#logout-account'); await player.waitForFunction(() => document.querySelector('#world-controls').hidden); }
     await page.evaluate(() => { delete window.__sirupTransferRestart; delete window.__sirupAbilityPlayers; delete window.__sirupTransferMapRevive; });
     return { worldAndTwoNodesProcessRestart: true, durableInventorySkillApSpIdentity: true, explicitChannelReselection: [1,1], distinctRemoteMapAoi: true, revivedAssetsAndDestinationRestored: true, crossNodePartyChatAfterRestart: true, savedLeaveAndLogout: true };
