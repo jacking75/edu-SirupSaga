@@ -11,7 +11,7 @@ internal static class TraceScenario
 
     public static async Task RunAsync(Lab lab, string scenario)
     {
-        if (scenario is not ("normal" or "reject" or "delay")) throw new ArgumentException("scenario는 normal, reject, delay 중 하나다.");
+        if (scenario is not ("normal" or "reject" or "delay" or "replay")) throw new ArgumentException("scenario는 normal, reject, delay, replay 중 하나다.");
         await using var bot = await lab.JoinAsync("tr");
         var mob = bot.NearestMonster() ?? throw new InvalidOperationException("보이는 몬스터가 없다. 서버를 다시 시작한다.");
         var target = (mob.Slot, mob.Generation);
@@ -38,7 +38,13 @@ internal static class TraceScenario
         string Session() => bot.Player.Auth.SessionGeneration.ToString();
 
         if (scenario == "delay") await DelayAsync(lab, bot, target, Send);
-        else await Send(bot.Attack(target));
+        else
+        {
+            var attack = bot.Attack(target);
+            await Send(attack);
+            // 응답을 못 받은 클라이언트처럼 같은 AttackId와 순번을 다시 보낸다.
+            if (scenario == "replay") { await Task.Delay(600); await Send(attack); }
+        }
 
         await Task.Delay(500);
         var rows = client.Concat(ReadServerRows(lab, ids)).OrderBy(r => r.Qpc).ToList();
@@ -107,7 +113,7 @@ internal static class TraceScenario
         var text = new StringBuilder();
         text.AppendLine($"# 추적: {scenario}");
         text.AppendLine();
-        text.AppendLine($"AttackId: {string.Join(", ", ids.Select(id => id.ToString("N")[..8]))}. 시각은 첫 송신을 0으로 한 ms이며 같은 PC의 QueryPerformanceCounter이다.");
+        text.AppendLine($"AttackId: {string.Join(", ", ids.Distinct().Select(id => id.ToString("N")[..8]))}. 시각은 첫 송신을 0으로 한 ms이며 같은 PC의 QueryPerformanceCounter이다.");
         text.AppendLine();
         text.AppendLine("| +ms | 프로세스 | 단계 | 세션 세대 | tick | 내용 |");
         text.AppendLine("|---:|---|---|---:|---:|---|");

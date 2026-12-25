@@ -16,6 +16,9 @@ internal sealed class Player : IAsyncDisposable
     readonly string _origin;
     // false면 받은 메시지를 보관하지 않는다. 오래 도는 부하 실행용이다.
     public bool Record = true;
+    // true인 동안 소켓을 읽지 않는다. 느린 수신자 실험용이다.
+    public volatile bool Stalled = false;
+    string _username = "", _password = "";
     public CharacterView Character = null!;
     readonly HttpClient _api;
     ClientWebSocket _socket = new();
@@ -26,6 +29,11 @@ internal sealed class Player : IAsyncDisposable
     uint _sequence;
     public AuthResult Auth = null!;
     public MapEnter Map = null!;
+    // 마지막으로 받은 서버 틱이다. 이동 입력의 ClientTick은 브라우저처럼 서버 시계를 따라야 거절되지 않는다.
+    public long ServerTick => Interlocked.Read(ref _serverTick);
+    long _serverTick;
+    public long AcceptedInput => Interlocked.Read(ref _acceptedInput);
+    long _acceptedInput;
     public InventoryFull Inventory = null!;
     public AbilityFull Ability = null!;
     public SocialFull Social = null!;
@@ -41,9 +49,41 @@ internal sealed class Player : IAsyncDisposable
     {
         var csrf = await _api.GetFromJsonAsync<System.Text.Json.JsonDocument>("/api/auth/csrf",_deadline.Token); _api.DefaultRequestHeaders.Add("X-CSRF-Token", csrf!.RootElement.GetProperty("csrfToken").GetString());
         var name = prefix + Guid.NewGuid().ToString("N")[..12]; var password = Guid.NewGuid().ToString("N");
+        _username = name; _password = password;
         await Post<object>("/api/accounts/register", new { username = name, password, eulaAccepted = true, pin = (string?)null });
         await Post<object>("/api/auth/login", new { username = name, password, pin = (string?)null });
         Character = await Post<CharacterView>("/api/characters", new { worldId = 1, name, skin = 0, face = 20000, hair = 30000, gender = 0 });
+    }
+    // 같은 계정으로 두 번째 클라이언트를 만든다.
+    public async Task SignIn(Player existing)
+    {
+        var csrf = await _api.GetFromJsonAsync<JsonDocument>("/api/auth/csrf", _deadline.Token);
+        _api.DefaultRequestHeaders.Add("X-CSRF-Token", csrf!.RootElement.GetProperty("csrfToken").GetString());
+        await Post<object>("/api/auth/login", new { username = existing._username, password = existing._password, pin = (string?)null });
+        Character = existing.Character;
+    }
+    // 거절 응답을 관찰할 때 쓴다. 상태 코드와 본문을 그대로 돌려준다.
+    public async Task<(int Status, string Body)> TryPost(string path, object payload)
+    {
+        using var response = await _api.PostAsJsonAsync(path, payload, _deadline.Token);
+        return ((int)response.StatusCode, await response.Content.ReadAsStringAsync(_deadline.Token));
+    }
+    public async Task<string> Ticket(int channel) =>
+        (await Post<TicketResult>("/api/admissions", new { worldId = 1, characterId = Character.CharacterId, channelId = channel })).Ticket;
+    // 앞선 접속의 final save가 끝나 캐릭터가 풀리면 입장권을 돌려준다. 받은 입장권은 그대로 써야 한다.
+    public async Task<string> TicketAfterRelease(int channel)
+    {
+        var started = Environment.TickCount64;
+        while (true)
+        {
+            var (status, body) = await TryPost("/api/admissions", new { worldId = 1, characterId = Character.CharacterId, channelId = channel });
+            if (status < 400) return JsonSerializer.Deserialize<TicketResult>(body, Json)!.Ticket;
+            // 입장 예약은 계정마다 하나라 저장 중에는 account_active_or_session_invalid가 온다.
+            bool busy = body.Contains("character_active", StringComparison.Ordinal) || body.Contains("account_active", StringComparison.Ordinal);
+            if (!busy || Environment.TickCount64 - started > 30_000)
+                throw new PersistenceException("admission_not_released_" + status + " " + body);
+            await Task.Delay(200, _deadline.Token);
+        }
     }
     async Task<T> Post<T>(string path, object payload)
     {
@@ -84,14 +124,16 @@ internal sealed class Player : IAsyncDisposable
         Auth = await Wait<AuthResult>(); if (!Auth.Accepted) throw new PersistenceException("auth_" + Auth.Code);
         Map = await Wait<MapEnter>(); Inventory = await Wait<InventoryFull>(); Ability = await Wait<AbilityFull>(); Social = await Wait<SocialFull>();
     }
-    public async Task RejectTicket(ContentCatalog content,string ticket)
+    public async Task<string> RejectTicket(ContentCatalog content,string ticket)
     {
         await _socket.ConnectAsync(_wsUri,_deadline.Token);
         StartReceive();
         await Send(PacketId.Hello,new Hello{ProtocolHash=ProtocolContract.Hash,ContentHash=content.Hash});
         if(!(await Wait<HelloResult>()).Accepted)throw new PersistenceException("replay_hello_rejected");
         await Send(PacketId.Authenticate,new Authenticate{Ticket=ticket});
-        if((await Wait<AuthResult>()).Accepted)throw new PersistenceException("replayed_resume_ticket_accepted");
+        var result = await Wait<AuthResult>();
+        if(result.Accepted)throw new PersistenceException("replayed_resume_ticket_accepted");
+        return result.Code;
     }
     public Task Send<T>(PacketId id, T body) => _socket.SendAsync(PacketCodec.Encode(id, ++_sequence, 0, body), WebSocketMessageType.Binary, true, _deadline.Token);
     public async Task<T> Wait<T>(Func<T, bool>? predicate = null) where T : class
@@ -116,6 +158,7 @@ internal sealed class Player : IAsyncDisposable
             try{while(true)
             {
             var buffer = new byte[65536]; int length = 0; ValueWebSocketReceiveResult received;
+            while (Stalled) await Task.Delay(100, _deadline.Token);
             do
             {
                 received = await socket.ReceiveAsync(buffer.AsMemory(length),_deadline.Token);
@@ -125,6 +168,7 @@ internal sealed class Player : IAsyncDisposable
             var decoded = PacketCodec.Decode(buffer.AsSpan(0, length));
             if (decoded.Body is ProtocolError error) throw new PersistenceException("wire_" + error.Code);
             if (decoded.Header.Sequence <= previous) throw new PersistenceException("gateway_out_sequence_not_monotonic");previous=decoded.Header.Sequence;
+            if(decoded.Body is MoveAck ack){Interlocked.Exchange(ref _serverTick,ack.ServerTick);Interlocked.Exchange(ref _acceptedInput,ack.LastAcceptedInput);}
             if(Record){seen.Enqueue(decoded.Body);messages.Writer.TryWrite(decoded.Body);}
             }}
             catch(Exception error)when(error is WebSocketException or OperationCanceledException or PersistenceException or ObjectDisposedException){messages.Writer.TryComplete(error);}

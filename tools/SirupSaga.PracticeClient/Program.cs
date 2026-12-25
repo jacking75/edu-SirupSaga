@@ -9,11 +9,29 @@ try
 {
     switch (command)
     {
+        case "graph": return GraphScenario.Run(Option("--layout", "spread")) ? 0 : 1;
         case "trace": await TraceScenario.RunAsync(new Lab(), Option("--scenario", "normal")); return 0;
+        case "load":
+            await LoadScenario.RunAsync(new Lab(), int.Parse(Option("--bots", "24")), Option("--layout", "spread"),
+                int.Parse(Option("--warmup", "10")), int.Parse(Option("--seconds", "30")), int.Parse(Option("--seed", "1")), Option("--label", "run"));
+            return 0;
+        case "admission": return await FaultScenarios.AdmissionAsync(new Lab()) ? 0 : 1;
+        case "slow-receiver": return await FaultScenarios.SlowReceiverAsync(new Lab()) ? 0 : 1;
+        case "rules-update": return await FaultScenarios.RulesUpdateAsync(new Lab()) ? 0 : 1;
+        case "boundary": return await BoundaryScenario.RunAsync(new Lab(), int.Parse(Option("--seconds", "60")), Option("--label", "run")) ? 0 : 1;
+        case "handin": return await HandinScenario.RunAsync(new Lab(Option("--content", ".runtime/exercise/collect"))) ? 0 : 1;
         default:
             Console.WriteLine("""
                 사용법: dotnet run --project tools/SirupSaga.PracticeClient -- <명령>
-                  trace --scenario normal|reject|delay   공격 한 건을 프로세스별 단계로 출력한다
+                  graph --layout spread|hotspot          서버 없이 section 의존 그래프의 실행 순서를 본다
+                  trace --scenario normal|reject|delay|replay  공격 한 건을 프로세스별 단계로 출력한다
+                  load --layout spread|hotspot --bots 24 --warmup 10 --seconds 30 --seed 1 --label 이름
+                                                         봇 부하를 걸고 /performance 표본을 요약한다
+                  admission                              채널 미선택·재사용 입장권·중복 입장을 확인한다
+                  slow-receiver                          읽지 않는 접속 하나가 다른 접속에 주는 영향을 본다
+                  rules-update                           능력 규칙 갱신 뒤 기존 캐릭터의 재입장을 확인한다
+                  boundary --seconds 60 --label 이름    section 경계를 오가며 두 사람이 같은 몬스터를 때린다
+                  handin [--content 후보 경로]           종합 실습: 파티 사냥, 반납, 응답 유실, 채널 이동
                 """);
             return command == "help" ? 0 : 2;
     }

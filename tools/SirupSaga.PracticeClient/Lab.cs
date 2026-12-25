@@ -17,7 +17,7 @@ internal sealed class Lab
     public readonly IDbSessionFactory Db;
     public readonly GameRepository Repository;
 
-    public Lab()
+    public Lab(string? contentRoot = null)
     {
         Root = FindRoot();
         if (Environment.GetEnvironmentVariable("Database__ConnectionString") is not null || Environment.GetEnvironmentVariable("Database__Provider") is not null)
@@ -26,7 +26,7 @@ internal sealed class Lab
         if (!File.Exists(database)) throw new InvalidOperationException("실습 DB가 없다. tools/reset-practice-db.ps1과 tools/start-local.ps1을 먼저 실행한다.");
         var options = new DbOptions { AutoMigrate = false, ConnectionString = "Data Source=" + database };
         Db = PersistenceSetup.Create(options);
-        Content = ContentCatalog.Load(Path.Combine(Root, "content"));
+        Content = ContentCatalog.Load(contentRoot is null ? Path.Combine(Root, "content") : Path.GetFullPath(contentRoot, Root));
         Repository = new GameRepository(Db, Content.Items, Content.Abilities);
     }
 
@@ -79,8 +79,10 @@ internal sealed class Bot(Player player) : IAsyncDisposable
 {
     public readonly Player Player = player;
     public readonly Dictionary<(int Slot, int Generation), ActorView> Actors = [];
+    // Seen에서 여기까지 반영했다. Player.Discard()는 Seen을 비워 이 위치와 어긋나므로 Refresh를 쓰는 동안에는 부르지 않는다.
     private int _seen;
     private long _input, _attack;
+    public long SentInput => _input;
 
     public void Apply(SnapshotChunk chunk) { foreach (var actor in chunk.Actors) Actors[(actor.Slot, actor.Generation)] = actor; }
 
@@ -105,6 +107,21 @@ internal sealed class Bot(Player player) : IAsyncDisposable
         if (Actors.TryGetValue((delta.Slot, delta.Generation), out var actor)) { actor.X = delta.X; actor.Y = delta.Y; actor.Hp = delta.Hp; }
     }
 
+    // 좌표까지 걷는다. 가로 거리만 본다.
+    public async Task<bool> WalkToAsync(int x, int tolerance, int seconds = 15)
+    {
+        var deadline = Stopwatch.GetTimestamp() + seconds * Stopwatch.Frequency;
+        while (Stopwatch.GetTimestamp() < deadline)
+        {
+            Refresh();
+            int dx = x - Self.X;
+            if (Math.Abs(dx) <= tolerance) { await MoveAsync(0); await Task.Delay(150); Refresh(); return true; }
+            await MoveAsync(Math.Sign(dx));
+            await Task.Delay(50);
+        }
+        return false;
+    }
+
     public ActorView Self => Actors[(Player.Map.SelfSlot, Player.Map.SelfGeneration)];
 
     public ActorView? NearestMonster() => Actors.Values.Where(a => a.Kind == 3 && a.Hp > 0)
@@ -112,7 +129,7 @@ internal sealed class Bot(Player player) : IAsyncDisposable
 
     public Task MoveAsync(int horizontal) => Player.Send(PacketId.MoveInput, new MoveInput
     {
-        InputSequence = ++_input, ClientTick = _input, SessionGeneration = Player.Auth.SessionGeneration,
+        InputSequence = ++_input, ClientTick = Math.Max(Player.ServerTick, Player.Map.ServerTick), SessionGeneration = Player.Auth.SessionGeneration,
         OwnerEpoch = Player.Map.OwnerEpoch, MapId = Player.Map.MapId, BaselineId = Player.Map.BaselineId, Horizontal = horizontal
     });
 
