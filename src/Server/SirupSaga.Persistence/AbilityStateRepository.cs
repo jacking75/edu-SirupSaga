@@ -42,6 +42,36 @@ public sealed partial class GameRepository
             }).ToArray());
     }
 
+    // buff·회복 타이머·상태이상은 만든 규칙 버전에서만 유효한 일시 효과다. 콘텐츠 갱신으로 버전이 바뀐 행이
+    // 남아 있으면 검증이 거절해 캐릭터가 입장할 수 없다. 여기서는 그런 행만 골라낸다.
+    private async Task<List<(string Table,string Column,object Key)>> StaleEffects(DbSession s,DbTransaction tx,string characterId,CancellationToken ct)
+    {
+        var stale=new List<(string,string,object)>();
+        if(abilityRules is not {Version:var current})return stale;
+        foreach(var row in await ReadAsync(s,"SELECT InstanceId FROM CharacterBuffs WHERE CharacterId=@characterId AND RulesVersion<>@current",new{characterId,current},tx,ct))
+            stale.Add(("CharacterBuffs","InstanceId",row.Text("InstanceId")));
+        foreach(var row in await ReadAsync(s,"SELECT SkillId,AppliedJson FROM CharacterRecoveryTimers WHERE CharacterId=@characterId",new{characterId},tx,ct))
+            if(JsonSerializer.Deserialize<AbilityRecoveryTimer>(row.Text("AppliedJson"))?.RulesVersion!=current)
+                stale.Add(("CharacterRecoveryTimers","SkillId",row.Int("SkillId")));
+        foreach(var row in await ReadAsync(s,"SELECT MobSkillId,AppliedJson FROM CharacterAilments WHERE CharacterId=@characterId",new{characterId},tx,ct))
+            if(JsonSerializer.Deserialize<PlayerAilment>(row.Text("AppliedJson"))?.RulesVersion!=current)
+                stale.Add(("CharacterAilments","MobSkillId",row.Int("MobSkillId")));
+        return stale;
+    }
+
+    // 버전이 바뀐 효과를 만료로 확정한다. 행 삭제, effect revision 증가, 새 최대치에 맞춘 HP/MP가 호출자의 TX에 함께 남는다.
+    private async Task RetireStaleEffects(DbSession s,DbTransaction tx,string characterId,InventorySnapshot inventory,CancellationToken ct)
+    {
+        var stale=await StaleEffects(s,tx,characterId,ct);
+        if(stale.Count==0)return;
+        foreach(var (table,column,key) in stale)
+            await ExecuteAsync(s,$"DELETE FROM {table} WHERE CharacterId=@characterId AND {column}=@key",new{characterId,key},tx,ct);
+        Require(await ExecuteAsync(s,"UPDATE CharacterAbilities SET EffectRevision=EffectRevision+1 WHERE CharacterId=@characterId",new{characterId},tx,ct)==1,"ability_state_missing");
+        var state=Character((await SelectAsync(s,new Query("Characters").Where("CharacterId",characterId),tx,ct)).Single()).State;
+        var vitals=ClampAbilityVitals(new(BaseStats(state),Vitals(state),inventory,state.Mesos,await ReadAbilityState(s,tx,characterId,ct)));
+        if(vitals!=Vitals(state))await WriteVitals(s,tx,characterId,vitals,ct);
+    }
+
     private async Task<AbilityCharacterSnapshot> ReadAbilityCharacter(DbSession s,DbTransaction tx,string characterId,AbilityRules rules,CancellationToken ct)
     {
         var rows=await SelectAsync(s,new Query("Characters").Where("CharacterId",characterId),tx,ct);

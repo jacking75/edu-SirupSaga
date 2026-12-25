@@ -25,7 +25,7 @@ public sealed partial class GameRepository
         {
             await using var tx=await s.Connection.BeginTransactionAsync(sessions.Provider.Name=="mysql"?System.Data.IsolationLevel.RepeatableRead:System.Data.IsolationLevel.Serializable,ct);
             var states=await SelectAsync(s,new Query("InventoryState").Where("CharacterId",characterId),tx,ct);
-            if(states.Count==1 && states[0].Int("Imported")==1)
+            if(states.Count==1 && states[0].Int("Imported")==1 && (await StaleEffects(s,tx,characterId,ct)).Count==0)
             {
                 var row=states[0];
                 var character=(await SelectAsync(s,new Query("Characters").Where("CharacterId",characterId),tx,ct)).SingleOrDefault();
@@ -72,6 +72,7 @@ public sealed partial class GameRepository
             }
             await ExecuteAsync(s,"UPDATE InventoryState SET Imported=1 WHERE CharacterId=@characterId",new{characterId},tx,ct);
         }
+        await RetireStaleEffects(s,tx,characterId,snapshot,ct);
         var state=Character((await SelectAsync(s,new Query("Characters").Where("CharacterId",characterId),tx,ct)).Single()).State;
         var asset=Asset(state,snapshot,await ReadAbilityState(s,tx,characterId,ct));
         return expire ? (await ExpireAssets(s,tx,characterId,asset,Vitals(state),await NowAsync(s,tx,ct),ct)).Asset : asset;

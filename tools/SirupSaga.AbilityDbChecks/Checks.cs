@@ -48,6 +48,21 @@ internal static class Checks
             Ensure(receipt.Accepted,"learn_provisional_fixture");
         }
 
+        // 콘텐츠 갱신으로 규칙 버전이 바뀌어도 저장된 buff 때문에 입장이 막히지 않아야 한다.
+        async Task RulesUpdate()
+        {
+            var old=await Player("au");await Learn(old,130,1301007,30);
+            var buffed=(await repo.ExecuteAbilityAsync(await Work(old.Owner,AbilityAction.Cast,skill:1301007,sequence:1))).Character;
+            Ensure(buffed.Abilities.Buffs.Length==1 && buffed.Assets.EffectiveStats.MaxHp>buffed.Assets.BaseState.MaxHp,"rules_update_fixture_buff");
+            // buff로 늘어난 최대치까지 채운 상태로 종료한다. buff가 사라지면 HP도 새 최대치로 맞아야 한다.
+            await Exec(sessions,"UPDATE Characters SET Hp=@hp WHERE CharacterId=@id",new{hp=buffed.Assets.EffectiveStats.MaxHp,id=Id(old.Character.CharacterId)});
+            await Exec(sessions,"UPDATE CharacterBuffs SET RulesVersion=@previous,AppliedJson=REPLACE(AppliedJson,@current,@previous) WHERE CharacterId=@id",
+                new{previous=new string('0',abilities.Version.Length),current=abilities.Version,id=Id(old.Character.CharacterId)});
+            var loaded=await repo.LoadAssetCharacterAsync(old.Character.CharacterId);
+            Ensure(loaded.Abilities!.Buffs.Length==0 && loaded.BaseState.Hp==loaded.BaseState.MaxHp && loaded.Abilities.Skills.Length==1 &&
+                loaded.Abilities.EffectRevision==buffed.Abilities.EffectRevision+1,"rules_update_retires_stale_buff");
+        }
+
         var ap=await Player("aa");var free=await repo.ExecuteAbilityAsync(await Work(ap.Owner,AbilityAction.AllocateAp,1));
         Ensure(!free.Accepted && free.Code=="insufficient_ap" && free.Character.Assets.BaseState.Strength==12,"zero_ap_cannot_increase_stat");
         await Exec(sessions,"UPDATE Characters SET Ap=2,Strength=32766 WHERE CharacterId=@id",new{id=Id(ap.Character.CharacterId)});
@@ -73,6 +88,7 @@ internal static class Checks
         var cast=await Work(hyper.Owner,AbilityAction.Cast,skill:1301007,sequence:1);
         var casts=await Task.WhenAll(Enumerable.Range(0,4).Select(_=>repo.ExecuteAbilityAsync(cast)));
         var current=casts[0].Character;var hb=current.Abilities.Buffs.Single();
+        await RulesUpdate();
         Ensure(casts.All(r=>r.Accepted && r.Character.Abilities.Buffs.Single().InstanceId==hb.InstanceId && r.Character.Assets.BaseState.Mp==current.Assets.BaseState.Mp) &&
             current.Assets.EffectiveStats.MaxHp==80 && current.Assets.BaseState.MaxHp==50,"same_cast_cost_and_buff_once_base_only_hyperbody");
         var oldSequence=await repo.ExecuteAbilityAsync(await Work(hyper.Owner,AbilityAction.Cast,skill:1301007,sequence:1));
