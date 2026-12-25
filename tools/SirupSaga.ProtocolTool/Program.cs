@@ -41,7 +41,9 @@ var schema = new
     header = new[] { "TotalSize:u32:0", "PacketId:u16:4", "ProtocolVersion:u16:6", "Sequence:u32:8", "RequestId:u64:12", "Flags:u16:20", "Reserved:u16:22", "Body:MemoryPack:24" },
     packets, types
 };
-string schemaJson = JsonSerializer.Serialize(schema, new JsonSerializerOptions { WriteIndented = true });
+// 해시와 게시 파일이 OS 개행에 좌우되면 Windows의 check가 커밋본과 어긋난다. 개행을 LF로 고정한다.
+var indented = new JsonSerializerOptions { WriteIndented = true, NewLine = "\n" };
+string schemaJson = JsonSerializer.Serialize(schema, indented);
 string hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(schemaJson)));
 string cs = "// SirupSaga.ProtocolTool에서 생성한다.\nnamespace SirupSaga.Protocol;\npublic enum PacketId : ushort\n{\n" +
     string.Join("\n", packets.Select(p => $"    {p.name} = {p.id},")) +
@@ -78,7 +80,7 @@ var outputs = new Dictionary<string, string>
 {
     ["src/Shared/SirupSaga.Protocol/PacketContract.g.cs"] = cs,
     ["client/src/generated/protocol/PacketContract.ts"] = ts.Replace("\r\n", "\n") + "\n",
-    ["src/Shared/SirupSaga.Protocol/protocol-manifest.json"] = JsonSerializer.Serialize(new { hash, schema }, new JsonSerializerOptions { WriteIndented = true }) + "\n"
+    ["src/Shared/SirupSaga.Protocol/protocol-manifest.json"] = JsonSerializer.Serialize(new { hash, schema }, indented) + "\n"
 };
 void BuildTypeScript(string directory)
 {

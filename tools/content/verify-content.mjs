@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 import { findOriginalName } from './display-names.mjs';
 import { englishWords } from './npc-dialogue-ko.mjs';
 const root=resolve(process.argv[2]??'content');
-const source=resolve(process.argv[3]??'C:/WorkingDev/Valhalla-master');
+// 원본 Valhalla 트리는 저장소에 없다. 있으면 원본과 대조하고, 없으면 저장소 내부 정합성만 검사해 결과에 그 사실을 남긴다.
+const source=resolve(process.argv[3]??process.env.VALHALLA_ROOT??'C:/WorkingDev/Valhalla-master');
+const sourceAvailable=existsSync(source);
+if(process.argv[3]&&!sourceAvailable)throw new Error(`지정한 원본 폴더가 없다: ${source}`);
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const read=async path=>JSON.parse(await readFile(resolve(root,path),'utf8'));
 const manifest=await read('manifest.json');
@@ -33,7 +37,7 @@ for(const [id,effect,contract] of [[2311002,12,'mystic-door'],[2311004,11,'party
   const skill=abilities.skills.find(skill=>skill.skillId===id);assert(skill,`후기 스킬 ${id}`);assert.equal(skill.effect,effect);assert.equal(skill.effectContract,contract);
   if(id>=5001000)assert(skill.runtimePolicy.includes('020 AccountSkillAuthorities'),'GM 권한 영속계약이 없다.');
 }
-for(const file of abilities.sourceFiles)assert.equal(hash(await readFile(resolve(source,file.path))),file.sha256,`능력 원본 SHA ${file.path}`);
+if(sourceAvailable)for(const file of abilities.sourceFiles)assert.equal(hash(await readFile(resolve(source,file.path))),file.sha256,`능력 원본 SHA ${file.path}`);
 for(const skill of abilities.skills){
   const card=skillCards.cards.find(card=>card.skillId===skill.skillId);
   if(card){assert.equal(skill.sourcePath,card.numericIdEvidence.path);assert.equal(skill.sourceSha,card.numericIdEvidence.sha256);}
@@ -123,10 +127,12 @@ assert.equal(runtimeCards.incompleteRuntimeMobCount,runtimeCards.sourceMobDropCo
 assert.equal(combat.remaining.implementedRuntimeMobCount,undefined,'원본 rule pack에 runtime 상태를 혼합하지 않는다.');
 for(const card of runtimeCards.cards){assert.equal(card.sourceSha256,sourceManifest.files.find(file=>file.path==='drops.json').sha256);assert(['not-started','in-progress','complete'].includes(card.runtimeStatus));if(card.runtimeStatus==='complete'){assert(card.verificationEvidence.some(e=>e.kind==='document'));assert(card.verificationEvidence.some(e=>e.provider==='Sqlite'&&e.result==='PASS'));assert(card.verificationEvidence.some(e=>e.provider==='MySql'&&e.result==='PASS'));}}
 const actual=[];
+if(sourceAvailable){
 async function walk(dir){for(const entry of await readdir(dir,{withFileTypes:true}))if(entry.name!=='.git'){const path=resolve(dir,entry.name);if(entry.isDirectory())await walk(path);else actual.push(relative(source,path).replaceAll('\\','/'));}}
 await walk(source);
 assert.deepEqual(actual.sort(),sourceManifest.files.map(file=>file.path).sort(),'원본 파일 추가/누락');
 for(const file of sourceManifest.files){const bytes=await readFile(resolve(source,file.path));assert.equal(bytes.length,file.bytes);assert.equal(hash(bytes),file.sha256,`source hash ${file.path}`);}
+}
 assert.equal(hash(JSON.stringify(sourceManifest.files,null,2)+'\n'),sourceManifest.sourceTreeSha256);
 const cards=await read('evidence/migration-cards.json');
 assert.equal(cards.counts.npc,286);assert.equal(cards.counts.event,3);
@@ -166,4 +172,4 @@ const english=displayed.filter(([kind])=>kind==='npc'||kind==='reactor').map(([k
 assert.equal(english.length,0,`NPC 대화·리액터 안내에 영문 문장이 남았다: ${JSON.stringify(english.slice(0,5))}`);
 for(const script of npcs.scripts)for(const node of script.dialogue?.nodes??[])for(const choice of node.choices??[])
   if(node.text.includes(`#L${choice.id}#`))assert(node.text.includes(`#L${choice.id}#${choice.label}`),`선택지 label이 본문과 다르다: npc ${script.npcId} ${node.key} #${choice.id}`);
-console.log(JSON.stringify({result:'PASS',sourceFiles:actual.length,scriptCards:cards.cards.length,handlers:index.handlers.length,maps:preview.maps.length,actors:preview.actors.length,contentHash:preview.contentHash}));
+console.log(JSON.stringify({result:'PASS',sourceComparison:sourceAvailable?'checked':'NOT_CHECKED(원본 폴더 없음)',sourceFiles:actual.length,scriptCards:cards.cards.length,handlers:index.handlers.length,maps:preview.maps.length,actors:preview.actors.length,contentHash:preview.contentHash}));
