@@ -86,7 +86,7 @@ public sealed partial class FrameRuntime
             if (state.PollToken is not null || Environment.TickCount64 < state.NextPoll) continue;
             var poll = new IoContext(session.Binding.SessionId, session.Binding.SessionGeneration, owner.OwnerEpoch, Guid.NewGuid());
             long baseline = session.WorldBaseline; int hp = fighter.Stats.Hp, maxHp = fighter.Stats.MaxHp, level = fighter.Stats.Level, job = fighter.Stats.Job;
-            state.PollToken = poll.RequestToken; state.NextPoll = Environment.TickCount64 + 1000;
+            state.PollToken = poll.RequestToken; state.NextPoll = NextPollAt(session.Binding.SessionId, Environment.TickCount64, 1000);
             if (!_io.Begin(poll, async () =>
             {
                 var refresh=await _repository.RefreshSocialAsync(owner,location,hp,maxHp,level,job);

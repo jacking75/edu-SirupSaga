@@ -129,6 +129,13 @@ public sealed partial class FrameRuntime : BackgroundService
         Release(value);
         return false;
     }
+    // 주기 조회를 세션마다 다른 위상에 둔다. now + period로 정하면 한 번 밀려 같은 틱에 시작한 조회들이 계속 함께 돌아
+    // SQLite의 단일 writer 앞에 몰린다. 반환값은 now + period/2 이상 now + period*3/2 미만이다.
+    private static long NextPollAt(Guid sessionId, long now, long period)
+    {
+        long phase = (uint)sessionId.GetHashCode() % period;
+        return (now + period / 2 - phase + period - 1) / period * period + phase;
+    }
     private void Release(NodeCommand value) => _reservations.AddOrUpdate(value.Envelope.SessionId,
         (0, 0), (_, old) => (old.Count - 1, old.Bytes - value.Envelope.Packet.Length));
     public void PeerClosed(Guid peerId) => _closed.Enqueue(peerId);

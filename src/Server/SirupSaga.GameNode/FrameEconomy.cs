@@ -71,7 +71,7 @@ public sealed partial class FrameRuntime
             var state=EconomyState(session);if(state.PollToken is not null || Environment.TickCount64<state.NextPoll)continue;
             var owner=Owner(session);var location=Location(session.Fighter.MapKey);long baseline=session.WorldBaseline;
             var context=new IoContext(session.Binding.SessionId,session.Binding.SessionGeneration,owner.OwnerEpoch,Guid.NewGuid());
-            state.PollToken=context.RequestToken;state.NextPoll=Environment.TickCount64+1000;
+            state.PollToken=context.RequestToken;state.NextPoll=NextPollAt(session.Binding.SessionId,Environment.TickCount64,1000);
             bool recover=Environment.TickCount64>=_economyRecovery.GetValueOrDefault(location.WorldId);
             if(recover)_economyRecovery[location.WorldId]=Environment.TickCount64+5000;
             if(!_io.Begin(context,async()=>
