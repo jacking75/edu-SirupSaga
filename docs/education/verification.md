@@ -50,6 +50,7 @@
 | 부하 측정 12회 | 이동 입력 전부 수락, 초당 20.0틱 | [performance.md](performance.md) |
 | 파티 의뢰 부하 4회(Graph·Single × spread·hotspot) | 이동 입력 전부 수락, 초당 20.0틱, 반납 306건씩 실패 0 | [performance.md](performance.md) 2.1절 |
 | `correction` | PASS(버린 입력 뒤 125px 보정, 멈춘 뒤 차이 0) | 5장 |
+| `c837b711`의 새 복제본 | 빌드 경고 0, 책 검사 PASS, 14쪽 화면 검사에서 외부 요청·오류·넘침 없음, 명암비 최소 5.38 | — |
 
 브라우저 여정 도구는 `@playwright/cli`를 전역에서 찾는다. 다른 곳에 설치했으면 `SIRUP_PLAYWRIGHT_CLI`로 `playwright-cli.js`를 지정한다. 이번 실행은 창이 보이는 Edge였다.
 
