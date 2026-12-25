@@ -20,6 +20,7 @@ try
         case "rules-update": return await FaultScenarios.RulesUpdateAsync(new Lab()) ? 0 : 1;
         case "boundary": return await BoundaryScenario.RunAsync(new Lab(), int.Parse(Option("--seconds", "60")), Option("--label", "run")) ? 0 : 1;
         case "handin": return await HandinScenario.RunAsync(new Lab(Option("--content", ".runtime/exercise/collect"))) ? 0 : 1;
+        case "skill": return await SkillScenario.RunAsync(new Lab(Option("--content", ".runtime/exercise/skill"))) ? 0 : 1;
         default:
             Console.WriteLine("""
                 사용법: dotnet run --project tools/SirupSaga.PracticeClient -- <명령>
@@ -32,6 +33,7 @@ try
                   rules-update                           능력 규칙 갱신 뒤 기존 캐릭터의 재입장을 확인한다
                   boundary --seconds 60 --label 이름    section 경계를 오가며 두 사람이 같은 몬스터를 때린다
                   handin [--content 후보 경로]           종합 실습: 파티 사냥, 반납, 응답 유실, 채널 이동
+                  skill [--content 후보 경로]            6장 실습: 추가한 공격 스킬, 동시 공격, 재전송, 재사용 대기
                 """);
             return command == "help" ? 0 : 2;
     }

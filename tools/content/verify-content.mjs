@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
-import { resolve, relative } from 'node:path';
+import { resolve, relative, isAbsolute } from 'node:path';
 import { createHash } from 'node:crypto';
 import { findOriginalName } from './display-names.mjs';
 import { englishWords } from './npc-dialogue-ko.mjs';
@@ -26,7 +26,9 @@ const npcs=await read('rules/npcs.json');
 assert(manifest.packs.some(pack=>pack.path==='rules/abilities.json'),'능력 rule pack의 hash가 누락되었다.');
 const abilities=await read('rules/abilities.json'), skillCards=await read('evidence/skill-cards.json');
 assert.equal(abilities.schemaVersion,1);
-const originalSkills=abilities.skills.filter(skill=>skill.origin!=='Q03-self-authored-supplemental');
+// 실습 스킬(origin 'exercise')은 .runtime 아래 콘텐츠 후보에서만 받는다. 운영 content에 섞이면 원본 카드 수 검사가 실패한다.
+const underRuntime=relative(resolve('.runtime'),root),candidate=Boolean(underRuntime)&&!underRuntime.startsWith('..')&&!isAbsolute(underRuntime);
+const originalSkills=abilities.skills.filter(skill=>skill.origin!=='Q03-self-authored-supplemental'&&!(candidate&&skill.origin==='exercise'));
 const supplementalSkills=abilities.skills.filter(skill=>skill.origin==='Q03-self-authored-supplemental');
 assert.equal(originalSkills.length,skillCards.cards.length);
 assert.deepEqual(new Set(originalSkills.map(skill=>skill.skillId)),new Set(skillCards.cards.map(card=>card.skillId)));
@@ -42,7 +44,7 @@ if(sourceAvailable)for(const file of abilities.sourceFiles)assert.equal(hash(awa
 for(const skill of abilities.skills){
   const card=skillCards.cards.find(card=>card.skillId===skill.skillId);
   if(card){assert.equal(skill.sourcePath,card.numericIdEvidence.path);assert.equal(skill.sourceSha,card.numericIdEvidence.sha256);}
-  else assert.equal(skill.origin,'Q03-self-authored-supplemental');
+  else assert(skill.origin==='Q03-self-authored-supplemental'||candidate&&skill.origin==='exercise',`카드 없는 스킬 ${skill.skillId}`);
   assert(skill.effectContract.length>0);assert.equal(typeof skill.runtimeSupported,'boolean');
   assert(Number.isInteger(skill.effect)&&skill.effect>=0&&skill.effect<=12,'스킬 효과 분류가 잘못됐다.');
   assert.equal(skill.originalNumericStatus,'missing');assert.equal(skill.originalPrerequisiteStatus,'missing');
