@@ -29,7 +29,7 @@ export function Title() {
           <p class="progress-label">{boot.label}</p>
         </div>
       )}
-      <p class="version-line">protocol {boot.versions.protocol} · content {boot.versions.content ?? "-"} · assets {boot.versions.assets ?? "-"}</p>
+      <p class="version-line">protocol {boot.versions.protocol} · content {boot.versions.content ?? "-"} · assets {boot.versions.assets ?? "-"} · <a href="/third-party-notices.txt" target="_blank" rel="noreferrer" data-testid="notices-link">고지·크레딧</a></p>
     </div>
   );
 }
