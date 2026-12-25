@@ -1,0 +1,92 @@
+# 구조 기록: 배포 구성, GameNode 내부, 서버 간 흐름
+
+코드 기준 커밋은 `9ad2b98a`이다. 설계 문서(`docs/server-architecture.md`)의 의도가 아니라 현재 소스에서 확인한 동작만 적는다. 그림 원본은 `docs/education/diagrams/*.mmd`이고, PNG·SVG는 Mermaid CLI 12.0.0으로 만들었다.
+
+## 1. 실습에서 실행되는 배포 구성
+
+`tools/start-local.ps1`이 띄우는 것은 API, GameNode, Gateway 세 프로세스이고, 브라우저 화면은 `npm --prefix client run dev`의 Vite가 띄운다. World(Coordinator)는 띄우지 않으므로 Gateway는 route 조회를 건너뛰고 설정된 GameNode 하나(`127.0.0.1:25044`)로 보낸다.
+
+![단일 실습 구성](diagrams/edu-01-single.png)
+
+## 2. 분산 검증 구성
+
+World와 GameNode 두 개를 함께 띄우는 구성은 `tools/SirupSaga.DistributedRuntimeChecks`가 만든다(포트 6500대). 로컬 시작 스크립트는 만들지 않으며, 그림의 L4 로드밸런서는 관찰 대상이 아니다.
+
+![분산 검증 구성](diagrams/edu-02-distributed.png)
+
+## 3. GameNode 내부
+
+![GameNode 내부 구조](diagrams/edu-03-gamenode.png)
+
+### 3.1 모듈 책임과 의존 방향
+
+| 위치 | 책임 | 의존하는 것 |
+|---|---|---|
+| `GameNode/NodeListener.cs` | Gateway의 TCP 연결 수락, 인증, envelope 수신과 배치 송신 | `SirupSaga.Transport`, `FrameRuntime.TryEnqueue` |
+| `GameNode/FrameRuntime*.cs` (`Frame*.cs`) | 틱 구동, 단계별 호출, 세션 registry, 입력 판정 | `Mmo.Core`, `GameRepository`, 아래 계산 모듈 |
+| `GameNode/WorldProjection.cs` | 맵 instance별 actor, 섹션·AOI 인덱스 | `SirupSaga.Content` |
+| `GameNode/CombatSystem.cs`, `MovementSystem.cs` | 판정 계산(전투·이동). I/O가 없다 | `SirupSaga.Content`, `SirupSaga.Physics` |
+| `GameNode/IoCompletionBridge.cs` | 저장소 작업을 작업자에서 실행하고 완료를 다음 0에 전달 | 없음 |
+| `GameNode/NodeMembership.cs` | node·맵 lease 등록·갱신, 불변 상태 게시 | `GameRepository` |
+| `Server/SirupSaga.Persistence` | SqlKata 트랜잭션, lease·인계·영수증 | `Mmo.Data` |
+| `Server/SirupSaga.Transport` | envelope 직렬화, ByteQueue, 서비스 인증·호출 | MemoryPack |
+| `Shared/SirupSaga.Protocol`, `.Content`, `.Physics` | 패킷 DTO, 규칙 데이터, 발판 충돌 | 없음(서버·도구 공용) |
+| `Framework/Mmo.Core` | 태스크 그래프(`StaticGraph`, `ExclusiveTask`) | 없음. 교육판에서는 수정하지 않는 고정 소스이다 |
+
+### 3.2 상태를 누가 언제 쓰는가
+
+틱은 `0(Admin) → A(NonSpatial) → B(Spatial) → C(Migrate) → D(Deliver)` 순서이고, 각 단계가 끝난 뒤에 다음 단계를 시작한다. 근거는 `FrameRuntime.Loop`이다.
+
+| 상태 | 쓰는 단계 | 실행 주체 | 주의 |
+|---|---|---|---|
+| `_sessions`, `_sections` | 0 | 드라이버 스레드 | 병렬 단계에서는 바꾸지 않는다 |
+| 이동 입력 대기열, `Fighter.Attack` intent | 0에서 기록 | 드라이버 | B가 읽고 소비한다 |
+| 캐릭터 위치, mob HP·기여도·처치 | B | 섹션 작업 | 이웃 3×3 섹션까지 쓴다. 겹치는 섹션은 `StaticGraph` 선행 관계로 순서를 정한다 |
+| `WorldProjection` actor 상태 | C | 드라이버 | D는 읽기만 한다 |
+| 세션의 `Results`, `OutSequence` | 0·A·C에서 추가, D에서 비움 | D는 세션 하나를 한 작업자만 맡는다 | |
+| 자산 작업(`AssetOperation`) | 0에서 예약·적용 | 드라이버 | DB 결과는 worker가 만들지만 적용은 0에서만 한다(`IoCompletionBridge.AssertAdmin`) |
+| `NodeMembership` 상태 | 별도 태스크 | `BackgroundService` | 0은 `Volatile.Read`한 불변 snapshot만 읽는다 |
+
+## 4. 서버 간 통신
+
+| 출발 → 도착 | 프로토콜·경로 | 방식 | 실패할 때 |
+|---|---|---|---|
+| 브라우저 → Api | HTTP `/api/*`, 쿠키 + CSRF | 요청·응답 | 오류 코드와 메시지 |
+| 브라우저 → Gateway | WebSocket `/game` (개발 시 Vite `/ws`), MemoryPack 24바이트 header | 순번이 증가하는 비동기 메시지 | 연결 종료 후 ticket부터 다시 |
+| Gateway → Api | HTTP `POST /internal/tickets/consume`, `/internal/admissions/cancel`, HMAC 서명 | 동기 | 인증 거절 또는 세션 종료 |
+| Gateway ↔ GameNode | TCP `NodeEnvelope`. 연결할 때 nonce HMAC 확인(개발), 그 밖에는 상호 TLS도 필요 | 큐(`ByteQueue` 4096개·8 MiB, 배치 64개·128 KiB, 송신 제한 5초) | 큐 포화는 연결 중단, lane은 1초 뒤 재연결 |
+| Gateway → World | HTTP `/internal/routes/*`, `/internal/transfers/query` | 동기 | 세션 종료 |
+| GameNode → DB | SqlKata, `IoCompletionBridge` worker | 비동기, 결과는 다음 0에서 적용 | 재시도 전에 영수증 조회 |
+| GameNode → World | HTTP `/internal/coordinator/fence`, `/internal/transfers/commit` | 동기(worker 안) | 1초 뒤 같은 `TransferId`로 재시도 |
+| 원본 GameNode → 대상 GameNode | HTTP `/internal/transfers/ready` | 동기(worker 안) | `target_not_ready`이면 인계 취소 |
+| Api → World | HTTP `/internal/transfers/recover-for-account` | 동기 | 재개 ticket 발급 실패 |
+
+GameNode는 lease·Prepare·Ready·Activate를 `GameRepository`로 DB에 직접 쓰고, 소유권을 옮기는 commit만 World를 통한다. World의 역할은 Coordinator fence(어느 Coordinator가 현재 소유자인지)와 commit·복구이다.
+
+## 5. 접속
+
+![접속 순서](diagrams/edu-04-join.png)
+
+- 채널 선택은 필수이다. `POST /api/game-tickets`는 `channelId`가 없으면 `channel_required`로 거절한다(`AdmissionsRepository.IssueTicketAsync`). ticket과 admission은 고른 채널에 묶인다.
+- Gateway는 상태 기계를 가진다(`GatewaySession.RunAsync`): Hello 전에는 다른 패킷을 거절하고, 순번이 증가하지 않거나 초당 100개를 넘으면 연결을 끊는다.
+- Gateway는 ticket을 직접 검사하지 않고 Api에서 한 번만 소비하게 한다.
+
+## 6. 채널 이동
+
+![채널 이동 순서](diagrams/edu-05-transfer.png)
+
+- `TransferId`는 처음부터 끝까지 같다. 재시도는 새 인계를 만들지 않고 `QueryTransferAsync`로 상태를 확인한 뒤 이어간다(`FrameTransfer.RunTransfer`).
+- 상태 순서는 `Prepared → TargetReady → OwnerTransferred → Activated`이다. 커밋 전(`Prepared`, `TargetReady`)에만 취소할 수 있고 `OwnerTransferred` 이후의 취소는 `transfer_commit_irreversible`이다.
+
+## 7. 중단·재접속
+
+아래 표는 "어느 지점에서 원본이 멈추거나 응답이 사라지는가"에 따른 동작이다. 근거는 `DistributedTransferRepository`, `CoordinatorOwner`(2초마다 `RecoverTransfersAsync`), `FrameTransfer`이다.
+
+| 중단 지점 | 그 순간 쓸 수 있는 주체 | 무엇이 다시 시도하는가 | 클라이언트가 보는 것 |
+|---|---|---|---|
+| Prepare 직후 원본 프로세스 종료 | 원본 lease가 남아 있는 동안은 아무도 아니다(원본은 없고 대상은 커밋 전) | Coordinator가 만료(`ExpiresAt`, 10초) 지난 기록을 `Cancelled`로 바꾼다 | Gateway가 원본 연결 끊김으로 세션을 닫는다. 원본 채널 ticket으로 다시 들어가야 한다 |
+| commit 응답 유실(DB에는 커밋됨) | 대상(epoch+1). 원본의 옛 epoch 쓰기는 fence에서 거절 | 원본이 1초 뒤 `RunTransfer`를 다시 실행하고 조회에서 `OwnerTransferred`를 확인해 성공으로 처리 | `Pending` 다음에 `OwnerTransferred`, 같은 WebSocket 유지 |
+| `Activated` 이후 대상 종료 | 없음(대상 lease 만료까지) | 클라이언트가 같은 채널을 골라 `POST /api/transfers/{transferId}/resume`로 재개 ticket(30초)을 받아 새 WebSocket으로 다시 붙는다 | 연결 종료, 채널 선택 뒤 같은 자산으로 복귀 |
+| Coordinator 일시 무응답 | 이미 입장한 세션은 계속 플레이한다(lease 갱신은 DB에 직접 한다) | 인계·route 조회만 실패한다. 인계는 `TargetReady`에서 재시도하다가 만료되면 취소 | 채널 이동·신규 입장 실패 |
+
+직접 관찰하는 방법은 `tools/SirupSaga.DistributedRuntimeChecks`이다. 원본·대상 종료, commit 응답 지연, Coordinator 재시작, Gateway 종료를 실제 5개 프로세스로 재현한다. 실행 결과는 [verification.md](verification.md)에 적는다.

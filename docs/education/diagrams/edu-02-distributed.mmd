@@ -1,0 +1,25 @@
+flowchart LR
+  client["브라우저"]
+  api["Api :25042<br/>(프로세스)"]
+  gw["Gateway :25043<br/>(프로세스)"]
+  world["World(Coordinator) :25048<br/>(프로세스)"]
+  a["GameNode A<br/>HTTP :25045 · TCP :25044"]
+  b["GameNode B<br/>HTTP :25047 · TCP :25046"]
+  db[("공유 DB<br/>MySQL · 검증은 SQLite 파일도 사용")]
+
+  client -- "HTTP /api" --> api
+  client -. "WebSocket /game" .-> gw
+  gw -- "HTTP /internal/tickets/consume" --> api
+  gw -- "HTTP /internal/routes/*<br/>/internal/transfers/query" --> world
+  gw -. "TCP NodeEnvelope 큐" .-> a
+  gw -. "TCP NodeEnvelope 큐" .-> b
+  api -- "HTTP /internal/transfers/recover-for-account<br/>(재개 ticket 발급 때만)" --> world
+  a -- "HTTP /internal/coordinator/fence<br/>/internal/transfers/commit" --> world
+  a -- "HTTP /internal/transfers/ready<br/>(원본 → 대상)" --> b
+  api -- "SqlKata" --> db
+  world -- "Coordinator lease · 인계 확정" --> db
+  a -. "node·맵 lease 2초 갱신<br/>Prepare · Ready · 저장" .-> db
+  b -. "lease 갱신 · Attach · Activate · 저장" .-> db
+
+  note["로컬 시작 스크립트는 이 구성을 띄우지 않는다.<br/>L4 로드밸런서는 실행 대상이 아니다.<br/>5개 프로세스 검증: tools/SirupSaga.DistributedRuntimeChecks"]
+  style note fill:#fff,stroke:#999,stroke-dasharray:4 4

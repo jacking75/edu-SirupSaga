@@ -6,7 +6,7 @@ SirupSaga는 2D 횡스크롤 온라인 RPG의 서버와 브라우저 클라이�
 
 [첫 코드 실습](#첫-코드-실습) · [서버 구조](#서버-구조) · [학습 순서](#학습-순서) · [로컬 실행](#로컬-실행) · [검증](#검증)
 
-> **교육판 전환 중** · [9장짜리 HTML 기술서와 교육판 작업 계획](docs_working/server-education-plan-2026-12-25.md)을 마련했다. 책은 아직 집필 전이다. 현재 서버 빌드는 공통 설정 누락으로 막혀 있다. 아래 첫 실습은 설치나 실행 없이 진행할 수 있다.
+> **교육판** · [9장짜리 HTML 기술서 계획](docs_working/server-education-plan-2026-12-25.md)에 맞춰 구성한다. 실습 환경은 [environment.md](docs/education/environment.md)에서 새 복제본으로 확인했다. 아래 첫 실습은 설치나 실행 없이 진행할 수 있다.
 
 ## 첫 코드 실습
 
@@ -83,7 +83,7 @@ DB와 네트워크 I/O는 게임 계산 밖에서 수행한다. 저장이 끝나
 
 ## 로컬 실행
 
-> **현재 제약** · 기준 커밋 `b64ca268`에서 API의 `TargetFramework`가 비어 있고, `dotnet build SirupSaga.slnx --no-restore`에서 `NETSDK1241`이 발생한다. 공통 빌드 설정과 패키지 버전 복원, 새 환경에서의 실행 검증은 [E02](docs_working/server-education-plan-2026-12-25.md)에 남아 있다. 아래 절차는 빌드가 복구된 뒤 사용할 순서다.
+처음 실행은 [실습 환경 문서](docs/education/environment.md)에 준비 신호, 오류 복구, DB 초기화까지 정리했다.
 
 Windows PowerShell에서 저장소 루트를 기준으로 실행한다. 프로젝트의 대상은 .NET 10이며 기존 개발 환경은 SDK 10.0.400과 Node.js 22 이상이다. 먼저 SQLite와 GameNode 하나로 시작한다.
 
@@ -92,10 +92,10 @@ dotnet build SirupSaga.slnx
 npm.cmd --prefix client ci
 ```
 
-두 명령이 성공한 뒤 실습용 DB에 마이그레이션을 적용한다. 서버 시작 시에는 자동으로 적용되지 않는다. 기본 SQLite 파일은 `.runtime/sirupsaga-p02.sqlite`다. 다른 DB를 가리키는 환경 변수가 설정돼 있다면 먼저 대상 DB를 확인한다.
+두 명령이 성공한 뒤 실습 DB를 초기화한다. 서버 시작 시에는 마이그레이션이 자동으로 적용되지 않는다. 초기화 스크립트는 `.runtime/sirupsaga-p02.sqlite`만 지우고 다시 만들며, 다른 DB를 가리키는 환경 변수가 있으면 아무것도 지우지 않는다.
 
 ```powershell
-dotnet src/Server/SirupSaga.Api/bin/Debug/net10.0/SirupSaga.Api.dll --migrate
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/reset-practice-db.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBuild
 npm.cmd --prefix client run dev
 ```
@@ -142,7 +142,7 @@ MySQL로 분산 검증할 때는 먼저 `Get-Service MySQL84`로 상태를 확�
 
 ## 검증
 
-첫 실습의 보상 처리를 확인할 때는 빌드 복구 후 저장소 루트에서 다음 명령을 실행한다. [검사 코드](tools/SirupSaga.CombatDbChecks/Program.cs)의 `growth_once`와 두 가지 충돌 케이스를 대조한다.
+첫 실습의 보상 처리를 확인할 때는 저장소 루트에서 다음 명령을 실행한다. [검사 코드](tools/SirupSaga.CombatDbChecks/Program.cs)의 `growth_once`와 두 가지 충돌 케이스를 대조한다.
 
 ```powershell
 dotnet run --project tools/SirupSaga.CombatDbChecks
