@@ -142,6 +142,8 @@ public sealed partial class FrameRuntime : BackgroundService
     {
         try
         {
+            // 다음 틱 시각을 누적해서 정한다. 대기가 늦게 깨어나도(Windows 기본 해상도 약 15.6ms) 평균 주기는 50ms다.
+            long period = Stopwatch.Frequency / 20, due = Stopwatch.GetTimestamp();
             while (!token.IsCancellationRequested)
             {
                 long start = Stopwatch.GetTimestamp();
@@ -187,8 +189,11 @@ public sealed partial class FrameRuntime : BackgroundService
                 var old = Status;
                 Volatile.Write(ref _status, new(_tick, _sessions.Count, old.Mode, old.Frames + 1,
                     old.Overruns + (elapsed > 50 ? 1 : 0), elapsed, null, _sourceHeartbeatDeferrals, _world.MapCount, _world.SectionCount));
-                // No catch-up burst: one bounded tick per loop, even after overrun.
-                if (elapsed < 50) token.WaitHandle.WaitOne(TimeSpan.FromMilliseconds(50 - elapsed));
+                // 한 주기 넘게 밀리면 놓친 틱을 버린다. 몰아서 실행하지 않는다.
+                due += period;
+                long now = Stopwatch.GetTimestamp();
+                if (now - due > period) due = now;
+                else if (due > now) token.WaitHandle.WaitOne(Stopwatch.GetElapsedTime(now, due));
             }
         }
         catch (Exception ex)
