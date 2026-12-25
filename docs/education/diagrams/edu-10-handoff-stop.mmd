@@ -1,0 +1,9 @@
+%%{init: {'flowchart': {'wrappingWidth': 420}}}%%
+flowchart TD
+    prepared["Prepared<br/>lease 주인: 원본 (epoch n)"] --> ready["TargetReady<br/>lease 주인: 원본 (epoch n)"]
+    ready -->|"Commit 트랜잭션 한 번"| moved["OwnerTransferred<br/>lease 주인: 대상 (epoch n+1)"]
+    moved --> active["Activated<br/>대상이 입력을 받는다"]
+    prepared -.->|"원본 종료 → 10초 만료"| cancelled["Cancelled<br/>원본 채널로 다시 입장"]
+    ready -.->|"원본 종료 → 10초 만료"| cancelled
+    moved -.->|"커밋 응답 유실: 같은 TransferId를 조회"| moved
+    active -.->|"대상 종료 → lease 만료 뒤 재개 ticket"| back["같은 자산으로 복귀"]

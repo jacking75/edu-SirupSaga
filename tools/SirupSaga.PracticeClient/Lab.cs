@@ -86,6 +86,9 @@ internal sealed class Bot(Player player) : IAsyncDisposable
 
     public void Apply(SnapshotChunk chunk) { foreach (var actor in chunk.Actors) Actors[(actor.Slot, actor.Generation)] = actor; }
 
+    // 반영한 메시지를 버린다. 오래 도는 부하에서 받은 메시지가 쌓이지 않게 한다.
+    public void Compact() { Refresh(); Player.Discard(); _seen = 0; }
+
     public void Refresh()
     {
         foreach (var body in Player.Seen.Skip(_seen).ToArray())

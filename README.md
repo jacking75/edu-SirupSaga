@@ -181,7 +181,7 @@ dotnet run --project tools/SirupSaga.AbilityDbChecks -- mysql
 
 MySQL 검사는 실습 전용 환경에서 실행한다. 예를 들어 전투 DB 검사는 `sirupsaga_combat_verify_<random>` DB를 생성해 사용한 뒤 정리한다. 느린 연결의 동작은 로컬 서비스를 실행한 상태에서 `node tools/verify-transport.mjs --slow`로 확인한다.
 
-브라우저 여정은 `dotnet run --project tools/SirupSaga.DbTool -- verify-sqlite-game-runtime`으로 검사한다. MySQL은 `verify-mysql-game-runtime --connection-env <환경 변수 이름>`을 사용한다. 이 도구는 격리 DB와 서비스, Vite를 시작하고 playwright-cli로 [게임 여정](client/scripts/game/verify-game-journey.js)을 실행한다. 로컬 서비스와 포트가 겹치지 않게 한다. 시각 회귀는 `node client/scripts/game/compare-visual.mjs`로 [기준 화면](docs/verification/visual-baseline/)과 비교한다.
+브라우저 여정은 `dotnet run --project tools/SirupSaga.DbTool -- verify-sqlite-game-runtime`으로 검사한다. MySQL은 `verify-mysql-game-runtime --connection-env <환경 변수 이름>`을 사용한다. 이 도구는 격리 DB와 서비스, Vite를 시작하고 playwright-cli로 [게임 여정](client/scripts/game/verify-game-journey.js)을 실행한다. playwright-cli는 `npm install -g @playwright/cli`로 설치하거나, 다른 곳에 설치했으면 환경 변수 `SIRUP_PLAYWRIGHT_CLI`에 `playwright-cli.js`의 경로를 지정한다. 로컬 서비스와 포트가 겹치지 않게 한다. 시각 회귀는 `node client/scripts/game/compare-visual.mjs`로 [기준 화면](docs/verification/visual-baseline/)과 비교한다.
 
 </details>
 

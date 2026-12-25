@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7장. 사라진 응답 · 한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</title>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header>
+<a href="index.html">한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</a>
+<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격">6</a></li><li><a href="07-persistence.html" aria-current="page" title="사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서">9</a></li></ol></nav>
+</header>
+<main id="main">
+<h1>7장. 사라진 응답</h1>
+<p class="meta">예상 시간 90분(추정, 독자 실습으로 보정하지 않았다) · 기준 커밋 <code>9c90c372</code></p>
+<nav class="toc" aria-label="이 장의 차례"><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#read">실제 코드 읽기</a></li><li><a href="#fail">실패 재현</a></li><li><a href="#fix">수정과 대안 비교</a></li><li><a href="#task">독립 과제와 해설</a></li></ol></nav>
+<p class="lead">"교환" 버튼을 눌렀는데 그 순간 인터넷이 끊겼다. 다시 들어가면 껍질이 남아 있어야 할까, 포션이 들어와 있어야 할까? 둘 다 사라졌거나 둘 다 있으면 안 된다.</p>
+
+<h2 id="goal">사건과 학습 목표</h2>
+<ul>
+<li>한 번의 반납이 바꾸는 값과, 그것을 하나의 <dfn id="term-1">트랜잭션</dfn>(모두 반영되거나 모두 버려지는 DB 작업 묶음)으로 묶는 이유를 설명한다.</li>
+<li>응답을 잃었을 때 <dfn id="term-2">영수증</dfn>(요청 ID와 처리 결과를 함께 남긴 행)이 어떻게 두 번 지급을 막는지 코드에서 찾는다.</li>
+<li>연결이 끊기는 시점마다 DB와 클라이언트가 어떤 상태인지 말한다.</li>
+</ul>
+
+<h2 id="setup">선행 개념과 실행 상태</h2>
+<p>2장의 세션과 6장의 드롭 획득을 안다고 가정한다. 이 장의 실습은 규칙 데이터만 바꾼 콘텐츠 후보로 서버를 띄운다. 운영 <code>content/</code>는 바꾸지 않는다.</p>
+<pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
+node tools/exercises/collect-handin.mjs --out .runtime/exercise/collect
+node tools/content/verify-content.mjs .runtime/exercise/collect
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/reset-practice-db.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -ContentRoot .runtime/exercise/collect</code></pre>
+<p>조합식은 "달팽이 껍질 2개 → 빨간 포션 1개"다. 마을의 제작 NPC에게 말을 걸어 수량을 고르고 확인하면 된다.</p>
+
+<h2 id="predict">예상해 보기</h2>
+<ol>
+<li>확인을 누른 직후 연결이 끊기면, 서버는 진행 중인 저장을 취소할까?</li>
+<li>같은 확인 요청을 다시 보내면 포션이 한 개 더 생길까? 무엇이 그것을 막는가?</li>
+<li>가방이 가득 차 있으면 껍질은 사라질까?</li>
+</ol>
+
+<h2 id="read">실제 코드 읽기</h2>
+<h3 id="tx">트랜잭션 경계와 재시도</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/GameRepository.cs">src/Server/SirupSaga.Persistence/GameRepository.cs</a> 20–41행 · 기준 <code>9c90c372</code></figcaption><pre tabindex="0"><code><span class="c">// 저장 작업 하나의 트랜잭션 경계. work 안의 읽기·쓰기는 모두 함께 확정되거나 함께 버려진다.</span>
+<span class="c">// 일시적 DB 오류(잠금 경합 등)면 DbRetry가 work 전체를 새 연결에서 다시 실행하므로 work는 DB 밖의 상태를 바꾸지 않는다.</span>
+<span class="c">// CommitAsync의 응답을 잃으면 호출자는 확정 여부를 알 수 없다. 그때는 같은 operation ID의 영수증을 조회한다.</span>
+<span class="c">// now는 DB 시각이다. 만료를 다시 따질 때는 work 안에서 NowAsync를 새로 읽는다.</span>
+<span class="k">private</span> <span class="k">async</span> Task&lt;T&gt; TransactionAsync&lt;T&gt;(Func&lt;DbSession, DbTransaction, <span class="k">long</span>, CancellationToken, Task&lt;T&gt;&gt; work, CancellationToken ct)
+{
+    <span class="c">// Microsoft.Data.Sqlite의 busy 대기는 동기식이다. 같은 factory의 writer들은</span>
+    <span class="c">// SQL 잠금을 기다리며 ThreadPool을 점유하지 않고 비동기 입장 대기를 한다.</span>
+    <span class="k">var</span> writer=sessions.Provider.Name==<span class="s">&quot;sqlite&quot;</span>?SqliteWriters.GetValue(sessions,_=&gt;<span class="k">new</span>(1,1)):<span class="k">null</span>;
+    <span class="k">if</span>(writer <span class="k">is</span> not <span class="k">null</span>)<span class="k">await</span> writer.WaitAsync(ct);
+    <span class="k">try</span>{<span class="k">return</span> <span class="k">await</span> DbRetry.RunAsync(sessions, <span class="k">async</span> (session, token) =&gt;
+    {
+        <span class="k">var</span> isolation = sessions.Provider.Name == <span class="s">&quot;mysql&quot;</span> ? System.Data.IsolationLevel.ReadCommitted : System.Data.IsolationLevel.Serializable;
+        <span class="k">await</span> <span class="k">using</span> <span class="k">var</span> transaction = <span class="k">await</span> session.Connection.BeginTransactionAsync(isolation, token);
+        <span class="k">var</span> now = <span class="k">await</span> NowAsync(session, transaction, token);
+        <span class="k">var</span> result = <span class="k">await</span> work(session, transaction, now, token);
+        <span class="k">await</span> transaction.CommitAsync(token);
+        <span class="k">return</span> result;
+    }, ct);}
+    <span class="k">finally</span>{writer?.Release();}
+}
+</code></pre></figure>
+<p>SQL은 SqlKata로 만들거나 직접 쓴다. EF처럼 객체의 변화를 모아 저장하는 계층이 없으므로 <strong>무엇이 한 트랜잭션인지가 코드의 이 경계에 그대로 보인다.</strong></p>
+
+<h3 id="receipt">영수증을 두 번 읽는다</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/InventoryRepository.cs">src/Server/SirupSaga.Persistence/InventoryRepository.cs</a> 205–210행 · 기준 <code>9c90c372</code></figcaption><pre tabindex="0"><code><span class="c">// 인벤토리 변경 하나. 호출자가 구분해야 하는 결과는 네 가지다.</span>
+<span class="c">//  - 영수증 Accepted=true: 반영했다. Replayed=true면 이전에 같은 요청을 이미 처리한 것이고 다시 반영하지 않았다.</span>
+<span class="c">//  - 영수증 Accepted=false: 규칙이 거절했다. 거절도 영수증으로 남아 같은 OperationId는 같은 답을 받는다.</span>
+<span class="c">//  - PersistenceException: 요청을 받아들일 수 없다(payload 충돌, lease 상실 등). 영수증이 남지 않는다.</span>
+<span class="c">//  - 그 밖의 예외: 확정 여부를 모른다. QueryInventoryAsync로 확인한다.</span>
+<span class="c">// 트랜잭션 안의 순서: 영수증 확인 → 잠금과 소유권 → 영수증 재확인 → 만료 → 계획·쓰기 → 영수증 → 소유권 재확인.</span></code></pre></figure>
+<p>영수증을 잠금 전에 한 번, 소유권 잠금 뒤에 다시 한 번 읽는다. 두 요청이 거의 동시에 첫 확인을 지나도 잠금 뒤의 확인에서 늦은 쪽이 걸러진다. 그래도 겹치면 <code>OperationId</code>의 유일 제약이 마지막 방어선이고, 위반을 잡아 저장된 영수증을 돌려준다. NPC 대화의 저장(<code>NpcOperations</code>)도 같은 모양이다.</p>
+
+<h3 id="close">끊긴 세션은 저장이 끝날 때까지 기다린다</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/SessionLifecycle.cs">src/Server/SirupSaga.GameNode/SessionLifecycle.cs</a> 82–93행 · 기준 <code>9c90c372</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> MaintainSessions()
+{
+    <span class="k">long</span> now = Environment.TickCount64;
+    <span class="k">foreach</span> (<span class="k">var</span> session <span class="k">in</span> _sessions.Values.ToArray())
+    {
+        <span class="k">if</span> (session.Peer.Stop.IsCancellationRequested) session.Closing = <span class="k">true</span>;
+        <span class="k">if</span>(session.LeaseFailed &amp;&amp; !SourceHandoffPending(session))session.Closing=<span class="k">true</span>;
+        <span class="k">if</span> (session.Lease <span class="k">is</span> not <span class="k">null</span> &amp;&amp; now &gt;= session.LeaseDeadline) { session.Closing = <span class="k">true</span>; session.LeaseFailed = <span class="k">true</span>; }
+        <span class="k">if</span> (session.Closing) UnregisterWorld(session);
+        <span class="k">if</span> (session.PendingIo <span class="k">is</span> not <span class="k">null</span>) <span class="k">continue</span>;
+        <span class="k">if</span>(TransferCommitted(session)){<span class="k">if</span>(session.Closing)DeleteSession(session.Binding.SessionId);<span class="k">continue</span>;}
+        <span class="k">if</span>(HasTransferPending(session)) {<span class="k">if</span>(!session.LeaseFailed &amp;&amp; session.Lease <span class="k">is</span> not <span class="k">null</span> &amp;&amp; now&gt;=session.NextHeartbeat)BeginHeartbeat(session);<span class="k">continue</span>;}</code></pre></figure>
+<p>연결이 끊기면 <code>Closing</code>이 되지만 진행 중인 저장(<code>AssetOperation</code>)이 있으면 세션을 지우지 않는다. 완료를 다음 0에서 적용한 뒤 final save를 하고 지운다. 그래서 다시 접속하려는 클라이언트는 잠시 <code>character_active</code>를 받을 수 있다.</p>
+
+<h3 id="points">어디서 끊기면 무엇이 남는가</h3>
+<p>끊긴 시점을 골라 DB와 다시 접속한 화면을 확인한다. 껍질 2개, 포션 0개에서 시작한다.</p>
+<figure>
+<div class="chooser">
+<input type="radio" name="cut" id="cut-1" checked><label for="cut-1">확인이 서버에 닿기 전</label>
+<input type="radio" name="cut" id="cut-2"><label for="cut-2">트랜잭션 실행 중</label>
+<input type="radio" name="cut" id="cut-3"><label for="cut-3">커밋 뒤, 응답 전</label>
+<input type="radio" name="cut" id="cut-4"><label for="cut-4">응답 수신 뒤</label>
+<section aria-label="확인이 서버에 닿기 전">
+<p><strong>확인이 서버에 닿기 전.</strong></p>
+<ul><li>DB: 변화 없음. 영수증 없음.</li><li>다시 접속한 화면: 껍질 2, 포션 0. 대화는 닫혔으므로 처음부터 다시 한다. <code>NpcQuery</code>의 답은 <code>NotFound</code>다.</li></ul>
+</section>
+<section aria-label="트랜잭션 실행 중">
+<p><strong>트랜잭션 실행 중.</strong></p>
+<ul><li>DB: 커밋되면 셋(껍질, 포션, 영수증)이 함께 바뀌고, 실패하면 셋 다 그대로다. 중간 상태는 다른 연결에 보이지 않는다.</li><li>다시 접속한 화면: 서버가 완료를 적용한 뒤에야 입장할 수 있으므로 확정된 결과가 보인다.</li></ul>
+</section>
+<section aria-label="커밋 뒤, 응답 전">
+<p><strong>커밋 뒤, 응답 전.</strong></p>
+<ul><li>DB: 껍질 0, 포션 1, 영수증 1.</li><li>다시 접속한 화면: 껍질 0, 포션 1. 같은 <code>OperationId</code>의 <code>NpcUse</code>를 다시 보내면 대화가 없으므로 <code>NpcConversationUnavailable</code>로 거절되고 아무것도 바뀌지 않는다. 결과는 <code>NpcQuery</code>에 같은 intent를 담아 물으며, 저장된 영수증이 있으면 <code>Committed</code>를 받는다.</li></ul>
+</section>
+<section aria-label="응답 수신 뒤">
+<p><strong>응답 수신 뒤.</strong></p>
+<ul><li>DB: 껍질 0, 포션 1, 영수증 1.</li><li>다시 접속한 화면: 같다. 클라이언트는 다시 보낼 이유가 없다.</li></ul>
+</section>
+</div>
+<figcaption><span class="tag">그림 7-1</span> 끊긴 시점별 DB와 클라이언트 상태. 클라이언트는 1과 3을 구분하지 못하므로 "결과를 모른다"로 취급해야 한다.</figcaption>
+</figure>
+
+<h2 id="fail">실패 재현</h2>
+<h3 id="handin">응답 전에 끊고 채널 옮기기</h3>
+<pre tabindex="0"><code># 실행: 위의 후보 콘텐츠 서버에서
+dotnet run --project tools/SirupSaga.PracticeClient -- handin</code></pre>
+<p>도구는 두 캐릭터로 파티를 만들어 껍질을 모은 뒤 반납 확인을 보내고 30ms 뒤에 연결을 끊는다. 채널 2로 다시 들어가 소지품과 영수증을 비교하고, 같은 <code>OperationId</code>를 한 번 더 보낸 뒤 <code>NpcQuery</code>로 결과를 묻는다.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption>2026-12-25 SQLite 실행 한 번의 관찰값</caption>
+<thead><tr><th scope="col">단계</th><th scope="col">관찰</th></tr></thead>
+<tbody>
+<tr><th scope="row">파티 결성</th><td>2명</td></tr>
+<tr><th scope="row">달팽이 5마리 처치</th><td>A +5, B +10 EXP</td></tr>
+<tr><th scope="row">껍질 줍기</th><td>2개</td></tr>
+<tr><th scope="row">확인 직후 끊고 채널 2로 재접속</th><td>영수증 1, 껍질 0, 포션 1</td></tr>
+<tr><th scope="row">같은 <code>OperationId</code> 재전송</th><td><code>NpcConversationUnavailable</code>, 변화 없음</td></tr>
+<tr><th scope="row"><code>NpcQuery</code></th><td><code>Committed (Applied)</code></td></tr>
+</tbody>
+</table></div>
+<p>다른 실행에서는 끊은 뒤 영수증 0, 껍질 2, 포션 0이었다. 30ms는 커밋 앞일 수도 뒤일 수도 있다. 어느 쪽이든 셋이 함께 움직였다는 것이 확인할 내용이다. 경험치는 파티원에게 균등하게 나누고 나머지 1은 <code>CharacterId</code>가 앞선 쪽이 받는다. 3을 둘이 나누면 늘 같은 사람이 2를 받는 이유다.</p>
+
+<h3 id="busy">거절도 결과다</h3>
+<p>재료가 모자라거나 가방이 가득 차면 <code>npc_material_missing</code>, <code>inventory_full</code>이 영수증으로 남는다. 껍질은 그대로다. 잔액이 모자란 상점 구매는 <code>insufficient_mesos</code>이며 mesos와 가방이 그대로다.</p>
+
+<h3 id="shop">구매가 실패할 때와 두 번 보낼 때</h3>
+<p>상점 구매 한 건으로 실패 전후의 자산을 대조한다. 도구는 캐릭터를 잡화상 옆에 놓고 첫 번째 상품(검, 50 mesos)을 산다. 잔액과 위치는 접속 전에 실습 DB에 넣는다.</p>
+<pre tabindex="0"><code># 실행: 저장소 루트, start-local.ps1로 띄운 상태
+dotnet run --project tools/SirupSaga.PracticeClient -- shop</code></pre>
+<div class="table-wrap" tabindex="0"><table>
+<tr><th scope="col">한 일</th><th scope="col">결과</th><th scope="col">mesos</th><th scope="col">검</th></tr>
+<tr><td>mesos 0으로 구매</td><td><code>insufficient_mesos</code></td><td>0 → 0</td><td>1 → 1</td></tr>
+<tr><td>mesos 100으로 구매</td><td><code>Applied</code></td><td>100 → 50</td><td>1 → 2</td></tr>
+<tr><td>같은 요청을 다시 전송</td><td>저장된 <code>Applied</code></td><td>50</td><td>2</td></tr>
+</table></div>
+<p>검 1개는 새 캐릭터가 처음부터 가진 것이다. 세 번째 줄에서 결과는 다시 오지만 차감과 지급은 다시 일어나지 않는다.</p>
+
+<h3 id="two-db">SQLite와 MySQL</h3>
+<p>개발은 SQLite, 분산 검증은 MySQL을 설정으로 고른다. SQLite는 쓰기가 한 번에 하나라 <code>TransactionAsync</code>가 비동기 대기를 하나 두고, MySQL은 행 잠금과 <code>ReadCommitted</code>를 쓴다. 저장 검사는 <code>-- mysql</code> 인자를 주면 같은 시나리오를 MySQL에서 돈다. 이 책을 만든 환경에는 MySQL이 없어 그 경로는 실행하지 않았다.</p>
+
+<h2 id="fix">수정과 대안 비교</h2>
+<div class="table-wrap" tabindex="0"><table>
+<tr><th scope="col">대안</th><th scope="col">얻는 것</th><th scope="col">잃는 것</th></tr>
+<tr><td>껍질 차감과 포션 지급을 따로 저장</td><td>코드가 나뉘어 읽기 쉽다</td><td>중간에 죽으면 하나만 반영된다</td></tr>
+<tr><td>영수증 없이 revision만 확인</td><td>테이블 하나가 줄어든다</td><td>재전송한 클라이언트가 성공인지 실패인지 알 수 없다</td></tr>
+<tr><td>메모리를 먼저 바꾸고 나중에 모아 저장</td><td>DB 지연이 화면에 안 보인다</td><td>프로세스가 죽으면 지급이 사라지거나 재료가 되살아난다</td></tr>
+<tr><td>끊기면 저장 취소</td><td>세션을 빨리 지운다</td><td>커밋이 이미 끝났는지 알 수 없어 취소 자체가 위험하다</td></tr>
+</table></div>
+<aside><p><strong>심화: 운영 비용.</strong> 영수증 행은 계속 쌓인다. 보존 기간과 정리 방법, 정리한 뒤에 도착한 재전송을 어떻게 거절할지를 정해야 한다. 이 저장소는 정리 정책을 아직 정하지 않았다.</p></aside>
+
+<h2 id="task">독립 과제와 해설</h2>
+<ol>
+<li>"두 번째 확인"이 새 <code>OperationId</code>로 온다면 무엇이 두 번 지급을 막는가?</li>
+<li>수락·진행·완료가 있는 수집 퀘스트를 데이터만으로 만들 수 있는가? 안 된다면 어디를 고쳐야 하는가?</li>
+<li>반납과 동시에 같은 캐릭터가 다른 곳에서 껍질을 버리면 무엇이 결과를 정하는가?</li>
+</ol>
+<details>
+<summary>해설</summary>
+<ol>
+<li>대화의 단계 번호(<code>ExpectedStepId</code>)와 인벤토리 revision이다. 이미 지난 단계의 확인은 <code>npc_step_conflict</code>가 된다.</li>
+<li>없다. 퀘스트를 진행 중으로 만드는 규칙이 코드에 있는 퀘스트뿐이고 목표도 처치 수뿐이다. <code>NpcRules</code>에 규칙을 더하고, 새 메시지가 필요하면 C# DTO, TypeScript 생성물, 서버 분기, 브라우저 표시를 함께 바꾼다. 데이터만으로 되는 것은 이 장의 반복 반납이다.</li>
+<li>한 세션의 자산 작업은 한 번에 하나(<code>AssetOperation</code>)라 뒤의 것은 <code>AssetBusy</code>가 된다. 저장까지 가더라도 기대 revision이 달라 한쪽이 거절된다.</li>
+</ol>
+</details>
+
+</main>
+<footer>
+<nav aria-label="이전·다음"><a rel="prev" href="06-combat.html">이전: 마지막 일격</a><a rel="next" href="08-handoff.html">다음: 주인이 바뀌는 맵</a></nav>
+<p><a href="index.html">목차</a> · <a href="glossary.html">용어집</a> · <a href="keyword-index.html">찾아보기</a> · <a href="errata.html">정오표</a> · <a href="notices.html">고지</a></p>
+</footer>
+</body>
+</html>

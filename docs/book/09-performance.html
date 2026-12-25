@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9장. 느린 틱을 찾아서 · 한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</title>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header>
+<a href="index.html">한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</a>
+<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" aria-current="page" title="느린 틱을 찾아서">9</a></li></ol></nav>
+</header>
+<main id="main">
+<h1>9장. 느린 틱을 찾아서</h1>
+<p class="meta">예상 시간 75분(추정, 독자 실습으로 보정하지 않았다) · 기준 커밋 <code>9c90c372</code></p>
+<nav class="toc" aria-label="이 장의 차례"><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#read">실제 코드 읽기</a></li><li><a href="#fail">실패 재현: 느린 틱 만들기</a></li><li><a href="#fix">수정과 대안 비교</a></li><li><a href="#task">독립 과제와 해설</a></li></ol></nav>
+<p class="lead">"병렬로 만들었으니 빠르겠지." 같은 96명이 세 맵에 흩어져 있을 때와 한곳에 모였을 때, 틱에서 가장 오래 걸리는 부분은 같을까?</p>
+
+<h2 id="goal">사건과 학습 목표</h2>
+<ul>
+<li>평균이 아니라 <dfn id="term-1">p99</dfn>(100번 가운데 99번이 이 값 아래) 같은 분포로 지연을 읽는다.</li>
+<li>B 페이즈의 시간과 틱 전체의 시간을 구분해, 어느 쪽을 줄여야 하는지 판단한다.</li>
+<li>한 번에 한 조건만 바꿔 비교하고, 말할 수 있는 것과 없는 것을 적는다.</li>
+</ul>
+
+<h2 id="setup">선행 개념과 실행 상태</h2>
+<p>4장의 페이즈와 의존 그래프를 안다고 가정한다. 측정은 Release 빌드로 하고, GameNode에 환경 변수를 주고 시작한다.</p>
+<pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
+dotnet build SirupSaga.slnx -c Release
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/reset-practice-db.ps1
+$env:Frame__Profile = 'true'; $env:Frame__VerificationSeed = '1'
+$env:Api__AuthRequestsPerMinute = '100000'; $env:Api__TicketRequestsPerMinute = '100000'
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBuild -Configuration Release -FrameMode Graph
+dotnet run -c Release --no-build --project tools/SirupSaga.PracticeClient -- load --layout spread --bots 96 --warmup 10 --seconds 30 --seed 1 --label my-spread</code></pre>
+<p>위의 두 <code>Api__</code> 변수는 봇 96개를 한꺼번에 만들 때 계정·입장 요청 제한에 걸리지 않게 하는 <strong>측정용</strong> 설정이다. 운영 값으로 두면 안 된다.</p>
+
+<h2 id="predict">예상해 보기</h2>
+<ol>
+<li>한곳에 모이면 B와 D 가운데 어느 쪽이 더 늘어날까?</li>
+<li>Graph를 Single로 바꾸면 틱 전체의 p99가 얼마나 달라질까?</li>
+<li>틱이 50ms를 넘는 일은 계산 때문일까, 다른 것 때문일까?</li>
+</ol>
+
+<h2 id="read">실제 코드 읽기</h2>
+<h3 id="measure">무엇을 재는가</h3>
+<p><code>Frame:Profile</code>이 켜지면 GameNode는 틱마다 페이즈별 시간, B의 section별 작업 합과 <dfn id="term-2">임계 경로</dfn>(의존 관계 때문에 병렬로 줄일 수 없는 가장 긴 사슬), 할당량, GC 횟수를 모아 <code>/performance</code>로 내보낸다. 표본은 최근 600틱이다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FramePerformance.cs">src/Server/SirupSaga.GameNode/FramePerformance.cs</a> 42–47행 · 기준 <code>9c90c372</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> ProfileSpatial(<span class="k">int</span> section)
+{
+    <span class="k">if</span>(!_profile){Spatial(section);<span class="k">return</span>;}
+    _sectionStarts[section]=Stopwatch.GetTimestamp();
+    <span class="k">try</span>{Spatial(section);}<span class="k">finally</span>{_sectionEnds[section]=Stopwatch.GetTimestamp();}
+}</code></pre></figure>
+
+<h3 id="cost">매 틱 다시 만드는 것</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameCombat.cs">src/Server/SirupSaga.GameNode/FrameCombat.cs</a> 495–498행 · 기준 <code>9c90c372</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> InstallCombatSections()
+{
+    <span class="k">var</span> fighters = Enumerable.Range(0, _world.SectionCount).Select(_ =&gt; <span class="k">new</span> List&lt;CombatFighter&gt;()).ToArray();
+    <span class="k">var</span> mobs = Enumerable.Range(0, _world.SectionCount).Select(_ =&gt; <span class="k">new</span> List&lt;CombatMob&gt;()).ToArray();</code></pre></figure>
+<p>section마다 플레이어와 몬스터 목록, 3×3 이웃 배열을 매 틱 새로 만든다. 상태가 낡을 걱정이 없는 대신 할당이 는다. 이것이 실제로 문제인지는 읽어서 정하지 않고 측정으로 정한다.</p>
+
+<h2 id="fail">실패 재현: 느린 틱 만들기</h2>
+<p>부하 도구의 두 배치를 비교한다. <code>spread</code>는 봇을 세 맵에 나누고 <code>hotspot</code>은 한 맵의 좁은 구간에 모은다. 봇은 50ms마다 이동 입력을 보내고 주기적으로 가까운 몬스터를 공격한다.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption>봇 96개, Release, SQLite, 준비 10초 뒤 30초, 3회의 중앙값 (2026-12-25, 개발 PC 한 대)</caption>
+<thead><tr><th scope="col">배치 · 실행기</th><th scope="col">틱 p50 (ms)</th><th scope="col">틱 p99 (ms)</th><th scope="col">송신 KiB/틱</th><th scope="col">actor 변화분/틱</th></tr></thead>
+<tbody>
+<tr><th scope="row">spread · Graph</th><td>2.35</td><td>7.77</td><td>482</td><td>2230</td></tr>
+<tr><th scope="row">spread · Single</th><td>2.82</td><td>8.64</td><td>481</td><td>2224</td></tr>
+<tr><th scope="row">hotspot · Graph</th><td>3.77</td><td>9.34</td><td>1489</td><td>8297</td></tr>
+<tr><th scope="row">hotspot · Single</th><td>3.74</td><td>10.43</td><td>1489</td><td>8296</td></tr>
+</tbody>
+</table></div>
+<p>한곳에 모이면 actor 변화분이 96×96에 가까워지고 송신량이 약 3배가 된다. 50ms를 넘긴 틱은 없었다. 틱별 표본은 <a href="../education/data/load-baseline.csv">load-baseline.csv</a>에 있다.</p>
+
+<h2 id="fix">수정과 대안 비교</h2>
+<p>측정에서 근거가 나온 것만 고쳤다. 둘 다 평균 작업 시간만 보았다면 찾지 못했을 문제다.</p>
+
+<h3 id="tick">틱 주기가 목표와 달랐다</h3>
+<p>틱 작업 시간은 수 ms였는데 서버는 초당 15.7틱만 돌았다. 루프가 <code>50 - 작업시간</code>만큼 쉬었고, Windows의 기본 타이머 해상도에서 늦게 깨어난 시간을 갚지 않았다. 이동은 틱마다 50ms씩 계산하므로 게임이 약 78% 속도로 흘렀다. 다음 틱 시각을 누적하도록 바꿨다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 199–203행 · 기준 <code>9c90c372</code></figcaption><pre tabindex="0"><code><span class="c">// 한 주기 넘게 밀리면 놓친 틱을 버린다. 몰아서 실행하지 않는다.</span>
+due += period;
+<span class="k">long</span> now = Stopwatch.GetTimestamp();
+<span class="k">if</span> (now - due &gt; period) due = now;
+<span class="k">else</span> <span class="k">if</span> (due &gt; now) token.WaitHandle.WaitOne(Stopwatch.GetElapsedTime(now, due));</code></pre></figure>
+<div class="table-wrap" tabindex="0"><table>
+<caption>접속 없는 서버에서 10초 동안 잰 틱 (Debug, SQLite)</caption>
+<thead><tr><th scope="col">&nbsp;</th><th scope="col">초당 틱</th><th scope="col">평균 주기</th></tr></thead>
+<tbody>
+<tr><th scope="row">수정 전 (2회)</th><td>15.65, 15.80</td><td>63.9ms, 63.3ms</td></tr>
+<tr><th scope="row">수정 후 (3회)</th><td>19.95, 20.00, 19.99</td><td>50.1ms, 50.0ms, 50.0ms</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="poll">한 번에 하나만 바꾸기: 조회의 위상</h3>
+<p>SQL 수와 잠금 대기를 임시 계측으로 남겼다. writer가 일하는 시간은 17~24%인데 트랜잭션 대부분이 줄을 섰다. 잠금을 넘겨받는 지연은 p99 0.18ms였고, 도착이 50ms 구간당 평균 16건, p95 85건으로 몰려 있었다. 1초 주기 조회의 다음 시각을 세션별 위상에 맞추는 것만 바꾸고 번갈아 3회씩 쟀다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 132–138행 · 기준 <code>9c90c372</code></figcaption><pre tabindex="0"><code><span class="c">// 주기 조회를 세션마다 다른 위상에 둔다. now + period로 정하면 한 번 밀려 같은 틱에 시작한 조회들이 계속 함께 돌아</span>
+<span class="c">// SQLite의 단일 writer 앞에 몰린다. 반환값은 now + period/2 이상 now + period*3/2 미만이다.</span>
+<span class="k">private</span> <span class="k">static</span> <span class="k">long</span> NextPollAt(Guid sessionId, <span class="k">long</span> now, <span class="k">long</span> period)
+{
+    <span class="k">long</span> phase = (<span class="k">uint</span>)sessionId.GetHashCode() % period;
+    <span class="k">return</span> (now + period / 2 - phase + period - 1) / period * period + phase;
+}</code></pre></figure>
+<div class="table-wrap" tabindex="0"><table>
+<caption>봇 96개 spread, Release, 정상 상태 약 42초 (3회 범위)</caption>
+<thead><tr><th scope="col">값</th><th scope="col">수정 전</th><th scope="col">수정 후</th></tr></thead>
+<tbody>
+<tr><th scope="row">writer 대기 p50</th><td>12.9~13.7ms</td><td>5.3~5.5ms</td></tr>
+<tr><th scope="row">writer 대기 p95</th><td>45~66ms</td><td>16~17ms</td></tr>
+<tr><th scope="row">writer 대기 p99</th><td>61~90ms</td><td>26~28ms</td></tr>
+<tr><th scope="row">50ms당 도착 p95</th><td>86~100건</td><td>34~39건</td></tr>
+<tr><th scope="row">초당 트랜잭션</th><td>316~320</td><td>319~321</td></tr>
+</tbody>
+</table></div>
+<p>트랜잭션 수가 같으므로 일을 줄인 것이 아니라 몰림을 편 것이다. MySQL 구성은 writer 잠금을 두지 않으며 재지 않았다.</p>
+
+<h3 id="keep">바꾸지 않은 것</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th scope="col">후보</th><th scope="col">바꾸면 얻는 것</th><th scope="col">지금 바꾸지 않은 이유</th></tr></thead>
+<tbody>
+<tr><td>section 목록 재사용</td><td>틱당 19~45KiB의 할당</td><td>0.04~0.08ms로 틱 작업 시간의 3% 이하</td></tr>
+<tr><td>조회 주기를 늘리거나 합치기</td><td>초당 SQL 수천 문</td><td>파티·교환 화면이 늦게 갱신된다</td></tr>
+<tr><td>차분 batch의 공통 필드 올리기</td><td>actor 하나당 전송 바이트</td><td>protocol과 클라이언트를 함께 바꿔야 하고 loopback에서는 네트워크 비용을 잴 수 없다</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="task">독립 과제와 해설</h2>
+<ol>
+<li>같은 조건으로 세 번 돌려 p99가 얼마나 흔들리는지 적는다. 흔들림보다 작은 차이를 "개선"이라고 할 수 있는가?</li>
+<li>봇 수를 48, 96으로 바꿔 D의 시간과 전송량이 어떻게 느는지 그려 본다.</li>
+<li><code>InstallCombatSections</code>의 목록을 재사용하도록 바꾸기 전에, 무엇을 측정해 두어야 바꾼 효과를 말할 수 있는가?</li>
+</ol>
+<details>
+<summary>해설</summary>
+<ol>
+<li>할 수 없다. 반복 사이의 차이보다 큰 변화만 그 변경의 효과라고 말할 수 있다. 다른 프로그램이 함께 도는 PC에서는 흔들림이 특히 크다.</li>
+<li>한곳에 모이면 서로가 모두 AOI 안이라 한 사람이 받는 양이 인원에 비례하고 합계는 제곱으로 는다. 전송량(KiB/s)과 D의 p99를 함께 본다.</li>
+<li>틱당 할당량과 0 페이즈의 시간, GC 횟수를 같은 부하·같은 seed로 여러 번. 할당이 줄어도 틱 p99가 그대로일 수 있다. 그때는 목표가 아닌 것을 고친 것이다.</li>
+</ol>
+</details>
+
+</main>
+<footer>
+<nav aria-label="이전·다음"><a rel="prev" href="08-handoff.html">이전: 주인이 바뀌는 맵</a><span></span></nav>
+<p><a href="index.html">목차</a> · <a href="glossary.html">용어집</a> · <a href="keyword-index.html">찾아보기</a> · <a href="errata.html">정오표</a> · <a href="notices.html">고지</a></p>
+</footer>
+</body>
+</html>

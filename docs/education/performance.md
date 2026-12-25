@@ -51,6 +51,17 @@ dotnet run -c Release --no-build --project tools/SirupSaga.PracticeClient -- loa
 
 GC 횟수(30초, gen0)는 `spread` 65~77회, `hotspot` 165~185회였고 gen2는 각각 12~20회, 51~66회였다. 틱당 평균 프로세스 할당은 `spread` 약 6MiB, `hotspot` 약 10~12MiB였다(`GC.GetTotalAllocatedBytes(false)` 근사값).
 
+GameNode에서 진행 중인 저장 작업 수(`ioInFlight`, 상한 1024)는 다음과 같다. 틱마다 한 번 읽은 값이며 p50·p99는 3회의 중앙값, 최대는 3회 중 가장 큰 값이다.
+
+| 실행기 | 분포 | p50 | p99 | 최대 |
+|---|---|---:|---:|---:|
+| Graph | spread | 14 | 45 | 70 |
+| Graph | hotspot | 14 | 40 | 53 |
+| Single | spread | 15 | 44 | 84 |
+| Single | hotspot | 14 | 42 | 52 |
+
+상한의 10%에 못 미친다. 저장 작업이 상한 때문에 밀린 구간은 이 조건에서 없었다.
+
 읽는 방법:
 
 - `spread`에서 Graph는 B p50을 0.96ms에서 0.44ms로, 틱 p50을 2.82ms에서 2.35ms로 줄였다. 틱 p99의 3회 범위(7.43~8.34ms와 8.40~8.83ms)도 겹치지 않는다.

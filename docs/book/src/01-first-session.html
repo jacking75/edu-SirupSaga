@@ -1,0 +1,86 @@
+<p class="lead">두 창을 열어 캐릭터 둘을 접속시켰다. 왼쪽 창에서 걸으면 오른쪽 창에서도 걷는다. 그 사이에 프로그램이 몇 개나 끼어 있을까?</p>
+
+<h2 id="goal">사건과 학습 목표</h2>
+<p>이 장을 마치면 다음을 할 수 있다.</p>
+<ul>
+<li>연결·계산·저장을 왜 나누는지, 나누면 무엇이 어려워지는지 말한다.</li>
+<li>실습에서 실제로 뜨는 프로세스와, 분산 구성에서 추가되는 프로세스를 구분한다.</li>
+<li>게임 상태를 누가 소유하는지 그림에서 찾는다.</li>
+</ul>
+
+<h2 id="setup">선행 개념과 실행 상태</h2>
+<p>.NET SDK와 Node.js가 필요하다. 확인한 판과 실패 기록은 <a href="index.html#env">실행 환경 안내</a>에 있다.</p>
+<pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
+dotnet build SirupSaga.slnx
+npm --prefix client ci
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/reset-practice-db.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1
+npm --prefix client run dev      # 별도 터미널</code></pre>
+<p>브라우저 두 개(또는 일반 창과 시크릿 창)에서 <code>http://127.0.0.1:25041</code>을 열고 각각 계정을 만들어 <strong>같은 채널</strong>을 골라 입장한다. 처음 상태로 돌아가려면 <code>stop-local.ps1</code> → <code>reset-practice-db.ps1</code> → <code>start-local.ps1</code> 순서로 실행한다.</p>
+
+<h2 id="predict">예상해 보기</h2>
+<ol>
+<li>GameNode를 끄면 로그인 화면은 열릴까?</li>
+<li>왼쪽 창이 보낸 이동은 오른쪽 창에 직접 전달될까?</li>
+</ol>
+
+<h2 id="why">왜 나누는가</h2>
+<p>한 프로세스가 로그인, 연결 유지, 게임 계산, 저장을 모두 맡으면 시작하기 쉽고 호출이 빠르다. 대신 다음 네 가지를 따로 조절할 수 없다.</p>
+<div class="table-wrap" tabindex="0"><table>
+<tr><th>묻는 것</th><th>나누면 얻는 것</th><th>새로 생기는 문제</th></tr>
+<tr><td>연결 수가 늘면?</td><td>Gateway만 늘린다</td><td>연결과 상태가 다른 곳에 있어 전달 경로와 순서를 관리해야 한다</td></tr>
+<tr><td>계산이 몰리면?</td><td>맵을 다른 GameNode로 보낸다</td><td>한 캐릭터를 두 노드가 동시에 쓰지 않게 해야 한다(8장)</td></tr>
+<tr><td>데이터가 어긋나면?</td><td>저장은 DB 트랜잭션 하나로 모은다</td><td>"화면에는 됐는데 저장은 안 된" 시간이 생긴다(7장)</td></tr>
+<tr><td>하나가 죽으면?</td><td>죽는 범위가 줄어든다</td><td>부분 실패를 판단하고 복구해야 한다</td></tr>
+</table></div>
+
+<h2 id="deploy">실습에서 뜨는 것</h2>
+<figure>
+<img src="../education/diagrams/edu-01-single.png" alt="브라우저가 API에는 HTTP로, Gateway에는 WebSocket으로 접속한다. Gateway는 TCP로 GameNode 하나에 연결하고, API와 GameNode는 SQLite DB를 쓴다.">
+<figcaption data-figure>단일 실습 구성. 프로세스는 API, Gateway, GameNode 셋이다.</figcaption>
+</figure>
+<p>"단일 노드"는 <dfn>GameNode</dfn>가 하나라는 뜻이지 프로세스가 하나라는 뜻이 아니다. <code>SirupSaga.Persistence</code>는 프로세스가 아니라 여러 프로세스가 함께 쓰는 라이브러리다.</p>
+<excerpt src="tools/start-local.ps1" from="foreach ($entry in @(@{Name='Api'" lines="3"></excerpt>
+
+<h2 id="distributed">분산 구성에서 늘어나는 것</h2>
+<figure>
+<img src="../education/diagrams/edu-02-distributed.png" alt="브라우저, API, Gateway에 World와 GameNode 두 개가 더해진 구성. World는 소유권 commit과 복구를 맡고, GameNode는 DB에 직접 쓴다.">
+<figcaption data-figure>분산 검증 구성. 검증 도구가 프로세스 다섯 개를 띄운다.</figcaption>
+</figure>
+<p><dfn>World</dfn>(Coordinator)는 게임을 계산하지 않는다. "이 맵과 캐릭터의 주인이 누구인가"를 바꾸는 순간과 그 복구를 맡는다. 로컬 실습 스크립트는 World를 띄우지 않으며, 그림의 L4 로드밸런서는 실습에서 관찰한 장비가 아니다.</p>
+
+<h2 id="node">GameNode 안</h2>
+<figure>
+<img src="../education/diagrams/edu-03-gamenode.png" alt="수신 task가 입력 대기열에 넣고, 틱 thread가 0, A, B, C, D 순서로 처리하며, 저장 작업은 worker가 실행해 다음 0에 완료를 돌려준다.">
+<figcaption data-figure>GameNode 내부. 네트워크와 DB는 틱 바깥에서 돌고, 결과는 정해진 지점으로만 들어온다.</figcaption>
+</figure>
+<div class="table-wrap" tabindex="0"><table>
+<tr><th>상태</th><th>누가 가지는가</th><th>재시작하면</th></tr>
+<tr><td>캐릭터 위치, 몬스터 HP, 쿨다운</td><td>GameNode 메모리</td><td>마지막 저장 위치에서 시작하고 몬스터는 처음 상태가 된다</td></tr>
+<tr><td>경험치, 재화, 아이템, 퀘스트</td><td>DB(커밋된 것이 정답)</td><td>그대로다</td></tr>
+<tr><td>어느 노드가 쓸 수 있는가</td><td>DB의 lease와 <dfn>epoch</dfn></td><td>lease가 만료된 뒤 다른 노드가 가져갈 수 있다</td></tr>
+<tr><td>어떤 세션이 어느 노드로 가는가</td><td>Gateway 메모리의 route</td><td>연결이 끊기고 입장권부터 다시 받는다</td></tr>
+</table></div>
+
+<h2 id="fail">실패 재현</h2>
+<p>두 창이 접속한 상태에서 <code>.runtime/processes.json</code>의 <code>GameNode</code> PID만 종료한다.</p>
+<pre tabindex="0"><code># 실행: 저장소 루트의 PowerShell
+$node = (Get-Content .runtime/processes.json | ConvertFrom-Json) | Where-Object Name -eq 'GameNode'
+Stop-Process -Id $node.Pid</code></pre>
+<p>접속 중인 두 화면은 끊기고, API가 살아 있으므로 로그인 화면은 열린다. 입장을 시도하면 중계할 노드가 없어 실패한다. <code>stop-local.ps1</code> 뒤 다시 시작하면 캐릭터의 저장된 상태가 남아 있다.</p>
+
+<h2 id="alternative">대안 비교</h2>
+<p>Gateway 없이 브라우저가 GameNode에 직접 붙으면 중계 지연과 프로세스 하나가 사라진다. 대신 캐릭터가 다른 노드로 옮길 때마다 브라우저가 새 연결을 맺어야 하고, 노드 주소가 인터넷에 드러난다. 이 프로젝트는 연결을 Gateway에 고정해 8장의 노드 이동 중에도 WebSocket 하나를 유지한다.</p>
+
+<h2 id="task">독립 과제와 해설</h2>
+<ol>
+<li>위의 배치도에서 "Gateway가 죽으면" 영향을 받는 범위를 표시한다.</li>
+<li>브라우저 개발자 도구에서 이동할 때 오가는 WebSocket 메시지의 크기와 빈도를 본다. API로 가는 HTTP 요청도 함께 생기는가?</li>
+</ol>
+<details>
+<summary>해설</summary>
+<ol>
+<li>그 Gateway에 붙은 모든 연결이 끊긴다. GameNode의 게임 상태와 DB는 남는다. 다시 들어오려면 채널을 골라 입장권을 새로 받는다.</li>
+<li>이동은 WebSocket만 쓴다. HTTP는 로그인, 캐릭터 목록, 입장권 발급에서만 쓴다.</li>
+</ol>
+</details>

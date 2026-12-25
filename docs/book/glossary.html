@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>용어집 · 한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</title>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header>
+<a href="index.html">한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</a>
+<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서">9</a></li></ol></nav>
+</header>
+<main id="main">
+<h1>용어집</h1>
+
+
+<p>한글 용어를 앞에, 코드에서 쓰는 영어 이름을 뒤에 적는다.</p>
+<div class="table-wrap" tabindex="0"><table>
+<tr><th scope="col">용어</th><th scope="col">코드의 이름</th><th scope="col">뜻</th><th scope="col">장</th></tr>
+<tr><td>틱</td><td><code>Tick</code></td><td>GameNode가 50ms마다 도는 한 번의 처리</td><td><a href="03-gateway.html">3</a></td></tr>
+<tr><td>페이즈</td><td><code>LogicPhase</code></td><td>틱을 나눈 다섯 단계 0 → A → B → C → D</td><td><a href="04-task-graph.html">4</a></td></tr>
+<tr><td>섹션</td><td><code>section</code></td><td>맵을 256px로 나눈 칸. B의 병렬 단위</td><td><a href="04-task-graph.html">4</a></td></tr>
+<tr><td>배타 작업</td><td><code>ExclusiveTask</code></td><td>선언한 자원이 겹치면 순서대로 실행되는 작업</td><td><a href="04-task-graph.html">4</a></td></tr>
+<tr><td>입력 마감</td><td><code>cutoff</code></td><td>틱 시작 시점에 쌓여 있던 입력까지만 처리하는 경계</td><td><a href="03-gateway.html">3</a></td></tr>
+<tr><td>입장권</td><td><code>GameTicket</code></td><td>한 번만 쓸 수 있는, 채널에 묶인 접속 증표</td><td><a href="02-entry.html">2</a></td></tr>
+<tr><td>세션 세대</td><td><code>SessionGeneration</code></td><td>다시 접속할 때마다 커지는 번호. 이전 연결의 응답을 거른다</td><td><a href="02-entry.html">2</a></td></tr>
+<tr><td>소유권 임대</td><td><code>Lease</code></td><td>기한이 있는 주인 자격</td><td><a href="08-handoff.html">8</a></td></tr>
+<tr><td>소유권 번호</td><td><code>OwnerEpoch</code></td><td>주인이 바뀔 때마다 커지는 번호</td><td><a href="08-handoff.html">8</a></td></tr>
+<tr><td>기준 번호</td><td><code>BaselineId</code></td><td>어느 전체 상태 위의 변화분인지 나타내는 번호</td><td><a href="05-movement-aoi.html">5</a></td></tr>
+<tr><td>관심 영역</td><td><code>AOI</code></td><td>한 사람에게 복제하는 주변 범위</td><td><a href="05-movement-aoi.html">5</a></td></tr>
+<tr><td>영수증</td><td><code>Receipt</code></td><td>요청 ID와 처리 결과를 함께 남긴 행</td><td><a href="07-persistence.html">7</a></td></tr>
+<tr><td>멱등성</td><td><code>Replayed</code></td><td>같은 요청을 다시 처리해도 효과가 한 번인 성질</td><td><a href="06-combat.html">6</a></td></tr>
+<tr><td>자산 작업 중</td><td><code>AssetBusy</code></td><td>저장 완료를 기다리는 동안 다른 자산 변경을 거절하는 상태</td><td><a href="03-gateway.html">3</a></td></tr>
+<tr><td>인계</td><td><code>Transfer</code></td><td>캐릭터의 주인 서버를 바꾸는 절차</td><td><a href="08-handoff.html">8</a></td></tr>
+<tr><td>임계 경로</td><td><code>CriticalPathMs</code></td><td>의존 관계 때문에 병렬로 줄일 수 없는 가장 긴 사슬</td><td><a href="09-performance.html">9</a></td></tr>
+</table></div>
+
+</main>
+<footer>
+<nav aria-label="이전·다음"><span></span><a rel="next" href="01-first-session.html">다음: 두 창에서 만나다</a></nav>
+<p><a href="index.html">목차</a> · <a href="glossary.html">용어집</a> · <a href="keyword-index.html">찾아보기</a> · <a href="errata.html">정오표</a> · <a href="notices.html">고지</a></p>
+</footer>
+</body>
+</html>

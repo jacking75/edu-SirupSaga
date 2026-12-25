@@ -1,0 +1,75 @@
+/* 공통 지면. 외부 글꼴·스크립트 없이 파일로 열어 읽는다. */
+:root {
+  --bg: #fdfcf9; --fg: #1d1d1f; --muted: #55565a; --line: #c9c6bd; --panel: #f3f1ea;
+  --link: #0b4f9c; --code-bg: #f4f2ec; --comment: #4d6b3c; --string: #8a3b12; --keyword: #5b2a86;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #17181a; --fg: #e8e6e1; --muted: #b3b1aa; --line: #45474c; --panel: #222427;
+          --link: #8fc0ff; --code-bg: #202225; --comment: #9cc084; --string: #e7a37a; --keyword: #c9a6f0; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.75;
+       font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+header, main, footer { max-width: 48rem; margin: 0 auto; padding: 0 1rem; }
+header { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; align-items: center; padding-top: .75rem; font-size: .9rem; }
+header ol { display: flex; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+header li a { display: inline-block; min-width: 2rem; text-align: center; padding: .15rem .4rem; border: 1px solid var(--line); border-radius: .3rem; }
+header li a[aria-current="page"] { font-weight: 700; border-width: 3px; }
+a { color: var(--link); }
+a:focus-visible, pre:focus-visible, summary:focus-visible, input:focus-visible + label, .table-wrap:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.skip { position: absolute; left: -999rem; }
+.skip:focus { left: .5rem; top: .5rem; background: var(--panel); padding: .5rem; }
+h1 { line-height: 1.35; margin: 1.5rem 0 .25rem; }
+h2 { line-height: 1.4; margin-top: 2.5rem; border-bottom: 2px solid var(--line); padding-bottom: .25rem; }
+h3 { margin-top: 1.75rem; }
+.meta { color: var(--muted); font-size: .9rem; margin-top: 0; }
+.toc { background: var(--panel); border-radius: .5rem; padding: .25rem 1rem; }
+.lead { font-size: 1.15rem; border-left: .3rem solid var(--line); padding-left: 1rem; }
+code { font-family: "Cascadia Mono", Consolas, "D2Coding", monospace; font-size: .92em; }
+figure { margin: 1.5rem 0; }
+figure img { max-width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: .4rem; }
+figcaption { font-size: .85rem; color: var(--muted); }
+.tag { display: inline-block; border: 1px solid currentColor; border-radius: .25rem; padding: 0 .35rem; font-size: .8rem; font-weight: 700; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .4rem; padding: .75rem; overflow-x: auto; line-height: 1.5; font-size: .85rem; word-break: normal; overflow-wrap: normal; }
+.c { color: var(--comment); font-style: italic; } .s { color: var(--string); } .k { color: var(--keyword); font-weight: 700; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { border: 1px solid var(--line); padding: .35rem .55rem; text-align: left; vertical-align: top; }
+th { background: var(--panel); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+aside, details { border: 1px solid var(--line); border-radius: .5rem; padding: .25rem 1rem; margin: 1.25rem 0; }
+aside { background: var(--panel); }
+summary { cursor: pointer; font-weight: 700; padding: .35rem 0; }
+dfn { font-style: normal; font-weight: 700; }
+
+/* 스크립트 없이 동작하는 선택 그림: 라디오 버튼 다음의 패널만 보인다. */
+.chooser { border: 1px solid var(--line); border-radius: .5rem; padding: .75rem 1rem; }
+.chooser > input { position: absolute; opacity: 0; }
+.chooser > label { display: inline-block; border: 1px solid var(--line); border-radius: .3rem; padding: .25rem .75rem; margin: 0 .25rem .5rem 0; cursor: pointer; }
+.chooser > input:checked + label { font-weight: 700; border-width: 3px; }
+.chooser > section { display: none; }
+.chooser > input:nth-of-type(1):checked ~ section:nth-of-type(1),
+.chooser > input:nth-of-type(2):checked ~ section:nth-of-type(2),
+.chooser > input:nth-of-type(3):checked ~ section:nth-of-type(3),
+.chooser > input:nth-of-type(4):checked ~ section:nth-of-type(4),
+.chooser > input:nth-of-type(5):checked ~ section:nth-of-type(5),
+.chooser > input:nth-of-type(6):checked ~ section:nth-of-type(6) { display: block; }
+
+footer { margin-top: 3rem; border-top: 2px solid var(--line); padding-bottom: 2rem; font-size: .9rem; }
+footer nav { display: flex; justify-content: space-between; gap: 1rem; padding-top: 1rem; }
+
+@media (max-width: 30rem) { body { font-size: .95rem; } footer nav { flex-direction: column; } }
+
+@media print {
+  :root { --bg: #fff; --fg: #000; --muted: #222; --line: #888; --panel: #f2f2f2; --link: #000; --code-bg: #fff; --comment: #333; --string: #000; --keyword: #000; }
+  header, footer, .skip, .toc, .chooser > input, .chooser > label { display: none; }
+  main { max-width: none; }
+  /* 인쇄본은 모든 상태를 펼쳐 보인다. */
+  .chooser > section { display: block !important; }
+  details::details-content { content-visibility: visible; display: block; }
+  pre { white-space: pre-wrap; overflow: visible; }
+  .table-wrap { overflow: visible; }
+  figure, table, pre, aside { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}

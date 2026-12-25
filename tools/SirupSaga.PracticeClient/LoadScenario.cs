@@ -1,12 +1,16 @@
 using System.Diagnostics;
 using System.Text.Json;
+using SirupSaga.Persistence;
 using SirupSaga.Protocol;
 
 // 봇을 맵에 흩뿌리거나 한 구역에 모아 같은 입력을 보내고 GameNode의 /performance 표본을 모은다.
 // GameNode를 Frame__Profile=true로 시작해야 표본이 있다. 계정을 많이 만들므로 Api__AuthRequestsPerMinute도 올린다.
+// quest는 종합 실습의 의뢰를 반복한다. 같은 맵의 봇을 둘씩 파티로 묶어 가까운 몬스터를 따라가며 사냥하고,
+// 별도의 반납 봇이 제작 NPC에게 껍질을 계속 반납한다. collect-handin.mjs가 만든 콘텐츠 후보 서버가 필요하다.
 internal static class LoadScenario
 {
     private static readonly int[] SpreadMaps = [100000000, 100000001, 100010000];
+    private const int Shell = 4000019, HandInBots = 6, ShellSlots = 10, ShellsPerSlot = 200;
 
     private sealed record Sample(long Tick, int Sessions, int Maps, int Sections, double AdminMs, double NonSpatialMs, double SpatialMs,
         double MigrateMs, double DeliverMs, double FrameMs, long ProcessAllocatedBytes, int Gen0, int Gen1, int Gen2, double SpatialWorkMs,
@@ -14,13 +18,16 @@ internal static class LoadScenario
         long ActorDeltas, long CombatFulls, double CombatInstallMs, long CombatInstallBytes);
     private sealed record Snapshot(bool Enabled, int ProcessorCount, string Runtime, Sample[] Samples);
 
-    public static async Task RunAsync(Lab lab, int count, string layout, int warmupSeconds, int measureSeconds, int seed, string label)
+    public static async Task RunAsync(Lab lab, int count, string layout, int warmupSeconds, int measureSeconds, int seed, string label, bool quest = false)
     {
         if (layout is not ("spread" or "hotspot")) throw new ArgumentException("layout은 spread 또는 hotspot이다.");
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
         if (!(await Performance(http)).Enabled) throw new InvalidOperationException("프로파일이 꺼져 있다. Frame__Profile=true로 GameNode를 시작한다.");
 
         var bots = new List<(Bot Bot, int Home)>();
+        var handIn = new List<Player>();
+        using var stopHandIn = new CancellationTokenSource();
+        long handedIn = 0, handInFailed = 0;
         try
         {
             for (int i = 0; i < count; i++)
@@ -32,11 +39,26 @@ internal static class LoadScenario
                     await lab.PlaceAsync(player, map, x, 300);
                     await lab.SqlAsync("UPDATE Characters SET Hp=5000,MaxHp=5000 WHERE CharacterId=@id", false, ("id", Guid.Parse(player.Character.CharacterId).ToString("N")));
                 }, warmupSeconds + measureSeconds + 600);
-                bot.Player.Record = false;
-                bot.Player.Discard();
-                bots.Add((bot, x));
+                if (!quest) { bot.Player.Record = false; bot.Player.Discard(); }
+                bots.Add((bot, map));
+            }
+            var work = new List<Task>();
+            if (quest)
+            {
+                // 같은 맵에 놓은 순서대로 둘씩 묶는다. 처치마다 파티 분배와 파티 보상 저장이 돈다.
+                var pairs = bots.GroupBy(b => b.Home).SelectMany(g => g.Select(b => b.Bot).Chunk(2)).Where(pair => pair.Length == 2).ToArray();
+                foreach (var pair in pairs) await FormPartyAsync(lab, pair[0], pair[1]);
+                Console.WriteLine($"파티 {pairs.Length}개 구성.");
+                for (int i = 0; i < HandInBots; i++) handIn.Add(await HandInPlayerAsync(lab, warmupSeconds + measureSeconds + 600));
+                work.AddRange(handIn.Select(player => Task.Run(async () =>
+                {
+                    while (!stopHandIn.IsCancellationRequested)
+                        if (await HandInOnceAsync(player)) Interlocked.Increment(ref handedIn); else Interlocked.Increment(ref handInFailed);
+                })));
             }
             Console.WriteLine($"봇 {bots.Count}개 입장. 준비 {warmupSeconds}s, 측정 {measureSeconds}s.");
+            Task<long> Kills() => lab.SqlAsync("SELECT COUNT(*) FROM CombatKills", true);
+            long killsBefore = await Kills();
 
             var random = new Random(seed);
             var samples = new SortedDictionary<long, Sample>();
@@ -55,6 +77,14 @@ internal static class LoadScenario
                     // 0.5초마다 방향을 바꿔 시작 위치 근처를 오간다. 난수 순서는 seed와 봇 수로 정해진다.
                     int direction = (step / 10 + i) % 2 == 0 ? 1 : -1;
                     bool attack = (step + i) % 12 == 0 && random.Next(4) != 0;
+                    if (quest)
+                    {
+                        // 0.5초마다 받은 메시지를 반영해 버리고, 살아 있는 가장 가까운 몬스터를 다시 고른다.
+                        if ((step + i) % 10 == 0 || targets[i] is null) { bot.Compact(); targets[i] = bot.NearestMonster(); }
+                        int gap = targets[i] is { } mob ? mob.X - bot.Self.X : 0;
+                        direction = Math.Abs(gap) > 70 ? Math.Sign(gap) : 0;
+                        attack &= targets[i] is not null && Math.Abs(gap) <= 90;
+                    }
                     sends.Add(SendAsync(bot, direction, attack ? targets[i] : null, attack));
                 }
                 await Task.WhenAll(sends);
@@ -77,12 +107,90 @@ internal static class LoadScenario
             string accepted = $"이동 입력 수락: 마지막 수락 번호 합 {bots.Sum(b => b.Bot.Player.AcceptedInput)} / 보낸 입력 합 {bots.Sum(b => b.Bot.SentInput)}.";
             // 작업 시간과 별개로 틱이 실제로 몇 번 돌았는지 본다. 목표는 초당 20회다.
             accepted += $"\n틱 진행: 초당 {(lastMeasured - firstMeasured) / Math.Max(0.001, (lastAt - firstAt).TotalSeconds):0.0}회.";
+            if (quest)
+            {
+                stopHandIn.Cancel();
+                await Task.WhenAll(work);
+                accepted += $"\n의뢰: 파티 {bots.Count / 2}개, 처치 {await Kills() - killsBefore}회(준비 구간 포함), 반납 성공 {handedIn}건, 실패 {handInFailed}건.";
+            }
             Report(lab, label, layout, count, seed, warmupSeconds, measureSeconds, samples.Values.ToArray(), health, sent, accepted);
         }
         finally
         {
+            stopHandIn.Cancel();
             foreach (var (bot, _) in bots) await bot.DisposeAsync();
+            foreach (var player in handIn) await player.DisposeAsync();
         }
+    }
+
+    // 소셜 revision은 월드 전체에서 하나라 한 쌍씩 만들고, 요청마다 현재 값을 DB에서 읽는다.
+    private static async Task FormPartyAsync(Lab lab, Bot leader, Bot member)
+    {
+        Task<long> Revision() => lab.SqlAsync("SELECT COALESCE((SELECT Revision FROM SocialWorldState WHERE WorldId=1),0)", true);
+        static async Task Use(Player player, SocialIntent intent)
+        {
+            await player.Send(PacketId.SocialUse, player.Use(intent));
+            var result = await player.Wait<SocialResult>(r => r.OperationId == intent.OperationId && r.Code != "Pending");
+            if (!result.Accepted) throw new InvalidOperationException("파티 구성 실패: " + result.Code);
+        }
+        var target = Guid.Parse(member.Player.Character.CharacterId);
+        await Use(leader.Player, new SocialIntent { OperationId = Guid.NewGuid(), Action = (int)SocialAction.PartyCreate, ExpectedRevision = await Revision() });
+        var party = await leader.Player.Wait<SocialFull>(s => s.PartyId != Guid.Empty);
+        await Use(leader.Player, new SocialIntent { OperationId = Guid.NewGuid(), Action = (int)SocialAction.PartyInvite, TargetName = member.Player.Character.Name, ExpectedRevision = await Revision() });
+        var invited = await member.Player.Wait<SocialFull>(s => s.Invitations.Any(i => i.ToCharacterId == target && i.PartyId == party.PartyId));
+        await Use(member.Player, new SocialIntent
+        {
+            OperationId = Guid.NewGuid(), Action = (int)SocialAction.PartyAccept,
+            InvitationId = invited.Invitations.First(i => i.PartyId == party.PartyId).InvitationId, ExpectedRevision = await Revision()
+        });
+    }
+
+    // 제작 NPC 앞에 껍질을 가득 든 캐릭터를 놓는다.
+    private static async Task<Player> HandInPlayerAsync(Lab lab, double lifetimeSeconds)
+    {
+        var bot = await lab.JoinAsync("hi", 1, async player =>
+        {
+            await lab.PlaceAsync(player, 100000000, 440, 100);
+            for (int slot = 1; slot <= ShellSlots; slot++)
+            {
+                var item = lab.Content.Items.CreateItem(Shell, ShellsPerSlot, Guid.NewGuid(), _ => 0);
+                await lab.SqlAsync("INSERT INTO InventoryItems(InstanceId,CharacterId,ItemId,Category,Slot,Quantity,Flags,ExpiresAt,UpgradeSlots,ScrollLevel,StatsJson) " +
+                    "VALUES(@instance,@id,@item,@category,@slot,@quantity,0,0,@upgrades,0,@stats)", false,
+                    ("instance", item.InstanceId.ToString("N")), ("id", Guid.Parse(player.Character.CharacterId).ToString("N")), ("item", item.ItemId),
+                    ("category", item.Category), ("slot", slot), ("quantity", item.Quantity), ("upgrades", item.UpgradeSlots), ("stats", JsonSerializer.Serialize(item.Stats)));
+            }
+        }, lifetimeSeconds);
+        return bot.Player;
+    }
+
+    // 반납 대화 한 번. 대화 열기, 기타 제작, 껍질 반납 조합식, 수량 1, 확인 순서다.
+    private static async Task<bool> HandInOnceAsync(Player player)
+    {
+        var npc = player.Seen.OfType<SnapshotChunk>().SelectMany(c => c.Actors).First(a => a.ContentId.Contains("1022004", StringComparison.Ordinal));
+        var open = new NpcOpen
+        {
+            Intent = new NpcOpenIntent { OperationId = Guid.NewGuid(), ActorSlot = npc.Slot, ActorGeneration = npc.Generation },
+            MapId = player.Map.MapId, BaselineId = player.Map.BaselineId, SessionGeneration = player.Auth.SessionGeneration, OwnerEpoch = player.Map.OwnerEpoch
+        };
+        await player.Send(PacketId.NpcOpen, open);
+        Task<NpcResult> Reply(Guid operation) => player.Wait<NpcResult>(r => r.OperationId == operation && r.Status != "Pending" && r.Code != "Pending");
+        var reply = await Reply(open.Intent.OperationId);
+        foreach (var (action, choice, number) in new[] { (4, 2, 0), (4, 3, 0), (5, 0, 1), (2, 0, 0) })
+        {
+            if (!reply.Accepted) return false;
+            var use = new NpcUse
+            {
+                Intent = new NpcInputIntent
+                {
+                    OperationId = Guid.NewGuid(), ConversationId = reply.ConversationId, ExpectedStepId = reply.StepId, Action = action,
+                    Choice = choice, Number = number, ExpectedInventoryRevision = player.Seen.OfType<InventoryFull>().LastOrDefault()?.Revision ?? player.Inventory.Revision
+                },
+                MapId = player.Map.MapId, BaselineId = player.Map.BaselineId, SessionGeneration = player.Auth.SessionGeneration, OwnerEpoch = player.Map.OwnerEpoch
+            };
+            await player.Send(PacketId.NpcUse, use);
+            reply = await Reply(use.Intent.OperationId);
+        }
+        return reply.Accepted;
     }
 
     private static (int Map, int X) Position(string layout, int index, int count)

@@ -1,6 +1,6 @@
 # 구조 기록: 배포 구성, GameNode 내부, 서버 간 흐름
 
-코드 기준 커밋은 `9ad2b98a`이다. 설계 문서(`docs/server-architecture.md`)의 의도가 아니라 현재 소스에서 확인한 동작만 적는다. 그림 원본은 `docs/education/diagrams/*.mmd`이고, PNG·SVG는 Mermaid CLI 12.0.0으로 만들었다.
+코드 기준 커밋은 `9ad2b98a`이며, 그 뒤의 서버 수정(틱 주기, 순간이동 응답, 조회 위상)은 여기 적은 구조를 바꾸지 않는다. 설계 문서(`docs/server-architecture.md`)의 의도가 아니라 현재 소스에서 확인한 동작만 적는다. 그림 원본은 `docs/education/diagrams/*.mmd`이고, PNG·SVG는 Mermaid CLI 12.0.0으로 만들었다.
 
 ## 1. 실습에서 실행되는 배포 구성
 
@@ -98,4 +98,4 @@ GameNode는 lease·Prepare·Ready·Activate를 `GameRepository`로 DB에 직접 
 | `Activated` 이후 대상 종료 | `--crashes` | `target crash/new incarnation/explicit-channel resume/new WS/claim/asset preservation` |
 | Coordinator 무응답 | `--crashes` | World를 종료한 동안 기존 세션의 `Ping` 응답, 재시작 뒤 `fence advancement/pending same WS handoff recovery` |
 
-부분 실행의 조합과 실행하지 않은 것은 [검증 기록](verification.md)에 적는다.
+2026-12-26에는 `start-distributed.ps1` 구성에서 World 프로세스만 종료하고 새 계정으로 입장해 보았다. Gateway가 WebSocket을 닫아 입장이 실패했고 GameNode의 틱은 계속 돌았다. 접속해 있던 봇 4개는 World를 종료한 뒤에도 약 25초 동안 이동이 수락됐다(실행 전체에서 보낸 이동 입력 2,640개 모두 수락, 초당 20.0틱). World가 멈추면 새 입장과 인계는 막히고 이미 접속한 플레이는 이어지는 것으로 관찰했다. 부분 실행의 조합과 실행하지 않은 것은 [검증 기록](verification.md)에 적는다.

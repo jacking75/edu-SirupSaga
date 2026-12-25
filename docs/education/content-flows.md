@@ -50,7 +50,7 @@ powershell -File tools/start-local.ps1 -ContentRoot .runtime/exercise/foothold
 | 같은 `AttackId` 재전송 | 처리 끝남 | 이전 결과를 다시 받음 | 몬스터 HP | 실습(`trace --scenario replay`) |
 | 쿨다운 중 스킬 | MP m | MP m, `ability_cooldown` | MP, 아이템, 쿨다운 만료 시각 | 검사 `AbilityTool` |
 
-**과제: 재사용 대기시간이 있는 공격 스킬 추가.** `tools/content/build-ability-rules.mjs`의 자체 제작 보충 블록에 Magic 계열(effect 3) 스킬을 더하고 `verify-content`의 보충 ID 목록과 pack hash를 함께 갱신한다. 새 메시지·서버 코드·DB migration은 필요 없다. 비교할 것: 사거리 밖(비용 없음), 같은 operation 재전송(영수증), 버프 만료(0에서 `ability-expire`). 이 과제는 여러 파일의 hash를 손으로 맞춰야 해 앞의 과제보다 어렵고, 이번에는 끝까지 실행해 보지 않았다(**코드**).
+**과제: 재사용 대기시간이 있는 공격 스킬 추가.** `tools/exercises/add-skill.mjs`가 운영 content를 바꾸지 않고 `.runtime` 아래 후보에 초보자 근접 스킬(1901, 고정 피해 5, 재사용 3초) 하나를 더한다. 새 메시지·서버 코드·DB migration은 필요 없다. `tools/SirupSaga.PracticeClient skill`이 두 사람의 동시 시전, 같은 operation 재전송, 드롭 소유, 재사용 대기, 사거리 밖, 버프 만료를 실행 서버에서 확인한다(**실습**). 후보를 운영 content에 정식으로 넣으려면 `build-ability-rules.mjs`의 보충 블록, `verify-content`의 보충 ID 목록, pack hash를 함께 고쳐야 하며 이 경로는 실행해 보지 않았다(**코드**).
 
 > 능력 규칙을 바꾸면 규칙 버전이 달라진다. 저장돼 있던 buff·회복 타이머·상태이상은 다음 자산 읽기에서 만료로 확정된다. 이 처리가 없을 때 캐릭터가 입장하지 못한 재현과 수정은 [실패 재현 기록](failures.md) 3번에 있다. 배운 스킬을 삭제하거나 최대 레벨을 낮추는 변경은 이행 절차가 따로 필요하다.
 
@@ -69,7 +69,7 @@ powershell -File tools/start-local.ps1 -ContentRoot .runtime/exercise/foothold
 | 두 캐릭터가 같은 드롭 | 드롭 1, 가방 A·B | 한 명만 지급, 다른 한 명 `drop_unavailable` | 진 쪽의 가방과 revision | 검사 `CombatDbChecks` |
 | 가방이 가득 참 | 24칸 사용 | `inventory_full` | 드롭은 남고 영수증 없음, 부분 지급 없음 | 검사 `InventoryDbChecks` |
 
-두 세션이 실행 서버에서 같은 드롭을 동시에 줍는 검사는 없다. 경합은 저장소 수준에서 확인돼 있다.
+실행 서버에서는 `pickup` 실습이 두 캐릭터로 확인한다(2026-12-26, 2회). 가방이 가득 찬 주인은 `inventory_full`, 소유 시간 안의 다른 사람은 `drop_owner_or_map`이었다. 33초 뒤 같은 메소를 동시에 주우면 한 명만 수락되고 다른 한 명은 `drop_unavailable`이었으며 메소 증가 합은 드롭 수량과 같았다. 승자는 실행마다 달랐다.
 
 ## 4. NPC, 퀘스트, 상점, 거래 (7장)
 
@@ -85,7 +85,7 @@ powershell -File tools/start-local.ps1 -ContentRoot .runtime/exercise/foothold
 |---|---|---|
 | Roger 퀘스트 수락·완료(HP 비용, 보상 사과와 EXP) | 조건 미달이면 HP·가방·퀘스트 상태 | 검사 `NpcDbChecks`, RuntimeChecks NPC |
 | 같은 단계의 동시 완료 | 두 번째는 `npc_step_conflict`, 보상 1회 | 검사 `NpcTool`, `NpcDbChecks` |
-| NPC 상점 잔액 부족 | mesos·가방 | 코드(`NpcRules`) |
+| NPC 상점 잔액 부족, 같은 구매 요청 재전송 | mesos·가방 | 실습(`shop`) |
 | 두 구매자가 같은 매물 | 진 쪽 mesos·가방 | 검사 `EconomyDbChecks` |
 | 교환 중 가방이 가득 찬 상태의 취소 | 아이템은 반환함으로, mesos는 즉시 | 검사 `EconomyDbChecks` |
 
@@ -98,12 +98,16 @@ powershell -File tools/start-local.ps1 -ContentRoot .runtime/exercise/foothold
 - 처치 경험치는 먼저 기여자마다 정해진다. 몬스터 최대 HP의 60%를 넘게 때렸으면 전액, 아니면 4분의 1(최소 1)이다(`GN CombatSystem`).
 - 파티원 기여분을 합쳐 살아 있는 파티원에게 균등 분배하고 나머지는 ID가 가장 작은 캐릭터에게 준다(`WorldSocialRules.SplitExperience`).
 - 처치가 저장되기 전에는 기여자의 맵 이동이 `AssetBusy`로 미뤄진다.
+- 예약과 커밋 사이에 탈퇴 등으로 구성원이 바뀌면 저장 트랜잭션이 파티 revision을 대조해 `party_reward_membership_conflict`로 거절한다. 서버는 옛 분배 계획을 버리고 1.2초 뒤 원래 기여자에서 다시 계산한다(`GN FrameCombat`, **코드**와 검사 `SocialDbChecks`). 예약과 커밋 사이의 짧은 구간을 실행 서버에서 겹쳐 보지는 않았다.
+- 탈퇴, 맵 이동, 재접속이 **처치 전에** 일어난 경우는 `party` 실습으로 확인했다. 그 시점의 파티와 맵으로 분배했고 이전 파티 정보를 쓰지 않았다.
 - 저장할 때 파티 정보가 바뀌었으면(`party_reward_membership_conflict`) 전부 되돌리고 다시 계산한다.
 
 | 상황 | 결과 | 근거 |
 |---|---|---|
 | 2인 파티가 달팽이(EXP 3) 처치, 한 명만 공격 | 2와 1로 나뉨 | 검사 `--party`, 실습 `handin` |
-| 파티원이 다른 맵 | 남은 사람이 전부 받거나 분배 없음 | 코드 |
+| 파티원이 탈퇴한 뒤 처치 | 공격한 사람이 3, 탈퇴한 사람 0 | 실습 `party` |
+| 파티원이 다른 맵에서 처치 | 남은 사람이 3, 다른 맵 0 | 실습 `party` |
+| 파티원이 같은 맵으로 재접속한 뒤 처치 | 다시 2와 1 | 실습 `party` |
 | 파티 구성이 저장 직전에 바뀜 | 다시 계산 후 1회 지급 | 검사 `SocialDbChecks` |
 
 ## 종합 실습: 두 사람의 사냥과 반납
