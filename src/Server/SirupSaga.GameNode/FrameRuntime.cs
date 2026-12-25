@@ -409,7 +409,8 @@ public sealed partial class FrameRuntime : BackgroundService
         stage=DeliverStage(stage,ref _profileProjectionTicks);
         CollectTransferOutputs(session);
         // 서버 강제 이동은 첫 baseline 게시 전에 시작될 수 있다. 확정 map snapshot을 가진 owner만 기능 출력을 게시한다.
-        if(!session.TransferFrozen && session.WorldBaseline>0 && session.Projection?.NeedsBaseline==false)
+        bool warpStarted=TakeSourceOutputs(session);
+        if((!session.TransferFrozen || warpStarted) && session.WorldBaseline>0 && session.Projection?.NeedsBaseline==false)
         {
         CollectSyrupOutputs(session);
         CollectMovementOutputs(session);

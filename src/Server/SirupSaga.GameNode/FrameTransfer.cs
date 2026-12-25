@@ -16,6 +16,7 @@ public sealed partial class FrameRuntime
         public bool Attached;
         public bool ActivationReply;
         public bool ResumeAuth;
+        public bool FlushSourceOutputs;
         public ulong AuthRequest;
     }
     private sealed record TransferDestination(int MapId,int X,int Y,Guid InstanceId);
@@ -47,13 +48,20 @@ public sealed partial class FrameRuntime
             session.Results.Insert(0, (PacketId.AuthResult, state.AuthRequest, new AuthResult { Accepted = true, Code = "active_distributed", CharacterId = session.Binding.CharacterId, WorldId = session.Binding.WorldId, ChannelId = session.Binding.ChannelId, AdmissionId = session.Binding.AdmissionId, OwnerEpoch = session.Lease!.OwnerEpoch, SessionGeneration = session.Binding.SessionGeneration }));
         }
     }
+    // 서버 순간이동을 시작한 틱에는 출발 노드가 아직 소유자다. 이동을 일으킨 작업의 결과(NpcResult, ReviveResult 등)는
+    // 기능별 응답 큐에 있으므로, 이번 D에서 한 번 내보내지 않으면 클라이언트에 영영 도착하지 않는다.
+    private bool TakeSourceOutputs(RuntimeSession session)
+    {
+        if(!_transfers.TryGetValue(session,out var state) || !state.FlushSourceOutputs)return false;
+        state.FlushSourceOutputs=false;return true;
+    }
     private bool BeginAssetTransfer(RuntimeSession session, Guid operationId, int mapId, int x, int y,Guid instanceId=default)
     {
         if (_nodeMembership?.Enabled != true || session.Projection is not {} source || session.WorldBaseline<=0 ||
             mapId == source.Key.MapId && instanceId==source.Key.InstanceId) return false;
         var intent = new TransferUse { TransferId = operationId, TargetChannelId = session.Binding.ChannelId, TargetMapId = mapId, PortalId = "", MapId = source.Key.MapId, BaselineId = session.WorldBaseline, SessionGeneration = session.Binding.SessionGeneration, OwnerEpoch = session.Lease!.OwnerEpoch };
         // 비용·부활은 이미 SQL에서 확정됐다. 인계 실패 뒤 저장도 그 목적지를 보존한다.
-        _transfers[session] = new() { Intent = intent, Destination = new(mapId, x, y,instanceId) };
+        _transfers[session] = new() { Intent = intent, Destination = new(mapId, x, y,instanceId), FlushSourceOutputs = true };
         session.Character = session.Character! with { MapId = source.Key.MapId };
         session.TransferFrozen = true; session.Fighter!.Active = false; session.Fighter.Attack = null;
         session.Results.Add((PacketId.TransferResult,0,new TransferResult { TransferId = operationId, Accepted = false, Code = "ServerWarp", State = "Pending", WorldId = source.Key.WorldId, ChannelId = source.Key.ChannelId, MapId = mapId, InstanceId = instanceId, AdmissionId = session.Binding.AdmissionId, OwnerEpoch = session.Lease.OwnerEpoch, RouteEpoch = session.Binding.RouteEpoch, BaselineId = session.WorldBaseline, SessionGeneration = session.Binding.SessionGeneration }));
