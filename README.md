@@ -1,86 +1,157 @@
-# SirupSaga
+# SirupSaga — C#으로 배우는 온라인 게임 서버
 
-로컬 Valhalla 글로벌 v28을 기준으로 만드는 C#/.NET 10 분산 게임 서버와 three.js 기반 2D 횡스크롤 HTML 클라이언트다. 게임 통신은 WebSocket Gateway와 MemoryPack, DB 접근은 SqlKata를 사용한다. 개발 DB는 SQLite이며 MySQL을 DI로 선택한다.
+몬스터를 쓰러뜨린 직후 연결이 끊겼다. 서버는 이미 경험치를 저장했지만 플레이어는 응답을 받지 못했다. **다시 접속했을 때 경험치가 사라지거나 두 번 지급되지 않게 하려면 어떻게 해야 할까?**
 
-현재 사용자 지시에 따라 E2E 테스트와 P17은 작업 범위에서 제외한다. 남은 기능의 구현·코드 검토·로컬 빌드·정적 검사를 진행하고, 미실행 브라우저·서비스·DB 통합 수용은 미완료로 유지한다. 기존 실행 근거와 실패 자료는 단계별 문서에 보존한다.
+SirupSaga는 2D 횡스크롤 온라인 RPG의 서버와 브라우저 클라이언트를 함께 읽으며 이런 문제를 공부하는 저장소다. 게임 서버 개발을 준비한다면 하나의 요청이 지나가는 경로부터 따라가 보자. 현업 개발자라면 같은 요청이 겹치거나 맵을 담당하는 서버가 바뀌는 순간에 어떤 보장이 필요한지 살펴보자.
 
-P00~P07을 구현·검증했다. 콘텐츠 검사기, Gateway·MemoryPack·태스크 그래프, 계정·명시적인 채널 선택, 맵·AOI·이동·예측·포탈, 대표 몹 전투·드롭·성장, 영속 인벤토리·장비·소비·강화와 NPC·상점·창고·외형·퀘스트를 제공한다. 실제 SQLite/MySQL 서비스와 브라우저에서 재전송·응답 유실·자산 경합·재접속·서비스 재시작 복구를 확인했다. 대표 콘텐츠와 자체 재구성 수치의 결과이며 전체 원본 콘텐츠 복원 완료가 아니다.
+[첫 코드 실습](#첫-코드-실습) · [서버 구조](#서버-구조) · [학습 순서](#학습-순서) · [로컬 실행](#로컬-실행) · [검증](#검증)
 
-P08의 원본146개·자체 제작 순간이동3개 스킬 효과와 전직·AP/SP·능력 UI·영속 복구를 구현했다. 개별 계산/영속 경로와 대표 실제 UI 검증은 [P08](docs_working/verification/P08.md)에 기록한다. P09 소셜과 P10 교환·개인상점·길드의 양 DB 실제 브라우저 수용, P11 분산 인계·복구 및 P13 펫·캐시 구현도 단계별 검증 문서에 기록했다. P12·P14·P15·P16의 잔여 구현과 미실행 수용은 [계획](docs/design-and-implementation-plan.md)에 구분한다. 원본 NX/WZ 없이 누락 수치·맵·상품을 직접 제작하며 정식 이미지는 현재 작업에서 제외한 P17 범위다.
+> **교육판 전환 중** · [9장짜리 HTML 기술서와 교육판 작업 계획](docs_working/server-education-plan-2026-12-25.md)을 마련했다. 책은 아직 집필 전이다. 현재 서버 빌드는 공통 설정 누락으로 막혀 있다. 아래 첫 실습은 설치나 실행 없이 진행할 수 있다.
 
-후속 NPC·길드 서명·훈련/펫·10초 열차·Q03 발록·루디 상자/추첨 보상과 원본 드롭 정의를 운영 콘텐츠에 통합했다. 전체 빌드·프로토콜·SHA/참조 검사를 마쳤으며 원본 누락13개와 실제 수용 미검증은 [최종 구현 기록](docs_working/verification/P16-implementation-closeout.md)에 구분했다. 사용자 지시에 따라 E2E와 P17은 실행하지 않았다.
+## 첫 코드 실습
 
-로그인 후 월드·캐릭터·채널을 선택해야 인게임에 들어간다. L4가 API/Gateway 연결을 분산하고, Gateway가 선택 채널의 맵을 소유한 GameNode로 게임 패킷을 중계한다.
+### 같은 처치 보상을 네 번 요청하면 어떻게 될까?
 
-- [설계와 단계별 구현 태스크](docs/design-and-implementation-plan.md)
-- [전체·세부 서버 구조도와 태스크 그래프](docs/server-architecture.md)
-- [프로토콜·DB·콘텐츠·클라이언트 계약](docs/contracts.md)
-- [원본 분석·재구성 근거·미확정 범위](docs/source-analysis.md)
-- [정식 게임 클라이언트 구현 계획(현대풍·Poe 경유 Gemini 그림 생성)](docs/client-implementation-plan.md)
-- [설계 문서 검증 기록](docs_working/design-verification.md)
-- [핵심 작업 지침](AGENTS.md)
+[전투 DB 검사](tools/SirupSaga.CombatDbChecks/Program.cs)에서 `kill_receipts`를 검색한다. 바로 위에서 같은 보상 요청을 네 번 동시에 보낸다.
 
-![서버 배치 구조와 채널 분산](docs/diagrams/07-deployment.png)
+```csharp
+var concurrent = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => repository.CommitKillRewardAsync(kill, rules)));
+```
 
-![로그인 이후 채널 선택과 인게임 입장](docs/diagrams/08-channel-entry.png)
+네 호출이 모두 성공했다고 가정하자. 반환값 네 개가 같다는 사실만으로 경험치가 한 번만 올라갔다고 판단할 수 있을까? 다음 순서로 코드를 읽으며 답을 확인한다.
+
+| 순서 | 열어 볼 코드 | 확인할 질문 |
+|---|---|---|
+| 1 | [FrameCombat.cs](src/Server/SirupSaga.GameNode/FrameCombat.cs)에서 `new KillRewardCommand` | 어떤 공격에 대한 보상인지, 어느 지급 요청을 다시 조회해야 하는지 각각 어떤 ID로 구분하는가? |
+| 2 | [CombatRepository.cs](src/Server/SirupSaga.Persistence/CombatRepository.cs)에서 `CommitKillRewardAsync` | 이미 처리한 결과를 담은 영수증을 트랜잭션 밖과 안에서 왜 두 번 조회하는가? |
+| 3 | [전투 DB 검사](tools/SirupSaga.CombatDbChecks/Program.cs)에서 `growth_once` | 네 응답을 받은 뒤 DB에서 캐릭터를 다시 읽어 어떤 값을 검사하는가? |
+
+<details>
+<summary>해설과 다음 실험</summary>
+
+`AttackId`는 공격을, `KillRewardId`는 처치 보상 처리를 식별한다. 응답을 받지 못한 쪽은 원래 보상 ID로 저장된 결과를 조회할 수 있다. 같은 작업을 여러 번 요청해도 상태가 한 번 처리한 것과 같도록 만드는 성질을 **멱등성**이라고 한다.
+
+동시에 들어온 요청은 첫 조회에서 모두 영수증을 찾지 못할 수도 있다. 그래서 트랜잭션 안의 재확인과 이후 쓰기 충돌 처리까지 읽어야 한다. 검사는 네 응답의 보상 ID와 참여자·드롭 수를 확인한 뒤, 첫 캐릭터를 DB에서 다시 읽어 레벨 2, 남은 경험치 3, 능력치 변경 버전 1인지 확인한다. 이 값은 해당 실습 데이터의 기대값이다.
+
+다음에는 같은 보상 ID로 지급량을 바꾼 경우와 같은 공격에 새 보상 ID를 붙인 경우를 비교한다. 검사에서 각각 `combat_payload_conflict`와 `attack_reward_conflict`를 기대하는 이유를 설명해 보자.
+
+</details>
+
+## 서버 구조
+
+브라우저는 API에서 월드·채널·캐릭터를 선택한다. **채널을 직접 선택해야 입장할 수 있다.** Gateway는 입장권과 경로를 확인하고, 선택한 채널에서 해당 맵을 소유한 GameNode로 게임 메시지를 전달한다.
+
+![브라우저에서 API와 Gateway를 거쳐 맵을 담당하는 GameNode로 연결되는 서버 배치](docs/diagrams/07-deployment.png)
+
+| 읽을 곳 | 맡은 일 | 핵심 기술 |
+|---|---|---|
+| [브라우저](client/src/game/) · [GameSocket](client/src/game/net/GameSocket.ts) | 입력을 보내고 서버가 확정한 상태를 화면에 반영한다 | TypeScript, three.js |
+| [API](src/Server/SirupSaga.Api/) · [Gateway](src/Server/SirupSaga.Gateway/) | 로그인, 입장권 확인, 연결과 메시지 중계를 담당한다 | ASP.NET Core, WebSocket |
+| [Protocol](src/Shared/SirupSaga.Protocol/) · [Transport](src/Server/SirupSaga.Transport/) | 클라이언트와 서버의 메시지 형식, 서버 사이 전송 규칙을 정의한다 | MemoryPack, TCP |
+| [GameNode](src/Server/SirupSaga.GameNode/) · [Framework](src/Framework/) | 한 틱의 이동·전투를 계산하고 플레이어별로 보낼 결과를 만든다 | C# · .NET 10, 태스크 그래프 |
+| [World](src/Server/SirupSaga.World/) · [Persistence](src/Server/SirupSaga.Persistence/) | 맵의 소유권을 조정하고 인계와 캐릭터 상태를 기록한다 | SqlKata, SQLite, MySQL |
+
+### 한 틱에서 누가 상태를 바꾸는가?
+
+[FrameRuntime.cs](src/Server/SirupSaga.GameNode/FrameRuntime.cs)를 읽을 때는 각 단계에서 **누가 어떤 상태를 쓸 수 있는지** 표시해 보자. 여기서 틱은 서버가 입력을 모아 게임 세계를 한 번 갱신하는 단위다.
+
+| 단계 | 한 틱에서 하는 일 |
+|---|---|
+| 0 · 준비 | 이번 틱의 입력을 확정하고 입장·퇴장과 이전 I/O의 완료 결과를 반영한다. |
+| A · 비공간 처리 | 인벤토리, 대화, 파티처럼 위치와 무관한 작업이 변경할 대상을 정한다. |
+| B · 공간 계산 | 섹션과 인접 영역의 작업이 충돌하지 않도록 이동, AI, 전투를 계산한다. |
+| C · 이동 반영 | 경계를 넘은 객체를 새 섹션의 목록에 반영한다. |
+| D · 결과 전달 | 각 플레이어에게 보이는 상태의 변화와 저장할 데이터를 준비해 큐에 넣는다. |
+
+DB와 네트워크 I/O는 게임 계산 밖에서 수행한다. 저장이 끝나기 전에 플레이어가 다른 맵으로 이동할 수도 있다. [IoCompletionBridge.cs](src/Server/SirupSaga.GameNode/IoCompletionBridge.cs)와 [분산 인계 코드](src/Server/SirupSaga.GameNode/FrameTransfer.cs)를 함께 읽으며 늦게 도착한 결과를 어느 시점에 받아들일지 확인한다.
+
+## 학습 순서
+
+아래는 [기술서 집필 계획](docs_working/server-education-plan-2026-12-25.md)에 맞춘 소스 탐색 순서다. 링크는 지금 읽을 수 있는 설계 문서와 코드로 연결된다.
+
+| 장 | 학습 주제 | 읽기 시작할 곳 |
+|---|---|---|
+| 1 | 두 브라우저가 같은 세계를 보는 과정 | [서버 구조와 배치도](docs/server-architecture.md) |
+| 2 | 로그인, 채널 선택과 입장권 | [입장 요청](src/Server/SirupSaga.Gateway/AdmissionApi.cs) |
+| 3 | 패킷 전송과 느린 수신자 처리 | [연결별 송신 큐](src/Server/SirupSaga.Gateway/NodeLane.cs) |
+| 4 | 태스크 그래프와 상태 소유권 | [프레임 실행](src/Server/SirupSaga.GameNode/FrameRuntime.cs) |
+| 5 | 이동 판정과 관심 영역(AOI) | [이동 처리](src/Server/SirupSaga.GameNode/FrameMovement.cs) · [공유 물리](src/Shared/SirupSaga.Physics/) |
+| 6 | 공격 판정과 처치 보상 | [전투 계산](src/Server/SirupSaga.GameNode/CombatSystem.cs) |
+| 7 | 트랜잭션, 재시도와 중복 지급 방지 | [전투 저장소](src/Server/SirupSaga.Persistence/CombatRepository.cs) |
+| 8 | 맵 인계와 장애 복구 | [분산 인계 저장소](src/Server/SirupSaga.Persistence/DistributedTransferRepository.cs) |
+| 9 | 프레임 지연과 작업 편중 측정 | [프레임 성능 기록](src/Server/SirupSaga.GameNode/FramePerformance.cs) |
 
 ## 로컬 실행
 
-.NET SDK10.0.400과 Node22 이상을 사용한다. 시작할 때 migration을 자동 실행하지 않는다. SQLite 기본 파일은 `.runtime/sirupsaga-p02.sqlite`이며 Git에서 제외한다.
+> **현재 제약** · 기준 커밋 `b64ca268`에서 API의 `TargetFramework`가 비어 있고, `dotnet build SirupSaga.slnx --no-restore`에서 `NETSDK1241`이 발생한다. 공통 빌드 설정과 패키지 버전 복원, 새 환경에서의 실행 검증은 [E02](docs_working/server-education-plan-2026-12-25.md)에 남아 있다. 아래 절차는 빌드가 복구된 뒤 사용할 순서다.
+
+Windows PowerShell에서 저장소 루트를 기준으로 실행한다. 프로젝트의 대상은 .NET 10이며 기존 개발 환경은 SDK 10.0.400과 Node.js 22 이상이다. 먼저 SQLite와 GameNode 하나로 시작한다.
 
 ```powershell
 dotnet build SirupSaga.slnx
-npm --prefix client ci
-dotnet src/Server/SirupSaga.Api/bin/Debug/net10.0/SirupSaga.Api.dll --migrate
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBuild
-npm --prefix client run dev
+npm.cmd --prefix client ci
 ```
 
-브라우저에서 `http://127.0.0.1:25041/`을 열면 정식 게임 클라이언트다(타이틀 → 로그인 → 월드 → 채널 → 캐릭터 → 필드). 채널을 고르기 전에는 입장할 수 없다. 기존 콘텐츠 검사기·테스트 도구는 `http://127.0.0.1:25041/dev/`에 있다(CL28 전환). 예전 주소 `/play/`는 같은 query로 `/`에 보낸다. 개발 장면은 `/?scene=<이름>`(map·controls·perf·physics 등, 개발 서버 전용)이다.
+두 명령이 성공한 뒤 실습용 DB에 마이그레이션을 적용한다. 서버 시작 시에는 자동으로 적용되지 않는다. 기본 SQLite 파일은 `.runtime/sirupsaga-p02.sqlite`다. 다른 DB를 가리키는 환경 변수가 설정돼 있다면 먼저 대상 DB를 확인한다.
 
-〈마지막 한 병〉 로컬 초대판은 .NET 빌드와 클라이언트 의존성 설치 뒤 `node tools/start-local-demo.mjs`로 실행한다. 전용 SQLite를 준비하고 `http://127.0.0.1:25041/demo/?source=invite`를 연다. [초대 플레이·관찰·집계 절차](docs_working/playtest.md)
+```powershell
+dotnet src/Server/SirupSaga.Api/bin/Debug/net10.0/SirupSaga.Api.dll --migrate
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBuild
+npm.cmd --prefix client run dev
+```
 
-정식 클라이언트 E2E(CL28 작성, CL30 실행): `dotnet run --project tools/SirupSaga.DbTool -- verify-sqlite-game-runtime`(MySQL은 `verify-mysql-game-runtime --connection-env <환경 변수>`)이 격리 DB·서비스·`vite --mode verification`을 띄우고 playwright-cli로 `client/scripts/game/verify-game-journey.js`를 실행한다. 시각 회귀는 `node client/scripts/game/compare-visual.mjs`(기준: `docs/verification/visual-baseline/`)다.
+1. [로컬 클라이언트](http://127.0.0.1:25041/)를 일반 창과 시크릿 창에서 열고 서로 다른 실습 계정으로 로그인한다.
+2. 같은 월드와 채널을 선택하고 두 캐릭터를 같은 맵의 가까운 위치에 둔다. 한쪽을 움직여 다른 화면에서 위치가 바뀌는지 관찰한다.
+3. 캐릭터를 UI에서 퇴장시켜 저장한 뒤 Vite를 `Ctrl+C`로 종료한다. 아래 명령으로 서버를 종료한다.
 
-API 25042, Gateway 25043, 내부 TCP 25044, GameNode health 25045를 사용한다(아래 포트 표). `start-local.ps1`은 process 환경에서만 임의 service key를 공유하고 실행 PID·시각·경로를 기록한다. `stop-local.ps1`은 기록과 일치하는 서비스 프로세스를 종료한다. 실행 중 캐릭터는 UI 퇴장으로 저장한 뒤 서비스를 종료한다. 프로세스 강제 종료는 crash이며 확정 checkpoint와 SQL lease 만료/예약 회수로 복구한다.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
+```
 
-### 포트
+시작에 실패하면 `.runtime`의 서비스별 로그와 포트 점유를 확인한다. [시작 스크립트](tools/start-local.ps1)는 프로세스별 상태를 확인하고, [종료 스크립트](tools/stop-local.ps1)는 실행 기록과 대조해 해당 프로세스를 종료한다. 그래프 실행과 비교하려면 서버를 종료한 뒤 시작 명령에 `-FrameMode Single`을 추가한다.
 
-이 프로젝트가 여는 로컬 포트는 **25041~25049만** 쓴다(2026-10-05 사용자 결정). 새 서버·개발 서버·검증용 임시 서버도 이 범위에서 고른다.
+<details>
+<summary>포트, 개발 화면과 로컬 데모</summary>
 
-| 포트 | 용도 |
-|---|---|
-| 25041 | 클라이언트 Vite dev·preview(`/` 정식 클라이언트, `/dev/` 기존 도구, CL28) |
-| 25042 | API |
-| 25043 | Gateway(WebSocket `/game`, Vite `/ws` 프록시 대상) |
-| 25044 | GameNode(node-a) 내부 TCP |
-| 25045 | GameNode(node-a) HTTP·health |
-| 25046 | 분산 실행 node-b 내부 TCP |
-| 25047 | 분산 실행 node-b HTTP |
-| 25048 | World Coordinator |
-| 25049 | 동시에 쓰지 않는 용도 공용: World 복제(`-CoordinatorReplica`), procart 도구 Vite(`tools/procart`), E2E 하네스 DB 프록시(`DbTool` 응답 유실 검사) |
+[개발 도구](http://127.0.0.1:25041/dev/)에서 콘텐츠를 확인한다. 개발 서버의 `/?scene=physics` 등으로 개별 장면을 열 수 있다. 별도 SQLite를 사용하는 초대판은 다른 로컬 서비스를 종료한 뒤 `node tools/start-local-demo.mjs`로 실행한다. [데모 절차](docs_working/playtest.md)를 참고한다.
 
-MySQL은 `Database__Provider=MySql`과 `Database__ConnectionString` 환경 설정으로 선택한다. 연결 문자열에는 `UseAffectedRows=false`를 포함한다. 비밀값을 파일·명령 출력·Git에 기록하지 않는다. 기존 MySQL 서비스를 사용하며 별도 DB 서버를 설치·기동하지 않는다.
+</details>
 
-## 두 노드 분산 실행
+<details>
+<summary>두 노드 분산 실행과 MySQL 설정</summary>
 
-World Coordinator와 GameNode 두 프로세스를 함께 기동한다. 두 node의 초기 맵 배치는 채널 1/2이며 SQL route가 권위다. 인게임에서 목적 채널을 직접 선택하면 같은 WebSocket에서 소유권을 인계한다. 분산 포탈·NPC 택시·다른 맵 부활도 채널을 유지한 인계 경로를 사용한다. 현재 구현과 실제 검증 범위는 [P11 영속](docs_working/verification/P11-persistence.md)과 [P11 프로세스](docs_working/verification/P11-runtime.md)에서 구분한다.
+![로그인 후 채널을 선택하고 입장권으로 게임에 접속하는 과정](docs/diagrams/08-channel-entry.png)
+
+단일 노드와 Vite를 종료하고 새 PowerShell 창에서 진행한다. 다음 예시는 별도 SQLite 파일을 사용한다. 두 GameNode는 각각 채널 1과 2를 맡아 시작한다. 채널을 바꿀 때 WebSocket 연결은 유지되지만 캐릭터의 상태를 변경할 권한은 다른 노드로 넘어간다.
 
 ```powershell
 $env:Database__Provider = 'Sqlite'
-$env:Database__ConnectionString = 'Data Source=C:\github_dev\SirupSaga\.runtime\sirupsaga-distributed.sqlite'
+$env:Database__ConnectionString = "Data Source=$(Join-Path $PWD.Path '.runtime\sirupsaga-distributed.sqlite')"
 dotnet src/Server/SirupSaga.Api/bin/Debug/net10.0/SirupSaga.Api.dll --migrate
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-distributed.ps1 -NoBuild
-npm --prefix client run dev
+npm.cmd --prefix client run dev
 ```
 
-`start-distributed.ps1`은 API 25042, Gateway 25043, node-a TCP 25044/HTTP 25045, node-b TCP 25046/HTTP 25047, World 25048(`-CoordinatorReplica`이면 복제 25049)을 사용한다. 환경의 DB provider/연결을 모든 프로세스가 공유하며 각 node는 별도 incarnation을 등록한다. migration은 위 명령으로 명시적으로 적용한다. 개발 서비스 키는 실행 환경으로 전달한다. 실행 기록은 기존 `stop-local.ps1`로 정리한다. UI 퇴장 저장을 먼저 확인한다. 분산 캐릭터는 SQL route가 남으므로 분산 실행으로 입장한다.
+모든 프로세스는 같은 DB 설정을 사용한다. 각 노드는 시작할 때마다 실행 인스턴스를 구분하는 식별자를 등록한다. 분산 환경에서 만든 캐릭터는 DB에 경로 정보가 남으므로 다음 접속 때도 분산 환경을 사용한다. 종료할 때는 UI에서 퇴장한 뒤 `tools/stop-local.ps1`을 실행한다.
 
-이동 중 연결이 끊기면 월드·캐릭터·확정 목적 채널을 다시 선택한다. 목적 node가 종료된 경우 `선택 채널의 이동 복구`가 원래 TransferId의 계정 소유권과 일회용 새 Gateway 세션 claim을 검사한다. 다른 채널을 자동 선택하지 않는다. 정상 연결 종료 후에는 `선택 채널 입장`으로 일반 재입장한다. 복구가 지연되면 lease와 채널 상태를 확인하고 같은 선택으로 재시도한다.
+이동 중 연결이 끊기면 월드·캐릭터와 이미 확정된 목적 채널을 다시 선택한다. 목적지 노드가 종료됐다면 `선택 채널의 이동 복구`를 사용한다. 서버는 원래 이동 요청(`TransferId`)이 해당 계정의 것인지, 새 Gateway 세션에 일회용 복구 권한이 있는지 확인한다. 정상 퇴장 뒤에는 `선택 채널 입장`을 사용한다.
+
+MySQL로 분산 검증할 때는 먼저 `Get-Service MySQL84`로 상태를 확인하고 중지 상태라면 `Start-Service MySQL84`로 시작한다. 위 SQLite 설정 두 줄을 MySQL 설정으로 대체한다. `Database__Provider`는 `MySql`로 지정하고 `Database__ConnectionString`은 `UseAffectedRows=false`를 포함해 환경에서 제공한다. 비밀값을 파일·명령 출력·Git에 기록하지 않는다.
+
+</details>
 
 ## 검증
 
-공개 DTO를 변경한 경우 `dotnet run --project tools/SirupSaga.ProtocolTool -- generate`로 정식 TypeScript·manifest를 생성한 뒤 `check`로 비교한다. 일반 C# 빌드는 별도 `obj/typescript`를 사용하므로 클라이언트 생성물을 덮어쓰지 않는다. 아래 전체 검증 명령은 기존 개발 절차이며, 현재 작업에서는 사용자가 제외한 E2E·DB 통합·서비스·브라우저 시나리오를 실행하지 않는다.
+첫 실습의 보상 처리를 확인할 때는 빌드 복구 후 저장소 루트에서 다음 명령을 실행한다. [검사 코드](tools/SirupSaga.CombatDbChecks/Program.cs)의 `growth_once`와 두 가지 충돌 케이스를 대조한다.
+
+```powershell
+dotnet run --project tools/SirupSaga.CombatDbChecks
+```
+
+<details>
+<summary>프로토콜·게임 규칙·DB·브라우저 검증 명령</summary>
+
+공개 DTO를 변경하면 `dotnet run --project tools/SirupSaga.ProtocolTool -- generate`로 TypeScript와 manifest를 생성한 뒤 `check`로 비교한다. 일반 C# 빌드는 별도 `obj/typescript`를 사용한다. 아래 명령은 검증 대상에 맞춰 선택한다. MySQL 검사는 위의 서비스와 전용 검증 DB 생성 권한을 먼저 확인한다.
 
 ```powershell
 node tools/content/verify-content.mjs
@@ -90,15 +161,24 @@ node tools/verify-protocol.mjs
 dotnet run --project tools/SirupSaga.RuntimeChecks --artifacts-path artifacts/runtime-build
 dotnet run --project tools/SirupSaga.DbTool -- verify-sqlite
 dotnet run --project tools/SirupSaga.DbTool -- verify-mysql
-npm --prefix client run build
+npm.cmd --prefix client run build
 node tools/verify-physics.mjs
 dotnet run --project tools/SirupSaga.MovementTool
 dotnet run --project tools/SirupSaga.CombatTool
-dotnet run --project tools/SirupSaga.CombatDbChecks
 dotnet run --project tools/SirupSaga.CombatDbChecks -- mysql
 dotnet run --project tools/SirupSaga.AbilityTool
 dotnet run --project tools/SirupSaga.AbilityDbChecks -- sqlite
 dotnet run --project tools/SirupSaga.AbilityDbChecks -- mysql
 ```
 
-MySQL 검증 도구는 외부 환경의 연결 자격으로 `sirupsaga_verify_<random>` 또는 `sirupsaga_combat_verify_<random>` 전용 DB만 생성·검증·정리한다. 기존 애플리케이션 DB는 변경하지 않는다. 전체 서비스 실행 상태에서 `node tools/verify-transport.mjs --slow`와 실제 브라우저 검증을 수행한다. 상세 명령·결과·제한은 [P00](docs_working/verification/P00.md), [P01](docs_working/verification/P01.md), [P02](docs_working/verification/P02.md), [P03](docs_working/verification/P03.md), [P04](docs_working/verification/P04.md), [P05](docs_working/verification/P05.md)에 기록한다.
+MySQL 검사는 실습 전용 환경에서 실행한다. 예를 들어 전투 DB 검사는 `sirupsaga_combat_verify_<random>` DB를 생성해 사용한 뒤 정리한다. 느린 연결의 동작은 로컬 서비스를 실행한 상태에서 `node tools/verify-transport.mjs --slow`로 확인한다.
+
+브라우저 여정은 `dotnet run --project tools/SirupSaga.DbTool -- verify-sqlite-game-runtime`으로 검사한다. MySQL은 `verify-mysql-game-runtime --connection-env <환경 변수 이름>`을 사용한다. 이 도구는 격리 DB와 서비스, Vite를 시작하고 playwright-cli로 [게임 여정](client/scripts/game/verify-game-journey.js)을 실행한다. 로컬 서비스와 포트가 겹치지 않게 한다. 시각 회귀는 `node client/scripts/game/compare-visual.mjs`로 [기준 화면](docs/verification/visual-baseline/)과 비교한다.
+
+</details>
+
+## 설계와 출처
+
+- [서버·프로토콜·DB 계약](docs/contracts.md)과 [클라이언트 설계](docs/client-implementation-plan.md)에서 각 구성 요소의 경계를 확인할 수 있다.
+- [기존 구현 계획](docs/design-and-implementation-plan.md)과 [출처 분석](docs/source-analysis.md)은 교육판 전환 전의 설계 근거와 미확정 범위를 기록한다. 과거 단계의 완료 표시는 현재 커밋의 실행 검증과 구분한다.
+- [Mmo 프레임워크 고지](src/Framework/LICENSE)와 [Valhalla 고지](third-party/Valhalla/LICENSE)를 보존한다. 게임 데이터, 그림, 음원, 책에 쓰는 자료의 출처와 배포 조건은 [교육판 계획 E03~E05](docs_working/server-education-plan-2026-12-25.md)에서 별도로 검토한다.
