@@ -69,6 +69,17 @@ npm --prefix client run dev      # 별도 터미널</code></pre>
 </figure>
 <p><dfn id="term-2">World</dfn>(Coordinator)는 게임을 계산하지 않는다. "이 맵과 캐릭터의 주인이 누구인가"를 바꾸는 순간과 그 복구를 맡는다. 로컬 실습 스크립트는 World를 띄우지 않으며, 그림의 L4 로드밸런서는 실습에서 관찰한 장비가 아니다.</p>
 
+<div class="table-wrap" tabindex="0"><div class="table-wrap" tabindex="0"><table>
+<caption>프로세스 하나가 멈출 때 미치는 범위</caption>
+<tr><th scope="col">멈춘 것</th><th scope="col">영향</th><th scope="col">근거</th></tr>
+<tr><td>Api</td><td>로그인과 새 입장권 발급이 안 된다. 접속 중인 세션은 Api를 거치지 않으므로 이어진다</td><td>코드</td></tr>
+<tr><td>Gateway</td><td>그 Gateway를 지나는 모든 WebSocket이 끊긴다. GameNode의 상태와 DB는 남고, 새 입장권으로 다시 들어온다</td><td>코드</td></tr>
+<tr><td>GameNode (단일 구성)</td><td>접속 중인 화면이 모두 끊기고 입장이 실패한다. 다시 띄우면 저장된 상태에서 시작한다</td><td>실행(1장 실패 재현)</td></tr>
+<tr><td>GameNode 하나 (분산 구성)</td><td>그 노드의 세션만 끊긴다. 맵 소유권은 lease 만료 뒤 다른 실행 세대가 가져간다</td><td>검사(<code>DistributedRuntimeChecks --crashes</code>)</td></tr>
+<tr><td>World</td><td>새 입장과 채널 이동이 안 된다. 접속 중인 플레이는 이어진다</td><td>실행(2026-12-26)</td></tr>
+<tr><td>DB</td><td>저장과 lease 갱신이 실패하고, lease를 잃은 세션은 닫힌다</td><td>코드(실행하지 않음)</td></tr>
+</table></div></div>
+
 <h2 id="node">GameNode 안</h2>
 <figure>
 <img src="../education/diagrams/edu-03-gamenode.png" alt="수신 task가 입력 대기열에 넣고, 틱 thread가 0, A, B, C, D 순서로 처리하며, 저장 작업은 worker가 실행해 다음 0에 완료를 돌려준다.">
