@@ -220,7 +220,14 @@ public sealed class GatewaySession(WebSocket socket, NodeRelay relay, Cancellati
             {
                 using var deadline = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
                 deadline.CancelAfter(TimeSpan.FromSeconds(5));
-                await socket.SendAsync(packet, WebSocketMessageType.Binary, true, deadline.Token);
+                long started = Environment.TickCount64;
+                try { await socket.SendAsync(packet, WebSocketMessageType.Binary, true, deadline.Token); }
+                finally
+                {
+                    // 상대가 읽지 않는 접속이다. 취소가 어떤 예외로 올라오는지와 무관하게 걸린 시간으로 판정한다.
+                    // 이 로그가 없으면 수신 루프에는 연결 중단만 남아 원인을 알 수 없다. 100ms는 timer 해상도 여유다.
+                    if (Environment.TickCount64 - started >= 4900) log?.LogWarning("Gateway send timed out: queued bytes {Bytes}", _outbound.Bytes);
+                }
                 TraceAttack("G5.ws-sent",Generation,packet);
             }
         }
