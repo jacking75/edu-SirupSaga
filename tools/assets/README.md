@@ -49,6 +49,6 @@ node tools/assets/check-terrain.mjs       # 6. 모든 맵 발판이 섬 지형 �
 - visual index `rigs`(리그 이름 → rig·clip 경로)와 `mobRigs`(몹 부위 set 접두어 → 리그 계열·뼈 위치 px·부위 목록)를 만든다. 뼈 위치는 `assets-src/rigs/mob-parts.json`의 접두어마다 `assets-src/art/procart/catalog.json`의 `<접두어>/full` bones × unitScale이다.
 - manifest에는 `status: draft`(사람이 만든 정의, CL16 검토 전), provenance는 원본 경로로 넣는다. `verify-assets.mjs`는 클립이 리그에 없는 뼈를 움직이는지, 부위 배치가 없는 리그·set을 가리키는지, manifest에 없는 리그 파일이 있는지 본다.
 
-## 글꼴 의존
+## 글꼴을 쓰지 않는다
 
-대체 sprite의 첫 글자는 sharp(librsvg·fontconfig)로 그린다. Windows의 맑은 고딕(Malgun Gothic)을 기준으로 만들었다. 글꼴이 없는 환경에서는 대체 글꼴로 그려져 PNG hash가 달라지므로, 커밋된 atlas를 다시 만들 때는 같은 글꼴이 있는 PC에서 실행한다.
+대체 sprite의 물음표와 피해 숫자(`build-digit-font.mjs`)는 자체 획 경로로 그린다. 예전에는 Windows 글꼴(Arial Black, 맑은 고딕)을 비트맵으로 구웠는데, Microsoft 글꼴 FAQ가 Windows 글꼴의 비트맵 글꼴 변환·재배포를 허용하지 않아 바꿨다(교육판 E04). 그림에 글자가 필요하면 시스템 글꼴을 굽지 말고 획 경로를 추가하거나 재배포가 허용된 글꼴을 고지와 함께 쓴다.

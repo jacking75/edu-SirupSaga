@@ -16,7 +16,9 @@ import sharp from "sharp";
 import { FALLBACK_DIR, compareText, loadContentPack, sha256, writeJson } from "./lib/common.mjs";
 import { SOURCE_SCHEMA, findSourceDescriptors } from "./lib/sources.mjs";
 
-const FONT_FAMILY = "'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR','NanumGothic',sans-serif";
+// 글자 대신 자체 획 경로의 물음표를 그린다(E04: 시스템 글꼴을 비트맵으로 배포하지 않는다). 좌표는 높이 10을 기준으로 한다.
+const QUESTION_HOOK = 'M-2.4 -2.6C-2.4 -4.2 -1.2 -5 .2 -5C1.7 -5 2.8 -4 2.8 -2.7C2.8 -1.6 2.1 -1 1.3 -.4C.5 .2 .1 .8 .1 1.8';
+const QUESTION_DOT = 'M.1 4.6h0';
 const ICON_SIZE = 32;
 
 /** actor 분류별 채움·외곽선 색. 키 색(#FF00FF, #00FF00)과 멀리 떨어진 색만 쓴다. */
@@ -25,6 +27,7 @@ const ACTOR_STYLE = {
   npc: { fill: "#4F8FD8", stroke: "#1F3F6E", shape: "humanoid" },
   character: { fill: "#F2C9A0", stroke: "#7A5534", shape: "humanoid" },
   summon: { fill: "#9A7FD0", stroke: "#43307A", shape: "blob" },
+  pet: { fill: "#7FC3A0", stroke: "#2F6148", shape: "blob" },
   reactor: { fill: "#B08850", stroke: "#5A4020", shape: "box" },
   mist: { fill: "#A9B8C8", stroke: "#5D6B7A", shape: "cloud" },
   placeholder: { fill: "#9AA0A6", stroke: "#3C4043", shape: "blob" }
@@ -43,20 +46,12 @@ const ICON_PLACEHOLDER = {
   skill: { name: "skill-unknown", fill: "#3FA7A0", stroke: "#1B4F4B" }
 };
 
-function glyphOf(name) {
-  const first = [...String(name ?? "").trim()][0];
-  return first ? first.toLocaleUpperCase("ko-KR") : "?";
-}
-
-function escapeXml(text) {
-  return text.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&apos;" })[ch]);
-}
-
-function textSvg(glyph, cx, cy, size, stroke) {
-  // 한글 음절은 em box 가운데보다 약간 위에 그려지므로 기준선을 0.36em 내린다.
-  return `<text x="${cx}" y="${(cy + size * 0.36).toFixed(2)}" font-family="${FONT_FAMILY}" font-weight="bold" font-size="${size}" `
-    + `text-anchor="middle" fill="#FFFFFF" stroke="${stroke}" stroke-width="${(size * 0.16).toFixed(2)}" stroke-linejoin="round" `
-    + `paint-order="stroke">${escapeXml(glyph)}</text>`;
+/** 가운데 (cx, cy), 크기 size(px)의 물음표. */
+function markSvg(cx, cy, size, stroke) {
+  const scale = Number(size) / 13;
+  const line = (paint, width) => [QUESTION_HOOK, QUESTION_DOT].map(d =>
+    `<path d="${d}" fill="none" stroke="${paint}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+  return `<g transform="translate(${cx} ${cy}) scale(${scale.toFixed(4)})">${line(stroke, 4.2)}${line("#FFFFFF", 2.1)}</g>`;
 }
 
 function eyeSvg(x, y, r) {
@@ -64,7 +59,7 @@ function eyeSvg(x, y, r) {
 }
 
 /** 1x 좌표로 그린 뒤 scale만큼 키운 SVG. 아래 끝이 높이 h에 닿도록 외곽선을 안쪽에 둔다. */
-function actorSvg(style, w, h, glyph, scale) {
+function actorSvg(style, w, h, scale) {
   const sw = 2;
   const half = sw / 2;
   let body = "";
@@ -95,16 +90,16 @@ function actorSvg(style, w, h, glyph, scale) {
     glyphY = h * 0.56;
     glyphSize = Math.min(w, h) * 0.48;
   }
-  const text = textSvg(glyph, style.shape === "blob" ? w * 0.58 : w / 2, glyphY, glyphSize.toFixed(2), style.stroke);
+  const text = markSvg(style.shape === "blob" ? w * 0.58 : w / 2, glyphY, glyphSize.toFixed(2), style.stroke);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}">${body}${text}</svg>`;
 }
 
-function iconSvg(style, glyph, scale) {
+function iconSvg(style, scale) {
   const s = ICON_SIZE;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${s * scale}" height="${s * scale}" viewBox="0 0 ${s} ${s}">`
     + `<rect x="2" y="2" width="${s - 4}" height="${s - 4}" rx="7" fill="${style.fill}" stroke="${style.stroke}" stroke-width="2"/>`
     + `<rect x="5" y="4.5" width="${s - 10}" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.22"/>`
-    + `${textSvg(glyph, s / 2, s / 2 + 0.5, 17, style.stroke)}</svg>`;
+    + `${markSvg(s / 2, s / 2 + 0.5, 17, style.stroke)}</svg>`;
 }
 
 async function renderPair(svgAt, baseName, outDir) {
@@ -133,7 +128,7 @@ async function main() {
   mkdirSync(FALLBACK_DIR, { recursive: true });
 
   // ---- actor ----
-  const actorFrames = new Map(); // frame name → { style, w, h, glyph, origin }
+  const actorFrames = new Map(); // frame name → { style, w, h, origin }
   const actorBindings = [];
   const skipped = { actors: 0, npcs: 0, items: 0 };
   const counts = {};
@@ -144,9 +139,8 @@ async function main() {
       if (!style) throw new Error(`대체 sprite 색이 없는 actor 분류다: ${actor.category} (${actor.contentId})`);
       const { width: w, height: h } = actor.visualBounds;
       const origin = [actor.anchor.x, actor.anchor.y];
-      const glyph = glyphOf(actor.name);
-      const frame = `fallback/actor/${actor.category}/${w}x${h}@${origin[0]},${origin[1]}/${glyph}`;
-      if (!actorFrames.has(frame)) actorFrames.set(frame, { style, w, h, glyph, origin });
+      const frame = `fallback/actor/${actor.category}/${w}x${h}@${origin[0]},${origin[1]}`;
+      if (!actorFrames.has(frame)) actorFrames.set(frame, { style, w, h, origin });
       actorBindings.push({ section, id: actor.contentId, set: frame, frame });
       counts[actor.category] = (counts[actor.category] ?? 0) + 1;
     }
@@ -159,7 +153,7 @@ async function main() {
   const placeholders = {};
   for (const [kind, spec] of Object.entries(placeholderActors)) {
     const frame = `fallback/placeholder/${kind}`;
-    actorFrames.set(frame, { ...spec, glyph: "?", origin: [spec.w / 2, spec.h] });
+    actorFrames.set(frame, { ...spec, origin: [spec.w / 2, spec.h] });
     placeholders[kind] = frame;
   }
 
@@ -167,7 +161,7 @@ async function main() {
   for (const frame of [...actorFrames.keys()].sort(compareText)) {
     const spec = actorFrames.get(frame);
     const baseName = `actor-${sha256(frame).slice(0, 10)}`;
-    const files = await renderPair(scale => actorSvg(spec.style, spec.w, spec.h, spec.glyph, scale), baseName, FALLBACK_DIR);
+    const files = await renderPair(scale => actorSvg(spec.style, spec.w, spec.h, scale), baseName, FALLBACK_DIR);
     actorSprites.push({ frame, ...files, origin: spec.origin });
   }
   writeJson(join(FALLBACK_DIR, "actors.sprites.json"), {
@@ -188,23 +182,22 @@ async function main() {
     if (artBound.has(`items:${id}`)) { skipped.items += 1; continue; }
     const style = ITEM_STYLE[item.category];
     if (!style) throw new Error(`대체 아이콘 색이 없는 아이템 category다: ${item.category} (${id})`);
-    const glyph = glyphOf(item.name);
-    const frame = `fallback/icon/${style.name}/${glyph}`;
-    if (!iconFrames.has(frame)) iconFrames.set(frame, { style, glyph });
+    const frame = `fallback/icon/${style.name}`;
+    if (!iconFrames.has(frame)) iconFrames.set(frame, { style });
     iconBindings.push({ section: "items", id, icon: frame });
     counts.item = (counts.item ?? 0) + 1;
   }
   const iconPlaceholders = {};
   for (const [kind, style] of Object.entries(ICON_PLACEHOLDER)) {
     const frame = `fallback/placeholder/${kind}`;
-    iconFrames.set(frame, { style, glyph: "?" });
+    iconFrames.set(frame, { style });
     iconPlaceholders[kind] = frame;
   }
   const iconSprites = [];
   for (const frame of [...iconFrames.keys()].sort(compareText)) {
     const spec = iconFrames.get(frame);
     const baseName = `icon-${sha256(frame).slice(0, 10)}`;
-    const files = await renderPair(scale => iconSvg(spec.style, spec.glyph, scale), baseName, FALLBACK_DIR);
+    const files = await renderPair(scale => iconSvg(spec.style, scale), baseName, FALLBACK_DIR);
     iconSprites.push({ frame, ...files, origin: [ICON_SIZE / 2, ICON_SIZE / 2] });
   }
   writeJson(join(FALLBACK_DIR, "icons.sprites.json"), {
