@@ -36,6 +36,27 @@ GameNode는 `LongRunning` thread 하나에서 50ms 틱 루프를 돈다(`GN Fram
 
 같은 틱의 두 공격은 도착 순서가 아니라 **공격자 section의 색 순서**, 같은 section 안에서는 `Fighters` 배열 순서(세션 목록 순회 순)로 판정된다(`GN FrameCombat.StepCombat`). 도착 시각은 어느 틱에 들어가는지만 정한다. 쿨다운처럼 벽시계를 읽는 규칙은 같은 입력이라도 실행 시각에 따라 달라진다.
 
+### 2.1 A에서 같은 세션과 다른 세션
+
+`ProcessPing`은 세션을 자원으로 선언한다(`ExclusiveTask.Run(..., _latch, work.Session)`). 자원마다 마지막 작업(`Tail`)을 기억하고 새 작업을 그 뒤에 잇는다.
+
+| 같은 틱의 두 작업 | 실행 |
+|---|---|
+| 같은 세션의 Ping 두 개 | 두 번째는 첫 번째가 끝난 뒤에 돈다. 순서는 `Run`을 부른 순서다 |
+| 서로 다른 세션의 Ping 두 개 | 선행이 없으므로 다른 worker에서 동시에 돌 수 있다 |
+
+선언하지 않은 것을 쓰면 이 보호가 적용되지 않는다. 두 세션이 함께 바꾸는 값이라면 두 자원을 모두 선언하거나 0으로 옮긴다.
+
+예외는 이렇게 전달된다(`FW TaskNode.Execute`, `PhaseLatch`). 작업이 던진 첫 예외를 latch에 기록하고, 아직 시작하지 않은 작업은 본문을 건너뛴 채 완료 처리한다. 그래서 `CloseAndWait()`는 멈추지 않고 돌아오고, 이어진 `ThrowIfFaulted()`가 틱 thread에서 `TaskGraphExecutionException`을 던진다. B 이후는 실행되지 않는다. 반쯤 바뀐 상태를 게시하지 않는 대신 틱 루프가 멈추고 모든 연결이 끊긴다.
+
+### 2.2 C와 D의 경계
+
+B에서 캐릭터가 section 경계를 넘었을 때 그 자리에서 `_sections`의 목록을 바꾸면, 이웃 section 작업이 아직 읽는 목록이 바뀐다. 그 틱에 캐릭터가 두 section에서 모두 처리되거나 어느 쪽에서도 처리되지 않을 수 있다. 그래서 B는 위치만 계산하고, 소속 변경과 조회용 view 게시(`PublishViewSnapshot`)는 thread 하나인 C가 한다. D의 `Parallel.ForEach`는 게시된 view(`PublishedActors`)를 함께 읽기만 하고, 각 세션의 출력 목록·순번·복제 기록은 그 세션을 맡은 작업 하나만 쓴다.
+
+### 2.3 DB 완료를 적용하기 전의 확인
+
+저장 작업이 도는 동안 게임은 여러 틱을 더 진행한다. 그 사이에 세션이 닫히거나, 같은 캐릭터가 새 세대로 다시 들어오거나, 맵 소유권(epoch)이 넘어갈 수 있다. `IoCompletionBridge`는 완료를 다음 0에서만 적용하고, 적용하는 쪽이 `IoContext`의 세션 세대·owner epoch·요청 token을 다시 확인한다(`GN SessionLifecycle`, 자산 작업은 시도 token과 참가자의 작업 ID). 확인 없이 적용하면 이전 접속의 결과가 새 접속의 상태를 덮어쓴다.
+
 ## 3. `Single`이 바꾸는 것
 
 `Frame:Mode=Single`은 B의 `_spatial.RunFrame()`을 `RunFrameSingleThreaded()`로 바꾸는 것뿐이다. A와 D는 그대로 병렬이고 0·C는 원래 하나다. 그래서 Single/Graph 비교로 말할 수 있는 것은 B의 병렬화 효과뿐이며, 틱 전체 시간의 변화는 B가 틱에서 차지하는 비율만큼이다.

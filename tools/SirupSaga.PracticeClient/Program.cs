@@ -23,6 +23,7 @@ try
         case "pickup": return await PickupScenario.RunAsync(new Lab()) ? 0 : 1;
         case "foothold": return await FootholdScenario.RunAsync(new Lab(Option("--content", "content"))) ? 0 : 1;
         case "party": return await PartyScenario.RunAsync(new Lab()) ? 0 : 1;
+        case "correction": return await CorrectionScenario.RunAsync(new Lab()) ? 0 : 1;
         case "shop": return await ShopScenario.RunAsync(new Lab()) ? 0 : 1;
         case "handin": return await HandinScenario.RunAsync(new Lab(Option("--content", ".runtime/exercise/collect"))) ? 0 : 1;
         case "skill": return await SkillScenario.RunAsync(new Lab(Option("--content", ".runtime/exercise/skill"))) ? 0 : 1;
@@ -40,6 +41,7 @@ try
                   pickup                                 6장 실습: 드롭 줍기의 경합과 가득 찬 가방
                   foothold [--content 후보 경로]          5장 과제: 더한 발판의 착지와 관전
                   party                                  6·8장 실습: 탈퇴·맵 이동 뒤의 경험치 분배
+                  correction                             5장 실습: 예측 위치와 서버 결과의 보정
                   shop                                   7장 실습: 상점 구매의 실패, 성공, 재전송
                   handin [--content 후보 경로]           종합 실습: 파티 사냥, 반납, 응답 유실, 채널 이동
                   skill [--content 후보 경로]            6장 실습: 추가한 공격 스킬, 동시 공격, 재전송, 재사용 대기

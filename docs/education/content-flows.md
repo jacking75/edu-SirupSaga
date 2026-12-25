@@ -19,6 +19,7 @@
 |---|---|---|---|---|
 | 시작 위치에서 오른쪽 `MoveInput` | x=0, idle | x 증가, walk, `LastAcceptedInput` 갱신 | — | 실습(추적·부하 봇), 검사 `--movement` |
 | 포탈에서 먼 곳에서 `PortalUse` | map 100000000 | 변화 없음 | 맵, 위치, baseline | 검사 `--movement` |
+| 시계가 40틱 늦은 `MoveInput` 20개 뒤 정상 입력 | 예측 x 93, 서버 x -26 | 다음 ACK에서 125px 보정, 멈춘 뒤 차이 0 | 서버 위치 | 실습(`correction`) |
 
 **과제: 발판 하나 더하기.** 운영 콘텐츠를 건드리지 않고 후보를 만든다.
 
@@ -50,6 +51,17 @@ powershell -File tools/start-local.ps1 -ContentRoot .runtime/exercise/foothold
 | 같은 `AttackId` 재전송 | 처리 끝남 | 이전 결과를 다시 받음 | 몬스터 HP | 실습(`trace --scenario replay`) |
 | 쿨다운 중 스킬 | MP m | MP m, `ability_cooldown` | MP, 아이템, 쿨다운 만료 시각 | 검사 `AbilityTool` |
 
+**몬스터 한 마리의 한 살이.** 처치 경험치와 재등장이 서로 다른 페이즈에서 정해진다. 코드를 읽어 정리했고, 처치와 재등장 뒤의 재공격은 `boundary` 실습에서 관찰했다([실패 재현 기록](failures.md) 4번).
+
+| 단계 | 일어나는 일 | 페이즈·코드 |
+|---|---|---|
+| 탐색 | 주위 3×3 section의 살아 있는 플레이어 중 높이 차 64 이내에서 가로로 가장 가까운 대상을 고르고, 24보다 멀면 그쪽으로 방향을 바꾼다 | B, `CombatSystem.StepMob` |
+| 이동 | 발판을 따라 걷고 끝에서 이어진 발판이 없으면 돌아선다 | B, `StepWalk` |
+| 공격 | 가로 30·세로 48 안의 플레이어에게 접촉 피해를 주고 대상마다 재사용 간격을 둔다. 따로 시전하는 공격 동작은 없다 | B, `StepMob` |
+| 사망 | HP가 0이 되면 처치(`CombatKill`)와 `RewardId`가 정해진다. 2틱 뒤 화면에서 뺀다(`Retired`) | B 판정, C `FrameCombat` |
+| 보상 | 기여자의 자산을 예약하고 DB에 확정한다. 확정하거나 버린 시점에 재등장 틱을 정한다(5초 뒤) | 0, `ReserveReward`·`CommitReward` |
+| 재등장 | 보상이 해결됐고 화면에서 빠진 몬스터만 새 handle로 만들고 HP·기여도를 초기화한다. 옛 handle을 향한 공격은 새 개체에 맞지 않는다 | C, `Respawn` |
+
 **과제: 재사용 대기시간이 있는 공격 스킬 추가.** `tools/exercises/add-skill.mjs`가 운영 content를 바꾸지 않고 `.runtime` 아래 후보에 초보자 근접 스킬(1901, 고정 피해 5, 재사용 3초) 하나를 더한다. 새 메시지·서버 코드·DB migration은 필요 없다. `tools/SirupSaga.PracticeClient skill`이 두 사람의 동시 시전, 같은 operation 재전송, 드롭 소유, 재사용 대기, 사거리 밖, 버프 만료를 실행 서버에서 확인한다(**실습**). 후보를 운영 content에 정식으로 넣으려면 `build-ability-rules.mjs`의 보충 블록, `verify-content`의 보충 ID 목록, pack hash를 함께 고쳐야 하며 이 경로는 실행해 보지 않았다(**코드**).
 
 > 능력 규칙을 바꾸면 규칙 버전이 달라진다. 저장돼 있던 buff·회복 타이머·상태이상은 다음 자산 읽기에서 만료로 확정된다. 이 처리가 없을 때 캐릭터가 입장하지 못한 재현과 수정은 [실패 재현 기록](failures.md) 3번에 있다. 배운 스킬을 삭제하거나 최대 레벨을 낮추는 변경은 이행 절차가 따로 필요하다.
@@ -80,6 +92,11 @@ powershell -File tools/start-local.ps1 -ContentRoot .runtime/exercise/foothold
 | 검증 | `NpcOutOfRange`, `npc_step_conflict`, `inventory_revision_conflict`, `insufficient_mesos`, `npc_material_missing`, `inventory_full`, `quest_not_ready` | `economy_asset_busy`, `economy_revision_conflict`, `mesos_insufficient`, `inventory_full`, `trade_terminal` |
 | 저장 | 영수증 `NpcOperations`. 거절도 영수증으로 남긴다 | 영수증 `EconomyOperations`, world 잠금 아래 한 트랜잭션 |
 | 복구 | 대화가 살아 있는 동안 같은 `OperationId`는 저장된 결과를 돌려준다. 대화가 끝났거나 다시 접속한 뒤의 `NpcUse`는 `NpcConversationUnavailable`로 거절하며 결과는 `NpcQuery`로 확인한다. 끝난 대화의 새 요청은 `npc_step_conflict`·`npc_conversation_closed` | 접속 종료 시 걸어 둔 아이템·재화는 가방이 아니라 반환함으로 간다. 맵 이동만으로는 교환이 취소되지 않는다 |
+
+| 입력 하나 | 이전 | 이후 |
+|---|---|---|
+| 상점에서 50메소 칼 구매 | 100메소, 칼 1개 | 50메소, 칼 2개(재전송해도 같음) |
+| 제작 NPC에 껍질 2개 반납 | 껍질 2, 포션 0, 영수증 0 | 껍질 0, 포션 1, 영수증 1 |
 
 | 상황 | 실패하면 그대로인 값 | 근거 |
 |---|---|---|
@@ -136,4 +153,4 @@ powershell -File tools/stop-local.ps1
 허용되는 결과는 둘뿐이다. 영수증이 있고 껍질 −2·포션 +1이거나, 영수증이 없고 둘 다 그대로다. 같은 `OperationId`를 다시 보내도 포션은 한 번만 늘어난다. 도구는 사다리를 오르는 대신 접속을 끊고 저장 위치를 NPC 앞으로 옮긴다. 채널을 옮겨도 재료와 보상, 영수증은 DB에 있으므로 따라온다.
 </details>
 
-9장에서는 이 반납 과제를 반복 부하로 확장하지 않고, 같은 맵의 이동·공격 부하로 성능을 분석한다. 반납 반복 부하는 만들지 않았다.
+9장에서는 `load --quest`로 파티 사냥과 반납을 반복하는 부하를 건다([성능 측정](performance.md)).

@@ -59,7 +59,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1</code>
 <p>자동으로는 <code>tools/SirupSaga.RuntimeChecks</code>의 <code>--movement</code> 검사가 서버의 이동·포탈 규칙을 확인한다.</p>
 
 <h3 id="rejected">서버가 무시하는 입력</h3>
-<p>순번이 중복됐거나 너무 빠른 입력, 이전 baseline의 입력은 거절 메시지 없이 버려진다. 클라이언트는 다음 <code>MoveAck</code>의 위치로 따라온다. 화면에서 "잠깐 되돌아갔다"로 보이는 사건은 이 경우이거나 서버가 벽·발판을 다르게 판정한 경우다. 두 쪽이 같은 지형 버전을 쓰는지(<code>ContentHash</code>)부터 확인한다.</p>
+<p>순번이 중복됐거나 너무 빠른 입력, 이전 baseline의 입력, 서버 시계보다 8틱 넘게 늦은 입력은 거절 메시지 없이 버려진다. 이때 예측과 서버가 어긋나는 것을 콘솔에서 기록한다. 실습 클라이언트는 브라우저와 같은 방식(공유 물리로 앞서 계산하고, ACK마다 확인받지 못한 입력을 다시 실행)을 쓴다.</p>
+<pre tabindex="0"><code># 실행(서버를 띄운 상태에서)
+dotnet run --project tools/SirupSaga.PracticeClient -- correction</code></pre>
+<div class="table-wrap" tabindex="0"><table>
+<caption>실행 결과(2026-12-26, SQLite 단일 구성, 1회)</caption>
+<tr><th>구간</th><th>보낸 입력</th><th>가장 큰 보정(px)</th><th>구간 끝의 예측 x</th><th>같은 시점의 서버 x</th></tr>
+<tr><td>정상</td><td>오른쪽 40틱</td><td>0</td><td>-56</td><td>-68</td></tr>
+<tr><td>서버가 버리는 입력</td><td>시계가 40틱 늦은 오른쪽 20틱</td><td>6.3</td><td>93</td><td>-26</td></tr>
+<tr><td>다시 정상</td><td>오른쪽 20틱</td><td>125</td><td>93</td><td>81</td></tr>
+<tr><td>정지</td><td>빈 입력 20틱</td><td>0</td><td>97</td><td>97</td></tr>
+</table></div>
+<p>정상 구간의 12px 차이는 아직 확인받지 못한 입력이며 보정이 아니다. 버려지는 동안에는 ACK의 순번이 오르지 않아 화면은 계속 앞으로 가고 서버는 멈춘다. 뒤의 정상 입력이 확인되는 순간 버려진 입력이 대기열에서 함께 빠지면서 125px이 한 번에 보정된다. 24px을 넘으므로 브라우저는 부드럽게 옮기지 않고 바로 옮긴다. 화면에서 "잠깐 되돌아갔다"로 보이는 사건은 이 경우이거나 서버가 벽·발판을 다르게 판정한 경우다. 두 쪽이 같은 지형 버전을 쓰는지(<code>ContentHash</code>)부터 확인한다.</p>
 
 <h2 id="fix">수정과 대안 비교</h2>
 <table>

@@ -21,5 +21,8 @@ flowchart LR
   a -. "node·맵 lease 2초 갱신<br/>Prepare · Ready · 저장" .-> db
   b -. "lease 갱신 · Attach · Activate · 저장" .-> db
 
+  legend["굵은 주황선: 계속 오가는 게임 패킷<br/>가는 선: 경로·소유권·인증·저장 요청<br/>실선: 호출하고 결과를 기다린다 · 점선: 큐·메시지·주기 작업<br/>네모: 프로세스 · 원통: 저장소"]
+  style legend fill:#fff,stroke:#999,stroke-dasharray:4 4
+  linkStyle 1,4,5 stroke:#c2410c,stroke-width:3px
   note["직접 실행: tools/start-distributed.ps1<br/>장애 주입 검증: tools/SirupSaga.DistributedRuntimeChecks<br/>L4 로드밸런서는 실행 대상이 아니다."]
   style note fill:#fff,stroke:#999,stroke-dasharray:4 4

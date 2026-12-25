@@ -14,6 +14,17 @@ World와 GameNode 두 개를 함께 띄우는 구성은 두 가지다. 사람이
 
 ![분산 검증 구성](diagrams/edu-02-distributed.png)
 
+**프로세스 하나가 멈출 때 미치는 범위**
+
+| 멈춘 것 | 영향 | 근거 |
+|---|---|---|
+| Api | 로그인과 새 입장권 발급이 안 된다. 접속 중인 세션은 Api를 거치지 않으므로 이어진다 | 코드 |
+| Gateway | 그 Gateway를 지나는 모든 WebSocket이 끊긴다. GameNode의 상태와 DB는 남고, 새 입장권으로 다시 들어온다 | 코드 |
+| GameNode (단일 구성) | 접속 중인 화면이 모두 끊기고 입장이 실패한다. 다시 띄우면 저장된 상태에서 시작한다 | 실행(1장 실패 재현) |
+| GameNode 하나 (분산 구성) | 그 노드의 세션만 끊긴다. 맵 소유권은 lease 만료 뒤 다른 실행 세대가 가져간다 | 검사(DistributedRuntimeChecks --crashes) |
+| World | 새 입장과 채널 이동이 안 된다. 접속 중인 플레이는 이어진다 | 실행(2026-12-26) |
+| DB | 저장과 lease 갱신이 실패하고, lease를 잃은 세션은 닫힌다 | 코드(실행하지 않음) |
+
 ## 3. GameNode 내부
 
 ![GameNode 내부 구조](diagrams/edu-03-gamenode.png)
@@ -62,6 +73,29 @@ World와 GameNode 두 개를 함께 띄우는 구성은 두 가지다. 사람이
 | Api → World | HTTP `/internal/transfers/recover-for-account` | 동기 | 재개 ticket 발급 실패 |
 
 GameNode는 lease·Prepare·Ready·Activate를 `GameRepository`로 DB에 직접 쓰고, 소유권을 옮기는 commit만 World를 통한다. World의 역할은 Coordinator fence(어느 Coordinator가 현재 소유자인지)와 commit·복구이다.
+
+### 4.1 노출된 경로와 실제 호출자
+
+`/internal/*` 경로를 서버 소스에서 모두 뽑아 호출자를 대조했다(2026-12-26).
+
+| 노출한 서비스 | 다른 서버 프로세스가 호출하는 경로 | 서버 호출자가 없는 경로(검사·운영 도구만 호출하거나 호출자 없음) |
+|---|---|---|
+| Api | `tickets/consume`, `admissions/cancel` (Gateway) | — |
+| World | `routes/admission`·`routes/bootstrap`·`routes/map`·`transfers/query` (Gateway), `coordinator/fence`·`transfers/commit` (GameNode), `transfers/recover-for-account` (Api) | `nodes/register`·`nodes/heartbeat`·`nodes/drain`·`maps/release`·`transfers/prepare`·`load`·`activate`·`cancel`·`recover`·`recover-committed` |
+| GameNode | `transfers/ready` (원본 GameNode, World), `admin/execute` (다른 GameNode의 운영 명령 전달) | `world/place`·`node/drain` |
+
+GameNode는 노드 등록, heartbeat, 인계 준비·활성화를 World의 HTTP가 아니라 `GameRepository`로 DB에 직접 한다. World의 같은 이름 경로는 검사 도구가 저장 계약을 확인할 때 쓴다. 인터넷에 여는 구성을 만든다면 쓰지 않는 경로를 닫는 것부터 검토해야 한다.
+
+### 4.2 노드 등록과 맵 점유의 네 값
+
+| 값 | 뜻 | 바뀌는 때 |
+|---|---|---|
+| `Incarnation` | 노드 프로세스의 실행 세대. 같은 `NodeId`로 다시 띄워도 다른 값이다 | 프로세스를 시작할 때 |
+| `HeartbeatUntil` | 노드가 살아 있다고 보는 기한 | `NodeMembership`이 2초마다 갱신한다 |
+| `LeaseUntil` | 맵 점유 기한(15초). 지나면 다른 노드가 가져갈 수 있다 | heartbeat와 함께 갱신한다 |
+| `OwnerEpoch` | 맵 소유권의 판 번호. 옛 번호의 쓰기는 거절한다 | 소유자가 바뀌거나 만료 뒤 다시 잡을 때 1 증가 |
+
+근거는 `NodeMembership`, `DistributedLeaseRepository`다.
 
 ## 5. 접속
 
