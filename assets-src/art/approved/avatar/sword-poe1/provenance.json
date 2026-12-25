@@ -1,0 +1,128 @@
+{
+  "jobId": "avatar/sword-poe1",
+  "title": "CL09 기술 검증: 한손검",
+  "candidate": 2,
+  "status": "final",
+  "approvedAt": "2026-10-05T04:10:58.977Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOkxSM0RhdjI3S05lSWw3b1BvOVhQOFFz",
+  "promptVersion": 1,
+  "promptHash": "5e069504a1583fde991ec15ae71388a22717fc49bf9697ee86637d2e8ec7c74b",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of separate character body parts on a flat magenta background. Edit that image and return the whole sheet: keep the same canvas framing, and keep every part at exactly the same position, size, silhouette and orientation as in the base sheet, with the same magenta gaps between the parts. Do not move, merge, add or remove parts. Any other attached image is only a style reference: do not copy its character or layout.\nSubject: Redraw the sword as an original hand-drawn one-handed short sword with the same size, position and upright angle: a straight polished steel blade with a central groove pointing up, a simple brass crossguard, a grip wrapped in brown leather and a round brass pommel. Do not add a hand, a sheath or effects.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/avatar-edit/sword-base.png",
+      "sha256": "026d5dcf003590660014981d909032c3750df8cfc402f81721afaa961829142b"
+    },
+    {
+      "path": "style/anchor-character-male.png",
+      "sha256": "6f2a6e63a204c665d81398d5f9931500f0bee1a7a1319b175b152e2a7aef6044"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL09",
+  "generatedAt": "2026-10-05T03:44:54.843Z",
+  "runId": "run-2026-10-05T03-42-54-263Z",
+  "cost": {
+    "queryId": "bhdyrituho74vjxccf",
+    "costPoints": 2284,
+    "costUsd": 0.069,
+    "costSource": "points_history"
+  },
+  "originalSha256": "106202df47e349b6063005b1987e42e1ff13c61a3d53c2d957e7419a712e5c91",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FD06F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 16320,
+      "ring": 16320
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 0,
+    "layout": "templates/avatar-edit/sword-base.layout.json",
+    "cells": [
+      {
+        "name": "sword",
+        "mode": "grip",
+        "register": {
+          "s": 1.1645,
+          "tx": 0.5,
+          "ty": -24.95,
+          "score": 1,
+          "grip": [
+            512.5,
+            805
+          ],
+          "tipY": 302
+        },
+        "outputs": [
+          {
+            "name": "weapon",
+            "size1x": [
+              14,
+              42
+            ],
+            "origin1x": [
+              7,
+              34
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "weapon",
+        "cell": "sword",
+        "attach": null,
+        "size2x": [
+          28,
+          84
+        ],
+        "size1x": [
+          14,
+          42
+        ],
+        "origin1x": [
+          7,
+          34
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 14,
+            "y": 68
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 7,
+            "y": 34
+          }
+        },
+        "pixels": 53288
+      }
+    ]
+  },
+  "files": {
+    "original.png": "106202df47e349b6063005b1987e42e1ff13c61a3d53c2d957e7419a712e5c91",
+    "post/weapon@1x.png": "d26a565255a032a91677da474fb1017d3beed9f8394eb903d0b71369da01962c",
+    "post/weapon@2x.png": "f6bc8b9c22ebb5f7722586b1aeaab845daee76c786e2fb9cd256c0772761f221"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/avatar/sword-poe1.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

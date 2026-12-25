@@ -1,0 +1,4 @@
+CREATE TABLE AbilityContactOperations (
+ OperationId CHAR(32) PRIMARY KEY, CharacterId CHAR(32) NOT NULL, RequestHash CHAR(64) NOT NULL,
+ ResultJson LONGTEXT NOT NULL, WorkJson LONGTEXT NOT NULL, CreatedAt BIGINT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

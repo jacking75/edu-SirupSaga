@@ -1,0 +1,251 @@
+{
+  "jobId": "slice/obj-trees",
+  "title": "CL16 오브젝트 시트 obj-trees",
+  "candidate": 2,
+  "status": "final",
+  "approvedAt": "2026-10-05T12:09:28.184Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOjVKRERhdU8tTE9yQXNid1B2Ti1md0Fn",
+  "promptVersion": 1,
+  "promptHash": "37eefaa871ff5ed3d3a38274b9e700359b0d4fbef82bc73d10764ddc6270aa7b",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of separate game props and terrain pieces on a flat magenta background. Edit that image and return the whole sheet: keep the same canvas framing, and keep every piece at exactly the same position, size, silhouette and orientation, with the same magenta gaps between the pieces. Pieces that repeat side by side or top to bottom must stay seamless and continuous across the repeats. Do not move, merge, add or remove pieces. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw each tree as a hand-drawn forest tree for a cheerful fantasy village: a large round leafy tree with a thick brown trunk, a medium leafy tree, and a darker deep-green leafy tree. Lush clustered leaf shapes with soft three-tone shading.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/slice-edit/obj-trees.png",
+      "sha256": "70bf2a49bb3e7976d98d73c5e79ab4c281d48bdf0a85ab6b7a125f6b69369f18"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL16",
+  "generatedAt": "2026-10-05T11:58:39.135Z",
+  "runId": "run-2026-10-05T11-55-44-055Z",
+  "cost": {
+    "queryId": "bhstu0jo5r3rgqmknw",
+    "costPoints": 2284,
+    "costUsd": 0.069,
+    "costSource": "points_history"
+  },
+  "originalSha256": "ff0454822f4fd3d400911720e1423eff0bc44cae9fad6ab3ecf0175af9c156ba",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FB02F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 16320,
+      "ring": 16320
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 12,
+    "layout": "templates/slice-edit/obj-trees.layout.json",
+    "cells": [
+      {
+        "name": "tree-large",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9771,
+          "searched": {
+            "s": 1.02,
+            "tx": 0,
+            "ty": 5,
+            "score": 0.9857
+          }
+        },
+        "outputs": [
+          {
+            "name": "tree-large",
+            "size1x": [
+              114,
+              153
+            ],
+            "origin1x": [
+              55,
+              150
+            ]
+          }
+        ]
+      },
+      {
+        "name": "tree-medium",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9869,
+          "searched": {
+            "s": 1.01,
+            "tx": 0,
+            "ty": 2,
+            "score": 0.9899
+          }
+        },
+        "outputs": [
+          {
+            "name": "tree-medium",
+            "size1x": [
+              82,
+              113
+            ],
+            "origin1x": [
+              41,
+              111
+            ]
+          }
+        ]
+      },
+      {
+        "name": "tree-dark",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9839,
+          "searched": {
+            "s": 1.01,
+            "tx": 0,
+            "ty": 2,
+            "score": 0.9881
+          }
+        },
+        "outputs": [
+          {
+            "name": "tree-dark",
+            "size1x": [
+              85,
+              129
+            ],
+            "origin1x": [
+              43,
+              127
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.9771,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "tree-large",
+        "cell": "tree-large",
+        "attach": null,
+        "size2x": [
+          228,
+          306
+        ],
+        "size1x": [
+          114,
+          153
+        ],
+        "origin1x": [
+          55,
+          150
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 110,
+            "y": 300
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 55,
+            "y": 150
+          }
+        },
+        "pixels": 49510
+      },
+      {
+        "name": "tree-medium",
+        "cell": "tree-medium",
+        "attach": null,
+        "size2x": [
+          164,
+          226
+        ],
+        "size1x": [
+          82,
+          113
+        ],
+        "origin1x": [
+          41,
+          111
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 82,
+            "y": 222
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 41,
+            "y": 111
+          }
+        },
+        "pixels": 27246
+      },
+      {
+        "name": "tree-dark",
+        "cell": "tree-dark",
+        "attach": null,
+        "size2x": [
+          170,
+          258
+        ],
+        "size1x": [
+          85,
+          129
+        ],
+        "origin1x": [
+          43,
+          127
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 86,
+            "y": 254
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 43,
+            "y": 127
+          }
+        },
+        "pixels": 31397
+      }
+    ]
+  },
+  "files": {
+    "original.png": "ff0454822f4fd3d400911720e1423eff0bc44cae9fad6ab3ecf0175af9c156ba",
+    "post/tree-dark@1x.png": "c07e3b9427400dbe4bfea6c9fd79540a0504d17849a6e83547f2d19fc41dace7",
+    "post/tree-dark@2x.png": "b5e4dca908c5d60a3d7dc30bb4887ffcf2b7baa62b44234d288d9201cf97a42e",
+    "post/tree-large@1x.png": "4e56b83188bbde2b12d96e1bcc2505185c7491bc71827e41fa1b361c1e0b45d5",
+    "post/tree-large@2x.png": "7e059c13c8ee8ce313d58d02e2dc9bf3f75e142ee0d9768ddf2a51c752958620",
+    "post/tree-medium@1x.png": "4b58d28515e4ab33d4cfff47bba88058ef6e3ca50cfc3e47ea89a3dc1ba3ec65",
+    "post/tree-medium@2x.png": "39e36ff84f7ed12f74f938f3003d9365008b22b10a920e31182270b7e4f8621e"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/slice/objects.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

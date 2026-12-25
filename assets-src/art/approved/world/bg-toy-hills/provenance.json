@@ -1,0 +1,135 @@
+{
+  "jobId": "world/bg-toy-hills",
+  "title": "toy 배경 층 hills(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T18:11:41.042Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121ce-1aa4-7720-b888-b0d076ac33dd",
+  "promptVersion": 1,
+  "promptHash": "fd0017f321ce1bf2373f90e01b95d5c9aad65fb0a2673d44b45148358e6c8c97",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the layer as soft rolling mid-distance hills of a cheerful toy castle land made of pastel building blocks, toy towers and candy-colored trees, gentle highlights, light thin outlines, a mid-distance background layer.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-toy-hills.png",
+      "sha256": "b0b653712355f727d912768984c6fe36daf4bea1b3ca22c612836a97a1360c7e"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "3:2",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T17:56:10.239Z",
+  "runId": "codex-2026-10-09T17-47-05-943Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "6f5e6d01fff79fb8eb64ca2063747564fbd07c9251a37104ba8e1490380599f0",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#F908F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 20416,
+      "ring": 20416
+    },
+    "islandRemovedPx": 3,
+    "keyResidue": 184,
+    "layout": "templates/world-edit/bg-toy-hills.png",
+    "strip": {
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "crop": [
+        8,
+        735,
+        1528,
+        1016
+      ],
+      "size1x": [
+        960,
+        177
+      ]
+    },
+    "cells": [
+      {
+        "name": "hills",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "hills",
+            "size1x": [
+              960,
+              177
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "hills",
+        "cell": "hills",
+        "attach": null,
+        "size2x": [
+          1920,
+          354
+        ],
+        "size1x": [
+          960,
+          177
+        ],
+        "origin1x": [
+          0,
+          177
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 354
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 177
+          }
+        },
+        "seamX": [
+          0,
+          1.83
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "c4f0cd724d86105e69756fe9a50eafc84c52b8f3a8b01701e8f8cc5225c86483",
+    "post/hills@1x.png": "8979e8684d66e3988d5bb04cdf4780fbfd050ebd449ede64defd076d7a4f78cc",
+    "post/hills@2x.png": "5b3d801fca276dd084d35f706c270b9db4ac7efbf39467d27295fb59d3183809"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions-codex.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음."
+}

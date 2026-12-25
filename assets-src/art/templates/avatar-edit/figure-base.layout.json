@@ -1,0 +1,289 @@
+{
+  "comment": "avatar-sheets.mjs가 만든 조립 마네킹 기준 시트. parts[].matrix는 부위 local 1x(pivot 원점) → 시트 px 행렬 [a,b,c,d,tx,ty]다. partsMap은 부위별 실루엣 비트(R 0~7, G 8~15).",
+  "sheet": "templates/avatar-edit/figure-base.png",
+  "partsMap": "templates/avatar-edit/figure-base.parts.png",
+  "width": 1024,
+  "height": 1024,
+  "scale": 8,
+  "keyColor": "#FF00FF",
+  "template": "humanoid-parts-v1",
+  "pose": {
+    "armFront": 30,
+    "armBack": -30,
+    "legFront": 14,
+    "legBack": -14
+  },
+  "cells": [
+    {
+      "name": "figure",
+      "mode": "figure",
+      "pivot": [
+        512,
+        960
+      ],
+      "region": {
+        "x": 192,
+        "y": 200,
+        "w": 640,
+        "h": 824
+      },
+      "searchPx": 56,
+      "parts": [
+        {
+          "name": "armBack",
+          "z": 0,
+          "matrix": [
+            6.9282,
+            -4,
+            4,
+            6.9282,
+            480,
+            624
+          ],
+          "baseFrame": {
+            "size": [
+              16,
+              22
+            ],
+            "origin": [
+              8,
+              4
+            ]
+          },
+          "attach": "armBack"
+        },
+        {
+          "name": "handBack",
+          "z": 1,
+          "matrix": [
+            6.9282,
+            -4,
+            4,
+            6.9282,
+            528,
+            707.13844
+          ],
+          "baseFrame": {
+            "size": [
+              14,
+              14
+            ],
+            "origin": [
+              7,
+              4
+            ]
+          },
+          "attach": "handBack"
+        },
+        {
+          "name": "legBack",
+          "z": 2,
+          "matrix": [
+            7.76237,
+            -1.93538,
+            1.93538,
+            7.76237,
+            488,
+            800
+          ],
+          "baseFrame": {
+            "size": [
+              20,
+              28
+            ],
+            "origin": [
+              11,
+              3
+            ]
+          },
+          "attach": "legBack"
+        },
+        {
+          "name": "legFront",
+          "z": 3,
+          "matrix": [
+            7.76237,
+            1.93538,
+            -1.93538,
+            7.76237,
+            536,
+            800
+          ],
+          "baseFrame": {
+            "size": [
+              20,
+              28
+            ],
+            "origin": [
+              11,
+              3
+            ]
+          },
+          "attach": "legFront"
+        },
+        {
+          "name": "pelvis",
+          "z": 4,
+          "matrix": [
+            8,
+            0,
+            0,
+            8,
+            512,
+            800
+          ],
+          "baseFrame": {
+            "size": [
+              26,
+              24
+            ],
+            "origin": [
+              13,
+              17
+            ]
+          },
+          "attach": "pelvis"
+        },
+        {
+          "name": "torso",
+          "z": 5,
+          "matrix": [
+            8,
+            0,
+            0,
+            8,
+            512,
+            704
+          ],
+          "baseFrame": {
+            "size": [
+              26,
+              24
+            ],
+            "origin": [
+              13,
+              20
+            ]
+          },
+          "attach": "torso"
+        },
+        {
+          "name": "head",
+          "z": 6,
+          "matrix": [
+            8,
+            0,
+            0,
+            8,
+            512,
+            592
+          ],
+          "baseFrame": {
+            "size": [
+              44,
+              44
+            ],
+            "origin": [
+              22,
+              41
+            ]
+          },
+          "attach": "head"
+        },
+        {
+          "name": "armFront",
+          "z": 7,
+          "matrix": [
+            6.9282,
+            4,
+            -4,
+            6.9282,
+            544,
+            624
+          ],
+          "baseFrame": {
+            "size": [
+              16,
+              22
+            ],
+            "origin": [
+              8,
+              4
+            ]
+          },
+          "attach": "armFront"
+        },
+        {
+          "name": "handFront",
+          "z": 8,
+          "matrix": [
+            6.9282,
+            4,
+            -4,
+            6.9282,
+            496,
+            707.13844
+          ],
+          "baseFrame": {
+            "size": [
+              14,
+              14
+            ],
+            "origin": [
+              7,
+              4
+            ]
+          },
+          "attach": "handFront"
+        }
+      ],
+      "garments": [
+        {
+          "name": "coat",
+          "hue": [
+            70,
+            160
+          ],
+          "minSat": 0.25,
+          "parts": {
+            "torso": "coatTorso",
+            "armFront": "coatArmFront",
+            "armBack": null,
+            "handFront": null,
+            "handBack": null
+          },
+          "copies": [
+            {
+              "name": "coatArmBack",
+              "copyOf": "coatArmFront",
+              "darken": 0.84,
+              "attach": "armBack"
+            }
+          ]
+        },
+        {
+          "name": "pants",
+          "hue": [
+            200,
+            265
+          ],
+          "minSat": 0.2,
+          "parts": {
+            "pelvis": "pantsPelvis",
+            "legFront": "pantsLegFront",
+            "legBack": null
+          },
+          "copies": [
+            {
+              "name": "pantsLegBack",
+              "copyOf": "pantsLegFront",
+              "darken": 0.84,
+              "attach": "legBack"
+            }
+          ]
+        }
+      ],
+      "outputs": []
+    }
+  ]
+}

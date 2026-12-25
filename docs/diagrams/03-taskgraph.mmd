@@ -1,0 +1,14 @@
+flowchart TB
+  IN["네트워크 입력 · DB 완료<br/>bounded queue · 불변 값"] --> Z["0 Admin<br/>registry · lease · 완료 적용 · I/O 발행"]
+  Z --> A["A NonSpatial · 동적 DAG<br/>ExclusiveTask · actor/party/map 자원"]
+  A --> BARRIER1["A 완료 배리어"]
+  BARRIER1 --> B1["B · 맵 1 섹션 DAG<br/>이동 · AI · 근거리 전투"]
+  BARRIER1 --> B2["B · 맵 2 섹션 DAG<br/>독립 섹션 병렬 실행"]
+  B1 --> BARRIER2["B 완료 배리어"]
+  B2 --> BARRIER2
+  BARRIER2 --> C["C Migrate · 병렬<br/>자기 섹션 목록만 변경"]
+  C --> D["D Deliver · session별 병렬<br/>AOI · baseline · 송신 enqueue"]
+  D --> NEXT["프레임 종료<br/>graph 교체 안전 경계"]
+  NEXT --> Z
+  Z -.-> IO["별도 비동기 I/O<br/>월드 객체 참조 금지"]
+  IO -.-> IN

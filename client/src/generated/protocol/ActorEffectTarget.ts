@@ -1,0 +1,92 @@
+import { MemoryPackWriter } from "./MemoryPackWriter.js";
+import { MemoryPackReader } from "./MemoryPackReader.js";
+
+export class ActorEffectTarget {
+    slot: number;
+    generation: number;
+    damages: number[] | null;
+    criticalMask: number;
+    miss: boolean;
+
+    constructor() {
+        this.slot = 0;
+        this.generation = 0;
+        this.damages = null;
+        this.criticalMask = 0;
+        this.miss = false;
+
+    }
+
+    static serialize(value: ActorEffectTarget | null): Uint8Array {
+        const writer = MemoryPackWriter.getSharedInstance();
+        this.serializeCore(writer, value);
+        return writer.toArray();
+    }
+
+    static serializeCore(writer: MemoryPackWriter, value: ActorEffectTarget | null): void {
+        if (value == null) {
+            writer.writeNullObjectHeader();
+            return;
+        }
+
+        writer.writeObjectHeader(5);
+        writer.writeInt32(value.slot);
+        writer.writeInt32(value.generation);
+        writer.writeArray(value.damages, (writer, x) => writer.writeInt32(x));
+        writer.writeInt32(value.criticalMask);
+        writer.writeBoolean(value.miss);
+
+    }
+
+    static serializeArray(value: (ActorEffectTarget | null)[] | null): Uint8Array {
+        const writer = MemoryPackWriter.getSharedInstance();
+        this.serializeArrayCore(writer, value);
+        return writer.toArray();
+    }
+
+    static serializeArrayCore(writer: MemoryPackWriter, value: (ActorEffectTarget | null)[] | null): void {
+        writer.writeArray(value, (writer, x) => ActorEffectTarget.serializeCore(writer, x));
+    }
+
+    static deserialize(buffer: ArrayBuffer): ActorEffectTarget | null {
+        return this.deserializeCore(new MemoryPackReader(buffer));
+    }
+
+    static deserializeCore(reader: MemoryPackReader): ActorEffectTarget | null {
+        const [ok, count] = reader.tryReadObjectHeader();
+        if (!ok) {
+            return null;
+        }
+
+        const value = new ActorEffectTarget();
+        if (count == 5) {
+            value.slot = reader.readInt32();
+            value.generation = reader.readInt32();
+            value.damages = reader.readArray(reader => reader.readInt32());
+            value.criticalMask = reader.readInt32();
+            value.miss = reader.readBoolean();
+
+        }
+        else if (count > 5) {
+            throw new Error("Current object's property count is larger than type schema, can't deserialize about versioning.");
+        }
+        else {
+            if (count == 0) return value;
+            value.slot = reader.readInt32(); if (count == 1) return value;
+            value.generation = reader.readInt32(); if (count == 2) return value;
+            value.damages = reader.readArray(reader => reader.readInt32()); if (count == 3) return value;
+            value.criticalMask = reader.readInt32(); if (count == 4) return value;
+            value.miss = reader.readBoolean(); if (count == 5) return value;
+
+        }
+        return value;
+    }
+
+    static deserializeArray(buffer: ArrayBuffer): (ActorEffectTarget | null)[] | null {
+        return this.deserializeArrayCore(new MemoryPackReader(buffer));
+    }
+
+    static deserializeArrayCore(reader: MemoryPackReader): (ActorEffectTarget | null)[] | null {
+        return reader.readArray(reader => ActorEffectTarget.deserializeCore(reader));
+    }
+}

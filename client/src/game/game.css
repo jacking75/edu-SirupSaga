@@ -1,0 +1,66 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+#game-root {
+  width: 100%;
+  height: 100%;
+}
+
+/* 창 전체 검은 띠. canvas와 UI 루트는 Viewport가 같은 위치·크기로 맞춘다. */
+.game-viewport {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  overflow: hidden;
+}
+
+.game-canvas {
+  position: absolute;
+  display: block;
+  outline: none;
+}
+
+/* 논리 W×H 좌표계의 DOM UI 루트. transform: scale(k)는 Viewport가 건다. */
+.game-ui {
+  position: absolute;
+  transform-origin: 0 0;
+  pointer-events: none;
+  font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+}
+
+.game-ui > * {
+  pointer-events: auto;
+}
+
+.game-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.game-version {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  margin: 0;
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.debug-overlay {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  z-index: 10;
+  margin: 0;
+  padding: 4px 6px;
+  font: 11px/1.35 Consolas, "D2Coding", monospace;
+  color: #e8ffe8;
+  background: rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  white-space: pre;
+}

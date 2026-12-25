@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import ts from "typescript";
+const source = await readFile(new URL("../src/features/ability/projection.ts", import.meta.url), "utf8");
+const javascript = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
+const { AbilityProjection } = await import("data:text/javascript;base64," + Buffer.from(javascript).toString("base64"));
+const changes = [], recoveries = [];
+const projection = new AbilityProjection((snapshot, loading) => changes.push({ snapshot, loading }), () => recoveries.push(true));
+const key = { worldId: 1, channelId: 1, mapId: 100000000, instanceId: "map", baselineId: 1n, ownerEpoch: 2n, sessionGeneration: 3n, characterId: "self", contentHash: "hash", serverTick: 10n };
+const baseline = { ...key, selfSlot: 0, selfGeneration: 1, snapshotId: "actors", chunkCount: 1 };
+const stats = { level: 10, job: 100, exp: 9007199254740993n, expToNext: 9007199254750993n, mesos: 9007199254742993n, hp: 70, mp: 20, maxHp: 100, maxMp: 50, ap: 5, sp: 3, strength: 10, dexterity: 5, intelligence: 4, luck: 4, statsRevision: 1n };
+const inventory = { revision: 1n, skillRevision: 1n, effectRevision: 1n, stats };
+const head = { ...key, operationId: "cast", serverNow: 9007199254749993n, rulesVersion: "provisional", snapshotId: "ability", chunkIndex: 0, chunkCount: 2, totalSkills: 2, totalCooldowns: 1, totalBuffs: 1, inventoryRevision: 1n, statsRevision: 1n, skillRevision: 1n, effectRevision: 1n, lastCastSequence: 1n, baseStats: { ...stats }, effectiveStats: stats,
+  skills: [{ skillId: 1001003, level: 1 }], cooldowns: [{ skillId: 1001003, readyAt: 9007199254799993n, operationId: "cast" }], buffs: [], ailments: [] };
+const buff = { instanceId: "buff", sourceCharacterId: "self", skillId: 1001003, level: 1, stackGroup: "armor", startedAt: head.serverNow, expiresAt: head.serverNow + 30000n, operationId: "cast", rulesVersion: "provisional" };
+try {
+  projection.session(3n, "self"); projection.project(baseline, false); projection.assets(inventory, true); projection.full(head);
+  assert.throws(() => projection.full({ ...head, chunkIndex: 1, ailments: [{ instanceId: "seal", mobSkillId: 120, kind: 5, level: 1, amount: 0, startedAt: 1n, expiresAt: 10n, operationId: "contact" }] }), /질병 계약/, "다른 질병 chunk를 합치면 안 된다.");
+  assert.throws(() => projection.full({ ...head, chunkIndex: 1, ailments: [{ instanceId: "seal", mobSkillId: 120, kind: 1, level: 1, amount: 0, startedAt: 1n, expiresAt: 10n, operationId: "contact" }] }), /질병의/, "mob skill과 질병 종류를 혼동하면 안 된다.");
+  assert.equal(changes.at(-1).snapshot, undefined, "반쪽 스킬·버프를 게시하면 안 된다.");
+  assert.throws(() => projection.full({ ...head, chunkIndex: 1, effectRevision: 2n }), /chunk/);
+  projection.full({ ...head, chunkIndex: 1, skills: [{ skillId: 1000001, level: 1 }], cooldowns: [], buffs: [buff] });
+  const installed = changes.at(-1).snapshot;
+  assert.equal(installed.skills.length, 2); assert.equal(installed.cooldowns[0].readyAt, 9007199254799993n); assert.equal(installed.effectiveStats.exp, 9007199254740993n);
+  const future = { ...head, snapshotId: "new-buff", chunkCount: 1, totalSkills: 1, totalBuffs: 1, totalCooldowns: 0, serverTick: 20n, operationId: "second", effectRevision: 2n, statsRevision: 2n, effectiveStats: { ...stats, statsRevision: 2n, maxHp: 150 }, cooldowns: [], buffs: [{ ...buff, instanceId: "new-buff", operationId: "second" }] };
+  projection.full(future);
+  assert.equal(changes.at(-1).snapshot, installed, "미래 버프와 이전 자산 스탯을 함께 게시하면 안 된다.");
+  projection.assets({ ...inventory, effectRevision: 2n, stats: future.effectiveStats }, true);
+  assert.equal(changes.at(-1).snapshot.buffs[0].instanceId, "new-buff");
+  assert.equal(installed.buffs[0].instanceId, "buff", "이전 확정 snapshot을 제자리 수정하면 안 된다.");
+  const count = changes.length;
+  for (const stale of [{ sessionGeneration: 2n }, { ownerEpoch: 1n }, { contentHash: "old" }, { characterId: "other" }, { effectRevision: 1n }]) projection.full({ ...future, ...stale, snapshotId: "stale" });
+  assert.equal(changes.length, count, "과거 fence 또는 effect revision을 설치하면 안 된다.");
+  projection.full({ ...future, snapshotId: "missing", serverTick: 30n, chunkCount: 2, totalSkills: 2 });
+  await new Promise(resolve => setTimeout(resolve, 1600));
+  projection.full({ ...future, snapshotId: "missing", serverTick: 30n, chunkCount: 2, totalSkills: 2 });
+  await new Promise(resolve => setTimeout(resolve, 1600));
+  assert.equal(recoveries.length, 1, "중복 chunk가 누락 복구 타이머를 미루면 안 된다.");
+  projection.project({ ...baseline, mapId: 100000001, baselineId: 2n }, false); projection.full(future);
+  assert.equal(changes.at(-1).snapshot, undefined, "과거 맵의 스킬 효과를 새 맵에 설치하면 안 된다.");
+} finally { projection.clear(); }
+console.log(JSON.stringify({ variableFullAtomic: true, fourRevisionGate: true, bigintClockPreserved: true, immutableEffects: true, staleFenceAndEffectRejected: true, duplicateNotProgress: true, oldMapRejected: true }));

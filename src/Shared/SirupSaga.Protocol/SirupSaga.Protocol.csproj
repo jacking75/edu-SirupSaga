@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- 일반 C# 빌드는 클라이언트가 읽는 정식 TS를 변경하지 않는다. ProtocolTool generate가 명시적으로 게시한다. -->
+    <MemoryPackGenerator_TypeScriptOutputDirectory Condition="'$(MemoryPackGenerator_TypeScriptOutputDirectory)' == ''">$(MSBuildProjectExtensionsPath)typescript</MemoryPackGenerator_TypeScriptOutputDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MemoryPack" />
+    <CompilerVisibleProperty Include="MemoryPackGenerator_TypeScriptOutputDirectory" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/Server/SirupSaga.Persistence/SirupSaga.Persistence.csproj" Condition="'$(P14FrozenDependencyRoot)' == ''" />
+    <ProjectReference Include="../../src/Shared/SirupSaga.Protocol/SirupSaga.Protocol.csproj" Condition="'$(P14FrozenDependencyRoot)' == ''" />
+    <Compile Include="../SirupSaga.EventRuntimeChecks/Services.cs" Link="Services.cs" />
+    <Compile Include="../SirupSaga.DistributedRuntimeChecks/TransferProxy.cs" Link="TransferProxy.cs" />
+    <Compile Include="../SirupSaga.DistributedRuntimeChecks/DatabaseProxy.cs" Link="DatabaseProxy.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(P14FrozenDependencyRoot)' != ''">
+    <Reference Include="$(P14FrozenDependencyRoot)/*.dll" Exclude="$(P14FrozenDependencyRoot)/SirupSaga.P14DbChecks.dll;$(P14FrozenDependencyRoot)/SirupSaga.P14RuntimeChecks.dll" />
+    <Content Include="$(P14FrozenDependencyRoot)/runtimes/win-x64/native/*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

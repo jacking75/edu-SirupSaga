@@ -1,0 +1,129 @@
+{
+  "jobId": "world/npc-1052001",
+  "title": "CL26 NPC 1052001 전신 다시 그리기",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-06T02:52:25.151Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOjVHSEVhcWFiSk9PYW90UVA3NkdSc0Fj",
+  "promptVersion": 1,
+  "promptHash": "341730efae999f448edb95f7c1139a1aa6334bde99f1bf3982726570129f2739",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one standing game character on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the character at exactly the same position, size, pose, body proportions, outfit design and colors. Any other attached image is only a style reference: do not copy its character or layout.\nSubject: Redraw the character as a hand-drawn original young woman, a confident village instructor in a sturdy tunic with gloves, keeping the same outfit colors, hairstyle and hair color, big round eyes, standing relaxed with the hands at the sides.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/npc-1052001.png",
+      "sha256": "3b9353e5cf7afa95478f9ce212f2877c924d7e52c6b9a62b0867b3919fc3faa0"
+    },
+    {
+      "path": "style/anchor-character-female.png",
+      "sha256": "fa22e8cb4ef878b308489bd48b809a033e347230b1b35c567e61080d7f7f89b2"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL26",
+  "generatedAt": "2026-10-06T02:50:32.823Z",
+  "runId": "run-2026-10-06T02-43-53-113Z",
+  "cost": {
+    "queryId": "bjd3a5gk988ee2xos8",
+    "costPoints": 2283,
+    "costUsd": 0.068,
+    "costSource": "points_history"
+  },
+  "originalSha256": "58a7e228ccfe898aec89ee569a3b2a30775a33ed2b68b4b073915e0887f1a2e5",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FC03F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 16320,
+      "ring": 16320
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 21,
+    "layout": "templates/world-edit/npc-1052001.layout.json",
+    "cells": [
+      {
+        "name": "full",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9775,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": -2,
+            "score": 0.9777
+          }
+        },
+        "outputs": [
+          {
+            "name": "full",
+            "size1x": [
+              51,
+              94
+            ],
+            "origin1x": [
+              24,
+              92
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.9775,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "full",
+        "cell": "full",
+        "attach": null,
+        "size2x": [
+          102,
+          188
+        ],
+        "size1x": [
+          51,
+          94
+        ],
+        "origin1x": [
+          24,
+          92
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 48,
+            "y": 184
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 24,
+            "y": 92
+          }
+        },
+        "pixels": 185693
+      }
+    ]
+  },
+  "files": {
+    "original.webp": "4b259b9b0775e64a80384c5edd47cebf34356ed7a314b97b24784d25b5457fa3",
+    "post/full@1x.png": "92ffa81013bee324d005b55a17afad7884c2da06ecc2f543c7835f38a2c733e5",
+    "post/full@2x.png": "413c5e645b7ca8ff8cb5c3348b4e2c3b5569006001e3b985ea2c2ca682cde25c"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/npcs.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

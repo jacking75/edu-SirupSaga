@@ -1,0 +1,916 @@
+{
+  "jobId": "slice/obj-nature",
+  "title": "CL16 오브젝트 시트 obj-nature",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-05T12:09:29.252Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOl9KRERhcC1tUEpMNTRQb1AyNmliOFFJ",
+  "promptVersion": 1,
+  "promptHash": "d49e127a61122c9e3684f0449aab903066a4390a774fadb4c7eef2ee0e66b60a",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of separate game props and terrain pieces on a flat magenta background. Edit that image and return the whole sheet: keep the same canvas framing, and keep every piece at exactly the same position, size, silhouette and orientation, with the same magenta gaps between the pieces. Pieces that repeat side by side or top to bottom must stay seamless and continuous across the repeats. Do not move, merge, add or remove pieces. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw each piece as hand-drawn nature props: a large green bush, a small green bush, a large grey boulder, a bush with pink flowers, a bush with yellow flowers, a mossy rock, a fallen log, a cluster of small mushrooms, a small rock, a grass tuft, and four single small flowers in blue, pink, white and yellow.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/slice-edit/obj-nature.png",
+      "sha256": "6d2889e4868dd032505cc407948613456b446f497ac268d65c4d292145288fd6"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL16",
+  "generatedAt": "2026-10-05T11:59:04.147Z",
+  "runId": "run-2026-10-05T11-55-44-055Z",
+  "cost": {
+    "queryId": "bhsop5gf4r0s1evwgr",
+    "costPoints": 2284,
+    "costUsd": 0.069,
+    "costSource": "points_history"
+  },
+  "originalSha256": "8b3351ccbc45ff1990c8b327d50af1bf5b2d5c2a18b352c4b070ae8f76050b7b",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FB01F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 16320,
+      "ring": 16320
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 133,
+    "layout": "templates/slice-edit/obj-nature.layout.json",
+    "cells": [
+      {
+        "name": "bush-large",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9858,
+          "searched": {
+            "s": 1.01,
+            "tx": 0,
+            "ty": 1,
+            "score": 0.9899
+          }
+        },
+        "outputs": [
+          {
+            "name": "bush-large",
+            "size1x": [
+              70,
+              27
+            ],
+            "origin1x": [
+              35,
+              25
+            ]
+          }
+        ]
+      },
+      {
+        "name": "bush-small",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9913,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9913
+          }
+        },
+        "outputs": [
+          {
+            "name": "bush-small",
+            "size1x": [
+              46,
+              26
+            ],
+            "origin1x": [
+              23,
+              24
+            ]
+          }
+        ]
+      },
+      {
+        "name": "rock-large",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9767,
+          "searched": {
+            "s": 1.015,
+            "tx": 0,
+            "ty": 3,
+            "score": 0.9838
+          }
+        },
+        "outputs": [
+          {
+            "name": "rock-large",
+            "size1x": [
+              47,
+              32
+            ],
+            "origin1x": [
+              22,
+              30
+            ]
+          }
+        ]
+      },
+      {
+        "name": "bush-flower-pink",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9522,
+          "searched": {
+            "s": 1.04,
+            "tx": 0,
+            "ty": 2,
+            "score": 0.9689
+          }
+        },
+        "outputs": [
+          {
+            "name": "bush-flower-pink",
+            "size1x": [
+              57,
+              30
+            ],
+            "origin1x": [
+              28,
+              27
+            ]
+          }
+        ]
+      },
+      {
+        "name": "bush-flower-yellow",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9467,
+          "searched": {
+            "s": 1.05,
+            "tx": 0,
+            "ty": 3,
+            "score": 0.9674
+          }
+        },
+        "outputs": [
+          {
+            "name": "bush-flower-yellow",
+            "size1x": [
+              54,
+              28
+            ],
+            "origin1x": [
+              27,
+              25
+            ]
+          }
+        ]
+      },
+      {
+        "name": "rock-mossy",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.959,
+          "searched": {
+            "s": 1.04,
+            "tx": 1,
+            "ty": 3,
+            "score": 0.9807
+          }
+        },
+        "outputs": [
+          {
+            "name": "rock-mossy",
+            "size1x": [
+              40,
+              30
+            ],
+            "origin1x": [
+              19,
+              28
+            ]
+          }
+        ]
+      },
+      {
+        "name": "log",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9713,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9713
+          }
+        },
+        "outputs": [
+          {
+            "name": "log",
+            "size1x": [
+              40,
+              20
+            ],
+            "origin1x": [
+              20,
+              18
+            ]
+          }
+        ]
+      },
+      {
+        "name": "mushroom-cluster",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.8887,
+          "searched": {
+            "s": 1.03,
+            "tx": 0,
+            "ty": 2,
+            "score": 0.8984
+          }
+        },
+        "outputs": [
+          {
+            "name": "mushroom-cluster",
+            "size1x": [
+              28,
+              19
+            ],
+            "origin1x": [
+              14,
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "name": "rock-small",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.955,
+          "searched": {
+            "s": 1.03,
+            "tx": 0,
+            "ty": 3,
+            "score": 0.9698
+          }
+        },
+        "outputs": [
+          {
+            "name": "rock-small",
+            "size1x": [
+              26,
+              19
+            ],
+            "origin1x": [
+              12,
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "name": "grass-tuft",
+        "mode": "replace",
+        "register": {
+          "s": 1.14,
+          "tx": 5,
+          "ty": -1,
+          "score": 0.7644
+        },
+        "outputs": [
+          {
+            "name": "grass-tuft",
+            "size1x": [
+              24,
+              19
+            ],
+            "origin1x": [
+              12,
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "name": "flower-blue",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9601,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9601
+          }
+        },
+        "outputs": [
+          {
+            "name": "flower-blue",
+            "size1x": [
+              21,
+              18
+            ],
+            "origin1x": [
+              10,
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "name": "flower-pink",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9669,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9669
+          }
+        },
+        "outputs": [
+          {
+            "name": "flower-pink",
+            "size1x": [
+              21,
+              18
+            ],
+            "origin1x": [
+              10,
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "name": "flower-white",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9428,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9428
+          }
+        },
+        "outputs": [
+          {
+            "name": "flower-white",
+            "size1x": [
+              22,
+              18
+            ],
+            "origin1x": [
+              11,
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "name": "flower-yellow",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9662,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9662
+          }
+        },
+        "outputs": [
+          {
+            "name": "flower-yellow",
+            "size1x": [
+              22,
+              19
+            ],
+            "origin1x": [
+              10,
+              18
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.7644,
+    "outputResidue": 1,
+    "outputs": [
+      {
+        "name": "bush-large",
+        "cell": "bush-large",
+        "attach": null,
+        "size2x": [
+          140,
+          54
+        ],
+        "size1x": [
+          70,
+          27
+        ],
+        "origin1x": [
+          35,
+          25
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 70,
+            "y": 50
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 35,
+            "y": 25
+          }
+        },
+        "pixels": 21223
+      },
+      {
+        "name": "bush-small",
+        "cell": "bush-small",
+        "attach": null,
+        "size2x": [
+          92,
+          52
+        ],
+        "size1x": [
+          46,
+          26
+        ],
+        "origin1x": [
+          23,
+          24
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 46,
+            "y": 48
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 23,
+            "y": 24
+          }
+        },
+        "pixels": 12756
+      },
+      {
+        "name": "rock-large",
+        "cell": "rock-large",
+        "attach": null,
+        "size2x": [
+          94,
+          64
+        ],
+        "size1x": [
+          47,
+          32
+        ],
+        "origin1x": [
+          22,
+          30
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 60
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 30
+          }
+        },
+        "pixels": 16788
+      },
+      {
+        "name": "bush-flower-pink",
+        "cell": "bush-flower-pink",
+        "attach": null,
+        "size2x": [
+          114,
+          60
+        ],
+        "size1x": [
+          57,
+          30
+        ],
+        "origin1x": [
+          28,
+          27
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 56,
+            "y": 54
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 28,
+            "y": 27
+          }
+        },
+        "pixels": 17959
+      },
+      {
+        "name": "bush-flower-yellow",
+        "cell": "bush-flower-yellow",
+        "attach": null,
+        "size2x": [
+          108,
+          56
+        ],
+        "size1x": [
+          54,
+          28
+        ],
+        "origin1x": [
+          27,
+          25
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 54,
+            "y": 50
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 27,
+            "y": 25
+          }
+        },
+        "pixels": 15340
+      },
+      {
+        "name": "rock-mossy",
+        "cell": "rock-mossy",
+        "attach": null,
+        "size2x": [
+          80,
+          60
+        ],
+        "size1x": [
+          40,
+          30
+        ],
+        "origin1x": [
+          19,
+          28
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 38,
+            "y": 56
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 19,
+            "y": 28
+          }
+        },
+        "pixels": 12303
+      },
+      {
+        "name": "log",
+        "cell": "log",
+        "attach": null,
+        "size2x": [
+          80,
+          40
+        ],
+        "size1x": [
+          40,
+          20
+        ],
+        "origin1x": [
+          20,
+          18
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 40,
+            "y": 36
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 20,
+            "y": 18
+          }
+        },
+        "pixels": 9415
+      },
+      {
+        "name": "mushroom-cluster",
+        "cell": "mushroom-cluster",
+        "attach": null,
+        "size2x": [
+          56,
+          38
+        ],
+        "size1x": [
+          28,
+          19
+        ],
+        "origin1x": [
+          14,
+          17
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 28,
+            "y": 34
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 14,
+            "y": 17
+          }
+        },
+        "pixels": 4346
+      },
+      {
+        "name": "rock-small",
+        "cell": "rock-small",
+        "attach": null,
+        "size2x": [
+          52,
+          38
+        ],
+        "size1x": [
+          26,
+          19
+        ],
+        "origin1x": [
+          12,
+          17
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 24,
+            "y": 34
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 12,
+            "y": 17
+          }
+        },
+        "pixels": 4732
+      },
+      {
+        "name": "grass-tuft",
+        "cell": "grass-tuft",
+        "attach": null,
+        "size2x": [
+          48,
+          38
+        ],
+        "size1x": [
+          24,
+          19
+        ],
+        "origin1x": [
+          12,
+          17
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 24,
+            "y": 34
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 12,
+            "y": 17
+          }
+        },
+        "pixels": 2888
+      },
+      {
+        "name": "flower-blue",
+        "cell": "flower-blue",
+        "attach": null,
+        "size2x": [
+          42,
+          36
+        ],
+        "size1x": [
+          21,
+          18
+        ],
+        "origin1x": [
+          10,
+          17
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 20,
+            "y": 34
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 10,
+            "y": 17
+          }
+        },
+        "pixels": 2914
+      },
+      {
+        "name": "flower-pink",
+        "cell": "flower-pink",
+        "attach": null,
+        "size2x": [
+          42,
+          36
+        ],
+        "size1x": [
+          21,
+          18
+        ],
+        "origin1x": [
+          10,
+          17
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 20,
+            "y": 34
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 10,
+            "y": 17
+          }
+        },
+        "pixels": 2782
+      },
+      {
+        "name": "flower-white",
+        "cell": "flower-white",
+        "attach": null,
+        "size2x": [
+          44,
+          36
+        ],
+        "size1x": [
+          22,
+          18
+        ],
+        "origin1x": [
+          11,
+          17
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 22,
+            "y": 34
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 11,
+            "y": 17
+          }
+        },
+        "pixels": 3092
+      },
+      {
+        "name": "flower-yellow",
+        "cell": "flower-yellow",
+        "attach": null,
+        "size2x": [
+          44,
+          38
+        ],
+        "size1x": [
+          22,
+          19
+        ],
+        "origin1x": [
+          10,
+          18
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 20,
+            "y": 36
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 10,
+            "y": 18
+          }
+        },
+        "pixels": 3227
+      }
+    ]
+  },
+  "files": {
+    "original.png": "8b3351ccbc45ff1990c8b327d50af1bf5b2d5c2a18b352c4b070ae8f76050b7b",
+    "post/bush-flower-pink@1x.png": "1e6a7848341c3c150b6d74898a9e8ad2917a7b5549912c0b268fe7b2d66f7cc8",
+    "post/bush-flower-pink@2x.png": "ed2dcb9f8b935b72e2524eba148c311b8f46fbaf18558ff603b91c0f659a7963",
+    "post/bush-flower-yellow@1x.png": "1a1ac5ef9fcbc10d3522f20a20c259267557a1758191474c131ff11316a1aa0e",
+    "post/bush-flower-yellow@2x.png": "512e77f09f165d7c1f654c961511afb17c33ef73848b15d37b98eff8fe985623",
+    "post/bush-large@1x.png": "a80107aaedb27516366b9c1f31e35d096a53425e76b171013d60e8d5a7396b62",
+    "post/bush-large@2x.png": "a0f81afc9d1556f78142b3a55cd6280f8c3b43da252b2a72d51d6e8edc8554cd",
+    "post/bush-small@1x.png": "e4b61c5887bdd8ddecdd3e7ebb5bfe16b066f93f1ecbc01edabee1a63ea09d35",
+    "post/bush-small@2x.png": "39ba5e1713d381bbc6c4cc22007773baf7572e053b221cbda9db5ca4321dd07a",
+    "post/flower-blue@1x.png": "820bf7533c7d35fbe1960bd823316b4b25e58b349c9914e990468c84ce55a6f7",
+    "post/flower-blue@2x.png": "27019aa02d85bdac6ca06d263d22869d4f2dbbe0435cf8c9713cbaf39bc22536",
+    "post/flower-pink@1x.png": "9eb65fe95a9e4733c77b5bc16d4d932368d6f97da4e8a5f0d49146c1547b74c3",
+    "post/flower-pink@2x.png": "4a5b686d79559ad0f6adbe5c2fbd5c8ba3b52731ed798986e553da730fc1ca73",
+    "post/flower-white@1x.png": "bcef2599545487ca35ecb929ee1605ce181139b337b3bd12d947dc69afe26e23",
+    "post/flower-white@2x.png": "88795c4822e3cf20e68c169cf254ab33b66323d0785e3b79024cc67ffe374a81",
+    "post/flower-yellow@1x.png": "dd69d56e001e73fd8242e45a230e4bfc882c58eaa55e39bf21b42f1ee0e56d9e",
+    "post/flower-yellow@2x.png": "ed0081f5fed7d4ee7a27e4c5bef61a6c228ff6e6b71a15c8a2995f45b1e60be7",
+    "post/grass-tuft@1x.png": "1411725b8fd3002c3948f06f9b318c6f87dbfd2832704b961006095001eeaeaa",
+    "post/grass-tuft@2x.png": "711f88e7d8ef49b4bf42e716a130155cfc67c9cd4f2a88fff62a9d2712707a1d",
+    "post/log@1x.png": "456c168313714f5b8db89d6aad818e5920f0646c38435a75eaef4a3450959acf",
+    "post/log@2x.png": "3b5b4e05cf9525c975ea4da969a472bb1c62dc9ea5d768882fc39452cb134fbf",
+    "post/mushroom-cluster@1x.png": "5501a9e7011893c98e37f301f9b834208d0715dead2696182bc3f867ea8016ff",
+    "post/mushroom-cluster@2x.png": "945cd1e1e0cc857a98aa2ff95c6112a3e206bb21b3161269980629e466f7b7ad",
+    "post/rock-large@1x.png": "b594d971ca871bb9d9c8a39af4bd314afb8808dcb081e6763ef71e89a88ad5eb",
+    "post/rock-large@2x.png": "5a40cf7303b04a0c68c2108a669eb897b53e7eb6a78422ca45637de696c778fa",
+    "post/rock-mossy@1x.png": "cb5051efd13ef8f87ec5c80ccba3e804346c19a1c89717fd14ecce3f4bf9f49b",
+    "post/rock-mossy@2x.png": "912297e69a143538a34a0da4412d0f63745393a780943e99faafdb682d3d420a",
+    "post/rock-small@1x.png": "01ea21e3b67c9ca8dbfbc7e3ac2bda56ced2a8a37da9f71246e26d4bb8e14868",
+    "post/rock-small@2x.png": "55b5a5ac2d1befdd2b6d53ad486322718f70ff5fba339610eb2dca7c11fe2ff8"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/slice/objects.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

@@ -1,0 +1,71 @@
+flowchart TB
+  subgraph BOOT["app 부트·장면 전환"]
+    APP["App<br/>SceneRouter · 해상도/배율<br/>설정 저장"]
+    SCN["장면<br/>Title · Login · World/Channel<br/>CharSelect · CharCreate · Loading · Field"]
+  end
+
+  subgraph NET["net — UI 독립"]
+    API["ApiClient<br/>OpenAPI 생성 타입 · cookie/CSRF"]
+    SOCK["GameSocket<br/>24byte header · MemoryPack<br/>송신 sequence · 수신 dispatch"]
+    SESS["SessionMachine<br/>Connected→Authenticating→Entering<br/>Active→Transferring/Recovering→Closed"]
+  end
+
+  subgraph STORE["state — 기존 projection 재사용"]
+    ST["FeatureStore<br/>world · combat · inventory · ability<br/>npc · social · economy · event · pet …"]
+    PEND["PendingOps<br/>OperationId · revision · 재조회"]
+    BUS["GameEventBus<br/>피해·레벨업·획득·채팅 말풍선<br/>일회성 연출 이벤트"]
+  end
+
+  subgraph SIM["sim — 예측"]
+    INPUT["InputMapper<br/>키 설정 · 퀵슬롯 · 포커스 규칙"]
+    PRED["Prediction<br/>shared physics replay<br/>서버 보정"]
+    INTERP["Interpolation<br/>원격 actor 지연 buffer"]
+  end
+
+  subgraph RENDER["render — three.js 직교 2D"]
+    ASSET["AssetManager<br/>visual manifest · atlas 1x/2x<br/>프리로드 · final/temporary"]
+    WORLDV["FieldRenderer<br/>배경 parallax · 섬 지형<br/>오브젝트 · actor 레이어 · 카메라"]
+    AVATAR["AvatarRig<br/>cutout 뼈대 · 부위 · 장비<br/>표정 · 무기 자세"]
+    FX["Effects<br/>피해 숫자 · 스킬/피격 · 레벨업<br/>드롭 · 이름표 · 말풍선"]
+  end
+
+  subgraph UI["ui — DOM 창 시스템"]
+    HUD["상태 패널 · EXP 바 · 퀵슬롯<br/>미니맵 · 채팅 · 알림 · 버프"]
+    WIN["WindowManager<br/>장비·아이템·능력치·스킬·퀘스트<br/>친구·파티·길드·상점·창고·NPC 대화…"]
+    DND["Drag&Drop · Tooltip<br/>컨텍스트 메뉴 · 모달"]
+  end
+
+  AUDIO["AudioManager<br/>BGM · SFX · 볼륨"]
+  ARTGEN["tools/artgen (빌드 시간)<br/>Poe API · Gemini 이미지 모델 · POE_API_KEY<br/>누적 $15 상한 · 키 색 제거 · 검토 · 승인"]
+  PROCART["tools/procart (빌드 시간)<br/>three.js 절차적 임시 그림<br/>seed 재현 · 투명 PNG · temporary"]
+  SRV["API · Gateway · GameNode<br/>(CL03 표현 보강 · CL07 지형)"]
+
+  APP --> SCN
+  SCN --> API
+  SCN --> SOCK
+  API <--> SRV
+  SOCK <--> SRV
+  SOCK --> SESS
+  SESS --> ST
+  SOCK --> ST
+  ST --> PEND
+  ST --> BUS
+  INPUT --> PRED
+  INPUT --> SOCK
+  ST --> PRED
+  ST --> INTERP
+  PRED --> WORLDV
+  INTERP --> WORLDV
+  ARTGEN -.->|승인된 그림 → atlas| ASSET
+  PROCART -.->|임시 그림 → atlas| ASSET
+  ASSET --> WORLDV
+  ASSET --> AVATAR
+  AVATAR --> WORLDV
+  BUS --> FX
+  FX --> WORLDV
+  ST --> HUD
+  ST --> WIN
+  WIN --> DND
+  DND --> SOCK
+  BUS --> AUDIO
+  SCN --> AUDIO

@@ -1,0 +1,3 @@
+CREATE TABLE TransferResumeTickets(TokenHash TEXT PRIMARY KEY,AccountId TEXT NOT NULL,CharacterId TEXT NOT NULL,AdmissionId TEXT NOT NULL,TransferId TEXT NOT NULL,WorldId INTEGER NOT NULL,ChannelId INTEGER NOT NULL,OwnerEpoch INTEGER NOT NULL,RouteEpoch INTEGER NOT NULL,AuthRevision INTEGER NOT NULL,ExpiresAt INTEGER NOT NULL,ConsumedAt INTEGER NULL);
+CREATE INDEX IX_TransferResumeTickets_Expiry ON TransferResumeTickets(ExpiresAt);
+CREATE TABLE TransferResumeClaims(CharacterId TEXT PRIMARY KEY,TransferId TEXT NOT NULL,AdmissionId TEXT NOT NULL,OwnerEpoch INTEGER NOT NULL,RouteEpoch INTEGER NOT NULL,GatewayId TEXT NOT NULL,SessionId TEXT NOT NULL,SessionGeneration INTEGER NOT NULL,TokenHash TEXT NOT NULL,ClaimedAt INTEGER NOT NULL);

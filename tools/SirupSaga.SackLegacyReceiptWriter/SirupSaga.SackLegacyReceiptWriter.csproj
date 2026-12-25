@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+ <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" /></ItemGroup>
+ <ItemGroup Condition="'$(SackLegacyDependencyRoot)' != ''">
+  <Reference Include="$(SackLegacyDependencyRoot)/*.dll" Exclude="$(SackLegacyDependencyRoot)/SirupSaga.P14DbChecks.dll;$(SackLegacyDependencyRoot)/SirupSaga.P14RuntimeChecks.dll" />
+  <Content Include="$(SackLegacyDependencyRoot)/runtimes/win-x64/native/*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+ </ItemGroup>
+ <Target Name="RequireLegacyDependencies" BeforeTargets="Build" Condition="'$(SackLegacyDependencyRoot)' == ''">
+  <Error Text="026/027 이전 SackSpawnId가 없는 불변 DLL 경로를 명시해야 한다." />
+ </Target>
+</Project>

@@ -1,0 +1,19 @@
+{
+  "$comment": "서버가 C# 상수로 두고 rule pack(content/rules/events.json)에는 없는 이벤트 NPC·맵 ID다. rule pack에도 있는 값은 같은지, 서버 C# 상수와 같은지 client/scripts/verify-event-ids.mjs가 빌드 때 검사한다(CL21).",
+  "balrog": { "entryNpcId": 1061014, "entryMapId": 105100100, "battleMapId": 105100300 },
+  "stageNpcs": { "Alley": 9020001, "AbandonedMine": 2032002, "ToyCastleFirst": 2040035, "ToyCastleMapBase": 922010000 },
+  "ludibriumNpcRange": [2040034, 2040045],
+  "otherEventNpcs": [9020002, 9103003],
+  "ludibriumBonusMapId": 922011000,
+  "personalRewardMaps": { "kerningCoupon": 103000800, "kerningPrize": 103000804, "zakumExchange": 280010000 },
+  "ludibriumBox": { "mapId": 922010600, "clueNpcId": 2040041 },
+  "worldNpc": {
+    "JumpEnter": { "npcId": 2030008, "mapId": 211042300 },
+    "EyeExchange": { "npcId": 2030008, "mapId": 211042300 },
+    "JumpReward": { "npcId": 2032003, "mapId": 280020000 },
+    "PapRequest": { "npcId": 2041024, "mapId": 220080000 },
+    "LudiBonusExit": { "npcId": 2040045, "mapId": 922011100 },
+    "LudiPrize": { "npcId": 9103003, "mapId": 922011100 },
+    "NellaTown": { "npcId": 9020002, "mapId": 103000890 }
+  }
+}

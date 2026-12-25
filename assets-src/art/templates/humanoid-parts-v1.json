@@ -1,0 +1,281 @@
+{
+  "id": "humanoid-parts-v1",
+  "version": 1,
+  "description": "캐릭터·NPC 마네킹 부위 배치(머리:몸 약 1:1.2 치비). 뼈 오프셋은 계획 6.5 humanoid-v1을 따른다.",
+  "width": 1024,
+  "height": 1024,
+  "unitPx": 6,
+  "sliceInsetPx": 6,
+  "facing": "left",
+  "coordinates": "템플릿 픽셀 좌표(왼쪽 위 원점, y 아래). pivot은 부위가 부모 뼈에 붙는 점, joints는 자식 뼈가 붙는 점이다. 리그 단위 1 = unitPx px.",
+  "markers": {
+    "pivot": "#E53935 채운 원",
+    "joint": "#1E63D6 고리",
+    "cellBorder": "#4D4D4D",
+    "background": "#C9C9C9"
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "pelvis",
+      "parent": "root",
+      "x": 0,
+      "y": -20
+    },
+    {
+      "name": "torso",
+      "parent": "pelvis",
+      "x": 0,
+      "y": -12
+    },
+    {
+      "name": "head",
+      "parent": "torso",
+      "x": 0,
+      "y": -14
+    },
+    {
+      "name": "armFront",
+      "parent": "torso",
+      "x": 4,
+      "y": -10
+    },
+    {
+      "name": "handFront",
+      "parent": "armFront",
+      "x": 0,
+      "y": 12
+    },
+    {
+      "name": "armBack",
+      "parent": "torso",
+      "x": -4,
+      "y": -10
+    },
+    {
+      "name": "handBack",
+      "parent": "armBack",
+      "x": 0,
+      "y": 12,
+      "note": "6.5에 없는 보조 뼈. armBack 끝 고정 부착"
+    },
+    {
+      "name": "legFront",
+      "parent": "pelvis",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "name": "legBack",
+      "parent": "pelvis",
+      "x": -3,
+      "y": 0
+    }
+  ],
+  "preview": {
+    "rect": {
+      "x": 20,
+      "y": 40,
+      "w": 320,
+      "h": 560
+    },
+    "root": {
+      "x": 180,
+      "y": 570
+    }
+  },
+  "cells": [
+    {
+      "name": "head",
+      "bone": "head",
+      "layer": "front",
+      "rect": {
+        "x": 360,
+        "y": 40,
+        "w": 264,
+        "h": 264
+      },
+      "pivot": {
+        "x": 492,
+        "y": 286
+      },
+      "joints": {}
+    },
+    {
+      "name": "torso",
+      "bone": "torso",
+      "layer": "front",
+      "rect": {
+        "x": 644,
+        "y": 40,
+        "w": 156,
+        "h": 144
+      },
+      "pivot": {
+        "x": 722,
+        "y": 160
+      },
+      "joints": {
+        "head": {
+          "x": 722,
+          "y": 76
+        },
+        "armFront": {
+          "x": 746,
+          "y": 100
+        },
+        "armBack": {
+          "x": 698,
+          "y": 100
+        }
+      }
+    },
+    {
+      "name": "pelvis",
+      "bone": "pelvis",
+      "layer": "front",
+      "rect": {
+        "x": 820,
+        "y": 40,
+        "w": 156,
+        "h": 144
+      },
+      "pivot": {
+        "x": 898,
+        "y": 142
+      },
+      "joints": {
+        "torso": {
+          "x": 898,
+          "y": 70
+        },
+        "legFront": {
+          "x": 916,
+          "y": 142
+        },
+        "legBack": {
+          "x": 880,
+          "y": 142
+        }
+      }
+    },
+    {
+      "name": "armFront",
+      "bone": "armFront",
+      "layer": "front",
+      "rect": {
+        "x": 644,
+        "y": 204,
+        "w": 96,
+        "h": 132
+      },
+      "pivot": {
+        "x": 692,
+        "y": 228
+      },
+      "joints": {
+        "handFront": {
+          "x": 692,
+          "y": 300
+        }
+      }
+    },
+    {
+      "name": "armBack",
+      "bone": "armBack",
+      "layer": "back",
+      "rect": {
+        "x": 760,
+        "y": 204,
+        "w": 96,
+        "h": 132
+      },
+      "pivot": {
+        "x": 808,
+        "y": 228
+      },
+      "joints": {
+        "handBack": {
+          "x": 808,
+          "y": 300
+        }
+      }
+    },
+    {
+      "name": "handFront",
+      "bone": "handFront",
+      "layer": "front",
+      "rect": {
+        "x": 876,
+        "y": 204,
+        "w": 84,
+        "h": 84
+      },
+      "pivot": {
+        "x": 918,
+        "y": 228
+      },
+      "joints": {}
+    },
+    {
+      "name": "handBack",
+      "bone": "handBack",
+      "layer": "back",
+      "rect": {
+        "x": 876,
+        "y": 308,
+        "w": 84,
+        "h": 84
+      },
+      "pivot": {
+        "x": 918,
+        "y": 332
+      },
+      "joints": {}
+    },
+    {
+      "name": "legFront",
+      "bone": "legFront",
+      "layer": "front",
+      "rect": {
+        "x": 360,
+        "y": 420,
+        "w": 120,
+        "h": 168
+      },
+      "pivot": {
+        "x": 426,
+        "y": 438
+      },
+      "joints": {
+        "ground": {
+          "x": 426,
+          "y": 558
+        }
+      }
+    },
+    {
+      "name": "legBack",
+      "bone": "legBack",
+      "layer": "back",
+      "rect": {
+        "x": 500,
+        "y": 420,
+        "w": 120,
+        "h": 168
+      },
+      "pivot": {
+        "x": 566,
+        "y": 438
+      },
+      "joints": {
+        "ground": {
+          "x": 566,
+          "y": 558
+        }
+      }
+    }
+  ]
+}

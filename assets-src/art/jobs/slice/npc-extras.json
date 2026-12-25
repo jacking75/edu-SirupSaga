@@ -1,0 +1,119 @@
+{
+  "jobs": [
+    {
+      "id": "slice/npc-1001000-blink",
+      "title": "CL16 NPC 1001000 눈 감은 전신(승인 전신 위 덧그림)",
+      "section": "CL16",
+      "kind": "edit-sheet",
+      "model": "nano-banana-2",
+      "layout": "templates/slice-edit/npc-1001000-blink.layout.json",
+      "editTarget": "eyes",
+      "subject": "Close both eyes of the shopkeeper. Everything else stays exactly the same.",
+      "refs": [
+        "templates/slice-edit/npc-1001000-blink.png"
+      ],
+      "keyColor": "#FF00FF",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "candidates": 2,
+      "sprites": {
+        "atlas": "poe-npc",
+        "frames": {
+          "blink": "npc/1001000/blink"
+        }
+      }
+    },
+    {
+      "id": "slice/npc-1002005-blink",
+      "title": "CL16 NPC 1002005 눈 감은 전신(승인 전신 위 덧그림)",
+      "section": "CL16",
+      "kind": "edit-sheet",
+      "model": "nano-banana-2",
+      "layout": "templates/slice-edit/npc-1002005-blink.layout.json",
+      "editTarget": "eyes",
+      "subject": "Close both eyes of the storage keeper. Everything else, including the hat brim, stays exactly the same.",
+      "refs": [
+        "templates/slice-edit/npc-1002005-blink.png"
+      ],
+      "keyColor": "#FF00FF",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "candidates": 2,
+      "sprites": {
+        "atlas": "poe-npc",
+        "frames": {
+          "blink": "npc/1002005/blink"
+        }
+      }
+    },
+    {
+      "id": "slice/npc-1001000-portrait",
+      "title": "CL16 NPC 1001000 대화 초상화",
+      "section": "CL16",
+      "kind": "single",
+      "framing": "bust",
+      "model": "nano-banana-2",
+      "subject": "A portrait of only one person: exactly the same village shopkeeper as in the attached reference image (same face, warm brown skin, short dark navy hair, cream shirt with green apron), friendly smile, gentle welcoming expression. No other people, no copies of the character in the background.",
+      "refs": [
+        "approved/slice/npc-1001000/original.png"
+      ],
+      "keyColor": "#FF00FF",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "candidates": 2,
+      "post": {
+        "targetHeight": 112
+      },
+      "sprites": {
+        "atlas": "poe-npc",
+        "frames": {
+          "result": "npc/1001000/portrait"
+        },
+        "bindings": [
+          {
+            "section": "npcs",
+            "id": "npc:1001000",
+            "set": "npc/1001000",
+            "frame": "npc/1001000/full",
+            "portrait": "npc/1001000/portrait"
+          }
+        ]
+      }
+    },
+    {
+      "id": "slice/npc-1002005-portrait",
+      "title": "CL16 NPC 1002005 대화 초상화",
+      "section": "CL16",
+      "kind": "single",
+      "framing": "bust",
+      "model": "nano-banana-2",
+      "subject": "A portrait of exactly the same storage keeper as in the attached reference image (same face, light skin, ash-lilac hair, pale blue eyes, wide-brimmed navy hat with a gold band, lilac tunic with a gold collar), calm kind smile.",
+      "refs": [
+        "approved/slice/npc-1002005/original.png",
+        "style/anchor-character-female.png"
+      ],
+      "keyColor": "#FF00FF",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "candidates": 2,
+      "post": {
+        "targetHeight": 112
+      },
+      "sprites": {
+        "atlas": "poe-npc",
+        "frames": {
+          "result": "npc/1002005/portrait"
+        },
+        "bindings": [
+          {
+            "section": "npcs",
+            "id": "npc:1002005",
+            "set": "npc/1002005",
+            "frame": "npc/1002005/full",
+            "portrait": "npc/1002005/portrait"
+          }
+        ]
+      }
+    }
+  ]
+}

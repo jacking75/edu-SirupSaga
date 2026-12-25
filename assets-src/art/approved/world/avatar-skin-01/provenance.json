@@ -1,0 +1,1852 @@
+{
+  "jobId": "world/avatar-skin-01",
+  "title": "피부 부위 1(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T18:33:21.767Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121e4-a50e-7143-9944-14837e3055a6",
+  "promptVersion": 1,
+  "promptHash": "4245ab95e2f73a40cd8b60ef09aa421c7d4b023cf6fefacee2bcf8cbe40b8737",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of separate character body parts on a flat magenta background. Edit that image and return the whole sheet: keep the same canvas framing, and keep every part at exactly the same position, size, silhouette and orientation as in the base sheet, with the same magenta gaps between the parts. Do not move, merge, add or remove parts. Any other attached image is only a style reference: do not copy its character or layout.\nSubject: The pieces are separate body-part pieces of a cute chibi side-view game character (facing left); each row holds the pieces of one item, and the pieces must keep their exact shapes so they still fit together on the body. Redraw every piece as hand-drawn bare skin body parts (round bald head, torso, hips, arm, hand, leg with a bare foot) with the same skin tone as the base piece, simple underwear shapes on torso and hips kept as in the base, soft three-tone shading.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/avatar-skin-01.png",
+      "sha256": "e17c72b67911079aa08dd23282588480ef0ce4662b3b51c90f99db1206bdab81"
+    },
+    {
+      "path": "style/anchor-character-male.png",
+      "sha256": "6f2a6e63a204c665d81398d5f9931500f0bee1a7a1319b175b152e2a7aef6044"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T18:20:57.448Z",
+  "runId": "codex-2026-10-09T18-19-54-313Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "942ce295440b71002be6a5b2c7915348b1c90ecc269026caea20d8936fa927bc",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "keyEstimate": {
+      "hex": "#FB04FB",
+      "t0": 10,
+      "t1": 60,
+      "samples": 20000,
+      "ring": 20000
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 1,
+    "layout": "templates/world-edit/avatar-skin-01.layout.json",
+    "cells": [
+      {
+        "name": "avatar_skin_3_head",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9824,
+          "searched": {
+            "s": 1.01,
+            "tx": -1,
+            "ty": 0,
+            "score": 0.9894
+          }
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_3_head",
+            "size1x": [
+              44,
+              44
+            ],
+            "origin1x": [
+              22,
+              41
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_3_male_torso",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9656,
+          "searched": {
+            "s": 1.035,
+            "tx": 0,
+            "ty": 2,
+            "score": 0.9819
+          }
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_3_male_torso",
+            "size1x": [
+              26,
+              25
+            ],
+            "origin1x": [
+              13,
+              20
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_3_male_pelvis",
+        "mode": "replace",
+        "register": {
+          "s": 1.115,
+          "tx": -1,
+          "ty": 1,
+          "score": 0.9837
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_3_male_pelvis",
+            "size1x": [
+              26,
+              24
+            ],
+            "origin1x": [
+              13,
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_3_male_armFront",
+        "mode": "replace",
+        "register": {
+          "s": 1.105,
+          "tx": -2,
+          "ty": -4,
+          "score": 0.9635
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_3_male_armFront",
+            "size1x": [
+              16,
+              22
+            ],
+            "origin1x": [
+              8,
+              4
+            ]
+          },
+          {
+            "name": "avatar_skin_3_male_armBack",
+            "size1x": [
+              16,
+              22
+            ],
+            "origin1x": [
+              8,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_3_male_handFront",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9146,
+          "searched": {
+            "s": 0.97,
+            "tx": -2,
+            "ty": -1,
+            "score": 0.8894
+          }
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_3_male_handFront",
+            "size1x": [
+              14,
+              14
+            ],
+            "origin1x": [
+              7,
+              4
+            ]
+          },
+          {
+            "name": "avatar_skin_3_male_handBack",
+            "size1x": [
+              14,
+              14
+            ],
+            "origin1x": [
+              7,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_3_male_legFront",
+        "mode": "replace",
+        "register": {
+          "s": 1.105,
+          "tx": -2,
+          "ty": -6,
+          "score": 0.9491
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_3_male_legFront",
+            "size1x": [
+              20,
+              28
+            ],
+            "origin1x": [
+              11,
+              3
+            ]
+          },
+          {
+            "name": "avatar_skin_3_male_legBack",
+            "size1x": [
+              20,
+              28
+            ],
+            "origin1x": [
+              11,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_3_female_torso",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9572,
+          "searched": {
+            "s": 1.045,
+            "tx": 0,
+            "ty": 2,
+            "score": 0.9809
+          }
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_3_female_torso",
+            "size1x": [
+              26,
+              25
+            ],
+            "origin1x": [
+              13,
+              20
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_3_female_pelvis",
+        "mode": "replace",
+        "register": {
+          "s": 1.06,
+          "tx": -1,
+          "ty": 0,
+          "score": 0.9859
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_3_female_pelvis",
+            "size1x": [
+              26,
+              24
+            ],
+            "origin1x": [
+              13,
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_3_female_armFront",
+        "mode": "replace",
+        "register": {
+          "s": 1.06,
+          "tx": -1,
+          "ty": -2,
+          "score": 0.9713
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_3_female_armFront",
+            "size1x": [
+              16,
+              22
+            ],
+            "origin1x": [
+              8,
+              4
+            ]
+          },
+          {
+            "name": "avatar_skin_3_female_armBack",
+            "size1x": [
+              16,
+              22
+            ],
+            "origin1x": [
+              8,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_3_female_handFront",
+        "mode": "replace",
+        "register": {
+          "s": 1.09,
+          "tx": 0,
+          "ty": -2,
+          "score": 0.9769
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_3_female_handFront",
+            "size1x": [
+              14,
+              14
+            ],
+            "origin1x": [
+              7,
+              4
+            ]
+          },
+          {
+            "name": "avatar_skin_3_female_handBack",
+            "size1x": [
+              14,
+              14
+            ],
+            "origin1x": [
+              7,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_3_female_legFront",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.926,
+          "searched": {
+            "s": 1.105,
+            "tx": -1,
+            "ty": -5,
+            "score": 0.9432
+          }
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_3_female_legFront",
+            "size1x": [
+              20,
+              28
+            ],
+            "origin1x": [
+              11,
+              3
+            ]
+          },
+          {
+            "name": "avatar_skin_3_female_legBack",
+            "size1x": [
+              20,
+              28
+            ],
+            "origin1x": [
+              11,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_4_head",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9803,
+          "searched": {
+            "s": 1.015,
+            "tx": -1,
+            "ty": 0,
+            "score": 0.99
+          }
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_4_head",
+            "size1x": [
+              44,
+              44
+            ],
+            "origin1x": [
+              22,
+              41
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_4_male_torso",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9652,
+          "searched": {
+            "s": 1.035,
+            "tx": 0,
+            "ty": 1,
+            "score": 0.9825
+          }
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_4_male_torso",
+            "size1x": [
+              26,
+              25
+            ],
+            "origin1x": [
+              13,
+              20
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_4_male_pelvis",
+        "mode": "replace",
+        "register": {
+          "s": 1.105,
+          "tx": -1,
+          "ty": 1,
+          "score": 0.9822
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_4_male_pelvis",
+            "size1x": [
+              26,
+              24
+            ],
+            "origin1x": [
+              13,
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_4_male_armFront",
+        "mode": "replace",
+        "register": {
+          "s": 1.105,
+          "tx": -2,
+          "ty": -4,
+          "score": 0.965
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_4_male_armFront",
+            "size1x": [
+              16,
+              22
+            ],
+            "origin1x": [
+              8,
+              4
+            ]
+          },
+          {
+            "name": "avatar_skin_4_male_armBack",
+            "size1x": [
+              16,
+              22
+            ],
+            "origin1x": [
+              8,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_4_male_handFront",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9153,
+          "searched": {
+            "s": 0.97,
+            "tx": -2,
+            "ty": -1,
+            "score": 0.8901
+          }
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_4_male_handFront",
+            "size1x": [
+              14,
+              14
+            ],
+            "origin1x": [
+              7,
+              4
+            ]
+          },
+          {
+            "name": "avatar_skin_4_male_handBack",
+            "size1x": [
+              14,
+              14
+            ],
+            "origin1x": [
+              7,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_4_male_legFront",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9216,
+          "searched": {
+            "s": 1.11,
+            "tx": -2,
+            "ty": -6,
+            "score": 0.948
+          }
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_4_male_legFront",
+            "size1x": [
+              20,
+              28
+            ],
+            "origin1x": [
+              11,
+              3
+            ]
+          },
+          {
+            "name": "avatar_skin_4_male_legBack",
+            "size1x": [
+              20,
+              28
+            ],
+            "origin1x": [
+              11,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_4_female_torso",
+        "mode": "replace",
+        "register": {
+          "s": 1.06,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.979
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_4_female_torso",
+            "size1x": [
+              26,
+              24
+            ],
+            "origin1x": [
+              13,
+              20
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_4_female_pelvis",
+        "mode": "replace",
+        "register": {
+          "s": 1.06,
+          "tx": -2,
+          "ty": -3,
+          "score": 0.9803
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_4_female_pelvis",
+            "size1x": [
+              26,
+              24
+            ],
+            "origin1x": [
+              13,
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_4_female_armFront",
+        "mode": "replace",
+        "register": {
+          "s": 1.105,
+          "tx": -2,
+          "ty": -5,
+          "score": 0.9684
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_4_female_armFront",
+            "size1x": [
+              16,
+              22
+            ],
+            "origin1x": [
+              8,
+              4
+            ]
+          },
+          {
+            "name": "avatar_skin_4_female_armBack",
+            "size1x": [
+              16,
+              22
+            ],
+            "origin1x": [
+              8,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_4_female_handFront",
+        "mode": "replace",
+        "register": {
+          "s": 1.09,
+          "tx": 0,
+          "ty": -1,
+          "score": 0.9816
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_4_female_handFront",
+            "size1x": [
+              14,
+              14
+            ],
+            "origin1x": [
+              7,
+              4
+            ]
+          },
+          {
+            "name": "avatar_skin_4_female_handBack",
+            "size1x": [
+              14,
+              14
+            ],
+            "origin1x": [
+              7,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_skin_4_female_legFront",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9272,
+          "searched": {
+            "s": 1.105,
+            "tx": -1,
+            "ty": -5,
+            "score": 0.9427
+          }
+        },
+        "outputs": [
+          {
+            "name": "avatar_skin_4_female_legFront",
+            "size1x": [
+              20,
+              28
+            ],
+            "origin1x": [
+              11,
+              3
+            ]
+          },
+          {
+            "name": "avatar_skin_4_female_legBack",
+            "size1x": [
+              20,
+              28
+            ],
+            "origin1x": [
+              11,
+              3
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.9146,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "avatar_skin_3_head",
+        "cell": "avatar_skin_3_head",
+        "attach": null,
+        "size2x": [
+          88,
+          88
+        ],
+        "size1x": [
+          44,
+          44
+        ],
+        "origin1x": [
+          22,
+          41
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 82
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 41
+          }
+        },
+        "pixels": 24943
+      },
+      {
+        "name": "avatar_skin_3_male_torso",
+        "cell": "avatar_skin_3_male_torso",
+        "attach": null,
+        "size2x": [
+          52,
+          50
+        ],
+        "size1x": [
+          26,
+          25
+        ],
+        "origin1x": [
+          13,
+          20
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 40
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 20
+          }
+        },
+        "pixels": 6569
+      },
+      {
+        "name": "avatar_skin_3_male_pelvis",
+        "cell": "avatar_skin_3_male_pelvis",
+        "attach": null,
+        "size2x": [
+          52,
+          48
+        ],
+        "size1x": [
+          26,
+          24
+        ],
+        "origin1x": [
+          13,
+          17
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 34
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 17
+          }
+        },
+        "pixels": 4413
+      },
+      {
+        "name": "avatar_skin_3_male_armFront",
+        "cell": "avatar_skin_3_male_armFront",
+        "attach": null,
+        "size2x": [
+          32,
+          44
+        ],
+        "size1x": [
+          16,
+          22
+        ],
+        "origin1x": [
+          8,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 4
+          }
+        },
+        "pixels": 2295
+      },
+      {
+        "name": "avatar_skin_3_male_armBack",
+        "cell": "avatar_skin_3_male_armFront",
+        "attach": null,
+        "size2x": [
+          32,
+          44
+        ],
+        "size1x": [
+          16,
+          22
+        ],
+        "origin1x": [
+          8,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 4
+          }
+        },
+        "pixels": 2295
+      },
+      {
+        "name": "avatar_skin_3_male_handFront",
+        "cell": "avatar_skin_3_male_handFront",
+        "attach": null,
+        "size2x": [
+          28,
+          28
+        ],
+        "size1x": [
+          14,
+          14
+        ],
+        "origin1x": [
+          7,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 14,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 7,
+            "y": 4
+          }
+        },
+        "pixels": 1555
+      },
+      {
+        "name": "avatar_skin_3_male_handBack",
+        "cell": "avatar_skin_3_male_handFront",
+        "attach": null,
+        "size2x": [
+          28,
+          28
+        ],
+        "size1x": [
+          14,
+          14
+        ],
+        "origin1x": [
+          7,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 14,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 7,
+            "y": 4
+          }
+        },
+        "pixels": 1555
+      },
+      {
+        "name": "avatar_skin_3_male_legFront",
+        "cell": "avatar_skin_3_male_legFront",
+        "attach": null,
+        "size2x": [
+          40,
+          56
+        ],
+        "size1x": [
+          20,
+          28
+        ],
+        "origin1x": [
+          11,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 22,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 11,
+            "y": 3
+          }
+        },
+        "pixels": 3997
+      },
+      {
+        "name": "avatar_skin_3_male_legBack",
+        "cell": "avatar_skin_3_male_legFront",
+        "attach": null,
+        "size2x": [
+          40,
+          56
+        ],
+        "size1x": [
+          20,
+          28
+        ],
+        "origin1x": [
+          11,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 22,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 11,
+            "y": 3
+          }
+        },
+        "pixels": 3997
+      },
+      {
+        "name": "avatar_skin_3_female_torso",
+        "cell": "avatar_skin_3_female_torso",
+        "attach": null,
+        "size2x": [
+          52,
+          50
+        ],
+        "size1x": [
+          26,
+          25
+        ],
+        "origin1x": [
+          13,
+          20
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 40
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 20
+          }
+        },
+        "pixels": 5882
+      },
+      {
+        "name": "avatar_skin_3_female_pelvis",
+        "cell": "avatar_skin_3_female_pelvis",
+        "attach": null,
+        "size2x": [
+          52,
+          48
+        ],
+        "size1x": [
+          26,
+          24
+        ],
+        "origin1x": [
+          13,
+          17
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 34
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 17
+          }
+        },
+        "pixels": 4641
+      },
+      {
+        "name": "avatar_skin_3_female_armFront",
+        "cell": "avatar_skin_3_female_armFront",
+        "attach": null,
+        "size2x": [
+          32,
+          44
+        ],
+        "size1x": [
+          16,
+          22
+        ],
+        "origin1x": [
+          8,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 4
+          }
+        },
+        "pixels": 2413
+      },
+      {
+        "name": "avatar_skin_3_female_armBack",
+        "cell": "avatar_skin_3_female_armFront",
+        "attach": null,
+        "size2x": [
+          32,
+          44
+        ],
+        "size1x": [
+          16,
+          22
+        ],
+        "origin1x": [
+          8,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 4
+          }
+        },
+        "pixels": 2413
+      },
+      {
+        "name": "avatar_skin_3_female_handFront",
+        "cell": "avatar_skin_3_female_handFront",
+        "attach": null,
+        "size2x": [
+          28,
+          28
+        ],
+        "size1x": [
+          14,
+          14
+        ],
+        "origin1x": [
+          7,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 14,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 7,
+            "y": 4
+          }
+        },
+        "pixels": 1321
+      },
+      {
+        "name": "avatar_skin_3_female_handBack",
+        "cell": "avatar_skin_3_female_handFront",
+        "attach": null,
+        "size2x": [
+          28,
+          28
+        ],
+        "size1x": [
+          14,
+          14
+        ],
+        "origin1x": [
+          7,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 14,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 7,
+            "y": 4
+          }
+        },
+        "pixels": 1321
+      },
+      {
+        "name": "avatar_skin_3_female_legFront",
+        "cell": "avatar_skin_3_female_legFront",
+        "attach": null,
+        "size2x": [
+          40,
+          56
+        ],
+        "size1x": [
+          20,
+          28
+        ],
+        "origin1x": [
+          11,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 22,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 11,
+            "y": 3
+          }
+        },
+        "pixels": 4649
+      },
+      {
+        "name": "avatar_skin_3_female_legBack",
+        "cell": "avatar_skin_3_female_legFront",
+        "attach": null,
+        "size2x": [
+          40,
+          56
+        ],
+        "size1x": [
+          20,
+          28
+        ],
+        "origin1x": [
+          11,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 22,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 11,
+            "y": 3
+          }
+        },
+        "pixels": 4649
+      },
+      {
+        "name": "avatar_skin_4_head",
+        "cell": "avatar_skin_4_head",
+        "attach": null,
+        "size2x": [
+          88,
+          88
+        ],
+        "size1x": [
+          44,
+          44
+        ],
+        "origin1x": [
+          22,
+          41
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 82
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 41
+          }
+        },
+        "pixels": 24959
+      },
+      {
+        "name": "avatar_skin_4_male_torso",
+        "cell": "avatar_skin_4_male_torso",
+        "attach": null,
+        "size2x": [
+          52,
+          50
+        ],
+        "size1x": [
+          26,
+          25
+        ],
+        "origin1x": [
+          13,
+          20
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 40
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 20
+          }
+        },
+        "pixels": 6620
+      },
+      {
+        "name": "avatar_skin_4_male_pelvis",
+        "cell": "avatar_skin_4_male_pelvis",
+        "attach": null,
+        "size2x": [
+          52,
+          48
+        ],
+        "size1x": [
+          26,
+          24
+        ],
+        "origin1x": [
+          13,
+          17
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 34
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 17
+          }
+        },
+        "pixels": 4442
+      },
+      {
+        "name": "avatar_skin_4_male_armFront",
+        "cell": "avatar_skin_4_male_armFront",
+        "attach": null,
+        "size2x": [
+          32,
+          44
+        ],
+        "size1x": [
+          16,
+          22
+        ],
+        "origin1x": [
+          8,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 4
+          }
+        },
+        "pixels": 2305
+      },
+      {
+        "name": "avatar_skin_4_male_armBack",
+        "cell": "avatar_skin_4_male_armFront",
+        "attach": null,
+        "size2x": [
+          32,
+          44
+        ],
+        "size1x": [
+          16,
+          22
+        ],
+        "origin1x": [
+          8,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 4
+          }
+        },
+        "pixels": 2305
+      },
+      {
+        "name": "avatar_skin_4_male_handFront",
+        "cell": "avatar_skin_4_male_handFront",
+        "attach": null,
+        "size2x": [
+          28,
+          28
+        ],
+        "size1x": [
+          14,
+          14
+        ],
+        "origin1x": [
+          7,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 14,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 7,
+            "y": 4
+          }
+        },
+        "pixels": 1560
+      },
+      {
+        "name": "avatar_skin_4_male_handBack",
+        "cell": "avatar_skin_4_male_handFront",
+        "attach": null,
+        "size2x": [
+          28,
+          28
+        ],
+        "size1x": [
+          14,
+          14
+        ],
+        "origin1x": [
+          7,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 14,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 7,
+            "y": 4
+          }
+        },
+        "pixels": 1560
+      },
+      {
+        "name": "avatar_skin_4_male_legFront",
+        "cell": "avatar_skin_4_male_legFront",
+        "attach": null,
+        "size2x": [
+          40,
+          56
+        ],
+        "size1x": [
+          20,
+          28
+        ],
+        "origin1x": [
+          11,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 22,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 11,
+            "y": 3
+          }
+        },
+        "pixels": 4815
+      },
+      {
+        "name": "avatar_skin_4_male_legBack",
+        "cell": "avatar_skin_4_male_legFront",
+        "attach": null,
+        "size2x": [
+          40,
+          56
+        ],
+        "size1x": [
+          20,
+          28
+        ],
+        "origin1x": [
+          11,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 22,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 11,
+            "y": 3
+          }
+        },
+        "pixels": 4815
+      },
+      {
+        "name": "avatar_skin_4_female_torso",
+        "cell": "avatar_skin_4_female_torso",
+        "attach": null,
+        "size2x": [
+          52,
+          48
+        ],
+        "size1x": [
+          26,
+          24
+        ],
+        "origin1x": [
+          13,
+          20
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 40
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 20
+          }
+        },
+        "pixels": 5368
+      },
+      {
+        "name": "avatar_skin_4_female_pelvis",
+        "cell": "avatar_skin_4_female_pelvis",
+        "attach": null,
+        "size2x": [
+          52,
+          48
+        ],
+        "size1x": [
+          26,
+          24
+        ],
+        "origin1x": [
+          13,
+          17
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 34
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 17
+          }
+        },
+        "pixels": 4807
+      },
+      {
+        "name": "avatar_skin_4_female_armFront",
+        "cell": "avatar_skin_4_female_armFront",
+        "attach": null,
+        "size2x": [
+          32,
+          44
+        ],
+        "size1x": [
+          16,
+          22
+        ],
+        "origin1x": [
+          8,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 4
+          }
+        },
+        "pixels": 2198
+      },
+      {
+        "name": "avatar_skin_4_female_armBack",
+        "cell": "avatar_skin_4_female_armFront",
+        "attach": null,
+        "size2x": [
+          32,
+          44
+        ],
+        "size1x": [
+          16,
+          22
+        ],
+        "origin1x": [
+          8,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 4
+          }
+        },
+        "pixels": 2198
+      },
+      {
+        "name": "avatar_skin_4_female_handFront",
+        "cell": "avatar_skin_4_female_handFront",
+        "attach": null,
+        "size2x": [
+          28,
+          28
+        ],
+        "size1x": [
+          14,
+          14
+        ],
+        "origin1x": [
+          7,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 14,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 7,
+            "y": 4
+          }
+        },
+        "pixels": 1323
+      },
+      {
+        "name": "avatar_skin_4_female_handBack",
+        "cell": "avatar_skin_4_female_handFront",
+        "attach": null,
+        "size2x": [
+          28,
+          28
+        ],
+        "size1x": [
+          14,
+          14
+        ],
+        "origin1x": [
+          7,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 14,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 7,
+            "y": 4
+          }
+        },
+        "pixels": 1323
+      },
+      {
+        "name": "avatar_skin_4_female_legFront",
+        "cell": "avatar_skin_4_female_legFront",
+        "attach": null,
+        "size2x": [
+          40,
+          56
+        ],
+        "size1x": [
+          20,
+          28
+        ],
+        "origin1x": [
+          11,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 22,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 11,
+            "y": 3
+          }
+        },
+        "pixels": 4647
+      },
+      {
+        "name": "avatar_skin_4_female_legBack",
+        "cell": "avatar_skin_4_female_legFront",
+        "attach": null,
+        "size2x": [
+          40,
+          56
+        ],
+        "size1x": [
+          20,
+          28
+        ],
+        "origin1x": [
+          11,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 22,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 11,
+            "y": 3
+          }
+        },
+        "pixels": 4647
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "083e03edd3722d9c1ca238bc3738348e246b98ac82b77c2061359eddfe4d5d1f",
+    "post/avatar_skin_3_female_armBack@1x.png": "5546d5a72c5ddcf1ffd47d27e53added628479becb03a61bbfa2c77ca335b502",
+    "post/avatar_skin_3_female_armBack@2x.png": "6efb0763a62ed9d854431588f7fee8b6e82f01b52b12930f6acec9d023f79b24",
+    "post/avatar_skin_3_female_armFront@1x.png": "14ad4091323939c5703e86fbf8def2de9f0924689ba4181f5a196a9097255891",
+    "post/avatar_skin_3_female_armFront@2x.png": "64526387b319eb738f6f15ed4595fe3994584f98de439c7128ed30d8a295dcfd",
+    "post/avatar_skin_3_female_handBack@1x.png": "b1d833bbaad7e152ccc44bdd3313af239a7bad7c060fc730ea99798c2b4f9c30",
+    "post/avatar_skin_3_female_handBack@2x.png": "88054a98677a1b24fa7200f63ff8366b33d236037bb9ac0967ac550dee0a2c08",
+    "post/avatar_skin_3_female_handFront@1x.png": "2925835c73c5a3fdb93e3e3900caac019c76979841f02041e92f7c323919631d",
+    "post/avatar_skin_3_female_handFront@2x.png": "1da5150111ac5de8b1462b81160534c5d4c8ecad7ddf496c82f6069d9a447256",
+    "post/avatar_skin_3_female_legBack@1x.png": "443fb6a34d7c23c82bb7c859b29b226c0747a0c4a31fd75904fbc41e23b42fee",
+    "post/avatar_skin_3_female_legBack@2x.png": "5ecfea6f4cd278c7a788cae144a6c2f9440b029f22417405ad1aaf106d5a379a",
+    "post/avatar_skin_3_female_legFront@1x.png": "66b5f4d3c0e67bf25a6f96d4fb97745336af919a0733bc42dbbbbf9565f3dfc6",
+    "post/avatar_skin_3_female_legFront@2x.png": "7d4fc47241d0bd420629a2bd5e0349b0126083ddd957f68ed820a004aa3bf470",
+    "post/avatar_skin_3_female_pelvis@1x.png": "118de0d5a29b5c25677ff6cac7fc89ab1f270e0e804b48447998c29ac0666853",
+    "post/avatar_skin_3_female_pelvis@2x.png": "2d324b4ce8a2034f1ad2a64f8a80b8a3706b84326e038aaa6e798bf2dd73dfa3",
+    "post/avatar_skin_3_female_torso@1x.png": "f8069039cc836423d429e304a43fdc9ffb23882b010239886ca81a9cf76fd4dc",
+    "post/avatar_skin_3_female_torso@2x.png": "7622ed8a23ae69eea1dac37282fdb08e1d25ae095610c65274f1f6408f40fa61",
+    "post/avatar_skin_3_head@1x.png": "99e4760bb37ea4506b32ecd8910839c21c726bfe6d2b3c4e7281ef58a7ddc797",
+    "post/avatar_skin_3_head@2x.png": "df1798506b6ff2cc56dc321cee8307019ec6b8f6cc7be9da2c889a53eca94c3d",
+    "post/avatar_skin_3_male_armBack@1x.png": "0bba50a39dfc135b17a5c238346d65c2dce1c3c86413b5acd424155a9f3eb446",
+    "post/avatar_skin_3_male_armBack@2x.png": "a523d682252b695850ee1a9630f521785fc18a7d338aae21d78b8ed9e0c7de0c",
+    "post/avatar_skin_3_male_armFront@1x.png": "566df02db39f83dd0ab3b0479f284fc829a31089c4dc73b3aa66b6f8768e775b",
+    "post/avatar_skin_3_male_armFront@2x.png": "951f98dd58a9aa5704009a125cfc057e0018ec31d3f733a7a7533409119129b7",
+    "post/avatar_skin_3_male_handBack@1x.png": "7690e7b9422003a249a0f05fec7268182a7f373b95c61819b2e04864ae787f6c",
+    "post/avatar_skin_3_male_handBack@2x.png": "4cc7dc3d03e57bfb033ea45e44c781ae29e5c7fc6236c2c65c189dc49d3c2c61",
+    "post/avatar_skin_3_male_handFront@1x.png": "dbc57d10479f1e449033e4e37a66dcaf2bf80c4572058c8445680f84b3bdc7b0",
+    "post/avatar_skin_3_male_handFront@2x.png": "219cf86718d9d2776c32a18d6240c0d4631ac62935d4fbaf66d504bfda2d909c",
+    "post/avatar_skin_3_male_legBack@1x.png": "dfbd61294ad1bae2eecd75831c1fa707e4c017aa476593ed318f299b31d98d0c",
+    "post/avatar_skin_3_male_legBack@2x.png": "6e527cd9b4d7eb832fa9e2d0af05b34576931d22ae2527a6441a99790ee376cc",
+    "post/avatar_skin_3_male_legFront@1x.png": "9bdcb694a98940f69cd6fc02ab3a6d063943c63f3094033a39fdc264873c8694",
+    "post/avatar_skin_3_male_legFront@2x.png": "0491e1e091453e1547f708eb9944d787c341f622e77ca4c5ded9310734b5408d",
+    "post/avatar_skin_3_male_pelvis@1x.png": "5ad4f8a3229b7ee7497d46abc5f08e6d36d6f2ae5ba76cfa35748fa1ceb9f0c9",
+    "post/avatar_skin_3_male_pelvis@2x.png": "7eee44279c37b85c9049f0c94336aec4e6a46e5a3702301d411d5f643d9390bd",
+    "post/avatar_skin_3_male_torso@1x.png": "7f29af059ef6555996dc5ffe16dd69c109028baed32c321340271de312954acd",
+    "post/avatar_skin_3_male_torso@2x.png": "acec6ec57613e38b00129fe405abd5bedc091eb35092d9e17fe623263211cbc2",
+    "post/avatar_skin_4_female_armBack@1x.png": "674f974788d2ff6197f69de69a549c717aa694c04ccd1784c6bbccd8232c4c06",
+    "post/avatar_skin_4_female_armBack@2x.png": "dd86b8e1171a3276b42627855aa227dee6696f7eec3d43f05cbb5794c9996fe0",
+    "post/avatar_skin_4_female_armFront@1x.png": "d93b1df10c4ae3ee0ec65c35a922cef75c8610b859a72739e0a73fe030ac8261",
+    "post/avatar_skin_4_female_armFront@2x.png": "c44dea98b7e627f380c07d967506346bcccac8524f9bc74e686900fda0c084d9",
+    "post/avatar_skin_4_female_handBack@1x.png": "73100d853e0a0e012fc23003959ca099f165a9a561f28ea30c76049a34bf6349",
+    "post/avatar_skin_4_female_handBack@2x.png": "3c259faf55f556812f7501a4566c226b8d44bbdf08664b012f1017759bca21f8",
+    "post/avatar_skin_4_female_handFront@1x.png": "6c3e19e01291531c77251bdfbad2b3e4c86e704a33612dcb47c2ba8e424bdbda",
+    "post/avatar_skin_4_female_handFront@2x.png": "9ebaf5e69d83f4b1a49c932d1111bd9cea89c2aa3a502fa7b0cc43d126af32a9",
+    "post/avatar_skin_4_female_legBack@1x.png": "f3b55c33ecd68fc5b99fd07ece92c3b225bce5d59857df598c55480929113df6",
+    "post/avatar_skin_4_female_legBack@2x.png": "b75bdb5284de2f4b4d44125e3d360531bf52e2d1075d7135fe5f09357cfae516",
+    "post/avatar_skin_4_female_legFront@1x.png": "304364ddd154ec9301a8dfb90e90bc309b338a01ecf589f12b2d67196f3d0b90",
+    "post/avatar_skin_4_female_legFront@2x.png": "ef93cdbf0af88c77ce1544ec25dbce7b78c2526588dfe17ec2acb0c3cb501cf8",
+    "post/avatar_skin_4_female_pelvis@1x.png": "ee5291681aede90a48b7f8f6d591d9bedc66715878c416f52a1c1590c70f47d7",
+    "post/avatar_skin_4_female_pelvis@2x.png": "2765ce225cdaeb91d098ff1fdfbee3a1c82a008407ffac2374fd3ade73545dd3",
+    "post/avatar_skin_4_female_torso@1x.png": "018e7441efb1f1b8d0b63060331bdfffe55234be28214396059bbdf05e694ca2",
+    "post/avatar_skin_4_female_torso@2x.png": "57f1657d08aec8acab0b12729378bb326f0f75431a1637ddc158f5602133194e",
+    "post/avatar_skin_4_head@1x.png": "1331b6216c5eefde999b1a0603646dd27a750d447052cac5edae571f6a60d169",
+    "post/avatar_skin_4_head@2x.png": "1499fbad67bd56075ad34f13a43f00e9ce4869197c5f0763aa502da54fe10556",
+    "post/avatar_skin_4_male_armBack@1x.png": "345aed6f005469d8b52941fe53312d34662ecf8a5f03167bf13bbd2b955e36a4",
+    "post/avatar_skin_4_male_armBack@2x.png": "a969b9b4135957a3b27d3d648cee7fea6b0d0eaf4d8fb7b26a61748292c5d603",
+    "post/avatar_skin_4_male_armFront@1x.png": "2bf097797fdb37c1964aacb8503500a9cfaca8d43d5365f3dec3f12975879551",
+    "post/avatar_skin_4_male_armFront@2x.png": "5478d0929cc0fc99437bfadb6a77a5580f234dfeab76b0eae039c3ac033b35ee",
+    "post/avatar_skin_4_male_handBack@1x.png": "244d81f5c63f09584ec0852e33202c9ff465bb6b11a95e840b3b78be8c23aed5",
+    "post/avatar_skin_4_male_handBack@2x.png": "cc275309c17f6f3702eeda26e8a72ab9d8faada3c3304727715dd372fd148327",
+    "post/avatar_skin_4_male_handFront@1x.png": "a8bdef95405e80bb80f682fb8baf5361a366c351f5ec64d9c743fad6985b303e",
+    "post/avatar_skin_4_male_handFront@2x.png": "66600df75178cbe9c0af9708716c8a0cb692f5e95f59ccc79c84a26987b2a9f2",
+    "post/avatar_skin_4_male_legBack@1x.png": "11247aafc3073a6005c1b18ed5344570b61985bf680d82ba7732dc32ae35a593",
+    "post/avatar_skin_4_male_legBack@2x.png": "f1558566a52a8c64ab5662090b1ce8c17da2ed08682c0106128d274b6ed8c567",
+    "post/avatar_skin_4_male_legFront@1x.png": "2bde4d3251aea14d79578d69f621896f3c62da7c7808d7307fa48efbd7fde86d",
+    "post/avatar_skin_4_male_legFront@2x.png": "daf9f039cb7bf709481d4036d19dfe3444db3af4902f460cadd0ea473aaa3160",
+    "post/avatar_skin_4_male_pelvis@1x.png": "b47c33b6bccfd1ce43e772d7f3260f8158123379e2d3b068208783c5706e3c3c",
+    "post/avatar_skin_4_male_pelvis@2x.png": "4406a2d0581cf6f8e8344902a57b0cfadec033f600ad06771f7deeb2a8b5e65c",
+    "post/avatar_skin_4_male_torso@1x.png": "6444cc90ab78acf9f194e06a41cea55d4a950a25e7cca020d07f230851e8fdbc",
+    "post/avatar_skin_4_male_torso@2x.png": "77012d4d26e064c8217569341bb4a8c68c701c2bc4e32ce322d7b83970216017"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/avatar-codex.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음."
+}

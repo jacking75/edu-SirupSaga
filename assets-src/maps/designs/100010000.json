@@ -1,0 +1,387 @@
+{
+  "schema": "sirupsaga.map-design/1",
+  "mapId": 100010000,
+  "mode": "new",
+  "name": "숲 마을 근교 사냥터",
+  "note": "CL07 수직 단면 사냥터다. 자체 설계(provisional)이며 원본 좌표가 아니다. fixed-5 물리(최고 점프 약 74px)에서 점프로 잇는 층 간격은 60px, 사다리·로프로 잇는 층 간격은 100~110px다. 6단 높이(300·190/200·130/140·20/80·-30/-40·-90), 사다리 3·로프 2, 마을(100000000)로 가는 서쪽·꼭대기 포탈 2개를 둔다. 시럽 조작 시제품의 고정 받침은 901·903·904이고 다리 902·905는 GameNode의 개인 연습 상태에서만 활성화된다. 서쪽 연습길 아래층의 지상·중간 몹은 동쪽으로 옮기고 동쪽 몹의 순찰은 오른쪽 받침과 30px 간격을 둔다. 서쪽 윗층 몹은 기존 위치를 유지한다.",
+  "bounds": {
+    "x": -1200,
+    "y": -500,
+    "width": 2400,
+    "height": 900
+  },
+  "footholds": [
+    {
+      "id": 1,
+      "x1": -1180,
+      "y1": 300,
+      "x2": -500,
+      "y2": 300,
+      "previous": 0,
+      "next": 2,
+      "oneWay": true
+    },
+    {
+      "id": 2,
+      "x1": -500,
+      "y1": 300,
+      "x2": -300,
+      "y2": 270,
+      "previous": 1,
+      "next": 3,
+      "oneWay": true
+    },
+    {
+      "id": 3,
+      "x1": -300,
+      "y1": 270,
+      "x2": 100,
+      "y2": 270,
+      "previous": 2,
+      "next": 4,
+      "oneWay": true
+    },
+    {
+      "id": 4,
+      "x1": 100,
+      "y1": 270,
+      "x2": 300,
+      "y2": 300,
+      "previous": 3,
+      "next": 5,
+      "oneWay": true
+    },
+    {
+      "id": 5,
+      "x1": 300,
+      "y1": 300,
+      "x2": 1180,
+      "y2": 300,
+      "previous": 4,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 10,
+      "x1": -1000,
+      "y1": 190,
+      "x2": -640,
+      "y2": 190,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 11,
+      "x1": -720,
+      "y1": 130,
+      "x2": -400,
+      "y2": 130,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 12,
+      "x1": -1100,
+      "y1": 20,
+      "x2": -680,
+      "y2": 20,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 13,
+      "x1": -1000,
+      "y1": -40,
+      "x2": -620,
+      "y2": -40,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 20,
+      "x1": -200,
+      "y1": 170,
+      "x2": 200,
+      "y2": 170,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 30,
+      "x1": 300,
+      "y1": 200,
+      "x2": 760,
+      "y2": 200,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 31,
+      "x1": 560,
+      "y1": 140,
+      "x2": 1000,
+      "y2": 140,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 32,
+      "x1": 200,
+      "y1": 80,
+      "x2": 640,
+      "y2": 80,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 33,
+      "x1": 420,
+      "y1": -30,
+      "x2": 900,
+      "y2": -30,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 34,
+      "x1": 760,
+      "y1": -90,
+      "x2": 1140,
+      "y2": -90,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 901,
+      "x1": -310,
+      "y1": 130,
+      "x2": -205,
+      "y2": 130,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 903,
+      "x1": -570,
+      "y1": 225,
+      "x2": -435,
+      "y2": 225,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 904,
+      "x1": -275,
+      "y1": 225,
+      "x2": -205,
+      "y2": 225,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    }
+  ],
+  "ladders": [
+    {
+      "id": "ladder-west",
+      "x": -700,
+      "y1": 190,
+      "y2": 300,
+      "kind": "ladder"
+    },
+    {
+      "id": "rope-west",
+      "x": -700,
+      "y1": 20,
+      "y2": 130,
+      "kind": "rope"
+    },
+    {
+      "id": "rope-center",
+      "x": 0,
+      "y1": 170,
+      "y2": 270,
+      "kind": "rope"
+    },
+    {
+      "id": "ladder-east",
+      "x": 700,
+      "y1": 200,
+      "y2": 300,
+      "kind": "ladder"
+    },
+    {
+      "id": "ladder-top",
+      "x": 600,
+      "y1": -30,
+      "y2": 80,
+      "kind": "ladder"
+    }
+  ],
+  "portals": [
+    {
+      "id": "west",
+      "x": -1120,
+      "y": 300,
+      "targetMapId": 100000000,
+      "targetPortal": "east",
+      "kind": "normal"
+    },
+    {
+      "id": "top",
+      "x": 1080,
+      "y": -90,
+      "targetMapId": 100000000,
+      "targetPortal": "east",
+      "kind": "normal"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "player-start",
+      "contentId": "character:test",
+      "x": -1040,
+      "y": 300,
+      "footholdId": 1
+    },
+    {
+      "id": "mob-ground-1",
+      "contentId": "mob:100100",
+      "x": -90,
+      "y": 270,
+      "footholdId": 3
+    },
+    {
+      "id": "mob-ground-2",
+      "contentId": "mob:100100",
+      "x": 165,
+      "y": 279,
+      "footholdId": 4
+    },
+    {
+      "id": "mob-ground-3",
+      "contentId": "mob:100100",
+      "x": 660,
+      "y": 300,
+      "footholdId": 5
+    },
+    {
+      "id": "mob-ground-4",
+      "contentId": "mob:100100",
+      "x": 500,
+      "y": 300,
+      "footholdId": 5
+    },
+    {
+      "id": "mob-ground-5",
+      "contentId": "mob:100100",
+      "x": 950,
+      "y": 300,
+      "footholdId": 5
+    },
+    {
+      "id": "mob-mid-1",
+      "contentId": "mob:120100",
+      "x": -90,
+      "y": 170,
+      "footholdId": 20
+    },
+    {
+      "id": "mob-mid-2",
+      "contentId": "mob:120100",
+      "x": 118,
+      "y": 170,
+      "footholdId": 20
+    },
+    {
+      "id": "mob-mid-3",
+      "contentId": "mob:120100",
+      "x": 630,
+      "y": 200,
+      "footholdId": 30
+    },
+    {
+      "id": "mob-mid-4",
+      "contentId": "mob:120100",
+      "x": 450,
+      "y": 200,
+      "footholdId": 30
+    },
+    {
+      "id": "mob-mid-5",
+      "contentId": "mob:120100",
+      "x": 850,
+      "y": 140,
+      "footholdId": 31
+    },
+    {
+      "id": "mob-top-1",
+      "contentId": "mob:130100",
+      "x": -900,
+      "y": 20,
+      "footholdId": 12
+    },
+    {
+      "id": "mob-top-2",
+      "contentId": "mob:130100",
+      "x": -800,
+      "y": -40,
+      "footholdId": 13
+    },
+    {
+      "id": "mob-top-3",
+      "contentId": "mob:130100",
+      "x": 350,
+      "y": 80,
+      "footholdId": 32
+    },
+    {
+      "id": "mob-top-4",
+      "contentId": "mob:130100",
+      "x": 650,
+      "y": -30,
+      "footholdId": 33
+    },
+    {
+      "id": "mob-top-5",
+      "contentId": "mob:130100",
+      "x": 950,
+      "y": -90,
+      "footholdId": 34
+    }
+  ],
+  "rules": {
+    "swim": false,
+    "jumpAllowed": true,
+    "fieldLimitRaw": null,
+    "reconstructionStatus": "provisional"
+  },
+  "evidenceIds": [
+    "map-design:100010000",
+    "CL07-self-authored-geometry"
+  ],
+  "links": [
+    {
+      "mapId": 100000000,
+      "portal": {
+        "id": "east",
+        "x": 820,
+        "y": 300,
+        "targetMapId": 100010000,
+        "targetPortal": "west",
+        "kind": "normal"
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+* text=auto eol=lf
+# Preserve generated diagram hashes across Windows checkouts.
+docs/diagrams/*.mmd text eol=lf
+docs/diagrams/*.svg text eol=lf
+docs/diagrams/*.json text eol=lf
+docs/diagrams/*.png binary
+*.sql text eol=lf
+*.json text eol=lf
+# 고정 원본의 SHA256은 byte 단위다. vendored 파일의 개행도 보존한다.
+src/Framework/** -text whitespace=cr-at-eol
+third-party/** -text
+# 이미 검증한 migration004의 끝 빈 줄과 byte checksum을 보존한다.
+src/Server/SirupSaga.Persistence/Migrations/004_inventory.sqlite.sql whitespace=-blank-at-eof

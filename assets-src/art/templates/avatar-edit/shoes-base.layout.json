@@ -1,0 +1,53 @@
+{
+  "comment": "avatar-sheets.mjs가 만든 편집 기준 시트의 칸 정의. pivot은 시트 px, baseFrame은 1x px다. editsheet.mjs가 읽는다.",
+  "sheet": "templates/avatar-edit/shoes-base.png",
+  "width": 1024,
+  "height": 1024,
+  "scale": 10,
+  "keyColor": "#FF00FF",
+  "template": "humanoid-parts-v1",
+  "cells": [
+    {
+      "name": "leg",
+      "mode": "overlay",
+      "pivot": [
+        512,
+        300
+      ],
+      "baseFrame": {
+        "size": [
+          20,
+          28
+        ],
+        "origin": [
+          11,
+          3
+        ]
+      },
+      "region": {
+        "x": 282,
+        "y": 150,
+        "w": 440,
+        "h": 520
+      },
+      "attach": "legFront",
+      "dropSkin": true,
+      "skinDeltaE": 5,
+      "thinRadius": 3,
+      "anchorScale": "topWidth",
+      "anchor": "bottom",
+      "outputs": [
+        {
+          "name": "shoesLegFront",
+          "keepBelow": 8
+        },
+        {
+          "name": "shoesLegBack",
+          "copyOf": "shoesLegFront",
+          "darken": 0.84,
+          "attach": "legBack"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "comment": "avatar-sheets.mjs가 만든 편집 기준 시트의 칸 정의. pivot은 시트 px, baseFrame은 1x px다. editsheet.mjs가 읽는다.",
+  "sheet": "templates/avatar-edit/skin-base.png",
+  "width": 1024,
+  "height": 1024,
+  "scale": 8,
+  "keyColor": "#FF00FF",
+  "template": "humanoid-parts-v1",
+  "cells": [
+    {
+      "name": "head",
+      "mode": "replace",
+      "pivot": [
+        230,
+        380
+      ],
+      "baseFrame": {
+        "size": [
+          44,
+          44
+        ],
+        "origin": [
+          22,
+          41
+        ]
+      },
+      "region": {
+        "x": 6,
+        "y": 4,
+        "w": 448,
+        "h": 448
+      },
+      "attach": "head",
+      "outputs": [
+        {
+          "name": "head"
+        }
+      ]
+    },
+    {
+      "name": "torso",
+      "mode": "replace",
+      "pivot": [
+        600,
+        220
+      ],
+      "baseFrame": {
+        "size": [
+          26,
+          24
+        ],
+        "origin": [
+          13,
+          20
+        ]
+      },
+      "region": {
+        "x": 448,
+        "y": 12,
+        "w": 304,
+        "h": 288
+      },
+      "attach": "torso",
+      "outputs": [
+        {
+          "name": "torso"
+        }
+      ]
+    },
+    {
+      "name": "pelvis",
+      "mode": "replace",
+      "pivot": [
+        860,
+        200
+      ],
+      "baseFrame": {
+        "size": [
+          26,
+          24
+        ],
+        "origin": [
+          13,
+          17
+        ]
+      },
+      "region": {
+        "x": 708,
+        "y": 16,
+        "w": 304,
+        "h": 288
+      },
+      "attach": "pelvis",
+      "outputs": [
+        {
+          "name": "pelvis"
+        }
+      ]
+    },
+    {
+      "name": "arm",
+      "mode": "replace",
+      "pivot": [
+        150,
+        600
+      ],
+      "baseFrame": {
+        "size": [
+          16,
+          22
+        ],
+        "origin": [
+          8,
+          4
+        ]
+      },
+      "region": {
+        "x": 38,
+        "y": 520,
+        "w": 224,
+        "h": 272
+      },
+      "attach": "armFront",
+      "outputs": [
+        {
+          "name": "armFront"
+        },
+        {
+          "name": "armBack",
+          "copyOf": "armFront",
+          "darken": 0.84,
+          "attach": "armBack"
+        }
+      ]
+    },
+    {
+      "name": "hand",
+      "mode": "replace",
+      "pivot": [
+        380,
+        620
+      ],
+      "baseFrame": {
+        "size": [
+          14,
+          14
+        ],
+        "origin": [
+          7,
+          4
+        ]
+      },
+      "region": {
+        "x": 276,
+        "y": 540,
+        "w": 208,
+        "h": 208
+      },
+      "attach": "handFront",
+      "outputs": [
+        {
+          "name": "handFront"
+        },
+        {
+          "name": "handBack",
+          "copyOf": "handFront",
+          "darken": 0.84,
+          "attach": "handBack"
+        }
+      ]
+    },
+    {
+      "name": "leg",
+      "mode": "replace",
+      "pivot": [
+        620,
+        600
+      ],
+      "baseFrame": {
+        "size": [
+          20,
+          28
+        ],
+        "origin": [
+          11,
+          3
+        ]
+      },
+      "region": {
+        "x": 484,
+        "y": 528,
+        "w": 256,
+        "h": 320
+      },
+      "attach": "legFront",
+      "outputs": [
+        {
+          "name": "legFront"
+        },
+        {
+          "name": "legBack",
+          "copyOf": "legFront",
+          "darken": 0.84,
+          "attach": "legBack"
+        }
+      ]
+    }
+  ]
+}

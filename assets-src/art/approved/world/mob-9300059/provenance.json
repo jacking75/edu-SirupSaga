@@ -1,0 +1,726 @@
+{
+  "jobId": "world/mob-9300059",
+  "title": "몹 9300059 부위 다시 그리기(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T17:21:21.853Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121a1-e627-7f43-b69c-15c06ec13e72",
+  "promptVersion": 1,
+  "promptHash": "ec814dec1d07dcb1dae1245688d74282ad3fb85b692e57d540db1035a939f23b",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of the separate body parts of one creature (and the assembled creature) on a flat magenta background. Edit that image and return the whole sheet: keep the same canvas framing, and keep every part at exactly the same position, size, silhouette and orientation as in the base sheet, with the same magenta gaps between the parts. Do not move, merge, add or remove parts. Any other attached image is only a style reference for line, shading and finish: do not copy its creature, colors or layout.\nSubject: Redraw every piece as hand-drawn parts of an original cute pastel green monster: a chubby four-legged furry critter with a cream chest and muzzle, a round cap-like helmet with a short stalk on its head and a big fluffy curled tail, accents in aqua, big glossy eyes with white highlights, the same eyes gently closed as short curved lines, and a small mouth. The large figure at the top left is the assembled monster; the other pieces are its separate parts.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/mob-9300059.png",
+      "sha256": "bb01d0840e092291f7809e6d5400fe1671064b1033bd7f38ea9d4f75bb139e0e"
+    },
+    {
+      "path": "style/anchor-mob-acorn-critter.png",
+      "sha256": "053082a5317471b54ae85deec1c421f9af036308ff5e5734453026750d8fd6c1"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T17:07:58.274Z",
+  "runId": "codex-2026-10-09T16-03-46-552Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "836dd777fec811043ea7049e5358a8e7001213385c1ccef23ebe962c9b0fb8fa",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "keyEstimate": {
+      "hex": "#FB05FA",
+      "t0": 10,
+      "t1": 60,
+      "samples": 20000,
+      "ring": 20000
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 2,
+    "layout": "templates/world-edit/mob-9300059.layout.json",
+    "cells": [
+      {
+        "name": "full",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9854,
+          "searched": {
+            "s": 1.005,
+            "tx": -1,
+            "ty": 0,
+            "score": 0.9881
+          }
+        },
+        "outputs": [
+          {
+            "name": "full",
+            "size1x": [
+              57,
+              52
+            ],
+            "origin1x": [
+              28,
+              50
+            ]
+          }
+        ]
+      },
+      {
+        "name": "body",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9778,
+          "searched": {
+            "s": 1.02,
+            "tx": 0,
+            "ty": 3,
+            "score": 0.9828
+          }
+        },
+        "outputs": [
+          {
+            "name": "body",
+            "size1x": [
+              40,
+              34
+            ],
+            "origin1x": [
+              20,
+              30
+            ]
+          }
+        ]
+      },
+      {
+        "name": "decorBack",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9689,
+          "searched": {
+            "s": 1.03,
+            "tx": 1,
+            "ty": 2,
+            "score": 0.9892
+          }
+        },
+        "outputs": [
+          {
+            "name": "decorBack",
+            "size1x": [
+              27,
+              39
+            ],
+            "origin1x": [
+              13,
+              29
+            ]
+          }
+        ]
+      },
+      {
+        "name": "decorTop",
+        "mode": "replace",
+        "register": {
+          "s": 1.05,
+          "tx": -1,
+          "ty": 3,
+          "score": 0.9888
+        },
+        "outputs": [
+          {
+            "name": "decorTop",
+            "size1x": [
+              33,
+              26
+            ],
+            "origin1x": [
+              14,
+              20
+            ]
+          }
+        ]
+      },
+      {
+        "name": "eyes",
+        "mode": "replace",
+        "register": {
+          "s": 0.99,
+          "tx": 1,
+          "ty": 0,
+          "score": 0.8821
+        },
+        "outputs": [
+          {
+            "name": "eyes",
+            "size1x": [
+              20,
+              12
+            ],
+            "origin1x": [
+              10,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "name": "eyesBlink",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.8686,
+          "searched": {
+            "s": 0.99,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.8686
+          }
+        },
+        "outputs": [
+          {
+            "name": "eyesBlink",
+            "size1x": [
+              20,
+              12
+            ],
+            "origin1x": [
+              10,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "name": "head",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9824,
+          "searched": {
+            "s": 1.015,
+            "tx": 0,
+            "ty": 1,
+            "score": 0.9912
+          }
+        },
+        "outputs": [
+          {
+            "name": "head",
+            "size1x": [
+              33,
+              28
+            ],
+            "origin1x": [
+              17,
+              24
+            ]
+          }
+        ]
+      },
+      {
+        "name": "legFrontNear",
+        "mode": "replace",
+        "register": {
+          "s": 1.08,
+          "tx": 0,
+          "ty": -1,
+          "score": 0.9762
+        },
+        "outputs": [
+          {
+            "name": "legFrontNear",
+            "size1x": [
+              11,
+              14
+            ],
+            "origin1x": [
+              6,
+              3
+            ]
+          },
+          {
+            "name": "legFrontFar",
+            "size1x": [
+              11,
+              14
+            ],
+            "origin1x": [
+              6,
+              3
+            ]
+          },
+          {
+            "name": "legHindFar",
+            "size1x": [
+              11,
+              14
+            ],
+            "origin1x": [
+              6,
+              3
+            ]
+          },
+          {
+            "name": "legHindNear",
+            "size1x": [
+              11,
+              14
+            ],
+            "origin1x": [
+              6,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "name": "mouth",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.8125,
+          "searched": {
+            "s": 0.805,
+            "tx": -1,
+            "ty": 0,
+            "score": 0.7578
+          }
+        },
+        "outputs": [
+          {
+            "name": "mouth",
+            "size1x": [
+              13,
+              9
+            ],
+            "origin1x": [
+              6,
+              4
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.8125,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "full",
+        "cell": "full",
+        "attach": null,
+        "size2x": [
+          114,
+          104
+        ],
+        "size1x": [
+          57,
+          52
+        ],
+        "origin1x": [
+          28,
+          50
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 56,
+            "y": 100
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 28,
+            "y": 50
+          }
+        },
+        "pixels": 58111
+      },
+      {
+        "name": "body",
+        "cell": "body",
+        "attach": null,
+        "size2x": [
+          80,
+          68
+        ],
+        "size1x": [
+          40,
+          34
+        ],
+        "origin1x": [
+          20,
+          30
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 40,
+            "y": 60
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 20,
+            "y": 30
+          }
+        },
+        "pixels": 18741
+      },
+      {
+        "name": "decorBack",
+        "cell": "decorBack",
+        "attach": null,
+        "size2x": [
+          54,
+          78
+        ],
+        "size1x": [
+          27,
+          39
+        ],
+        "origin1x": [
+          13,
+          29
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 58
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 29
+          }
+        },
+        "pixels": 18402
+      },
+      {
+        "name": "decorTop",
+        "cell": "decorTop",
+        "attach": null,
+        "size2x": [
+          66,
+          52
+        ],
+        "size1x": [
+          33,
+          26
+        ],
+        "origin1x": [
+          14,
+          20
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 28,
+            "y": 40
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 14,
+            "y": 20
+          }
+        },
+        "pixels": 10833
+      },
+      {
+        "name": "eyes",
+        "cell": "eyes",
+        "attach": null,
+        "size2x": [
+          40,
+          24
+        ],
+        "size1x": [
+          20,
+          12
+        ],
+        "origin1x": [
+          10,
+          6
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 20,
+            "y": 12
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 10,
+            "y": 6
+          }
+        },
+        "pixels": 343
+      },
+      {
+        "name": "eyesBlink",
+        "cell": "eyesBlink",
+        "attach": null,
+        "size2x": [
+          40,
+          24
+        ],
+        "size1x": [
+          20,
+          12
+        ],
+        "origin1x": [
+          10,
+          6
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 20,
+            "y": 12
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 10,
+            "y": 6
+          }
+        },
+        "pixels": 298
+      },
+      {
+        "name": "head",
+        "cell": "head",
+        "attach": null,
+        "size2x": [
+          66,
+          56
+        ],
+        "size1x": [
+          33,
+          28
+        ],
+        "origin1x": [
+          17,
+          24
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 34,
+            "y": 48
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 17,
+            "y": 24
+          }
+        },
+        "pixels": 16976
+      },
+      {
+        "name": "legFrontNear",
+        "cell": "legFrontNear",
+        "attach": null,
+        "size2x": [
+          22,
+          28
+        ],
+        "size1x": [
+          11,
+          14
+        ],
+        "origin1x": [
+          6,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 12,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 6,
+            "y": 3
+          }
+        },
+        "pixels": 2474
+      },
+      {
+        "name": "legFrontFar",
+        "cell": "legFrontNear",
+        "attach": null,
+        "size2x": [
+          22,
+          28
+        ],
+        "size1x": [
+          11,
+          14
+        ],
+        "origin1x": [
+          6,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 12,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 6,
+            "y": 3
+          }
+        },
+        "pixels": 2474
+      },
+      {
+        "name": "legHindFar",
+        "cell": "legFrontNear",
+        "attach": null,
+        "size2x": [
+          22,
+          28
+        ],
+        "size1x": [
+          11,
+          14
+        ],
+        "origin1x": [
+          6,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 12,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 6,
+            "y": 3
+          }
+        },
+        "pixels": 2474
+      },
+      {
+        "name": "legHindNear",
+        "cell": "legFrontNear",
+        "attach": null,
+        "size2x": [
+          22,
+          28
+        ],
+        "size1x": [
+          11,
+          14
+        ],
+        "origin1x": [
+          6,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 12,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 6,
+            "y": 3
+          }
+        },
+        "pixels": 2474
+      },
+      {
+        "name": "mouth",
+        "cell": "mouth",
+        "attach": null,
+        "size2x": [
+          26,
+          18
+        ],
+        "size1x": [
+          13,
+          9
+        ],
+        "origin1x": [
+          6,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 12,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 6,
+            "y": 4
+          }
+        },
+        "pixels": 99
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "f0a7e13ece169d17aa484dc52d8a9b73d0b1ef160fc6ed4a7e60ec25d6183c15",
+    "post/body@1x.png": "6b160fce66318aaa334b9ca651774e17c20d4f83d6d80cb1b2ea379eea6f79ef",
+    "post/body@2x.png": "c1136db5884e7e014febe60f0fd34d11cd0aa58108206f7d2c13463731690a09",
+    "post/decorBack@1x.png": "b2b91dbec7bedecd887a65ebd71f252eafc258e0916baee1df146e4257066620",
+    "post/decorBack@2x.png": "d59aca01f2666ea7210dc78d2d79546501f6b9bc469b8010aa31bad056a8c47b",
+    "post/decorTop@1x.png": "1ed210ddd44b9fe6c45445871e780e7a5e291806dc9fedc43463f1c68bb53c96",
+    "post/decorTop@2x.png": "f49c3c592a590cbfe1184ab09c1d5cf17badee88bfd1304771c63eaf6fa18495",
+    "post/eyes@1x.png": "4b503dfc15ad3d0580a14732174e50420e3b75166521649a6a409993fb5d0791",
+    "post/eyes@2x.png": "94aab5f4a6c809753d350360d5e914f41f1bff1276acf3b8e0c20743561febd5",
+    "post/eyesBlink@1x.png": "e6f45dc43daefe58b6d6fa3bf70add25e48668624261b48ca29d1b0dcf81b04b",
+    "post/eyesBlink@2x.png": "7a34edae1ecf9f7c80ab44dba4816a1e4820dba4432e4f6c6ff105079930df64",
+    "post/full@1x.png": "5933179aa88adff21b8a29d7c19d65c48d734d1f13156ca0748a604b502848c3",
+    "post/full@2x.png": "f9bc71604bee70973e91472b05c38d4039644abd5c8f3cad526b064c2dff87c0",
+    "post/head@1x.png": "1eb436f802602695c2e6537ef6382c4ee928edefbcd8ca1ebe75e2c82d71c958",
+    "post/head@2x.png": "b5e3c212d4e5718da1b7e1a2edf34c5ce86f25173feb7323f662ed9e704e5767",
+    "post/legFrontFar@1x.png": "e7bc71788183c1aa7f5b51e14abe585a6e05f29921bcf75d5437484344e9ffc4",
+    "post/legFrontFar@2x.png": "ea3e282dcca389b019925aa51a1b999f1b5c167cf2a32805e8c4ee051aace445",
+    "post/legFrontNear@1x.png": "2204c48cf60d6cd1e9cc1e15e65c6d2739f12323f2795df77681115c3158934e",
+    "post/legFrontNear@2x.png": "137c2d0b60b5e8285c0c8b94c52dd762869b8624f4fb57c786a6b12c7296dac2",
+    "post/legHindFar@1x.png": "e7bc71788183c1aa7f5b51e14abe585a6e05f29921bcf75d5437484344e9ffc4",
+    "post/legHindFar@2x.png": "ea3e282dcca389b019925aa51a1b999f1b5c167cf2a32805e8c4ee051aace445",
+    "post/legHindNear@1x.png": "2204c48cf60d6cd1e9cc1e15e65c6d2739f12323f2795df77681115c3158934e",
+    "post/legHindNear@2x.png": "137c2d0b60b5e8285c0c8b94c52dd762869b8624f4fb57c786a6b12c7296dac2",
+    "post/mouth@1x.png": "d9035dd53b8bcd9ce499ded53ba367f5fe70bfb6bfa652087e1b50cd526ee597",
+    "post/mouth@2x.png": "4ca7c579763262e5b60face77ac4cc9bbe4f0fe94ffe8dd116b317c2d01a1d14"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/mobs-pc-mob-08.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음."
+}

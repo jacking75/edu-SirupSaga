@@ -1,0 +1,107 @@
+import { MemoryPackWriter } from "./MemoryPackWriter.js";
+import { MemoryPackReader } from "./MemoryPackReader.js";
+
+export class CommunicationMemberView {
+    characterId: string;
+    name: string | null;
+    channelId: number;
+    skin: number;
+    face: number;
+    hair: number;
+    gender: number;
+    equipmentIds: number[] | null;
+
+    constructor() {
+        this.characterId = "00000000-0000-0000-0000-000000000000";
+        this.name = null;
+        this.channelId = 0;
+        this.skin = 0;
+        this.face = 0;
+        this.hair = 0;
+        this.gender = 0;
+        this.equipmentIds = null;
+
+    }
+
+    static serialize(value: CommunicationMemberView | null): Uint8Array {
+        const writer = MemoryPackWriter.getSharedInstance();
+        this.serializeCore(writer, value);
+        return writer.toArray();
+    }
+
+    static serializeCore(writer: MemoryPackWriter, value: CommunicationMemberView | null): void {
+        if (value == null) {
+            writer.writeNullObjectHeader();
+            return;
+        }
+
+        writer.writeObjectHeader(8);
+        writer.writeGuid(value.characterId);
+        writer.writeString(value.name);
+        writer.writeInt32(value.channelId);
+        writer.writeInt32(value.skin);
+        writer.writeInt32(value.face);
+        writer.writeInt32(value.hair);
+        writer.writeInt32(value.gender);
+        writer.writeArray(value.equipmentIds, (writer, x) => writer.writeInt32(x));
+
+    }
+
+    static serializeArray(value: (CommunicationMemberView | null)[] | null): Uint8Array {
+        const writer = MemoryPackWriter.getSharedInstance();
+        this.serializeArrayCore(writer, value);
+        return writer.toArray();
+    }
+
+    static serializeArrayCore(writer: MemoryPackWriter, value: (CommunicationMemberView | null)[] | null): void {
+        writer.writeArray(value, (writer, x) => CommunicationMemberView.serializeCore(writer, x));
+    }
+
+    static deserialize(buffer: ArrayBuffer): CommunicationMemberView | null {
+        return this.deserializeCore(new MemoryPackReader(buffer));
+    }
+
+    static deserializeCore(reader: MemoryPackReader): CommunicationMemberView | null {
+        const [ok, count] = reader.tryReadObjectHeader();
+        if (!ok) {
+            return null;
+        }
+
+        const value = new CommunicationMemberView();
+        if (count == 8) {
+            value.characterId = reader.readGuid();
+            value.name = reader.readString();
+            value.channelId = reader.readInt32();
+            value.skin = reader.readInt32();
+            value.face = reader.readInt32();
+            value.hair = reader.readInt32();
+            value.gender = reader.readInt32();
+            value.equipmentIds = reader.readArray(reader => reader.readInt32());
+
+        }
+        else if (count > 8) {
+            throw new Error("Current object's property count is larger than type schema, can't deserialize about versioning.");
+        }
+        else {
+            if (count == 0) return value;
+            value.characterId = reader.readGuid(); if (count == 1) return value;
+            value.name = reader.readString(); if (count == 2) return value;
+            value.channelId = reader.readInt32(); if (count == 3) return value;
+            value.skin = reader.readInt32(); if (count == 4) return value;
+            value.face = reader.readInt32(); if (count == 5) return value;
+            value.hair = reader.readInt32(); if (count == 6) return value;
+            value.gender = reader.readInt32(); if (count == 7) return value;
+            value.equipmentIds = reader.readArray(reader => reader.readInt32()); if (count == 8) return value;
+
+        }
+        return value;
+    }
+
+    static deserializeArray(buffer: ArrayBuffer): (CommunicationMemberView | null)[] | null {
+        return this.deserializeArrayCore(new MemoryPackReader(buffer));
+    }
+
+    static deserializeArrayCore(reader: MemoryPackReader): (CommunicationMemberView | null)[] | null {
+        return reader.readArray(reader => CommunicationMemberView.deserializeCore(reader));
+    }
+}

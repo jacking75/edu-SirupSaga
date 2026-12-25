@@ -1,0 +1,123 @@
+{
+  "jobId": "world/npc-1022003-blink",
+  "title": "NPC 1022003 눈 감은 전신(Codex, 승인 전신 위 덧그림)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T21:22:13.189Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a12232-96db-7451-b60b-915668653773",
+  "promptVersion": 1,
+  "promptHash": "08dbd8ee87a41327a9f17dc117a0b41f3e0832a811618c3b93274de13d2d4fb9",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one standing game character on a flat magenta background. Edit that image and return the whole picture unchanged except for the eyes: draw the eyes gently closed as short curved lines in the same outline color, and keep every other pixel, color, outline and the position of the character exactly the same.\nSubject: Close both eyes of the character. Everything else stays exactly the same.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/npc-1022003-blink.png",
+      "sha256": "4b7c757a7e14ca3967967a37f2917d8e9c810dc758273ff3b885eea53ecd18d7"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T19:46:01.504Z",
+  "runId": "codex-2026-10-09T19-35-24-773Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "57b99f32dc550f34ee9dbfc1cd6eb5e99894fbeb2880412bb8bbbe22ac7f63fc",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "keyEstimate": {
+      "hex": "#F804FA",
+      "t0": 10,
+      "t1": 60,
+      "samples": 20000,
+      "ring": 20000
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 0,
+    "layout": "templates/world-edit/npc-1022003-blink.layout.json",
+    "cells": [
+      {
+        "name": "full",
+        "mode": "overlay",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9479,
+          "searched": {
+            "s": 1,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9479
+          }
+        },
+        "outputs": [
+          {
+            "name": "blink",
+            "size1x": [
+              49,
+              94
+            ],
+            "origin1x": [
+              22,
+              92
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.9479,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "blink",
+        "cell": "full",
+        "attach": null,
+        "size2x": [
+          98,
+          188
+        ],
+        "size1x": [
+          49,
+          94
+        ],
+        "origin1x": [
+          22,
+          92
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 184
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 92
+          }
+        },
+        "pixels": 3287
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "8584147981c2320209d7d5f9202cc2b0a3ef9fbbf9f802899b65ca20fc83e76a",
+    "post/blink@1x.png": "ea7008b7b929b5e4d595974861fa74229ed71c65adc3c714069adce333da9ffc",
+    "post/blink@2x.png": "f2e37b498fc5d7faf73db27a48685698811524affe04ab9cf4e5a4509c5f5b53"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/npc-blinks-pc-npc-0.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음."
+}

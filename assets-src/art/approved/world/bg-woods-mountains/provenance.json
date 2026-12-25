@@ -1,0 +1,137 @@
+{
+  "jobId": "world/bg-woods-mountains",
+  "title": "CL26 woods 배경 층 mountains",
+  "candidate": 2,
+  "status": "final",
+  "approvedAt": "2026-10-06T03:01:19.298Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOk0yTEVhcGJMTE1IY3Nid1BsdjdocUE0",
+  "promptVersion": 1,
+  "promptHash": "9436f1267aaadce7fddca7f4a5cbd820ea15ceb2b6d66d5c84e669d88fa3b56f",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the layer as far-away a deep teal-green enchanted woodland with tall trees, mushrooms and soft glowing crystals mountain ridges in soft pastel colors with gentle shading, very light thin outlines, low contrast, a distant background layer.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-woods-mountains.png",
+      "sha256": "fdd35f2242cef040ce5e9c0cca3348855675a1a3a64942f4d2857d8b3b0c532a"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "21:9",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL26",
+  "generatedAt": "2026-10-06T02:51:54.005Z",
+  "runId": "run-2026-10-06T02-51-18-734Z",
+  "cost": {
+    "queryId": "bjd5jrmag9zafv9e03",
+    "costPoints": 2283,
+    "costUsd": 0.068,
+    "costSource": "points_history"
+  },
+  "originalSha256": "a9183577b66c8537e759447e28d208aaad0a831fcaa66dfa7fec55d052dad641",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1584,
+      672
+    ],
+    "keyEstimate": {
+      "hex": "#FC02F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 7637,
+      "ring": 17984
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 19,
+    "layout": "templates/world-edit/bg-woods-mountains.png",
+    "strip": {
+      "sourceSize": [
+        1584,
+        672
+      ],
+      "crop": [
+        8,
+        63,
+        1576,
+        664
+      ],
+      "size1x": [
+        960,
+        368
+      ]
+    },
+    "cells": [
+      {
+        "name": "mountains",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "mountains",
+            "size1x": [
+              960,
+              368
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "mountains",
+        "cell": "mountains",
+        "attach": null,
+        "size2x": [
+          1920,
+          736
+        ],
+        "size1x": [
+          960,
+          368
+        ],
+        "origin1x": [
+          0,
+          368
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 736
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 368
+          }
+        },
+        "seamX": [
+          7.3,
+          2.36
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "e455c6a1a16e1db04e8daf6ccdc3fcf511044b2ef2b1a985117c499b1303a9b2",
+    "post/mountains@1x.png": "95109301b304b5bbdcd6e158fd4ac833a3af5281f1f4f6d5efa71b52f6b582a9",
+    "post/mountains@2x.png": "6b09408bc001abb8dfd3207478b9763206fef39529ae9fabe2a1a4f0458916dd"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

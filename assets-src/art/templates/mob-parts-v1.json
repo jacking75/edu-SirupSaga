@@ -1,0 +1,190 @@
+{
+  "id": "mob-parts-v1",
+  "version": 1,
+  "description": "둥근 몹 부위 배치(몸통·머리·눈·입·장식). 뼈는 임시이며 CL10에서 리그 형식으로 옮긴다.",
+  "width": 1024,
+  "height": 1024,
+  "unitPx": 6,
+  "sliceInsetPx": 6,
+  "facing": "left",
+  "coordinates": "템플릿 픽셀 좌표(왼쪽 위 원점, y 아래). pivot은 부위가 부모 뼈에 붙는 점, joints는 자식 뼈가 붙는 점이다. 리그 단위 1 = unitPx px.",
+  "markers": {
+    "pivot": "#E53935 채운 원",
+    "joint": "#1E63D6 고리",
+    "cellBorder": "#4D4D4D",
+    "background": "#C9C9C9"
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "x": 0,
+      "y": -28
+    },
+    {
+      "name": "eyes",
+      "parent": "head",
+      "x": -6,
+      "y": -12
+    },
+    {
+      "name": "mouth",
+      "parent": "head",
+      "x": -8,
+      "y": -5
+    },
+    {
+      "name": "decorTop",
+      "parent": "head",
+      "x": 0,
+      "y": -24
+    },
+    {
+      "name": "decorBack",
+      "parent": "body",
+      "x": 14,
+      "y": -14
+    }
+  ],
+  "preview": {
+    "rect": {
+      "x": 20,
+      "y": 40,
+      "w": 320,
+      "h": 560
+    },
+    "root": {
+      "x": 150,
+      "y": 560
+    }
+  },
+  "cells": [
+    {
+      "name": "body",
+      "bone": "body",
+      "layer": "front",
+      "rect": {
+        "x": 360,
+        "y": 40,
+        "w": 312,
+        "h": 264
+      },
+      "pivot": {
+        "x": 516,
+        "y": 280
+      },
+      "joints": {
+        "head": {
+          "x": 516,
+          "y": 112
+        },
+        "decorBack": {
+          "x": 600,
+          "y": 196
+        }
+      }
+    },
+    {
+      "name": "head",
+      "bone": "head",
+      "layer": "front",
+      "rect": {
+        "x": 360,
+        "y": 330,
+        "w": 240,
+        "h": 216
+      },
+      "pivot": {
+        "x": 480,
+        "y": 522
+      },
+      "joints": {
+        "eyes": {
+          "x": 444,
+          "y": 450
+        },
+        "mouth": {
+          "x": 432,
+          "y": 492
+        },
+        "decorTop": {
+          "x": 480,
+          "y": 378
+        }
+      }
+    },
+    {
+      "name": "eyes",
+      "bone": "eyes",
+      "layer": "front",
+      "rect": {
+        "x": 690,
+        "y": 40,
+        "w": 144,
+        "h": 84
+      },
+      "pivot": {
+        "x": 762,
+        "y": 82
+      },
+      "joints": {}
+    },
+    {
+      "name": "mouth",
+      "bone": "mouth",
+      "layer": "front",
+      "rect": {
+        "x": 690,
+        "y": 150,
+        "w": 96,
+        "h": 60
+      },
+      "pivot": {
+        "x": 738,
+        "y": 180
+      },
+      "joints": {}
+    },
+    {
+      "name": "decorTop",
+      "bone": "decorTop",
+      "layer": "front",
+      "rect": {
+        "x": 690,
+        "y": 240,
+        "w": 132,
+        "h": 132
+      },
+      "pivot": {
+        "x": 756,
+        "y": 354
+      },
+      "joints": {}
+    },
+    {
+      "name": "decorBack",
+      "bone": "decorBack",
+      "layer": "back",
+      "rect": {
+        "x": 850,
+        "y": 240,
+        "w": 144,
+        "h": 144
+      },
+      "pivot": {
+        "x": 886,
+        "y": 312
+      },
+      "joints": {}
+    }
+  ]
+}

@@ -1,0 +1,313 @@
+{
+  "name": "humanoid-v1",
+  "comment": "캐릭터 공통 cutout 리그(계획 6.5, CL09). 리그 단위 1 = 부위 그림 1x 1px. root 크기 0.75는 화면 크기 결정(CL09.md 시각 크기 절)이다. 뼈 오프셋은 humanoid-parts-v1 템플릿 bones와 같다. 각도는 도, 양수는 화면 시계 방향이다.",
+  "bones": [
+    {
+      "name": "root",
+      "scaleX": 0.75,
+      "scaleY": 0.75
+    },
+    {
+      "name": "pelvis",
+      "parent": "root",
+      "x": 0,
+      "y": -20
+    },
+    {
+      "name": "torso",
+      "parent": "pelvis",
+      "x": 0,
+      "y": -12
+    },
+    {
+      "name": "head",
+      "parent": "torso",
+      "x": 0,
+      "y": -14
+    },
+    {
+      "name": "armFront",
+      "parent": "torso",
+      "x": 4,
+      "y": -10
+    },
+    {
+      "name": "handFront",
+      "parent": "armFront",
+      "x": 0,
+      "y": 12
+    },
+    {
+      "name": "weapon",
+      "parent": "handFront",
+      "x": -0.5,
+      "y": 2.8,
+      "rotation": -132
+    },
+    {
+      "name": "armBack",
+      "parent": "torso",
+      "x": -4,
+      "y": -10
+    },
+    {
+      "name": "handBack",
+      "parent": "armBack",
+      "x": 0,
+      "y": 12
+    },
+    {
+      "name": "legFront",
+      "parent": "pelvis",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "name": "legBack",
+      "parent": "pelvis",
+      "x": -3,
+      "y": 0
+    }
+  ],
+  "slots": [
+    {
+      "name": "cape",
+      "bone": "torso",
+      "z": 0
+    },
+    {
+      "name": "hairBack",
+      "bone": "head",
+      "z": 1
+    },
+    {
+      "name": "armBack",
+      "bone": "armBack",
+      "z": 2
+    },
+    {
+      "name": "armBackSleeve",
+      "bone": "armBack",
+      "z": 3
+    },
+    {
+      "name": "handBack",
+      "bone": "handBack",
+      "z": 4
+    },
+    {
+      "name": "legBack",
+      "bone": "legBack",
+      "z": 5
+    },
+    {
+      "name": "legBackPants",
+      "bone": "legBack",
+      "z": 6
+    },
+    {
+      "name": "legBackShoe",
+      "bone": "legBack",
+      "z": 7
+    },
+    {
+      "name": "legFront",
+      "bone": "legFront",
+      "z": 8
+    },
+    {
+      "name": "legFrontPants",
+      "bone": "legFront",
+      "z": 9
+    },
+    {
+      "name": "legFrontShoe",
+      "bone": "legFront",
+      "z": 10
+    },
+    {
+      "name": "pelvis",
+      "bone": "pelvis",
+      "z": 11
+    },
+    {
+      "name": "pants",
+      "bone": "pelvis",
+      "z": 12
+    },
+    {
+      "name": "body",
+      "bone": "torso",
+      "z": 13
+    },
+    {
+      "name": "coat",
+      "bone": "torso",
+      "z": 14
+    },
+    {
+      "name": "shield",
+      "bone": "handBack",
+      "z": 14
+    },
+    {
+      "name": "head",
+      "bone": "head",
+      "z": 15
+    },
+    {
+      "name": "earrings",
+      "bone": "head",
+      "z": 15
+    },
+    {
+      "name": "eyes",
+      "bone": "head",
+      "z": 16
+    },
+    {
+      "name": "mouth",
+      "bone": "head",
+      "z": 17
+    },
+    {
+      "name": "faceAcc",
+      "bone": "head",
+      "z": 17
+    },
+    {
+      "name": "eyeAcc",
+      "bone": "head",
+      "z": 17
+    },
+    {
+      "name": "hairFront",
+      "bone": "head",
+      "z": 18
+    },
+    {
+      "name": "cap",
+      "bone": "head",
+      "z": 19
+    },
+    {
+      "name": "weapon",
+      "bone": "weapon",
+      "z": 20
+    },
+    {
+      "name": "armFront",
+      "bone": "armFront",
+      "z": 21
+    },
+    {
+      "name": "armFrontSleeve",
+      "bone": "armFront",
+      "z": 22
+    },
+    {
+      "name": "handFront",
+      "bone": "handFront",
+      "z": 23
+    }
+  ],
+  "equipSlots": {
+    "comment": "장비 slot 종류 → (부위 frame 이름 끝 → 리그 slot). 부위 frame은 <장비 set>/<부위>다. gloves는 손 slot의 피부 그림을 대신한다.",
+    "coat": {
+      "torso": "coat",
+      "armFront": "armFrontSleeve",
+      "armBack": "armBackSleeve"
+    },
+    "longcoat": {
+      "torso": "coat",
+      "armFront": "armFrontSleeve",
+      "armBack": "armBackSleeve",
+      "pelvis": "pants",
+      "legFront": "legFrontPants",
+      "legBack": "legBackPants"
+    },
+    "pants": {
+      "pelvis": "pants",
+      "legFront": "legFrontPants",
+      "legBack": "legBackPants"
+    },
+    "shoes": {
+      "legFront": "legFrontShoe",
+      "legBack": "legBackShoe"
+    },
+    "gloves": {
+      "handFront": "handFront",
+      "handBack": "handBack"
+    },
+    "cap": {
+      "front": "cap"
+    },
+    "cape": {
+      "back": "cape"
+    },
+    "shield": {
+      "front": "shield"
+    },
+    "earrings": {
+      "front": "earrings"
+    },
+    "eyeAcc": {
+      "front": "eyeAcc"
+    },
+    "faceAcc": {
+      "front": "faceAcc"
+    }
+  },
+  "hairRules": {
+    "comment": "모자가 가리는 헤어 slot(계획 6.5: 장비 visual 정의). default는 모든 모자, sets는 장비 set별 예외다. procart catalog의 hidesHair(front-top·all)를 옮겼다.",
+    "default": [
+      "hairFront"
+    ],
+    "sets": {
+      "equip/cap/g10": [
+        "hairFront",
+        "hairBack"
+      ],
+      "equip/cap/g14": [
+        "hairFront",
+        "hairBack"
+      ],
+      "equip/cap/g18": [
+        "hairFront",
+        "hairBack"
+      ],
+      "equip/cap/g21": [
+        "hairFront",
+        "hairBack"
+      ],
+      "equip/cap/g25": [
+        "hairFront",
+        "hairBack"
+      ],
+      "equip/cap/g29": [
+        "hairFront",
+        "hairBack"
+      ],
+      "equip/cap/g3": [
+        "hairFront",
+        "hairBack"
+      ],
+      "equip/cap/g32": [
+        "hairFront",
+        "hairBack"
+      ],
+      "equip/cap/g36": [
+        "hairFront",
+        "hairBack"
+      ],
+      "equip/cap/g7": [
+        "hairFront",
+        "hairBack"
+      ],
+      "equip/cap/sample-hood": [
+        "hairFront",
+        "hairBack"
+      ]
+    }
+  }
+}

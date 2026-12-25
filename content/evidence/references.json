@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "referenceTimestamp": "2026-10-03T13:05:06+09:00",
+  "researchSkill": "agent-reach",
+  "retrieval": "agent-reach Jina Reader로 Maple Memories 소개를 확인했다. Inven Jina 요청은 upstream 오류여서 web open으로 본문을 확인했다. 원본 이미지 URL을 curl로 내려받아 view_image로 형태를 관찰했다.",
+  "references": [
+    {
+      "evidenceId": "local-nx-map-contract",
+      "sourcePaths": ["nx/map.go", "channel/pos.go", "channel/movement.go"],
+      "referenceUrls": [],
+      "gameVersionEvidence": "로컬 README가 글로벌 v28 보존 서버라고 설명한다.",
+      "versionClassification": "local-gms-v28-target",
+      "observation": "map.go는 portal X/Y, life X/Y, foothold X1/X2/Y1/Y2, return map, camera bounds 필드를 분리한다. 필드 계약이 확인되어도 원본 데이터 값은 없다.",
+      "valueConfidence": "verified-schema-missing-values",
+      "reconstructionStatus": "verified",
+      "implementationStage": "P00",
+      "verificationEvidence": ["content/evidence/source-manifest.json"],
+      "missingProperties": ["Data.nx/WZ의 실제 지형 좌표", "전체 데이터 ID"]
+    },
+    {
+      "evidenceId": "maple-memories-archive",
+      "sourcePaths": [],
+      "referenceUrls": ["https://www.maplememories.com/about.php"],
+      "gameVersionEvidence": "아카이브 소개가 2005~2009 pre-Big Bang 스크린샷 자료라고 명시한다. 개별 이미지의 지역과 버전은 검증되지 않았다.",
+      "versionClassification": "pre-big-bang-multi-year-unclassified",
+      "observation": "맵·이름·서버를 검색할 수 있는 참고 후보를 확인했다. 개별 이미지 픽셀 분석은 수행하지 않았다.",
+      "valueConfidence": "missing",
+      "reconstructionStatus": "missing",
+      "implementationStage": "P00",
+      "verificationEvidence": ["2026-10-03 web open about 페이지 확인이다."],
+      "missingProperties": ["GMS v28 개별 이미지", "맵 좌표", "캐릭터/몹의 원본 크기"]
+    },
+    {
+      "evidenceId": "inven-henesys-mixed-version",
+      "sourcePaths": [],
+      "referenceUrls": ["https://www.inven.co.kr/board/maple/2316/1535", "https://upload2.inven.co.kr/upload/2018/03/14/bbs/i14012557091.png?MW=800"],
+      "gameVersionEvidence": "2018-03-15 게시물 본문은 자료 클라이언트가 2004년과 2008년 버전이 혼합된 상태라고 설명한다. GMS v28 정확한 자료로 채택하지 않는다.",
+      "versionClassification": "mixed-kms-2004-2008",
+      "observation": "본문은 사진이 원본의 30% 크기이며 2004/2008 혼합 클라이언트라고 명시한다. 다운로드한 헤네시스 사냥터1 이미지(671x569)를 실제로 관찰했다. 아래 지상층과 위쪽에 3개 주요 가로 발판, 좌우 사다리, 세로 로프, 공중 작은 발판, 양끝 포탈, 뒤쪽 하늘/구름/풀과 전경 지형을 확인했다. 몬스터는 낮고 둥근 버섯 cap/몸통 실루엣이며 지형과 분리된 sprite다. 지상 캐릭터/NPC sprite는 머리와 좁은 몸통의 세로 형태로 바닥에 붙는다. 작은 원격 sprite의 정확한 원본 크기와 캐릭터/NPC 식별은 불명확하다. 관찰한 레이어·층·anchor 구조만 임시 테스트 pack에 반영하며 기존 맵 좌표는 복사하지 않는다.",
+      "observedImage": {"width": 671, "height": 569, "sha256": "6b8207b9aaaf264a958a6575e9c29ed942a20e8201c48c679f932ab38fc467b9", "measurementConfidence": "다운로드 파일 크기는 verified다. 게임 원본 픽셀 크기 환산은 미검증이다."},
+      "valueConfidence": "inferred-shape-missing-exact-dimensions",
+      "reconstructionStatus": "inferred",
+      "implementationStage": "P00",
+      "verificationEvidence": ["2026-10-03 agent-reach/web open 본문, curl 이미지 다운로드, view_image 실제 형태 관찰, System.Drawing 671x569 및 Get-FileHash 확인이다."],
+      "missingProperties": ["GMS v28 동일성", "정확한 맵·발판·포탈 좌표", "캐릭터·몬스터 픽셀 크기"]
+    },
+    {
+      "evidenceId": "test-pack-provisional-values",
+      "sourcePaths": ["tools/content/build-preview.mjs"],
+      "referenceUrls": [],
+      "gameVersionEvidence": "테스트용 임시 도형과 지형이다. 원본 버전을 보증하지 않는다.",
+      "versionClassification": "test-only",
+      "observation": "캐릭터 32x58, 몬스터 38x32, 맵 1400x700의 정수 픽셀과 경사·사다리는 inspector와 후속 물리 검증을 위한 임시 값이다. 상점 npc 1001000은 원본 스크립트가 존재하며 test 몬스터 100100은 원본 drops.json 키가 존재한다.",
+      "valueConfidence": "provisional",
+      "reconstructionStatus": "provisional",
+      "implementationStage": "P00",
+      "verificationEvidence": ["tools/content/verify-content.mjs"],
+      "missingProperties": ["원본과 같은 좌표·크기·외형·타이밍"]
+    }
+  ]
+}

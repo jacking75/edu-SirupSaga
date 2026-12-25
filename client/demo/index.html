@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>시럽사가 | 마지막 한 병</title>
+    <script>if (new URLSearchParams(location.search).get("observe") === "1") document.documentElement.classList.add("observe");</script>
+  </head>
+  <body>
+    <main class="hero">
+      <section class="intro">
+        <p class="game-name">시럽사가</p>
+        <h1 class="preview-content">오늘 한 병으로<br />누구의 길을 이을까?</h1>
+        <h1 class="observe-title">시럽사가 초대 플레이</h1>
+        <p class="summary preview-content">흐르는 시럽을 굳혀 끊어진 길을 잇는다. 건너편에서 기다리던 수레가 당신이 놓은 다리를 따라온다.</p>
+        <a href="/" class="play" id="play">브라우저에서 플레이</a>
+        <p class="requirements">데스크톱 · 키보드와 마우스 · <a href="/third-party-notices.txt">제3자 사용 고지</a></p>
+        <div id="measurement" hidden>
+          <label><input type="checkbox" id="consent" /> 익명 플레이 기록에 참여한다</label>
+          <p>같은 브라우저의 입장·진행·재방문을 기록한다. 이름과 계정 정보는 수집하지 않는다. 이 체크를 해제하면 이후 수집을 중단한다.</p>
+        </div>
+      </section>
+      <figure class="preview-content">
+        <video controls muted loop playsinline preload="metadata" poster="/playtest/last-bottle-poster.webp" aria-label="시럽 다리가 굳고 수레가 건너는 무음 게임 영상">
+          <source src="/playtest/syrup-bridge.mp4" type="video/mp4" />
+        </video>
+        <figcaption>〈마지막 한 병〉 초대판 플레이 영상</figcaption>
+      </figure>
+    </main>
+    <script type="module" src="/src/demo.ts"></script>
+  </body>
+</html>

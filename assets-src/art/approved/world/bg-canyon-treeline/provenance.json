@@ -1,0 +1,137 @@
+{
+  "jobId": "world/bg-canyon-treeline",
+  "title": "CL26 canyon 배경 층 treeline",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-06T03:01:14.394Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOndHTEVhcmJaR3U2VXNid1Azb2VGdUFj",
+  "promptVersion": 1,
+  "promptHash": "0b37d365c644735a08eafc9e67c76d7e3d670a7339e3e5ec572cc277c72c5371",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the layer as the near background silhouette row of a warm dry rocky canyon with orange mesas, cacti and wooden frontier props, keeping the same shapes, soft three-tone shading and light thin outlines, a near background layer behind the play area.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-canyon-treeline.png",
+      "sha256": "1087cde1a1cf0167cdd00f0db1d6b999a556878fd2ec7b2677f1056f5dc55a3f"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "21:9",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL26",
+  "generatedAt": "2026-10-06T02:54:05.546Z",
+  "runId": "run-2026-10-06T02-51-18-734Z",
+  "cost": {
+    "queryId": "bjd0rrkpnor8p1uodn",
+    "costPoints": 2283,
+    "costUsd": 0.068,
+    "costSource": "points_history"
+  },
+  "originalSha256": "80920af57a267fe3600087a9eb99b19950e3f409b62c7a82f5f6e32b27837358",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1584,
+      672
+    ],
+    "keyEstimate": {
+      "hex": "#F905EB",
+      "t0": 11.97,
+      "t1": 60,
+      "samples": 17984,
+      "ring": 17984
+    },
+    "islandRemovedPx": 4,
+    "keyResidue": 9,
+    "layout": "templates/world-edit/bg-canyon-treeline.png",
+    "strip": {
+      "sourceSize": [
+        1584,
+        672
+      ],
+      "crop": [
+        8,
+        203,
+        1576,
+        664
+      ],
+      "size1x": [
+        960,
+        282
+      ]
+    },
+    "cells": [
+      {
+        "name": "treeline",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "treeline",
+            "size1x": [
+              960,
+              282
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "treeline",
+        "cell": "treeline",
+        "attach": null,
+        "size2x": [
+          1920,
+          564
+        ],
+        "size1x": [
+          960,
+          282
+        ],
+        "origin1x": [
+          0,
+          282
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 564
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 282
+          }
+        },
+        "seamX": [
+          30.21,
+          3.71
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "db7d8e9e557e4559900a2be4ae7d0670e18bfecf12c5e945314825cc8ae67bc7",
+    "post/treeline@1x.png": "e71b2eb4e374bb8d73e37bc09494218fcecfe2c1943e7379d2a516cf63610b23",
+    "post/treeline@2x.png": "d8339ac2875c320d3009045b1315bbd6e4f44b785eed6ed63f603bcae87e61f9"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

@@ -1,0 +1,135 @@
+{
+  "jobId": "world/bg-toy-treeline",
+  "title": "toy 배경 층 treeline(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T18:11:44.635Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121ce-2b80-7582-aef0-74f897f0d56a",
+  "promptVersion": 1,
+  "promptHash": "857db6ff06a72eff736d39639b8b28c0227750615809ace22f53532a61cbc531",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the layer as the near background silhouette row of a cheerful toy castle land made of pastel building blocks, toy towers and candy-colored trees, keeping the same shapes, soft three-tone shading and light thin outlines, a near background layer behind the play area.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-toy-treeline.png",
+      "sha256": "934b768b289221b528d447c7f06b59ac9a71a4b6977049c7d8cf9fd945ff5f0f"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "3:2",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T17:56:21.665Z",
+  "runId": "codex-2026-10-09T17-47-05-943Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "776edfe84c6fd08991cf0f50f958885537dff8639d7fcf29515a66fdecb2e5e9",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#F806F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 20416,
+      "ring": 20416
+    },
+    "islandRemovedPx": 4,
+    "keyResidue": 138,
+    "layout": "templates/world-edit/bg-toy-treeline.png",
+    "strip": {
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "crop": [
+        8,
+        669,
+        1528,
+        1016
+      ],
+      "size1x": [
+        960,
+        219
+      ]
+    },
+    "cells": [
+      {
+        "name": "treeline",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "treeline",
+            "size1x": [
+              960,
+              219
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "treeline",
+        "cell": "treeline",
+        "attach": null,
+        "size2x": [
+          1920,
+          438
+        ],
+        "size1x": [
+          960,
+          219
+        ],
+        "origin1x": [
+          0,
+          219
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 438
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 219
+          }
+        },
+        "seamX": [
+          44.09,
+          1.96
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "6b493818ca024d7b1d6f5a2da450fdec4e9c42ab50623e869a9b8f8a6329fe87",
+    "post/treeline@1x.png": "33ae02460553345a938c0ac92c40f4f7c32d076eadf84c31853dfcf2afc8db21",
+    "post/treeline@2x.png": "e1943cb544132de40a72b06d92aa3a40d62e37354726cd7aa3c7b27c0e35e658"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions-codex.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음."
+}

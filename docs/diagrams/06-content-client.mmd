@@ -1,0 +1,16 @@
+flowchart TB
+  CODE["Valhalla v28 코드<br/>규칙 · 스크립트 · ID"] --> EV["콘텐츠 근거 manifest<br/>verified · inferred · provisional · missing"]
+  WEB["웹 스크린샷 · 영상<br/>버전 분류 · 시점 · 화면 관찰"] --> EV
+  EV --> BUILD["재구성 도구<br/>맵 편집 · 임시 도형<br/>계약 검사"]
+  BUILD --> RULES["rules/collision pack<br/>서버 규칙 · 물리"]
+  BUILD --> TMP["P00~P16 임시 자산<br/>형태 · 크기 · anchor<br/>최소 상태 표시"]
+  TMP --> VIS["visual pack 계약<br/>ID · bounds<br/>레이어 · action"]
+  EV --> ART["P17 최종 품질 개선<br/>정식 이미지 · atlas<br/>애니메이션 제작"]
+  ART --> VIS
+  RULES --> NODE["GameNode<br/>권위 계산"]
+  RULES --> PRED["브라우저 예측<br/>입력 sequence · 서버 보정"]
+  NODE --> PROJ["클라이언트 projection<br/>baseline · revision · generation"]
+  PROJ --> VIEW["three.js 직교 카메라<br/>atlas · 평면<br/>2D 횡스크롤"]
+  VIS --> VIEW
+  PRED --> VIEW
+  PROJ --> UI["HTML/CSS UI<br/>로그인 · HUD<br/>대화 · 인벤토리"]

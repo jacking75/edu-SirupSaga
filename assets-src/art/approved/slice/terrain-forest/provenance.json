@@ -1,0 +1,850 @@
+{
+  "jobId": "slice/terrain-forest",
+  "title": "CL16 숲 지형 재료 다시 그리기",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-05T12:21:53.074Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOklaSERhb1MxSUkzRnNid1B4YXpyNFFN",
+  "promptVersion": 1,
+  "promptHash": "102918ebf0fd7adacb178f58a2253d954e2528b9c82c2cbf2ff444a95fd460ca",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of separate game props and terrain pieces on a flat magenta background. Edit that image and return the whole sheet: keep the same canvas framing, and keep every piece at exactly the same position, size, silhouette and orientation, with the same magenta gaps between the pieces. Pieces that repeat side by side or top to bottom must stay seamless and continuous across the repeats. Do not move, merge, add or remove pieces. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw each piece as hand-drawn forest island terrain materials: a continuous grassy top edge strip with rounded grass blades and a few tiny flowers above a soft green grass rim; a continuous bumpy soil underside strip with small stones and short dangling roots; a square block of rich brown soil with embedded stones, thin roots and darker patches that tiles seamlessly in both directions; a left and a right grassy island end cap with rounded soil; a continuous wooden plank walkway strip; two short wooden posts; a continuous wooden ladder; a continuous braided rope; and two hanging root pieces.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/slice-edit/terrain-forest.png",
+      "sha256": "de9c0193b27589fcab6b3b81b334ea2422bc1cf5ae2021faff873bcd604c723f"
+    },
+    {
+      "path": "style/anchor-terrain-forest.png",
+      "sha256": "8c1e78232af5941356f073f8e82850c6e0cb8aaa42e92e89e735a0a14c08c48e"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL16",
+  "generatedAt": "2026-10-05T11:59:39.784Z",
+  "runId": "run-2026-10-05T11-55-44-055Z",
+  "cost": {
+    "queryId": "bhspjysluv7j71h2vi",
+    "costPoints": 2292,
+    "costUsd": 0.069,
+    "costSource": "points_history"
+  },
+  "originalSha256": "9cb719670b90ef29e638281a2518c4c8ad3bbdc58799ff7aa7479a8a8123e3ce",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FC01F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 16320,
+      "ring": 16320
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 77,
+    "layout": "templates/slice-edit/terrain-forest.layout.json",
+    "cells": [
+      {
+        "name": "grass-top",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.7999,
+          "searched": {
+            "s": 1,
+            "tx": 0,
+            "ty": 1,
+            "score": 0.8
+          }
+        },
+        "outputs": [
+          {
+            "name": "grass-top",
+            "size1x": [
+              128,
+              32
+            ],
+            "origin1x": [
+              0,
+              14
+            ],
+            "seamX": [
+              48.04,
+              2.9
+            ]
+          }
+        ]
+      },
+      {
+        "name": "underside",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9885,
+          "searched": {
+            "s": 1,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9885
+          }
+        },
+        "outputs": [
+          {
+            "name": "underside",
+            "size1x": [
+              128,
+              40
+            ],
+            "origin1x": [
+              0,
+              0
+            ],
+            "seamX": [
+              19.42,
+              0.45
+            ]
+          }
+        ]
+      },
+      {
+        "name": "dirt",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1,
+          "searched": {
+            "s": 1,
+            "tx": 0,
+            "ty": 0,
+            "score": 1
+          }
+        },
+        "outputs": [
+          {
+            "name": "dirt",
+            "size1x": [
+              128,
+              128
+            ],
+            "origin1x": [
+              0,
+              0
+            ],
+            "seamX": [
+              7.3,
+              1.2
+            ],
+            "seamY": [
+              2.93,
+              1.68
+            ]
+          }
+        ]
+      },
+      {
+        "name": "edge-left",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9706,
+          "searched": {
+            "s": 1.01,
+            "tx": 0,
+            "ty": -1,
+            "score": 0.9736
+          }
+        },
+        "outputs": [
+          {
+            "name": "edge-left",
+            "size1x": [
+              35,
+              96
+            ],
+            "origin1x": [
+              15,
+              13
+            ]
+          }
+        ]
+      },
+      {
+        "name": "edge-right",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9711,
+          "searched": {
+            "s": 1.01,
+            "tx": 0,
+            "ty": -1,
+            "score": 0.9737
+          }
+        },
+        "outputs": [
+          {
+            "name": "edge-right",
+            "size1x": [
+              35,
+              96
+            ],
+            "origin1x": [
+              20,
+              13
+            ]
+          }
+        ]
+      },
+      {
+        "name": "plank",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.991,
+          "searched": {
+            "s": 1,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.991
+          }
+        },
+        "outputs": [
+          {
+            "name": "plank",
+            "size1x": [
+              64,
+              20
+            ],
+            "origin1x": [
+              0,
+              5
+            ],
+            "seamX": [
+              59.53,
+              4.6
+            ]
+          }
+        ]
+      },
+      {
+        "name": "plank-end-left",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9761,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9761
+          }
+        },
+        "outputs": [
+          {
+            "name": "plank-end-left",
+            "size1x": [
+              12,
+              29
+            ],
+            "origin1x": [
+              6,
+              9
+            ]
+          }
+        ]
+      },
+      {
+        "name": "plank-end-right",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9662,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9662
+          }
+        },
+        "outputs": [
+          {
+            "name": "plank-end-right",
+            "size1x": [
+              12,
+              29
+            ],
+            "origin1x": [
+              6,
+              9
+            ]
+          }
+        ]
+      },
+      {
+        "name": "ladder",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9782,
+          "searched": {
+            "s": 1,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9782
+          }
+        },
+        "outputs": [
+          {
+            "name": "ladder",
+            "size1x": [
+              32,
+              32
+            ],
+            "origin1x": [
+              16,
+              0
+            ],
+            "seamY": [
+              22.12,
+              0.39
+            ]
+          }
+        ]
+      },
+      {
+        "name": "rope",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.938,
+          "searched": {
+            "s": 1,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.938
+          }
+        },
+        "outputs": [
+          {
+            "name": "rope",
+            "size1x": [
+              16,
+              32
+            ],
+            "origin1x": [
+              8,
+              0
+            ],
+            "seamY": [
+              29.88,
+              8.25
+            ]
+          }
+        ]
+      },
+      {
+        "name": "roots-1",
+        "mode": "replace",
+        "register": {
+          "s": 1.18,
+          "tx": 0,
+          "ty": -1,
+          "score": 0.7772
+        },
+        "outputs": [
+          {
+            "name": "roots-1",
+            "size1x": [
+              23,
+              38
+            ],
+            "origin1x": [
+              11,
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "name": "roots-2",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.8299,
+          "searched": {
+            "s": 0.995,
+            "tx": 1,
+            "ty": -1,
+            "score": 0.8358
+          }
+        },
+        "outputs": [
+          {
+            "name": "roots-2",
+            "size1x": [
+              15,
+              30
+            ],
+            "origin1x": [
+              7,
+              5
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.7772,
+    "outputResidue": 1,
+    "outputs": [
+      {
+        "name": "grass-top",
+        "cell": "grass-top",
+        "attach": null,
+        "size2x": [
+          256,
+          64
+        ],
+        "size1x": [
+          128,
+          32
+        ],
+        "origin1x": [
+          0,
+          14
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 28
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 14
+          }
+        },
+        "pixels": 53218,
+        "seamX": [
+          48.04,
+          2.9
+        ]
+      },
+      {
+        "name": "underside",
+        "cell": "underside",
+        "attach": null,
+        "size2x": [
+          256,
+          80
+        ],
+        "size1x": [
+          128,
+          40
+        ],
+        "origin1x": [
+          0,
+          0
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "pixels": 34926,
+        "seamX": [
+          19.42,
+          0.45
+        ]
+      },
+      {
+        "name": "dirt",
+        "cell": "dirt",
+        "attach": null,
+        "size2x": [
+          256,
+          256
+        ],
+        "size1x": [
+          128,
+          128
+        ],
+        "origin1x": [
+          0,
+          0
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "pixels": 147484,
+        "seamX": [
+          7.3,
+          1.2
+        ],
+        "seamY": [
+          2.93,
+          1.68
+        ]
+      },
+      {
+        "name": "edge-left",
+        "cell": "edge-left",
+        "attach": null,
+        "size2x": [
+          70,
+          192
+        ],
+        "size1x": [
+          35,
+          96
+        ],
+        "origin1x": [
+          15,
+          13
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 30,
+            "y": 26
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 15,
+            "y": 13
+          }
+        },
+        "pixels": 15586
+      },
+      {
+        "name": "edge-right",
+        "cell": "edge-right",
+        "attach": null,
+        "size2x": [
+          70,
+          192
+        ],
+        "size1x": [
+          35,
+          96
+        ],
+        "origin1x": [
+          20,
+          13
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 40,
+            "y": 26
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 20,
+            "y": 13
+          }
+        },
+        "pixels": 15494
+      },
+      {
+        "name": "plank",
+        "cell": "plank",
+        "attach": null,
+        "size2x": [
+          128,
+          40
+        ],
+        "size1x": [
+          64,
+          20
+        ],
+        "origin1x": [
+          0,
+          5
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 10
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 5
+          }
+        },
+        "pixels": 16112,
+        "seamX": [
+          59.53,
+          4.6
+        ]
+      },
+      {
+        "name": "plank-end-left",
+        "cell": "plank-end-left",
+        "attach": null,
+        "size2x": [
+          24,
+          58
+        ],
+        "size1x": [
+          12,
+          29
+        ],
+        "origin1x": [
+          6,
+          9
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 12,
+            "y": 18
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 6,
+            "y": 9
+          }
+        },
+        "pixels": 1642
+      },
+      {
+        "name": "plank-end-right",
+        "cell": "plank-end-right",
+        "attach": null,
+        "size2x": [
+          24,
+          58
+        ],
+        "size1x": [
+          12,
+          29
+        ],
+        "origin1x": [
+          6,
+          9
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 12,
+            "y": 18
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 6,
+            "y": 9
+          }
+        },
+        "pixels": 1677
+      },
+      {
+        "name": "ladder",
+        "cell": "ladder",
+        "attach": null,
+        "size2x": [
+          64,
+          64
+        ],
+        "size1x": [
+          32,
+          32
+        ],
+        "origin1x": [
+          16,
+          0
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 32,
+            "y": 0
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 16,
+            "y": 0
+          }
+        },
+        "pixels": 9450,
+        "seamY": [
+          22.12,
+          0.39
+        ]
+      },
+      {
+        "name": "rope",
+        "cell": "rope",
+        "attach": null,
+        "size2x": [
+          32,
+          64
+        ],
+        "size1x": [
+          16,
+          32
+        ],
+        "origin1x": [
+          8,
+          0
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 0
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 0
+          }
+        },
+        "pixels": 4052,
+        "seamY": [
+          29.88,
+          8.25
+        ]
+      },
+      {
+        "name": "roots-1",
+        "cell": "roots-1",
+        "attach": null,
+        "size2x": [
+          46,
+          76
+        ],
+        "size1x": [
+          23,
+          38
+        ],
+        "origin1x": [
+          11,
+          5
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 22,
+            "y": 10
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 11,
+            "y": 5
+          }
+        },
+        "pixels": 2986
+      },
+      {
+        "name": "roots-2",
+        "cell": "roots-2",
+        "attach": null,
+        "size2x": [
+          30,
+          60
+        ],
+        "size1x": [
+          15,
+          30
+        ],
+        "origin1x": [
+          7,
+          5
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 14,
+            "y": 10
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 7,
+            "y": 5
+          }
+        },
+        "pixels": 2120
+      }
+    ]
+  },
+  "files": {
+    "original.png": "9cb719670b90ef29e638281a2518c4c8ad3bbdc58799ff7aa7479a8a8123e3ce",
+    "post/dirt@1x.png": "897a2e02f5a89bc4abf072bb97e2b10f566817ed19f41c4fdeb33de4019d9af8",
+    "post/dirt@2x.png": "576d7b6550453de16759499f88ad27ad26d08775f7f0223a81e77c0020bb1af9",
+    "post/edge-left@1x.png": "10f2691793e887769cfdf894870b03f3fe492fabfe81b189c82d3fff1a49ddd0",
+    "post/edge-left@2x.png": "bf2c247245c5cd51a98d1e44361f3dad38ff539110817cf65199cb0fefbe8243",
+    "post/edge-right@1x.png": "f0c8545114304ec6e56423994eb7ece761cecd8d2b85668a1da57ededd2139c3",
+    "post/edge-right@2x.png": "eaae37276d01ca9ec16ea02899c24f1123a805a672892c4d3b5375d4c80d1a7b",
+    "post/grass-top@1x.png": "dd2c81e4fcb7e3d6989539587b029cb0694da78be6e25e31c3f7c1d644d5c0d0",
+    "post/grass-top@2x.png": "7abf70a3b45c2669ce4827d4736736b56e9090096e910a8b59bdb1b0cfdb900f",
+    "post/ladder@1x.png": "0040b868fc9794278940f67167558fb609afc915d4895c2cce203c6bc7d921d7",
+    "post/ladder@2x.png": "be944e5cdde0f467acba33225e06e92d18e89ca988869bf9ed6b4b2d2899d289",
+    "post/plank-end-left@1x.png": "9ebf84c597563de42a57c711e56ea26a57329904219754986b23d5e3293dd0be",
+    "post/plank-end-left@2x.png": "0d49ab40f3ae59f178638f07f08f85f55751a11e6742ce8bd9563e034b7c73ed",
+    "post/plank-end-right@1x.png": "44eb5a9feb78a705b7ce8fd410d7b6868ee3433d920437ea86ec1fef7e9dc8ec",
+    "post/plank-end-right@2x.png": "6098ee7251335097c593e986ff6f28ccc01ac435adfb2a71dc81490ae18be46e",
+    "post/plank@1x.png": "adc2f7d7001397ef7a2f05b46573aaa3d8f44696a051ee0d9d32adc00f3825d9",
+    "post/plank@2x.png": "fe51b2c926f04a68027c64325aa05c811f0054a4285452c5c28f4625413638af",
+    "post/roots-1@1x.png": "729000ad2377ce85285034a29ca9ab78e02f108b6f9c7e59c14b83ea2a2ce931",
+    "post/roots-1@2x.png": "b44b4890c0231a10994d5d77749940a7e463197e021d8efa800aebc106802813",
+    "post/roots-2@1x.png": "932442fb97b1341c03202ab44d815889d589da412b9e0f834b9735faa063ddac",
+    "post/roots-2@2x.png": "1f36b5c887ac011e18cba8ae3c9ccebb9a1771ac48e291eabfdbad03d5959282",
+    "post/rope@1x.png": "5bfd99e768392d1928cfd27cc23c14d2997de3b07e59d9987bd6555cf1a0282a",
+    "post/rope@2x.png": "91157f59ae49777843cdbf4daf97e15fa7c8d00f9c1147930f9ae1014c684c0c",
+    "post/underside@1x.png": "41a9454ad7dc9150c90de63cffbed9b74e7797b22c681548f9b1f6fb10860fb0",
+    "post/underside@2x.png": "dde67d3ef81e2fda4abe646e34457afef80f3e259d482b84ce1606fce63b981c"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/slice/terrain.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

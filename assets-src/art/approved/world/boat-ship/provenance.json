@@ -1,0 +1,98 @@
+{
+  "jobId": "world/boat-ship",
+  "title": "항해 장면 배(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T18:30:33.894Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121e2-1638-7090-b2e9-1ae40bffb1c6",
+  "promptVersion": 1,
+  "promptHash": "9d1b5327ed95c1573b3020a7b7282ce490366397578db0affc704bee320e7348",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail. Characters and creatures use cute chibi proportions: the head is about as tall as the rest of the body (head to body about 1:1.2).\nDraw exactly one subject, isolated and centered, occupying about 80% of the image height, with empty space around it.\nSubject: A large friendly wooden sailing airship hull seen exactly from the side: a long flat wooden deck with a low railing on top, a curved warm brown hull with round portholes, a small cabin at the back and two masts with cream sails, a carved bow at the left end.\n2D side-scrolling game sprite. Side view facing left, full body fully visible and not cropped by the image edge. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "3:2",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T18:17:55.445Z",
+  "runId": "codex-2026-10-09T18-15-41-485Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "34962eb8b3355f006f6bed6b68fd78f4d5870c7e36bec68d8a4a1b8d2932a44f",
+  "post": {
+    "kind": "single",
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#F704F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 20416,
+      "ring": 20416
+    },
+    "islandRemovedPx": 2,
+    "keyResidue": 114,
+    "outputResidue": 70,
+    "outputs": [
+      {
+        "name": "result",
+        "size2x": [
+          955,
+          600
+        ],
+        "size1x": [
+          478,
+          300
+        ],
+        "points2x": {
+          "foot": {
+            "x": 477.5,
+            "y": 598.7
+          }
+        },
+        "points1x": {
+          "foot": {
+            "x": 239,
+            "y": 299.35
+          }
+        }
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "83e9ea0cfc7c654b125fecfc1608f4752249ced67267d00b71671c00a0c20114",
+    "post/result@1x.png": "28e98ca1d94c8b90223e0f106eb7eb8c533636054bfa76e302eb2013adef620c",
+    "post/result@2x.png": "6402f25fee838c6e1e8db36e127d5f6b4a5d34a61e8b7d6b7192cbc5c6c4c360"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/special-codex.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음.",
+  "cleanResidue": {
+    "tool": "tools/artgen/clean-residue.mjs",
+    "tolerance": 80,
+    "minAlpha": 16,
+    "cleared": {
+      "result@1x.png": 0,
+      "result@2x.png": 2
+    }
+  },
+  "recolor": {
+    "note": "배 그림 갑판 위 마젠타에 가까운 분홍 픽셀(키 색 잔여)을 나무 갈색(#B07040)으로 바꿈",
+    "counts": {
+      "result@1x.png": 48,
+      "result@2x.png": 261
+    }
+  }
+}

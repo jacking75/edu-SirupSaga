@@ -1,0 +1,22 @@
+{
+  "name": "sirupsaga-asset-tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "atlas·visual index·대체 sprite 생성과 자산 검사 도구. client 빌드와 독립이다.",
+  "scripts": {
+    "fallback": "node gen-fallback.mjs",
+    "digits": "node build-digit-font.mjs",
+    "atlas": "node build-atlas.mjs",
+    "rigs": "node build-rigs.mjs",
+    "audio": "node build-audio.mjs",
+    "index": "node build-visual-index.mjs",
+    "verify": "node verify-assets.mjs",
+    "terrain": "node check-terrain.mjs --quiet",
+    "build": "node gen-fallback.mjs && node build-digit-font.mjs && node build-atlas.mjs && node build-rigs.mjs && node build-audio.mjs && node build-visual-index.mjs && node verify-assets.mjs && node check-terrain.mjs --quiet"
+  },
+  "dependencies": {
+    "maxrects-packer": "2.7.3",
+    "sharp": "0.35.5"
+  }
+}

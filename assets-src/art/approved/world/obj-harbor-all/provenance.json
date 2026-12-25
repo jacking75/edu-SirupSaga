@@ -1,0 +1,861 @@
+{
+  "jobId": "world/obj-harbor-all",
+  "title": "CL26 harbor 오브젝트 시트 all",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-06T03:01:21.709Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOmhtUEVhc0R1R0txa3Nid1Bnb3l2LVFJ",
+  "promptVersion": 1,
+  "promptHash": "e9bf109c59db3be817a97377944cbe813e4c578302de5bf7b2a5c595439c686a",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of separate game props and terrain pieces on a flat magenta background. Edit that image and return the whole sheet: keep the same canvas framing, and keep every piece at exactly the same position, size, silhouette and orientation, with the same magenta gaps between the pieces. Pieces that repeat side by side or top to bottom must stay seamless and continuous across the repeats. Do not move, merge, add or remove pieces. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw each piece as hand-drawn props for a sunny seaside harbor with palm trees, sea, barrels, crates and shells: palm, crate, barrel, lantern post, sign board, rock small, rock large, bush small, flower yellow, seashell, fence, house small, grass tuft. Keep the colors and shapes of the base sheet; signs carry no writing.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/obj-harbor-all.png",
+      "sha256": "486cb84c0832bd5e912360b4ea65bb55c31e1716e0d1d20e20811e14af8a2651"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL26",
+  "generatedAt": "2026-10-06T02:57:22.274Z",
+  "runId": "run-2026-10-06T02-51-18-734Z",
+  "cost": {
+    "queryId": "bjcqx7hwsims3z4hnm",
+    "costPoints": 2284,
+    "costUsd": 0.069,
+    "costSource": "points_history"
+  },
+  "originalSha256": "32f24dbf197ad3a0870a75ead6ee54294968945ebb82503f8bd88c21dcf4a6f7",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FB02F8",
+      "t0": 10,
+      "t1": 60,
+      "samples": 16320,
+      "ring": 16320
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 178,
+    "layout": "templates/world-edit/obj-harbor-all.layout.json",
+    "cells": [
+      {
+        "name": "palm",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.6928,
+          "searched": {
+            "s": 0.985,
+            "tx": -3,
+            "ty": 9,
+            "score": 0.7146
+          }
+        },
+        "outputs": [
+          {
+            "name": "palm",
+            "size1x": [
+              69,
+              95
+            ],
+            "origin1x": [
+              28,
+              93
+            ]
+          }
+        ]
+      },
+      {
+        "name": "crate",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.937,
+          "searched": {
+            "s": 1.03,
+            "tx": 0,
+            "ty": -1,
+            "score": 0.9461
+          }
+        },
+        "outputs": [
+          {
+            "name": "crate",
+            "size1x": [
+              28,
+              29
+            ],
+            "origin1x": [
+              14,
+              27
+            ]
+          }
+        ]
+      },
+      {
+        "name": "barrel",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9321,
+          "searched": {
+            "s": 1.045,
+            "tx": 1,
+            "ty": 1,
+            "score": 0.9617
+          }
+        },
+        "outputs": [
+          {
+            "name": "barrel",
+            "size1x": [
+              27,
+              32
+            ],
+            "origin1x": [
+              13,
+              30
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lantern-post",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9514,
+          "searched": {
+            "s": 1.055,
+            "tx": 0,
+            "ty": 9,
+            "score": 0.9657
+          }
+        },
+        "outputs": [
+          {
+            "name": "lantern-post",
+            "size1x": [
+              24,
+              45
+            ],
+            "origin1x": [
+              19,
+              43
+            ]
+          }
+        ]
+      },
+      {
+        "name": "sign-board",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9827,
+          "searched": {
+            "s": 1.005,
+            "tx": 0,
+            "ty": 1,
+            "score": 0.9873
+          }
+        },
+        "outputs": [
+          {
+            "name": "sign-board",
+            "size1x": [
+              35,
+              37
+            ],
+            "origin1x": [
+              17,
+              35
+            ]
+          }
+        ]
+      },
+      {
+        "name": "rock-small",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9704,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": 1,
+            "score": 0.9725
+          }
+        },
+        "outputs": [
+          {
+            "name": "rock-small",
+            "size1x": [
+              26,
+              19
+            ],
+            "origin1x": [
+              12,
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "name": "rock-large",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9795,
+          "searched": {
+            "s": 1.015,
+            "tx": 0,
+            "ty": 2,
+            "score": 0.9854
+          }
+        },
+        "outputs": [
+          {
+            "name": "rock-large",
+            "size1x": [
+              47,
+              33
+            ],
+            "origin1x": [
+              22,
+              31
+            ]
+          }
+        ]
+      },
+      {
+        "name": "bush-small",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9523,
+          "searched": {
+            "s": 0.97,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.968
+          }
+        },
+        "outputs": [
+          {
+            "name": "bush-small",
+            "size1x": [
+              46,
+              26
+            ],
+            "origin1x": [
+              23,
+              24
+            ]
+          }
+        ]
+      },
+      {
+        "name": "flower-yellow",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9615,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9615
+          }
+        },
+        "outputs": [
+          {
+            "name": "flower-yellow",
+            "size1x": [
+              22,
+              20
+            ],
+            "origin1x": [
+              10,
+              18
+            ]
+          }
+        ]
+      },
+      {
+        "name": "seashell",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9197,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9197
+          }
+        },
+        "outputs": [
+          {
+            "name": "seashell",
+            "size1x": [
+              23,
+              21
+            ],
+            "origin1x": [
+              11,
+              19
+            ]
+          }
+        ]
+      },
+      {
+        "name": "fence",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9765,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9765
+          }
+        },
+        "outputs": [
+          {
+            "name": "fence",
+            "size1x": [
+              42,
+              30
+            ],
+            "origin1x": [
+              21,
+              28
+            ]
+          }
+        ]
+      },
+      {
+        "name": "house-small",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9964,
+          "searched": {
+            "s": 1,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9964
+          }
+        },
+        "outputs": [
+          {
+            "name": "house-small",
+            "size1x": [
+              107,
+              99
+            ],
+            "origin1x": [
+              53,
+              97
+            ]
+          }
+        ]
+      },
+      {
+        "name": "grass-tuft",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9267,
+          "searched": {
+            "s": 1.055,
+            "tx": 0,
+            "ty": 1,
+            "score": 0.9511
+          }
+        },
+        "outputs": [
+          {
+            "name": "grass-tuft",
+            "size1x": [
+              24,
+              18
+            ],
+            "origin1x": [
+              12,
+              16
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.6928,
+    "outputResidue": 5,
+    "outputs": [
+      {
+        "name": "palm",
+        "cell": "palm",
+        "attach": null,
+        "size2x": [
+          138,
+          190
+        ],
+        "size1x": [
+          69,
+          95
+        ],
+        "origin1x": [
+          28,
+          93
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 56,
+            "y": 186
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 28,
+            "y": 93
+          }
+        },
+        "pixels": 34495
+      },
+      {
+        "name": "crate",
+        "cell": "crate",
+        "attach": null,
+        "size2x": [
+          56,
+          58
+        ],
+        "size1x": [
+          28,
+          29
+        ],
+        "origin1x": [
+          14,
+          27
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 28,
+            "y": 54
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 14,
+            "y": 27
+          }
+        },
+        "pixels": 8940
+      },
+      {
+        "name": "barrel",
+        "cell": "barrel",
+        "attach": null,
+        "size2x": [
+          54,
+          64
+        ],
+        "size1x": [
+          27,
+          32
+        ],
+        "origin1x": [
+          13,
+          30
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 60
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 30
+          }
+        },
+        "pixels": 8458
+      },
+      {
+        "name": "lantern-post",
+        "cell": "lantern-post",
+        "attach": null,
+        "size2x": [
+          48,
+          90
+        ],
+        "size1x": [
+          24,
+          45
+        ],
+        "origin1x": [
+          19,
+          43
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 38,
+            "y": 86
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 19,
+            "y": 43
+          }
+        },
+        "pixels": 6794
+      },
+      {
+        "name": "sign-board",
+        "cell": "sign-board",
+        "attach": null,
+        "size2x": [
+          70,
+          74
+        ],
+        "size1x": [
+          35,
+          37
+        ],
+        "origin1x": [
+          17,
+          35
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 34,
+            "y": 70
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 17,
+            "y": 35
+          }
+        },
+        "pixels": 9066
+      },
+      {
+        "name": "rock-small",
+        "cell": "rock-small",
+        "attach": null,
+        "size2x": [
+          52,
+          38
+        ],
+        "size1x": [
+          26,
+          19
+        ],
+        "origin1x": [
+          12,
+          17
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 24,
+            "y": 34
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 12,
+            "y": 17
+          }
+        },
+        "pixels": 4043
+      },
+      {
+        "name": "rock-large",
+        "cell": "rock-large",
+        "attach": null,
+        "size2x": [
+          94,
+          66
+        ],
+        "size1x": [
+          47,
+          33
+        ],
+        "origin1x": [
+          22,
+          31
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 62
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 31
+          }
+        },
+        "pixels": 14941
+      },
+      {
+        "name": "bush-small",
+        "cell": "bush-small",
+        "attach": null,
+        "size2x": [
+          92,
+          52
+        ],
+        "size1x": [
+          46,
+          26
+        ],
+        "origin1x": [
+          23,
+          24
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 46,
+            "y": 48
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 23,
+            "y": 24
+          }
+        },
+        "pixels": 10256
+      },
+      {
+        "name": "flower-yellow",
+        "cell": "flower-yellow",
+        "attach": null,
+        "size2x": [
+          44,
+          40
+        ],
+        "size1x": [
+          22,
+          20
+        ],
+        "origin1x": [
+          10,
+          18
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 20,
+            "y": 36
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 10,
+            "y": 18
+          }
+        },
+        "pixels": 2796
+      },
+      {
+        "name": "seashell",
+        "cell": "seashell",
+        "attach": null,
+        "size2x": [
+          46,
+          42
+        ],
+        "size1x": [
+          23,
+          21
+        ],
+        "origin1x": [
+          11,
+          19
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 22,
+            "y": 38
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 11,
+            "y": 19
+          }
+        },
+        "pixels": 3672
+      },
+      {
+        "name": "fence",
+        "cell": "fence",
+        "attach": null,
+        "size2x": [
+          84,
+          60
+        ],
+        "size1x": [
+          42,
+          30
+        ],
+        "origin1x": [
+          21,
+          28
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 42,
+            "y": 56
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 21,
+            "y": 28
+          }
+        },
+        "pixels": 9413
+      },
+      {
+        "name": "house-small",
+        "cell": "house-small",
+        "attach": null,
+        "size2x": [
+          214,
+          198
+        ],
+        "size1x": [
+          107,
+          99
+        ],
+        "origin1x": [
+          53,
+          97
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 106,
+            "y": 194
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 53,
+            "y": 97
+          }
+        },
+        "pixels": 99510
+      },
+      {
+        "name": "grass-tuft",
+        "cell": "grass-tuft",
+        "attach": null,
+        "size2x": [
+          48,
+          36
+        ],
+        "size1x": [
+          24,
+          18
+        ],
+        "origin1x": [
+          12,
+          16
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 24,
+            "y": 32
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 12,
+            "y": 16
+          }
+        },
+        "pixels": 2376
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "285f8c8ab80cad46290fc5a712bc1f5042c4358a51772b7c179c6eda441eefc3",
+    "post/barrel@1x.png": "b542bb9b354091a63ad8f240a679a57e9ba766c9cf3aa78d7d96f66d0847d5b1",
+    "post/barrel@2x.png": "f1ed3b5d55cc617211d8d7345e39a63b0f5290ef55cfc67414b505e4162559a5",
+    "post/bush-small@1x.png": "4acc211f89e71a2014481fe6efb9203c56b550dc1e6d238d68d7ca41cfab1822",
+    "post/bush-small@2x.png": "4695c864001678133cb286f28229f3809022f8930951e71d77878bbc1c0e88de",
+    "post/crate@1x.png": "dc80870aef0c4a81d81c1873b77dbb927549e01b8884a8e7861ccb7a584cebdb",
+    "post/crate@2x.png": "37f572d7a0766282d78ccad10939f9e31ad356453ea18178512dbb4fb56a97a6",
+    "post/fence@1x.png": "b76f60427fd17b2648e7156f86bea1549d6814679bf352da0b5ab556588b4915",
+    "post/fence@2x.png": "46f39a0f40308d7db5f8ec7d71d95659e3038c7fd72343293e82ab7597a88551",
+    "post/flower-yellow@1x.png": "f708125c0e4f10bb1a85a86dbe7f989191e4646cda8d9a57951677e161c8adc9",
+    "post/flower-yellow@2x.png": "c668ee3b211d451a8c52eb7b17766808a6813ed6f5958c2ab016edb291d57c85",
+    "post/grass-tuft@1x.png": "05876ee11ca4b4647ad0e0887ab2a7a8435cd83bc92f0549dd13325e9a9614a1",
+    "post/grass-tuft@2x.png": "5d1667ce76bdbfbc3debab05b8402caf86b2099aca0b5ac9a53a010e9209afea",
+    "post/house-small@1x.png": "8e7bf80227de542cb127f4046d97446523e3f598550c8c345afa0778b2465ccf",
+    "post/house-small@2x.png": "e1e6281f66760901314f233f6f612372462e6b71996b2ad46f3a635bf0f6ac89",
+    "post/lantern-post@1x.png": "9b26a9075931e8299645deb2dd9241bff04cd33080cc66ecfb35b2716227d8e2",
+    "post/lantern-post@2x.png": "a8927cd239c84a7310b849341512bcaf94e28f82ddc191af998356b7bb90e3d7",
+    "post/palm@1x.png": "b903e6d50c5cf02ee3e24ab9b04a07b62db525cd2a160f4a0fc3d76a6635efe4",
+    "post/palm@2x.png": "1dc3080a16a3ba57a40339a136811589fdb9d2b0a055b0208b05a8a0d1fa5757",
+    "post/rock-large@1x.png": "0953e14dd79cb1b017e3c50806be2302289731c57827ad30c714d5e5f69160c1",
+    "post/rock-large@2x.png": "3399d0efdfab6dd45d45a7248fbc7f296261577c8a3f1fce76f954d0c66c632b",
+    "post/rock-small@1x.png": "f54f745a3dc237ce8fe699c14a4c0674308b02da58834abfb946aeddff21043e",
+    "post/rock-small@2x.png": "a1bf4aafe288834e24a08794d61eba2815a7025049ee2ed02956fea9d4aa068e",
+    "post/seashell@1x.png": "a2439cab29fc0a786405f620511220f6c5066ac4989f9ecd3a0e40020338f4c3",
+    "post/seashell@2x.png": "b5e0b83a8afd85fe76e679179827ebb77837b7004aafc3b0a07201da3e12cee0",
+    "post/sign-board@1x.png": "2f29876401ce6326c622e9db7cd43eaa970c76b72e1fb433dc27e9d1f1da4664",
+    "post/sign-board@2x.png": "f1e302de33d8358084151b1b9953faf3a289df92af2e8b75a362262c62c27f17"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

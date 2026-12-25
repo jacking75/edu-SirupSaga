@@ -1,0 +1,131 @@
+{
+  "region": "harbor",
+  "areaName": "바닷가 항구 지역",
+  "bgm": "bgm/field-forest-1",
+  "terrain": {
+    "material": "terrain/harbor",
+    "thickness": 90,
+    "underside": true,
+    "roots": [
+      "roots-1",
+      "roots-2"
+    ],
+    "rootSpacing": [
+      70,
+      130
+    ],
+    "plankMaxWidth": 140,
+    "cap": {
+      "top": 24,
+      "bottom": 38,
+      "align": 74
+    },
+    "ladderTop": 14,
+    "ropeBottomGap": 8
+  },
+  "backgrounds": [
+    {
+      "sprite": "bg/harbor/sky",
+      "type": "fill"
+    },
+    {
+      "sprite": "bg/harbor/clouds",
+      "type": "scroll",
+      "rx": 0.08,
+      "ry": 0.04,
+      "x": 0,
+      "y": -430,
+      "vx": -6,
+      "fillBelow": false,
+      "alpha": 0.95
+    },
+    {
+      "sprite": "bg/harbor/mountains",
+      "type": "htile",
+      "rx": 0.15,
+      "ry": 0.06,
+      "x": -200,
+      "y": -170
+    },
+    {
+      "sprite": "bg/harbor/hills",
+      "type": "htile",
+      "rx": 0.35,
+      "ry": 0.15,
+      "x": 120,
+      "y": -120
+    },
+    {
+      "sprite": "bg/harbor/treeline",
+      "type": "htile",
+      "rx": 0.6,
+      "ry": 0.3,
+      "x": 0,
+      "y": -40
+    }
+  ],
+  "decor": {
+    "spacing": [
+      55,
+      130
+    ],
+    "clearance": 40,
+    "items": [
+      {
+        "sprite": "obj/harbor/palm",
+        "weight": 1,
+        "sway": 0.3,
+        "on": [
+          "ground",
+          "island"
+        ],
+        "minWidth": 300
+      },
+      {
+        "sprite": "obj/harbor/crate",
+        "weight": 1
+      },
+      {
+        "sprite": "obj/harbor/barrel",
+        "weight": 0.8
+      },
+      {
+        "sprite": "obj/harbor/seashell",
+        "weight": 1.2
+      },
+      {
+        "sprite": "obj/harbor/rock-small",
+        "weight": 1
+      },
+      {
+        "sprite": "obj/harbor/bush-small",
+        "weight": 1.2,
+        "sway": 0.3
+      },
+      {
+        "sprite": "obj/harbor/flower-yellow",
+        "weight": 0.8,
+        "sway": 0.6,
+        "front": true
+      },
+      {
+        "sprite": "obj/harbor/grass-tuft",
+        "weight": 2,
+        "sway": 0.7,
+        "front": true
+      }
+    ]
+  },
+  "portal": {
+    "frames": [
+      "fx/portal/0",
+      "fx/portal/1",
+      "fx/portal/2",
+      "fx/portal/3",
+      "fx/portal/4",
+      "fx/portal/5"
+    ],
+    "delay": 100,
+    "blend": "additive"
+  }
+}

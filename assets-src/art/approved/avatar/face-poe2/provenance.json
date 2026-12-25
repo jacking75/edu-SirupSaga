@@ -1,0 +1,233 @@
+{
+  "jobId": "avatar/face-poe2",
+  "title": "CL09 기술 검증: 얼굴 2(눈·감은 눈·입)",
+  "candidate": 2,
+  "status": "final",
+  "approvedAt": "2026-10-05T04:10:57.324Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOjNoekRhcVNCRTktaWxjSVBuY3lCdUFV",
+  "promptVersion": 1,
+  "promptHash": "60e9c7cfb81eb9f53d8120c00fb8d42f4b14ecd363d278868277f29365e40c14",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of separate character body parts on a flat magenta background. Edit that image and return the whole sheet: keep the same canvas framing, and keep every part at exactly the same position, size, silhouette and orientation as in the base sheet, with the same magenta gaps between the parts. Do not move, merge, add or remove parts. Any other attached image is only a style reference: do not copy its character or layout.\nSubject: Draw an original lively face on both blank heads, on the front (left) side of each head because the heads face left: on the left head, two large round emerald-green eyes with long upper lashes, sparkling highlights and thin arched eyebrows, and a small open cheerful mouth below them; on the right head, exactly the same face but with both eyes closed as soft curved lines with lashes. Draw only the eyes, eyebrows and mouth: do not change the shape, skin, ear or neck of the heads, and do not add hair, a nose or blush.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/avatar-edit/face-base.png",
+      "sha256": "ee69b4eb90e4af3760e1ec5ef1730d8411bde76925d57797fe0941c0afba391f"
+    },
+    {
+      "path": "style/anchor-character-male.png",
+      "sha256": "6f2a6e63a204c665d81398d5f9931500f0bee1a7a1319b175b152e2a7aef6044"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL09",
+  "generatedAt": "2026-10-05T03:43:40.409Z",
+  "runId": "run-2026-10-05T03-42-54-263Z",
+  "cost": {
+    "queryId": "bhdzznn0bpi9xgiaof",
+    "costPoints": 2285,
+    "costUsd": 0.069,
+    "costSource": "points_history"
+  },
+  "originalSha256": "b7f09f4ff28ad63529876d1f05841037468a64137768b1b57eef184dc74cfe09",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FB01F8",
+      "t0": 10,
+      "t1": 60,
+      "samples": 16320,
+      "ring": 16320
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 5,
+    "layout": "templates/avatar-edit/face-base.layout.json",
+    "cells": [
+      {
+        "name": "faceOpen",
+        "mode": "overlay",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9322,
+          "searched": {
+            "s": 1,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9322
+          }
+        },
+        "outputs": [
+          {
+            "name": "eyes",
+            "size1x": [
+              44,
+              44
+            ],
+            "origin1x": [
+              22,
+              41
+            ]
+          },
+          {
+            "name": "mouth",
+            "size1x": [
+              44,
+              44
+            ],
+            "origin1x": [
+              22,
+              41
+            ]
+          }
+        ]
+      },
+      {
+        "name": "faceBlink",
+        "mode": "overlay",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9776,
+          "searched": {
+            "s": 1,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9776
+          }
+        },
+        "outputs": [
+          {
+            "name": "eyesBlink",
+            "size1x": [
+              44,
+              44
+            ],
+            "origin1x": [
+              22,
+              41
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.9322,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "eyes",
+        "cell": "faceOpen",
+        "attach": "head",
+        "size2x": [
+          88,
+          88
+        ],
+        "size1x": [
+          44,
+          44
+        ],
+        "origin1x": [
+          22,
+          41
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 82
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 41
+          }
+        },
+        "pixels": 9162
+      },
+      {
+        "name": "mouth",
+        "cell": "faceOpen",
+        "attach": "head",
+        "size2x": [
+          88,
+          88
+        ],
+        "size1x": [
+          44,
+          44
+        ],
+        "origin1x": [
+          22,
+          41
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 82
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 41
+          }
+        },
+        "pixels": 1538
+      },
+      {
+        "name": "eyesBlink",
+        "cell": "faceBlink",
+        "attach": "head",
+        "size2x": [
+          88,
+          88
+        ],
+        "size1x": [
+          44,
+          44
+        ],
+        "origin1x": [
+          22,
+          41
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 82
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 41
+          }
+        },
+        "pixels": 3917
+      }
+    ]
+  },
+  "files": {
+    "original.png": "b7f09f4ff28ad63529876d1f05841037468a64137768b1b57eef184dc74cfe09",
+    "post/eyes@1x.png": "ee03013c7bb587fc66f6cc820239bfd2600b3e499d605832a88584ada4b70ac0",
+    "post/eyes@2x.png": "0b92da1806913eeb314a01f86ffa2af1657e3cc99fdd1ce2aea8dc3bb1d78f69",
+    "post/eyesBlink@1x.png": "3563c4e27e70888efffad10cc01d2690bf0f05c31254165d4a36ca943ef64176",
+    "post/eyesBlink@2x.png": "b526c3174f683d75bab3cd1196af69d6e6935e22b306d4027975e93dac51ecac",
+    "post/mouth@1x.png": "ebcf161b83a9a74e38e1fe8e15dfddff75b506b97d13690692d0e4a3c7206dd6",
+    "post/mouth@2x.png": "5b488c5e8c9423b83662acef2ab0677b07c98a5a750038eb692f81cdc1884e73"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/avatar/face-poe2.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

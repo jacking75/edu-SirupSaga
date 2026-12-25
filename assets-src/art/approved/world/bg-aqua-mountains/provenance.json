@@ -1,0 +1,135 @@
+{
+  "jobId": "world/bg-aqua-mountains",
+  "title": "aqua 배경 층 mountains(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T18:12:01.606Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121d1-1283-7682-9e1d-13c5e80ee11b",
+  "promptVersion": 1,
+  "promptHash": "15341deb3377190f6c1cff27d1822fddc1c96a803352bc2baeae88fb300fb3d6",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the layer as far-away a calm undersea world with coral, seaweed, shells and soft light rays from above mountain ridges in soft pastel colors with gentle shading, very light thin outlines, low contrast, a distant background layer.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-aqua-mountains.png",
+      "sha256": "c04be9e5e5d6fdd296461d5ba94ffbcdfdf5d10173045462d80e8533101a6469"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "3:2",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T17:59:18.988Z",
+  "runId": "codex-2026-10-09T17-47-05-943Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "e65182ffb94b136f6515b1a0ca56b11228e2a41b41525c24e9e2b2e177b05655",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#F704F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 20416,
+      "ring": 20416
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 13,
+    "layout": "templates/world-edit/bg-aqua-mountains.png",
+    "strip": {
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "crop": [
+        8,
+        734,
+        1528,
+        1016
+      ],
+      "size1x": [
+        960,
+        178
+      ]
+    },
+    "cells": [
+      {
+        "name": "mountains",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "mountains",
+            "size1x": [
+              960,
+              178
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "mountains",
+        "cell": "mountains",
+        "attach": null,
+        "size2x": [
+          1920,
+          356
+        ],
+        "size1x": [
+          960,
+          178
+        ],
+        "origin1x": [
+          0,
+          178
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 356
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 178
+          }
+        },
+        "seamX": [
+          60.87,
+          2.84
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "3f8b0264a2b53e50b6ed63617748444c9b2c5e0af780270dd70908c4983398e7",
+    "post/mountains@1x.png": "5c4afae47bba2d50fa12a60b80d043d2a7610c6672c2c3c5b0d6ab6205b97337",
+    "post/mountains@2x.png": "172cf7f14cbf4c31b27e5470811e01069e38d3a491df354a0f1517f33ef23b80"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions-codex.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음."
+}

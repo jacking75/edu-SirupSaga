@@ -1,0 +1,137 @@
+{
+  "jobId": "world/bg-canyon-mountains",
+  "title": "CL26 canyon 배경 층 mountains",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-06T03:01:13.899Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOnAyTEVhb3U5SXFEWHNid1A5dl9ybUFN",
+  "promptVersion": 1,
+  "promptHash": "bf0de9bfc2011dc71dd4153db49afb94539f86d6d8f7e4eaa603399da37be1a9",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the layer as far-away a warm dry rocky canyon with orange mesas, cacti and wooden frontier props mountain ridges in soft pastel colors with gentle shading, very light thin outlines, low contrast, a distant background layer.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-canyon-mountains.png",
+      "sha256": "7c4c617b667dae948130405b939bbab85ee7d9406b9156a49b83dfba2c71222a"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "21:9",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL26",
+  "generatedAt": "2026-10-06T02:53:49.542Z",
+  "runId": "run-2026-10-06T02-51-18-734Z",
+  "cost": {
+    "queryId": "bjcxgnko50nh6uhi4j",
+    "costPoints": 2283,
+    "costUsd": 0.068,
+    "costSource": "points_history"
+  },
+  "originalSha256": "1a9c86bba2a3d2b96ece28a43d167c7634b25147b5472c555c312c44c3802314",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1584,
+      672
+    ],
+    "keyEstimate": {
+      "hex": "#FD03FB",
+      "t0": 10,
+      "t1": 60,
+      "samples": 7476,
+      "ring": 17984
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 0,
+    "layout": "templates/world-edit/bg-canyon-mountains.png",
+    "strip": {
+      "sourceSize": [
+        1584,
+        672
+      ],
+      "crop": [
+        8,
+        137,
+        1576,
+        664
+      ],
+      "size1x": [
+        960,
+        323
+      ]
+    },
+    "cells": [
+      {
+        "name": "mountains",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "mountains",
+            "size1x": [
+              960,
+              323
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "mountains",
+        "cell": "mountains",
+        "attach": null,
+        "size2x": [
+          1920,
+          646
+        ],
+        "size1x": [
+          960,
+          323
+        ],
+        "origin1x": [
+          0,
+          323
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 646
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 323
+          }
+        },
+        "seamX": [
+          10.14,
+          0.77
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "b628755af4c8c61d9ce1d27b68ce3435c95580c8b14c8bc8d5d5c9447d8eb8bc",
+    "post/mountains@1x.png": "b9016ec058e732b43ed97ecbe1f985110b7f25e3217b1316375300e71a9dace6",
+    "post/mountains@2x.png": "541e5f9799905e8de18c13339cda351bb15dce41233553a394c394999e201a17"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

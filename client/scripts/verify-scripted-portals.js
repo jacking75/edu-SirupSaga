@@ -1,0 +1,26 @@
+async page=>{
+  const {assert,players,state,settle,enter,leave,portal,identity,fixtures}=await __sirupScriptSupport(page);let stage='script-wire-install';
+  try{
+    for(const {player,credential}of players){
+      await player.addInitScript(()=>{
+        const NativeWebSocket=WebSocket,send=NativeWebSocket.prototype.send,probe={ready:false,sockets:0,sequence:0,offset:0,uses:[],results:[],errors:[]};let packet,types;
+        Promise.all([import('/src/generated/protocol/PacketContract.ts'),...['TransferUse','TransferResult','AuthResult'].map(name=>import(`/src/generated/protocol/${name}.ts`))]).then(modules=>{packet=modules[0];types=Object.assign({},...modules.slice(1));probe.ready=true;}).catch(error=>probe.errors.push(error.message));
+        const decode=data=>{const decoded=packet.decodePacket(data),name={59:'TransferUse',60:'TransferResult',7:'AuthResult'}[decoded.packetId];return name?{id:decoded.packetId,value:types[name].deserialize(decoded.body)}:null;};
+        window.WebSocket=new Proxy(NativeWebSocket,{construct(Target,args){const socket=new Target(...args);probe.sockets++;probe.socket=socket;probe.offset=0;probe.sequence=0;socket.addEventListener('message',event=>{if(!(event.data instanceof ArrayBuffer)||!probe.ready)return;try{const decoded=decode(event.data);if(decoded?.id===60)probe.results.push(decoded.value);if(decoded?.id===7)probe.generation=decoded.value.sessionGeneration;}catch(error){probe.errors.push(error.message);}},true);return socket;}});
+        NativeWebSocket.prototype.send=function(data){if((data instanceof ArrayBuffer||ArrayBuffer.isView(data))&&data.byteLength>=16){const bytes=new Uint8Array(data instanceof ArrayBuffer?data.slice(0):data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength)),header=new DataView(bytes.buffer);probe.sequence=header.getUint32(8,true)+probe.offset;header.setUint32(8,probe.sequence,true);if(probe.ready){const decoded=decode(bytes.buffer);if(decoded?.id===59)probe.uses.push(decoded.value);}return send.call(this,bytes);}return send.call(this,data);};
+        probe.query=id=>{const key=window.sirupSagaWorld.baseline;probe.offset++;const body=Object.assign(new types.TransferUse(),{transferId:id,targetChannelId:key.channelId,targetMapId:0,portalId:'market00',mapId:key.mapId,baselineId:key.baselineId,ownerEpoch:key.ownerEpoch,sessionGeneration:probe.generation});send.call(probe.socket,packet.encodePacket(59,++probe.sequence,BigInt(Date.now()),types.TransferUse.serialize(body)));};window.__sirupScriptWire=probe;
+      });
+      await player.reload();await player.evaluate(role=>{window.__sirupCashPetRole=role;},credential.role);await player.waitForFunction(()=>window.__sirupScriptWire?.ready&&window.sirupSagaInspector);await player.fill('#account-name',credential.username);await player.fill('#account-password',credential.password);await player.locator('#account-form button[type="submit"]').click();await player.waitForFunction(()=>!document.querySelector('#world-controls').hidden);await enter(player,credential);
+    }
+    const primary=players.find(value=>value.credential.role==='primary').player,low=players.find(value=>value.credential.role==='secondary').player;
+    stage='fm-level-nine-rejection';await portal(low,'market00',0,'script_portal_level_required');
+    const before=await state(primary),socketCount=await primary.evaluate(()=>window.__sirupScriptWire.sockets);
+    stage='fm-native-keyboard-entry';const entry=await portal(primary,'market00',910000000);assert(entry,'FM 실제 인계 응답');
+    stage='fm-overlapping-room-selection';await portal(primary,'room01',910000001);await portal(primary,'out00',100000000);assert(identity(await state(primary))===identity(before),'FM 내부 이동의 자산 보존');
+    stage='fm-original-query';const returned=await state(primary),count=await primary.evaluate(()=>window.__sirupScriptWire.results.length);await primary.evaluate(id=>window.__sirupScriptWire.query(id),entry.transferId);await primary.waitForFunction(({id,count})=>window.__sirupScriptWire.results.slice(count).some(result=>result.transferId===id&&result.code==='AlreadyCommitted'&&result.state==='Resolved'),{id:entry.transferId,count});await settle(primary);
+    const queried=await state(primary);assert(JSON.stringify(queried.baseline)===JSON.stringify(returned.baseline)&&identity(queried)===identity(returned),'원래 ID 조회가 현재 맵/자산을 바꿨다.');
+    stage='fm-room-twenty-two';await portal(primary,'market00',910000000);await portal(primary,'room22',910000022);await portal(primary,'out00',100000000);assert(await primary.evaluate(count=>window.__sirupScriptWire.sockets===count,socketCount),'FM 왕복에서 실제 WS가 바뀌었다.');assert(await primary.evaluate(()=>window.__sirupScriptWire.errors.length===0),'native 정식 코덱 관찰 오류');
+    await primary.screenshot({path:'.runtime/P16-scripted-portals-fm.png',fullPage:true});for(const {player}of players)await leave(player);
+    return{fixtureCharacters:fixtures(),actualNativeKeyboardAndPortalSelection:true,sameWebSocketRemoteFm:true,fmRooms:[910000001,910000022],previousNonFmPreserved:true,levelNineRejected:true,originalQueryCurrentBaselineAssetsUnchanged:true,savedLeave:true};
+  }catch(error){throw new Error('P16_SCRIPT_PORTAL_DIAGNOSTIC:'+JSON.stringify({stage,error:error.message.split('\n')[0]}));}
+}

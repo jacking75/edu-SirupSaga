@@ -1,0 +1,121 @@
+{
+  "status": "source-investigation",
+  "scannedChannelGoFiles": 34,
+  "additionalDirectNumericSkillIds": [],
+  "normalAttackSentinelOrZeroNotSkillCards": [
+    {
+      "path": "channel/buffs.go",
+      "line": 847,
+      "sha256": "04d03ba6f5605956fe2b00063113825b422d4624e1929a66a32fbb518a20dae2",
+      "value": 0,
+      "snippet": "skillID == 0"
+    },
+    {
+      "path": "channel/damage_calc.go",
+      "line": 802,
+      "sha256": "2b36d2492a4bb597cb6d133fae884bed8f66f6623b237f678fe6c30237ea1ea2",
+      "value": 0,
+      "snippet": "skillID != 0"
+    },
+    {
+      "path": "channel/handlers_client.go",
+      "line": 758,
+      "sha256": "d7bd7526b1c9a3a6368e84a78bb7e5e73f590dfad976abaf8bf18b8e815b20f8",
+      "value": 0,
+      "snippet": "baseSkillID == 0"
+    },
+    {
+      "path": "channel/handlers_client.go",
+      "line": 2425,
+      "sha256": "d7bd7526b1c9a3a6368e84a78bb7e5e73f590dfad976abaf8bf18b8e815b20f8",
+      "value": 0,
+      "snippet": "mobSkillID != 0"
+    },
+    {
+      "path": "channel/handlers_client.go",
+      "line": 2708,
+      "sha256": "d7bd7526b1c9a3a6368e84a78bb7e5e73f590dfad976abaf8bf18b8e815b20f8",
+      "value": 0,
+      "snippet": "skillID != 0"
+    },
+    {
+      "path": "channel/handlers_client.go",
+      "line": 2708,
+      "sha256": "d7bd7526b1c9a3a6368e84a78bb7e5e73f590dfad976abaf8bf18b8e815b20f8",
+      "value": 0,
+      "snippet": "skillID != 0"
+    },
+    {
+      "path": "channel/monster.go",
+      "line": 165,
+      "sha256": "b32f752e34e444d871b50b6500562dc0a811e07c736e8b17df3ba798ee655feb",
+      "value": 0,
+      "snippet": "skillID = 0"
+    },
+    {
+      "path": "channel/monster.go",
+      "line": 277,
+      "sha256": "b32f752e34e444d871b50b6500562dc0a811e07c736e8b17df3ba798ee655feb",
+      "value": 0,
+      "snippet": "sourceSkillID = 0"
+    },
+    {
+      "path": "channel/player.go",
+      "line": 505,
+      "sha256": "c0af67639e322250b7a32b35d6620a1c925ed092c4022063c05defe5ba6e8569",
+      "value": 0,
+      "snippet": "masterySkillID == 0"
+    },
+    {
+      "path": "channel/player.go",
+      "line": 575,
+      "sha256": "c0af67639e322250b7a32b35d6620a1c925ed092c4022063c05defe5ba6e8569",
+      "value": 0,
+      "snippet": "skillID == 0"
+    },
+    {
+      "path": "channel/pools.go",
+      "line": 244,
+      "sha256": "eefac4e51406824a129b1238cdb47061c73701be3b29223aee93ed802d83266f",
+      "value": 0,
+      "snippet": "mobSkillID != 0"
+    }
+  ],
+  "excludedThresholds": [
+    {
+      "path": "channel/buffs.go",
+      "line": 1016,
+      "sha256": "04d03ba6f5605956fe2b00063113825b422d4624e1929a66a32fbb518a20dae2",
+      "reason": "ID 하한 분류 조건이며 구체적인 스킬 ID가 아니다."
+    },
+    {
+      "path": "channel/handlers_client.go",
+      "line": 739,
+      "sha256": "d7bd7526b1c9a3a6368e84a78bb7e5e73f590dfad976abaf8bf18b8e815b20f8",
+      "reason": "직업계보 숫자 분해이며 스킬ID가 아니다."
+    }
+  ],
+  "dynamicSkillLookupEvidence": [
+    {
+      "path": "channel/handlers_client.go",
+      "line": 715,
+      "sha256": "d7bd7526b1c9a3a6368e84a78bb7e5e73f590dfad976abaf8bf18b8e815b20f8"
+    },
+    {
+      "path": "channel/handlers_client.go",
+      "line": 2692,
+      "sha256": "d7bd7526b1c9a3a6368e84a78bb7e5e73f590dfad976abaf8bf18b8e815b20f8"
+    },
+    {
+      "path": "channel/handlers_client.go",
+      "line": 4182,
+      "sha256": "d7bd7526b1c9a3a6368e84a78bb7e5e73f590dfad976abaf8bf18b8e815b20f8"
+    },
+    {
+      "path": "channel/commands.go",
+      "line": 633,
+      "sha256": "4f8245e38a0b669cf08441b3a9df3a34c4da5c6bdc8120893b5d5792eb06e9de"
+    }
+  ],
+  "note": "공통 handler는 packet skillID와 learned map/NX를 동적으로 읽는다. GM skillmax 후보생성 base+0..1999는 실제 NX에서존재하는 값만 채택하며 새ID목록으로 세지 않는다. 숫자 직접ID가없어도 NX 스킬이146개뿐이라는 뜻은 아니다."
+}

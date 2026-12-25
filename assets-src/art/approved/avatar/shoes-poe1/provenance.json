@@ -1,0 +1,167 @@
+{
+  "jobId": "avatar/shoes-poe1",
+  "title": "CL09 기술 검증: 신발",
+  "candidate": 2,
+  "status": "final",
+  "approvedAt": "2026-10-05T04:10:58.650Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOktSM0RhdGoxQWIzZHNid1BfZUhVaVFv",
+  "promptVersion": 1,
+  "promptHash": "cdf1f045a073b34c2da0e008b26bb8496cb116bacb33601d63cad305fd75ecde",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of separate character body parts on a flat magenta background. Edit that image and return the whole sheet: keep the same canvas framing, and keep every part at exactly the same position, size, silhouette and orientation as in the base sheet, with the same magenta gaps between the parts. Do not move, merge, add or remove parts. Any other attached image is only a style reference: do not copy its character or layout.\nSubject: Put one original sturdy ankle boot on the bare foot of the leg: warm brown leather with a lighter folded cuff at the top, a darker sole and a rounded toe pointing left. Keep the leg above the boot unchanged as bare skin and do not add trousers or socks.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/avatar-edit/shoes-base.png",
+      "sha256": "b462846f0011ac974e173a633ec1a359c0f83f3de680e0de71b45d47e1eb3894"
+    },
+    {
+      "path": "style/anchor-character-male.png",
+      "sha256": "6f2a6e63a204c665d81398d5f9931500f0bee1a7a1319b175b152e2a7aef6044"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL09",
+  "generatedAt": "2026-10-05T03:44:51.768Z",
+  "runId": "run-2026-10-05T03-42-54-263Z",
+  "cost": {
+    "queryId": "bhdyxqd7qqif0txc3a",
+    "costPoints": 2284,
+    "costUsd": 0.069,
+    "costSource": "points_history"
+  },
+  "originalSha256": "57570434f7acc9e38a22c09f237eeb61762a240e2560b28f4b754c8eaabeaa63",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FB01F8",
+      "t0": 10,
+      "t1": 60,
+      "samples": 16320,
+      "ring": 16320
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 2,
+    "layout": "templates/avatar-edit/shoes-base.layout.json",
+    "cells": [
+      {
+        "name": "leg",
+        "mode": "overlay",
+        "register": {
+          "s": 1.7686,
+          "tx": 44.87,
+          "ty": 18.83,
+          "score": 1,
+          "anchor": "bottom"
+        },
+        "outputs": [
+          {
+            "name": "shoesLegFront",
+            "size1x": [
+              25,
+              31
+            ],
+            "origin1x": [
+              16,
+              3
+            ]
+          },
+          {
+            "name": "shoesLegBack",
+            "size1x": [
+              25,
+              31
+            ],
+            "origin1x": [
+              16,
+              3
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "shoesLegFront",
+        "cell": "leg",
+        "attach": "legFront",
+        "size2x": [
+          50,
+          62
+        ],
+        "size1x": [
+          25,
+          31
+        ],
+        "origin1x": [
+          16,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 32,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 16,
+            "y": 3
+          }
+        },
+        "pixels": 18048
+      },
+      {
+        "name": "shoesLegBack",
+        "cell": "leg",
+        "attach": "legBack",
+        "size2x": [
+          50,
+          62
+        ],
+        "size1x": [
+          25,
+          31
+        ],
+        "origin1x": [
+          16,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 32,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 16,
+            "y": 3
+          }
+        },
+        "pixels": 18048
+      }
+    ]
+  },
+  "files": {
+    "original.png": "57570434f7acc9e38a22c09f237eeb61762a240e2560b28f4b754c8eaabeaa63",
+    "post/shoesLegBack@1x.png": "eee67a347db90f2f21753930ddeedf3813982fa02ca06fe8f8550d25679bce49",
+    "post/shoesLegBack@2x.png": "8bf2b85fa403432636d1560946205973f485ebb7965994f0232e6d24cb477a70",
+    "post/shoesLegFront@1x.png": "e5ff78d35e8fd0936a5cb6475146c2324d1a27ff4151cb9d6926a013caff0be0",
+    "post/shoesLegFront@2x.png": "01ba2eecddf772fa6f8b8df6a54bb7c5873c3538cf0c58ac20d979b3389a352f"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/avatar/shoes-poe1.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

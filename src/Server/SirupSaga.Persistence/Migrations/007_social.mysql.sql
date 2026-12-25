@@ -1,0 +1,5 @@
+CREATE TABLE SocialWorldState(WorldId INT PRIMARY KEY, Revision BIGINT NOT NULL, StateJson LONGTEXT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO SocialWorldState(WorldId,Revision,StateJson) SELECT WorldId,0,'{"Revision":0,"Buddies":[],"Parties":[],"Invitations":[]}' FROM Worlds;
+CREATE TABLE SocialOperations(OperationId CHAR(32) PRIMARY KEY, CharacterId CHAR(32) NOT NULL, RequestHash CHAR(64) NOT NULL, ResultJson LONGTEXT NOT NULL, CreatedAt BIGINT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE SocialPresence(CharacterId CHAR(32) PRIMARY KEY, OwnerEpoch BIGINT NOT NULL, ChannelId INT NOT NULL, MapId INT NOT NULL, InstanceId CHAR(32) NOT NULL, Hp INT NOT NULL, MaxHp INT NOT NULL, Level INT NOT NULL, Job INT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE SocialOutbox(EventId CHAR(32) NOT NULL, RecipientId CHAR(32) NOT NULL, WorldId INT NOT NULL, Revision BIGINT NOT NULL, MessageJson LONGTEXT NOT NULL, CreatedAt BIGINT NOT NULL, AcknowledgedAt BIGINT NULL, PRIMARY KEY(EventId,RecipientId), INDEX IX_SocialOutbox_Recipient(RecipientId,AcknowledgedAt,CreatedAt)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

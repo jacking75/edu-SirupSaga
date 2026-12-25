@@ -1,0 +1,49 @@
+{
+  "comment": "avatar-sheets.mjs가 만든 편집 기준 시트의 칸 정의. pivot은 시트 px, baseFrame은 1x px다. editsheet.mjs가 읽는다.",
+  "sheet": "templates/avatar-edit/hair-base.png",
+  "width": 1024,
+  "height": 1024,
+  "scale": 8,
+  "keyColor": "#FF00FF",
+  "template": "humanoid-parts-v1",
+  "cells": [
+    {
+      "name": "hair",
+      "mode": "overlay",
+      "pivot": [
+        512,
+        600
+      ],
+      "baseFrame": {
+        "size": [
+          44,
+          44
+        ],
+        "origin": [
+          22,
+          41
+        ]
+      },
+      "region": {
+        "x": 136,
+        "y": 72,
+        "w": 752,
+        "h": 752
+      },
+      "attach": "head",
+      "closeGaps": 5,
+      "outputs": [
+        {
+          "name": "front",
+          "splitBelow": -10,
+          "keep": "above"
+        },
+        {
+          "name": "back",
+          "splitBelow": -10,
+          "keep": "below"
+        }
+      ]
+    }
+  ]
+}

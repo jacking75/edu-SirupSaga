@@ -1,0 +1,27 @@
+using SirupSaga.Content;
+using SirupSaga.GameNode;
+using SirupSaga.Persistence;
+using Mmo.Data;
+
+var builder = WebApplication.CreateBuilder(args);
+var contentRoot = builder.Configuration["ContentCatalogRoot"] ?? Path.Combine(Directory.GetCurrentDirectory(), "content");
+builder.Services.AddSingleton(ContentCatalog.Load(contentRoot));
+var database = new DbOptions { AutoMigrate = false, ConnectionString = "Data Source=" + Path.Combine(Path.GetDirectoryName(contentRoot)!, ".runtime", "sirupsaga-p02.sqlite") };
+builder.Configuration.GetSection("Database").Bind(database);
+database.AutoMigrate = false;
+builder.Services.AddSingleton(PersistenceSetup.Create(database));
+builder.Services.AddSingleton(sp => new GameRepository(sp.GetRequiredService<IDbSessionFactory>(), sp.GetRequiredService<ContentCatalog>().Items, sp.GetRequiredService<ContentCatalog>().Abilities));
+builder.Services.AddSingleton<FrameRuntime>();
+builder.Services.AddSingleton<NodeMembership>();
+builder.Services.AddHostedService(sp=>sp.GetRequiredService<NodeMembership>());
+builder.Services.AddHostedService(sp => sp.GetRequiredService<FrameRuntime>());
+builder.Services.AddHostedService<NodeListener>();
+builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
+var app = builder.Build();
+app.MapGet("/health", (FrameRuntime runtime) => Results.Json(runtime.Status));
+app.MapGet("/performance",(FrameRuntime runtime)=>Results.Json(runtime.Performance));
+TransferReadiness.Map(app);
+NodeWorldPlacement.Map(app);
+NodeWorldAdmin.Map(app);
+NodeLifecycle.Map(app);
+app.Run();

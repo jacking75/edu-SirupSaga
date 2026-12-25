@@ -1,0 +1,146 @@
+{
+  "jobId": "world/bg-woods-treeline",
+  "title": "CL26 woods 배경 층 treeline",
+  "candidate": 2,
+  "status": "final",
+  "approvedAt": "2026-10-06T03:11:27.041Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOlgyTEVhdVNwQXItb3Nid1BuZXJ6eUFV",
+  "promptVersion": 1,
+  "promptHash": "3f5bf58857c62ef45b0402964b76feb5d3665c302f22cd810685cd3d3062c2c8",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the layer as the near background silhouette row of a deep teal-green enchanted woodland with tall trees, mushrooms and soft glowing crystals, keeping the same shapes, soft three-tone shading and light thin outlines, a near background layer behind the play area.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-woods-treeline.png",
+      "sha256": "3b6c7b2ad45aeff1502aac104280790cdbf333f27c093277c7b48edb549bc052"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "21:9",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL26",
+  "generatedAt": "2026-10-06T02:52:32.352Z",
+  "runId": "run-2026-10-06T02-51-18-734Z",
+  "cost": {
+    "queryId": "bjcydq5gobx8w8xghb",
+    "costPoints": 2284,
+    "costUsd": 0.069,
+    "costSource": "points_history"
+  },
+  "originalSha256": "c1361ee703d6ffa3f2a7028a46a2beb3e48ee259cc1dbad141d41cca21321135",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1584,
+      672
+    ],
+    "keyEstimate": {
+      "hex": "#F404EF",
+      "t0": 10.52,
+      "t1": 60,
+      "samples": 13632,
+      "ring": 17984
+    },
+    "islandRemovedPx": 6,
+    "keyResidue": 175,
+    "layout": "templates/world-edit/bg-woods-treeline.png",
+    "strip": {
+      "sourceSize": [
+        1584,
+        672
+      ],
+      "crop": [
+        8,
+        19,
+        1576,
+        664
+      ],
+      "size1x": [
+        960,
+        395
+      ]
+    },
+    "cells": [
+      {
+        "name": "treeline",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "treeline",
+            "size1x": [
+              960,
+              395
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "treeline",
+        "cell": "treeline",
+        "attach": null,
+        "size2x": [
+          1920,
+          790
+        ],
+        "size1x": [
+          960,
+          395
+        ],
+        "origin1x": [
+          0,
+          395
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 790
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 395
+          }
+        },
+        "seamX": [
+          5.47,
+          1.41
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "e2f865f63269a98c7b2f6200b3750e028b5b863090089bebbcf93e42d316c27d",
+    "post/treeline@1x.png": "687bdc743f46b49a0ac2ddbb3593f676bdbeef02cb1be3c658f5566a8386af93",
+    "post/treeline@2x.png": "d6202d33672a0feaaea76f1afb57b4e47883722059f357cc0d305b189653e800"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다.",
+  "cleanResidue": {
+    "tool": "tools/artgen/clean-residue.mjs",
+    "tolerance": 48,
+    "minAlpha": 16,
+    "cleared": {
+      "treeline@1x.png": 0,
+      "treeline@2x.png": 0
+    }
+  }
+}

@@ -1,0 +1,30 @@
+using Mmo.Data;
+using SirupSaga.Content;
+using SirupSaga.Persistence;
+using SirupSaga.Protocol;
+
+internal static partial class Checks
+{
+    static async Task AdminGuidCrash(GameRepository repo,IDbSessionFactory sessions,ContentCatalog content,Services services,Player gm,params Player[] other)
+    {
+        foreach(var p in other){await p.Send(PacketId.LeaveWorld,new LeaveWorld());Check((await p.Wait<LeaveResult>()).Saved,"guid_recovery_other_saved_leave");}
+        var route=await repo.ResolveAdmissionRouteAsync(gm.Auth.AdmissionId.ToString());var owner=new CombatOwner(gm.Character.CharacterId,gm.Auth.AdmissionId.ToString(),route.Node.Identity.OwnerId,gm.Map.OwnerEpoch);var asset=await repo.LoadAssetCharacterAsync(owner.CharacterId);var ability=asset.Abilities??AbilitySnapshot.Empty;
+        var actor=new AdminActor(owner,route.Location,new(asset.BaseState.Hp,asset.BaseState.Mp),asset.BaseState.StatsRevision,asset.Inventory.Revision,ability.SkillRevision,ability.EffectRevision,450,300);var create=new WorldAdminCommand(Guid.NewGuid(),"createInstance");var enter=new WorldAdminCommand(Guid.NewGuid(),"changeInstance",create.OperationId.ToString());
+        Check(route.Node.Identity.NodeId=="node-a","guid_recovery_owned_node_a");
+        using(var paused=services.PauseOwnedNode(6503,route.Node.Identity))
+        {using var boundary=new CancellationTokenSource(TimeSpan.FromSeconds(5));await repo.ExecuteWorldAdminAsync(owner,route.Location,create,[actor],content,ct:boundary.Token,mapCapture:new(route.Fence,450,300,[]));await repo.ExecuteWorldAdminAsync(owner,route.Location,enter,[actor],content,ct:boundary.Token,mapCapture:new(route.Fence,450,300,[]));Check((await repo.LoadWorldAdminPlacementAsync(owner,route.Location,boundary.Token))?.Location.InstanceId==create.OperationId,"guid_recovery_pending_sql_before_zero");await services.KillNode(6503);}
+        await gm.ExpectClosed();await Expired("node-a");await services.RestartNode(6503);gm.ResetSocket();await gm.RejectAdmission(2,"admin_placement_channel_mismatch");await gm.Join(content,1);
+        Check(gm.Map.InstanceId==create.OperationId&&gm.Map.ChannelId==1&&gm.Map.OwnerEpoch>owner.OwnerEpoch,"guid_recovery_pending_current_instance_native");
+        var completed=await repo.ResolveAdmissionRouteAsync(gm.Auth.AdmissionId.ToString());Check((await repo.LoadWorldAdminPlacementAsync(new(gm.Character.CharacterId,gm.Auth.AdmissionId.ToString(),completed.Node.Identity.OwnerId,gm.Map.OwnerEpoch),completed.Location)) is null,"guid_recovery_activation_ack");
+        long firstEpoch=gm.Map.OwnerEpoch;string activeNode=completed.Node.Identity.NodeId;int port=activeNode=="node-a"?6503:6505;await services.KillNode(port);await gm.ExpectClosed();await Expired(activeNode);await services.RestartNode(port);gm.ResetSocket();await gm.RejectAdmission(2,"admin_instance_channel_mismatch");await gm.Join(content,1);
+        Check(gm.Map.InstanceId==create.OperationId&&gm.Map.ChannelId==1&&gm.Map.OwnerEpoch>firstEpoch,"guid_recovery_completed_instance_reentry");
+        Check((await repo.LoadAssetCharacterAsync(gm.Character.CharacterId)).BaseState.StatsRevision==asset.BaseState.StatsRevision,"guid_recovery_assets_preserved");
+        await gm.Wait<WorldAdminFull>(f=>f.Authorized&&f.OwnerEpoch==gm.Map.OwnerEpoch);await gm.Send(PacketId.WorldAdminUse,new WorldAdminUse{Intent=new(){OperationId=enter.OperationId,Name=enter.Name,Arguments=enter.Arguments},ReadOnly=true,MapId=gm.Map.MapId,BaselineId=gm.Map.BaselineId,OwnerEpoch=gm.Map.OwnerEpoch,SessionGeneration=gm.Auth.SessionGeneration});Check((await gm.Wait<WorldAdminResult>(r=>r.OperationId==enter.OperationId)).Replayed,"guid_recovery_original_query_no_new_placement");
+        var exit=Guid.NewGuid();await gm.Send(PacketId.WorldAdminUse,new WorldAdminUse{Intent=new(){OperationId=exit,Name="changeInstance",Arguments=Guid.Empty.ToString()},MapId=gm.Map.MapId,BaselineId=gm.Map.BaselineId,OwnerEpoch=gm.Map.OwnerEpoch,SessionGeneration=gm.Auth.SessionGeneration});var transfer=await gm.Wait<TransferResult>(r=>r.State=="Activated"&&r.TransferId==exit);gm.Map=await gm.Wait<MapEnter>(f=>f.OwnerEpoch==transfer.OwnerEpoch&&f.BaselineId==transfer.BaselineId);gm.Auth.OwnerEpoch=transfer.OwnerEpoch;gm.Auth.SessionGeneration=transfer.SessionGeneration;gm.Auth.AdmissionId=transfer.AdmissionId;
+        await gm.Wait<WorldAdminFull>(f=>f.Authorized&&f.OwnerEpoch==gm.Map.OwnerEpoch);var remove=Guid.NewGuid();await gm.Send(PacketId.WorldAdminUse,new WorldAdminUse{Intent=new(){OperationId=remove,Name="deleteInstance",Arguments=create.OperationId.ToString()},MapId=gm.Map.MapId,BaselineId=gm.Map.BaselineId,OwnerEpoch=gm.Map.OwnerEpoch,SessionGeneration=gm.Auth.SessionGeneration});Check((await gm.Wait<WorldAdminResult>(r=>r.OperationId==remove)).Accepted,"guid_recovery_delete_after_exit");
+        await Eventually(async()=>await Sql(sessions,"SELECT COUNT(*) FROM MapLeases WHERE InstanceId=@id AND LeaseUntil>0",new{id=create.OperationId.ToString("N")},true)==0,"guid_recovery_instance_lease_retired");await gm.Send(PacketId.LeaveWorld,new LeaveWorld());Check((await gm.Wait<LeaveResult>()).Saved,"guid_recovery_saved_leave");await repo.CleanupExpiredAsync();Check(await Sql(sessions,"SELECT SUM(Active+Pending) FROM Channels",scalar:true)==0,"guid_recovery_counters_clean");
+        Console.WriteLine("P14 direct production TX fixture: GUID pending commit before phase0/crash/explicit selected channel/native instance/completed instance second crash reentry/assets/original query/normal exit/delete PASS");
+        Task Expired(string node)=>Eventually(async()=>await Sql(sessions,"SELECT COUNT(*) FROM GameNodes WHERE NodeId=@node AND HeartbeatUntil<="+(sessions.Provider.Name=="mysql"?"CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 AS SIGNED)":"CAST((julianday('now')-2440587.5)*86400000 AS INTEGER)"),new{node},true)==1,"guid_recovery_node_expired");
+        async Task Eventually(Func<Task<bool>> predicate,string code){for(int i=0;i<250;i++){if(await predicate())return;await Task.Delay(100);}Check(false,code);}
+    }
+}

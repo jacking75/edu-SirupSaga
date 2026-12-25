@@ -1,0 +1,242 @@
+{
+  "schema": "sirupsaga.map-design/1",
+  "mapId": 100000000,
+  "mode": "replace-geometry",
+  "note": "CL26 지역 재설계(design-region-maps.mjs 자동 생성): 기존 발판 3개·사다리 2개·포탈·spawn은 그대로 두고 바닥 위 120px 간격 층에 섬 4개와 사다리·로프 4개를 더했다. Q03 자체 지형이며 원본 좌표가 아니다. 시럽 도입 구간의 받침은 906과 907이며 다리 908은 개인 연습에서만 열린다. 달팽이의 서쪽 순찰과 동쪽 광장 생활길을 분리한다.",
+  "footholds": [
+    {
+      "id": 1,
+      "x1": -480,
+      "y1": 300,
+      "x2": 860,
+      "y2": 300,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 2,
+      "x1": -200,
+      "y1": 250,
+      "x2": 150,
+      "y2": 200,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 3,
+      "x1": 350,
+      "y1": 100,
+      "x2": 650,
+      "y2": 100,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 4,
+      "x1": -298,
+      "y1": 60,
+      "x2": -84,
+      "y2": 60,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 5,
+      "x1": -395,
+      "y1": -60,
+      "x2": -83,
+      "y2": -60,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 6,
+      "x1": 28,
+      "y1": -60,
+      "x2": 314,
+      "y2": -60,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 7,
+      "x1": 520,
+      "y1": -60,
+      "x2": 744,
+      "y2": -60,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 906,
+      "x1": 158,
+      "y1": 245,
+      "x2": 210,
+      "y2": 245,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    },
+    {
+      "id": 907,
+      "x1": 305,
+      "y1": 245,
+      "x2": 382,
+      "y2": 245,
+      "previous": 0,
+      "next": 0,
+      "oneWay": true
+    }
+  ],
+  "ladders": [
+    {
+      "id": "ladder-1",
+      "x": 450,
+      "y1": 100,
+      "y2": 300,
+      "kind": "ladder"
+    },
+    {
+      "id": "rope-1",
+      "x": 0,
+      "y1": 222,
+      "y2": 300,
+      "kind": "rope"
+    },
+    {
+      "id": "cl26-2-1",
+      "x": -268,
+      "y1": 60,
+      "y2": 300,
+      "kind": "rope"
+    },
+    {
+      "id": "cl26-3-2",
+      "x": -333,
+      "y1": -60,
+      "y2": 300,
+      "kind": "rope"
+    },
+    {
+      "id": "cl26-3-3",
+      "x": 162,
+      "y1": -60,
+      "y2": 300,
+      "kind": "rope"
+    },
+    {
+      "id": "cl26-3-4",
+      "x": 702,
+      "y1": -60,
+      "y2": 300,
+      "kind": "rope"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "player-start",
+      "contentId": "character:test",
+      "x": 0,
+      "y": 300,
+      "footholdId": 1
+    },
+    {
+      "id": "npc-1001000",
+      "contentId": "npc:1001000",
+      "x": 360,
+      "y": 100,
+      "footholdId": 3
+    },
+    {
+      "id": "npc-1002005",
+      "contentId": "npc:1002005",
+      "x": 400,
+      "y": 100,
+      "footholdId": 3
+    },
+    {
+      "id": "npc-1022004",
+      "contentId": "npc:1022004",
+      "x": 440,
+      "y": 100,
+      "footholdId": 3
+    },
+    {
+      "id": "npc-2000",
+      "contentId": "npc:2000",
+      "x": 480,
+      "y": 100,
+      "footholdId": 3
+    },
+    {
+      "id": "npc-1012103",
+      "contentId": "npc:1012103",
+      "x": 520,
+      "y": 100,
+      "footholdId": 3
+    },
+    {
+      "id": "npc-1012104",
+      "contentId": "npc:1012104",
+      "x": 560,
+      "y": 100,
+      "footholdId": 3
+    },
+    {
+      "id": "npc-1032000",
+      "contentId": "npc:1032000",
+      "x": 600,
+      "y": 100,
+      "footholdId": 3
+    },
+    {
+      "id": "npc-1002004",
+      "contentId": "npc:1002004",
+      "x": 640,
+      "y": 100,
+      "footholdId": 3
+    },
+    {
+      "id": "npc-1022000",
+      "contentId": "npc:1022000",
+      "x": 400,
+      "y": 100,
+      "footholdId": 3
+    },
+    {
+      "id": "npc-1032001",
+      "contentId": "npc:1032001",
+      "x": 450,
+      "y": 100,
+      "footholdId": 3
+    },
+    {
+      "id": "npc-1012100",
+      "contentId": "npc:1012100",
+      "x": 500,
+      "y": 100,
+      "footholdId": 3
+    },
+    {
+      "id": "npc-1052001",
+      "contentId": "npc:1052001",
+      "x": 550,
+      "y": 100,
+      "footholdId": 3
+    },
+    {
+      "id": "mob-1",
+      "contentId": "mob:100100",
+      "x": -90,
+      "y": 300,
+      "footholdId": 1
+    }
+  ]
+}

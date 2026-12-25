@@ -1,0 +1,28 @@
+flowchart TB
+  B["HTML 클라이언트<br/>로그인 → 채널 선택 → 입장<br/>three.js 2D · TypeScript"]
+  API["ASP.NET Core Web API<br/>로그인 · 캐릭터 · 채널 목록<br/>선택 채널 입장 ticket"]
+  G["WebSocket Gateway 여러 개<br/>인증 · 중계 · 역압"]
+  C["WorldCoordinator<br/>배치 · lease · route · 소셜"]
+  subgraph N["분산 GameNode · 맵 인스턴스 소유"]
+    N1["GameNode A<br/>선택 채널의 일반 맵 집합<br/>FrameDriver 하나 · 결합 DAG"]
+    N2["GameNode B<br/>일반 맵 또는 PQ 인스턴스<br/>WorldId · ChannelId 유지"]
+  end
+  SQL[("SQLite 개발<br/>MySQL 분산 · 영속 권위")]
+  R[("Redis 선택<br/>cache · presence · 알림")]
+  PACK["콘텐츠 pack<br/>규칙 · 충돌 · visual atlas"]
+  B -->|"HTTPS"| API
+  B <-->|"WSS · MemoryPack"| G
+  G <-->|"내부 TLS TCP · 바이트 중계"| N1
+  G <-->|"내부 TLS TCP · 바이트 중계"| N2
+  API --> SQL
+  API --> C
+  G <-->|"확정 route"| C
+  C --> SQL
+  C -.-> R
+  N1 <-->|"비동기 DB 작업"| SQL
+  N2 <-->|"비동기 DB 작업"| SQL
+  C <-->|"내부 control RPC"| N1
+  C <-->|"내부 control RPC"| N2
+  PACK --> B
+  PACK --> N1
+  PACK --> N2

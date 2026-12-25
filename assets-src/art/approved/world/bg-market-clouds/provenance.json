@@ -1,0 +1,135 @@
+{
+  "jobId": "world/bg-market-clouds",
+  "title": "market 배경 층 clouds(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T18:12:22.057Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121d3-8e2f-73d3-99e5-ead8b44bf0db",
+  "promptVersion": 1,
+  "promptHash": "5548ce03a4f522289ba37bbb66c6de332826c98f02a6a28f7826fd99c6a0f897",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the layer as a row of soft fluffy hand-drawn clouds for the sky of a lively market street with awning stalls, crates, barrels, lanterns and shop houses, keeping the same positions and sizes, gentle shading and light thin outlines, a far background layer.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-market-clouds.png",
+      "sha256": "dd7fa9c50889f71264a6b7d739db0810c6e669028798d14adced652ecc9d8b87"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "3:2",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T18:01:55.882Z",
+  "runId": "codex-2026-10-09T17-47-05-943Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "4c0990e52948699aaa373d1034f9ce6c4f850b663dd28225a83aa2dd88aa6f03",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#F805FA",
+      "t0": 10,
+      "t1": 60,
+      "samples": 20416,
+      "ring": 20416
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 0,
+    "layout": "templates/world-edit/bg-market-clouds.png",
+    "strip": {
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "crop": [
+        8,
+        825,
+        1528,
+        990
+      ],
+      "size1x": [
+        960,
+        104
+      ]
+    },
+    "cells": [
+      {
+        "name": "clouds",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "clouds",
+            "size1x": [
+              960,
+              104
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "clouds",
+        "cell": "clouds",
+        "attach": null,
+        "size2x": [
+          1920,
+          208
+        ],
+        "size1x": [
+          960,
+          104
+        ],
+        "origin1x": [
+          0,
+          104
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 208
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 104
+          }
+        },
+        "seamX": [
+          59.12,
+          2.41
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "452ec78f1b0d6bc905952c618c494c04f90c9c78dd9a8277bb681e83bb5006f6",
+    "post/clouds@1x.png": "f36cfc7cb2a985886b8481a6b6a455282ade90b97f06e48c3daceeb58ab19176",
+    "post/clouds@2x.png": "8f87c4f710d64cceebdff6c09bb9810b5ff95db4f8ddb38d155e6754327a207d"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions-codex.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음."
+}

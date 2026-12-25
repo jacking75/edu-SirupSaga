@@ -1,0 +1,146 @@
+{
+  "jobId": "world/bg-canyon-hills",
+  "title": "CL26 canyon 배경 층 hills",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-06T03:11:27.527Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOnZXTEVhdno5TjhLWGw3b1B5TjYxMlFN",
+  "promptVersion": 1,
+  "promptHash": "684e73d7c8795548068c0eb3ff5551886bb74733192d98819578538a16c13e86",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the layer as soft rolling mid-distance hills of a warm dry rocky canyon with orange mesas, cacti and wooden frontier props, gentle highlights, light thin outlines, a mid-distance background layer.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-canyon-hills.png",
+      "sha256": "9e220a042abf806abd19d98fd4372bfaf9bd69233fcae30f86ecb0c862454e7c"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "21:9",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL26",
+  "generatedAt": "2026-10-06T02:54:10.772Z",
+  "runId": "run-2026-10-06T02-51-18-734Z",
+  "cost": {
+    "queryId": "bjd0vf4erxolrntonp",
+    "costPoints": 2283,
+    "costUsd": 0.068,
+    "costSource": "points_history"
+  },
+  "originalSha256": "e092b0e86ed71fcaef118dab1d77a3eb15ff5334c58f81328cf4e4a3e70711da",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1408,
+      768
+    ],
+    "keyEstimate": {
+      "hex": "#FB03F8",
+      "t0": 10,
+      "t1": 60,
+      "samples": 8590,
+      "ring": 17344
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 15,
+    "layout": "templates/world-edit/bg-canyon-hills.png",
+    "strip": {
+      "sourceSize": [
+        1408,
+        768
+      ],
+      "crop": [
+        7,
+        182,
+        1401,
+        759
+      ],
+      "size1x": [
+        960,
+        397
+      ]
+    },
+    "cells": [
+      {
+        "name": "hills",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "hills",
+            "size1x": [
+              960,
+              397
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "hills",
+        "cell": "hills",
+        "attach": null,
+        "size2x": [
+          1920,
+          794
+        ],
+        "size1x": [
+          960,
+          397
+        ],
+        "origin1x": [
+          0,
+          397
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 794
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 397
+          }
+        },
+        "seamX": [
+          17.9,
+          12.21
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "bb54d001a61617b890e381b7ad4488808c39e0ec1b82f052e3bf6c47fb49e79a",
+    "post/hills@1x.png": "aa0742071254f2834a42ff4b3e8523c5e03cba560d9ef6c9732c9c3b8f446954",
+    "post/hills@2x.png": "17a72031253d968138aafe7f9d26e16b13d1ca085be1d9190c7b0c5d31a7c047"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다.",
+  "cleanResidue": {
+    "tool": "tools/artgen/clean-residue.mjs",
+    "tolerance": 48,
+    "minAlpha": 16,
+    "cleared": {
+      "hills@1x.png": 0,
+      "hills@2x.png": 0
+    }
+  }
+}

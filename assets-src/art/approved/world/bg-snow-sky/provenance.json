@@ -1,0 +1,135 @@
+{
+  "jobId": "world/bg-snow-sky",
+  "title": "snow 배경 층 sky(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T18:11:04.666Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121c9-c6f7-7622-b028-8c9898bc5cfe",
+  "promptVersion": 1,
+  "promptHash": "bdacc9dbf168e86affeab9d5d3ee51257f7fa0af4a6a8eea43fef867958e7db2",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Repaint the whole picture as a soft painted sky backdrop for a snowy mountain land with snow-covered pine trees, icy rocks and cozy wooden cabins, keeping the same top-to-bottom colors of the base image, with gentle painterly gradients and very faint distant haze, fully opaque, no objects, no clouds with hard outlines.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-snow-sky.png",
+      "sha256": "4d9d99260000369b2eb8bc75b72194800ba703971d3e1d82114254ac2d8191fd"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "3:2",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T17:51:22.930Z",
+  "runId": "codex-2026-10-09T17-47-05-943Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "917a11b5861aa512ffac431feb1ac4744400b95a828dbbd6c917acfba59f9d64",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FB06FD",
+      "t0": 12.16,
+      "t1": 60,
+      "samples": 18896,
+      "ring": 20416
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 0,
+    "layout": "templates/world-edit/bg-snow-sky.png",
+    "strip": {
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "crop": [
+        8,
+        10,
+        1528,
+        1014
+      ],
+      "size1x": [
+        768,
+        507
+      ]
+    },
+    "cells": [
+      {
+        "name": "sky",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "sky",
+            "size1x": [
+              768,
+              507
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "sky",
+        "cell": "sky",
+        "attach": null,
+        "size2x": [
+          1536,
+          1014
+        ],
+        "size1x": [
+          768,
+          507
+        ],
+        "origin1x": [
+          0,
+          507
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 1014
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 507
+          }
+        },
+        "seamX": [
+          4.2,
+          0.28
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "6c05fd2aacd8f93d13e13b18a84bb7a5c4e7af758007ed29a30c6f1c4c784660",
+    "post/sky@1x.png": "b77a33142d7cd97e52764ed8c591441f1242679ebb80ca52ceab501fc394e3ad",
+    "post/sky@2x.png": "63fc10e948bcd188ed2cc5caf9aa48312c6276cf242446e873be4d0925ae003f"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions-codex.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음."
+}

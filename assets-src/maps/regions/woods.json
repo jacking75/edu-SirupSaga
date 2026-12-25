@@ -1,0 +1,160 @@
+{
+  "region": "woods",
+  "areaName": "깊은 숲 지역",
+  "bgm": "bgm/field-forest-1",
+  "terrain": {
+    "material": "terrain/woods",
+    "thickness": 90,
+    "underside": true,
+    "roots": [
+      "roots-1",
+      "roots-2"
+    ],
+    "rootSpacing": [
+      70,
+      130
+    ],
+    "plankMaxWidth": 140,
+    "cap": {
+      "top": 24,
+      "bottom": 38,
+      "align": 74
+    },
+    "ladderTop": 14,
+    "ropeBottomGap": 8
+  },
+  "backgrounds": [
+    {
+      "sprite": "bg/woods/sky",
+      "type": "fill"
+    },
+    {
+      "sprite": "bg/woods/clouds",
+      "type": "scroll",
+      "rx": 0.08,
+      "ry": 0.04,
+      "x": 0,
+      "y": -430,
+      "vx": -6,
+      "fillBelow": false,
+      "alpha": 0.95
+    },
+    {
+      "sprite": "bg/woods/mountains",
+      "type": "htile",
+      "rx": 0.15,
+      "ry": 0.06,
+      "x": -200,
+      "y": -170
+    },
+    {
+      "sprite": "bg/woods/hills",
+      "type": "htile",
+      "rx": 0.35,
+      "ry": 0.15,
+      "x": 120,
+      "y": -120
+    },
+    {
+      "sprite": "bg/woods/treeline",
+      "type": "htile",
+      "rx": 0.6,
+      "ry": 0.3,
+      "x": 0,
+      "y": -40
+    }
+  ],
+  "decor": {
+    "spacing": [
+      55,
+      130
+    ],
+    "clearance": 40,
+    "items": [
+      {
+        "sprite": "obj/woods/tree-large",
+        "weight": 0.8,
+        "sway": 0.25,
+        "on": [
+          "ground"
+        ],
+        "minWidth": 400
+      },
+      {
+        "sprite": "obj/woods/tree-dark",
+        "weight": 1,
+        "sway": 0.25,
+        "on": [
+          "ground",
+          "island"
+        ],
+        "minWidth": 300
+      },
+      {
+        "sprite": "obj/woods/tree-pine",
+        "weight": 0.6,
+        "sway": 0.25,
+        "on": [
+          "ground",
+          "island"
+        ],
+        "minWidth": 300
+      },
+      {
+        "sprite": "obj/woods/bush-large",
+        "weight": 1.5,
+        "sway": 0.3
+      },
+      {
+        "sprite": "obj/woods/bush-flower-pink",
+        "weight": 1,
+        "sway": 0.4
+      },
+      {
+        "sprite": "obj/woods/flower-blue",
+        "weight": 1,
+        "sway": 0.6,
+        "front": true
+      },
+      {
+        "sprite": "obj/woods/flower-white",
+        "weight": 0.8,
+        "sway": 0.6
+      },
+      {
+        "sprite": "obj/woods/mushroom-cluster",
+        "weight": 1.2
+      },
+      {
+        "sprite": "obj/woods/rock-mossy",
+        "weight": 0.8
+      },
+      {
+        "sprite": "obj/woods/grass-tuft",
+        "weight": 2.5,
+        "sway": 0.7,
+        "front": true
+      },
+      {
+        "sprite": "obj/woods/crystal-cluster",
+        "weight": 0.3
+      },
+      {
+        "sprite": "obj/woods/stump",
+        "weight": 0.5
+      }
+    ]
+  },
+  "portal": {
+    "frames": [
+      "fx/portal/0",
+      "fx/portal/1",
+      "fx/portal/2",
+      "fx/portal/3",
+      "fx/portal/4",
+      "fx/portal/5"
+    ],
+    "delay": 100,
+    "blend": "additive"
+  }
+}

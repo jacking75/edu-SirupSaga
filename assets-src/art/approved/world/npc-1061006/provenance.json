@@ -1,0 +1,127 @@
+{
+  "jobId": "world/npc-1061006",
+  "title": "NPC 1061006 전신 다시 그리기(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T19:24:35.200Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121dd-edfa-7153-b574-2f8db9128002",
+  "promptVersion": 1,
+  "promptHash": "ae7b79c9e3c22ebbcc3cf743ef7ffab2e70e76f0da3951d23a00330520262e32",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one standing game character on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the character at exactly the same position, size, pose, body proportions, outfit design and colors. Any other attached image is only a style reference: do not copy its character or layout.\nSubject: Redraw the character as a hand-drawn original young man, a friendly villager in casual clothes, keeping the same outfit colors, hairstyle and hair color, big round eyes, standing relaxed with the hands at the sides.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/npc-1061006.png",
+      "sha256": "8dada814576af63bd396d2b318b5b937866f8ea582dc32c2673ea9d4f27d1259"
+    },
+    {
+      "path": "style/anchor-character-male.png",
+      "sha256": "6f2a6e63a204c665d81398d5f9931500f0bee1a7a1319b175b152e2a7aef6044"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T18:13:20.339Z",
+  "runId": "codex-2026-10-09T17-41-54-419Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "5d2d94567e6a88d8d60e66bfea52a3808f248cbc93fe4f06448ef7ac8337721d",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "keyEstimate": {
+      "hex": "#FB04FA",
+      "t0": 10,
+      "t1": 60,
+      "samples": 20000,
+      "ring": 20000
+    },
+    "islandRemovedPx": 1,
+    "keyResidue": 2,
+    "layout": "templates/world-edit/npc-1061006.layout.json",
+    "cells": [
+      {
+        "name": "full",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9917,
+          "searched": {
+            "s": 1,
+            "tx": 1,
+            "ty": 0,
+            "score": 0.993
+          }
+        },
+        "outputs": [
+          {
+            "name": "full",
+            "size1x": [
+              49,
+              93
+            ],
+            "origin1x": [
+              23,
+              92
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.9917,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "full",
+        "cell": "full",
+        "attach": null,
+        "size2x": [
+          98,
+          186
+        ],
+        "size1x": [
+          49,
+          93
+        ],
+        "origin1x": [
+          23,
+          92
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 46,
+            "y": 184
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 23,
+            "y": 92
+          }
+        },
+        "pixels": 165169
+      }
+    ]
+  },
+  "files": {
+    "original.webp": "def9d2053561b67f65bbb181dd40f70f8c605ffb055705a0fd7c5b1a3cf85604",
+    "post/full@1x.png": "67f1a967f3b7e3812a2d237251f5bb47ebd9a19f0390556c6729994d9453c106",
+    "post/full@2x.png": "09c0f8bd85abce8a49d228924c963271278e37eba7c9618344568b248230e124"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/npcs-pc-npc-1.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음."
+}

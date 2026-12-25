@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "sirupsaga-test-1",
+  "contentHash": "81b0f28ec649a08b4449c5d83071310f9899b77a3e235962250f1025bfcaa937",
+  "packs": [
+    {
+      "path": "rules/maps.json",
+      "sha256": "9d418dfd6302e9be24b1ea50294ff9890bd57d7f267a8540a15378df313bfc98"
+    },
+    {
+      "path": "collision/world.json",
+      "sha256": "c1d9172fb3344380b711c1dea6d4c6850a8c64202d9381840aa31e8142d0831b"
+    },
+    {
+      "path": "visuals/actors.json",
+      "sha256": "5d3508da35719bb034db60f4c26de4c388214556fd8ca478527d2974a63cbe50"
+    },
+    {
+      "path": "rules/combat.json",
+      "sha256": "8faeb65c1cd4a2087a958b9a9d3add15e820182b25bd20840099c92eef00b226"
+    },
+    {
+      "path": "rules/items.json",
+      "sha256": "7b4b044bd4fe00879ef3120ea0fed9c969a2729bd47eef28bac73631685cf6a8"
+    },
+    {
+      "path": "rules/npcs.json",
+      "sha256": "736f3d9bfb4d2fcc9b2dba8ebb7f9b645c20045e094f0867924d95ecf9c1c3ba"
+    },
+    {
+      "path": "rules/abilities.json",
+      "sha256": "e93c27ccd4dd9b79aaeeca91173bc01a452a440df70c23b1bdbefc98bf7d0692"
+    },
+    {
+      "path": "rules/events.json",
+      "sha256": "f68395c4dcbca7724f55681d67451c5a63399e92141699ea64a3f94e4390ded3"
+    },
+    {
+      "path": "rules/event-maps.json",
+      "sha256": "ed8d6c8200c629fbf9a542c3fe626779004a2d2a30dc65d0173f7b86cc5dd226"
+    },
+    {
+      "path": "preview.json",
+      "sha256": "13b6ffb2b140d1ae636fb4fd1fc5bebc9eca228bcc25ead74b23e2cb70956263"
+    },
+    {
+      "path": "evidence/gm-candidate.json",
+      "sha256": "b42023376a1b60ef9a1bc1b1215f47a3d9768db7cc7884fc1d2345500a15faf7"
+    },
+    {
+      "path": "evidence/sacks.json",
+      "sha256": "081fd0590ac7bd4d471566fed0d940da9bd3fed5d68d3bc40a6277827ff21661"
+    },
+    {
+      "path": "evidence/npc-reference-items.json",
+      "sha256": "5c6be6397602fb626f1ab6054f7e4dc810cdeae8235840adcfcde950f709f7e4"
+    },
+    {
+      "path": "evidence/npc-exchange-items.json",
+      "sha256": "d570653da2d4561e8793af6fdac9178ff9b448152047f23e9b7a46fd5f1bece2"
+    },
+    {
+      "path": "evidence/npc-access.json",
+      "sha256": "b80897462f9d2d1ab5be752996346ffed0f12b2ed47d530897272bf6972e190e"
+    },
+    {
+      "path": "evidence/integrated-implementation.json",
+      "sha256": "c0bfe4ee8ff9f5c792287574db9f4306de857e8139858141b1265b439277a16c"
+    }
+  ],
+  "assetStatus": "temporary",
+  "reconstructionStatus": "provisional",
+  "missing": [
+    {
+      "contentId": "all-original-data",
+      "category": "source-data",
+      "properties": [
+        "원본 Data.nx/Data.wz",
+        "전체 지형 좌표",
+        "모든 몹/스킬/아이템 수치",
+        "원본 이미지/사운드"
+      ],
+      "reason": "사용자가 제공한 원본에 없다. 테스트 pack은 원본 복원 완료가 아니다."
+    },
+    {
+      "contentId": "test-pack-dimensions",
+      "category": "geometry",
+      "properties": [
+        "GMS v28 정확한 크기",
+        "맵 좌표",
+        "정확한 애니메이션 시간"
+      ],
+      "reason": "테스트 조작용 임시 정수다. 웹 자료는 형태 비교만 지원한다."
+    }
+  ]
+}

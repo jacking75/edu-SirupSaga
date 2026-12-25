@@ -1,0 +1,135 @@
+{
+  "jobId": "world/bg-forest-sky",
+  "title": "forest 배경 층 sky(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T18:12:41.020Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121d5-291a-7783-903c-a66e579ac415",
+  "promptVersion": 1,
+  "promptHash": "0858e861d4514d046eb2460e57c4b3c9fc5a16331e28207618b3dba328002655",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Repaint the whole picture as a soft painted sky backdrop for a sunny green forest village with round trees and flowers, keeping the same top-to-bottom colors of the base image, with gentle painterly gradients and very faint distant haze, fully opaque, no objects, no clouds with hard outlines.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-forest-sky.png",
+      "sha256": "78c6c7f067838b03268d5d99e706d5b11034292c3886710b3a27e53894e95f5d"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "3:2",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T18:03:48.902Z",
+  "runId": "codex-2026-10-09T17-47-05-943Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "854757b9ac399f2a052b9af3d5858b4a048d81077cba5030afb2b4244f22f93e",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FB07FD",
+      "t0": 12.95,
+      "t1": 60,
+      "samples": 18896,
+      "ring": 20416
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 0,
+    "layout": "templates/world-edit/bg-forest-sky.png",
+    "strip": {
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "crop": [
+        8,
+        10,
+        1528,
+        1014
+      ],
+      "size1x": [
+        768,
+        507
+      ]
+    },
+    "cells": [
+      {
+        "name": "sky",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "sky",
+            "size1x": [
+              768,
+              507
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "sky",
+        "cell": "sky",
+        "attach": null,
+        "size2x": [
+          1536,
+          1014
+        ],
+        "size1x": [
+          768,
+          507
+        ],
+        "origin1x": [
+          0,
+          507
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 1014
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 507
+          }
+        },
+        "seamX": [
+          4.83,
+          0.29
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "eb739c84b31a3e1638e08b50a569cf1f4ed72987674a3945e738db096cc7970d",
+    "post/sky@1x.png": "5ae84728dd03b5f5d2dac77a80a40a0e19d871d411f6506787a82ae4a9b0e47e",
+    "post/sky@2x.png": "2f9ca66d8c9e97b11ca05945f776b7eee92786003d48e89594b995392e8c3ad7"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions-codex.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음."
+}

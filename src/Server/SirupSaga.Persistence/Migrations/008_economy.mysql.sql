@@ -1,0 +1,8 @@
+CREATE TABLE EconomyWorldState(WorldId INT PRIMARY KEY,Revision BIGINT NOT NULL,StateJson LONGTEXT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO EconomyWorldState(WorldId,Revision,StateJson) SELECT WorldId,0,'{"Revision":0,"Trades":[],"Listings":[],"Guilds":[],"Invitations":[]}' FROM Worlds;
+CREATE TABLE EconomyOperations(OperationId CHAR(32) PRIMARY KEY,CharacterId CHAR(32) NOT NULL,RequestHash CHAR(64) NOT NULL,ResultJson LONGTEXT NOT NULL,CreatedAt BIGINT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE EconomyReturns(ReturnId CHAR(32) PRIMARY KEY,CharacterId CHAR(32) NOT NULL,ItemJson LONGTEXT NOT NULL,CreatedAt BIGINT NOT NULL,INDEX IX_EconomyReturns_Character(CharacterId)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE EconomyBalanceReturns(ReturnId CHAR(32) PRIMARY KEY,CharacterId CHAR(32) NOT NULL,Mesos BIGINT NOT NULL,CreatedAt BIGINT NOT NULL,INDEX IX_EconomyBalanceReturns_Character(CharacterId)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE EconomyFeeSink(OperationId CHAR(32) PRIMARY KEY,WorldId INT NOT NULL,Kind VARCHAR(24) NOT NULL,Amount BIGINT NOT NULL,CreatedAt BIGINT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE EconomyGuildPointCredits(KillRewardId CHAR(32) NOT NULL,GuildId CHAR(32) NOT NULL,Amount BIGINT NOT NULL,PRIMARY KEY(KillRewardId,GuildId)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE EconomyOutbox(EventId CHAR(32) NOT NULL,RecipientId CHAR(32) NOT NULL,WorldId INT NOT NULL,Revision BIGINT NOT NULL,CreatedAt BIGINT NOT NULL,AcknowledgedAt BIGINT NULL,PRIMARY KEY(EventId,RecipientId),INDEX IX_EconomyOutbox_Recipient(RecipientId,AcknowledgedAt,CreatedAt)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

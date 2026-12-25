@@ -1,0 +1,307 @@
+{
+  "jobId": "world/fx-particle-00",
+  "title": "입자 0(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T18:31:31.015Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121d2-3d29-7ed1-b400-a08c585879cb",
+  "promptVersion": 1,
+  "promptHash": "93c8f0b9472df979393edf4414e306e2020f1e03c79cdd06770802469c460f23",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of the separate animation frames of one game visual effect on a flat magenta background, in reading order (left to right, then the next row). Edit that image and return the whole sheet: keep the same canvas framing, and keep every frame at exactly the same position and size with the same overall shape, so that the frames still play as one smooth animation, with the same magenta gaps between the frames. Do not move, merge, add or remove frames. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the four small pieces as hand-drawn particles: a green leaf, a soft round glow dot, a four-point sparkle and a five-point star. Keep the glowing look with bright cores and soft edges drawn as flat color bands, no dark outline around the glow.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/fx-particle-00.png",
+      "sha256": "0a0bdb2d714f35f1ba528c5074896b90a2be73c166e33ac9c6d669ae11a5a258"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T18:00:30.027Z",
+  "runId": "codex-2026-10-09T17-57-17-765Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "247c6ac066f6f45d2e6dbe64a15f9f8a20cf0216da9639297781baf0594d6241",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "keyEstimate": {
+      "hex": "#FA04FB",
+      "t0": 10,
+      "t1": 60,
+      "samples": 20000,
+      "ring": 20000
+    },
+    "islandRemovedPx": 1,
+    "keyResidue": 2485,
+    "layout": "templates/world-edit/fx-particle-00.layout.json",
+    "cells": [
+      {
+        "name": "fx_particle_leaf",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9605,
+          "searched": {
+            "s": 0.99,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9605
+          }
+        },
+        "outputs": [
+          {
+            "name": "fx_particle_leaf",
+            "size1x": [
+              16,
+              16
+            ],
+            "origin1x": [
+              8,
+              8
+            ]
+          }
+        ]
+      },
+      {
+        "name": "fx_particle_soft",
+        "mode": "replace",
+        "register": {
+          "s": 1.22,
+          "tx": 0,
+          "ty": -4,
+          "score": 0.8665
+        },
+        "outputs": [
+          {
+            "name": "fx_particle_soft",
+            "size1x": [
+              16,
+              16
+            ],
+            "origin1x": [
+              8,
+              8
+            ]
+          }
+        ]
+      },
+      {
+        "name": "fx_particle_sparkle",
+        "mode": "replace",
+        "register": {
+          "s": 1.15,
+          "tx": 0,
+          "ty": -1,
+          "score": 0.7206
+        },
+        "outputs": [
+          {
+            "name": "fx_particle_sparkle",
+            "size1x": [
+              16,
+              16
+            ],
+            "origin1x": [
+              8,
+              8
+            ]
+          }
+        ]
+      },
+      {
+        "name": "fx_particle_star",
+        "mode": "replace",
+        "register": {
+          "s": 1.22,
+          "tx": 0,
+          "ty": -1,
+          "score": 0.8178
+        },
+        "outputs": [
+          {
+            "name": "fx_particle_star",
+            "size1x": [
+              16,
+              16
+            ],
+            "origin1x": [
+              8,
+              8
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.7206,
+    "outputResidue": 1,
+    "outputs": [
+      {
+        "name": "fx_particle_leaf",
+        "cell": "fx_particle_leaf",
+        "attach": null,
+        "size2x": [
+          32,
+          32
+        ],
+        "size1x": [
+          16,
+          16
+        ],
+        "origin1x": [
+          8,
+          8
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 8
+          }
+        },
+        "pixels": 4568
+      },
+      {
+        "name": "fx_particle_soft",
+        "cell": "fx_particle_soft",
+        "attach": null,
+        "size2x": [
+          32,
+          32
+        ],
+        "size1x": [
+          16,
+          16
+        ],
+        "origin1x": [
+          8,
+          8
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 8
+          }
+        },
+        "pixels": 4794
+      },
+      {
+        "name": "fx_particle_sparkle",
+        "cell": "fx_particle_sparkle",
+        "attach": null,
+        "size2x": [
+          32,
+          32
+        ],
+        "size1x": [
+          16,
+          16
+        ],
+        "origin1x": [
+          8,
+          8
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 8
+          }
+        },
+        "pixels": 2713
+      },
+      {
+        "name": "fx_particle_star",
+        "cell": "fx_particle_star",
+        "attach": null,
+        "size2x": [
+          32,
+          32
+        ],
+        "size1x": [
+          16,
+          16
+        ],
+        "origin1x": [
+          8,
+          8
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 8
+          }
+        },
+        "pixels": 2816
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "5a9b8493acf8e827b6d0836525ef78f63d3cf0ef4b9be083ae94c4a20f055784",
+    "post/fx_particle_leaf@1x.png": "6cd4786db32393b50754edce5d0495c18046a6cba1307d0d9925261ab057828f",
+    "post/fx_particle_leaf@2x.png": "f7648021f8507bd6597821a373b6119e5bc6c94e0455b69520edec23a1ba165d",
+    "post/fx_particle_soft@1x.png": "43b1e48dd057bf3c2d559e3986f05dc01d65847bbe2f1546742b9cccb8a67288",
+    "post/fx_particle_soft@2x.png": "08323bc915691ae273fd3b6db6cb2d599269dc5c3aa2e49805e46f3e65f628fb",
+    "post/fx_particle_sparkle@1x.png": "ea96ec774f1ad51535e7868aaeb7a0f00ba0e14f5a271fd3147e8e5e1dd15001",
+    "post/fx_particle_sparkle@2x.png": "35691c340fde0039b7470dfd25389265279bfe280e21ac2dd07109851a78f9f2",
+    "post/fx_particle_star@1x.png": "d5fa8c5844bf462875dca23fd7e4376ad7dda1a350bba193fbc258c36647adc1",
+    "post/fx_particle_star@2x.png": "943d84b2362fde75f939d1f2ba23202a86b28eac98af9355965d9ac80a11561d"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/fx-codex.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음.",
+  "cleanResidue": {
+    "tool": "tools/artgen/clean-residue.mjs",
+    "tolerance": 48,
+    "minAlpha": 16,
+    "cleared": {
+      "fx_particle_leaf@1x.png": 0,
+      "fx_particle_leaf@2x.png": 0,
+      "fx_particle_soft@1x.png": 0,
+      "fx_particle_soft@2x.png": 0,
+      "fx_particle_sparkle@1x.png": 0,
+      "fx_particle_sparkle@2x.png": 0,
+      "fx_particle_star@1x.png": 0,
+      "fx_particle_star@2x.png": 0
+    }
+  }
+}

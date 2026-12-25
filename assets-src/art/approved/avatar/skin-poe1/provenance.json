@@ -1,0 +1,527 @@
+{
+  "jobId": "avatar/skin-poe1",
+  "title": "CL09 기술 검증: 피부 1(남) 부위 다시 그리기",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-05T03:40:50.125Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOi1SdkRhc1B0RHVUWHNid1BuNVMya1Fn",
+  "promptVersion": 1,
+  "promptHash": "1c15e471ac1f1e7363e9f4237bc6b9d3c587e44826a607bf9c34ca476d4e9661",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of separate character body parts on a flat magenta background. Edit that image and return the whole sheet: keep the same canvas framing, and keep every part at exactly the same position, size, silhouette and orientation as in the base sheet, with the same magenta gaps between the parts. Do not move, merge, add or remove parts. Any other attached image is only a style reference: do not copy its character or layout.\nSubject: Redraw each plain mannequin part of the base sheet as a hand-drawn body part of an original chibi game character with light warm peach skin: a big round head seen from the side facing left with one small ear on its right side and a short neck stub below it, completely blank with no eyes, no eyebrows, no nose, no mouth and no hair; an upper body with a neck stub on top; a hip piece; one arm; one small closed fist; and one leg with a simple bare foot pointing left. Plain skin-colored mannequin parts only, without clothing, accessories or patterns.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/avatar-edit/skin-base.png",
+      "sha256": "0f344933b0285d2f513300791e4dcc902490b30fce04a432a7cf186f431ef2ed"
+    },
+    {
+      "path": "style/anchor-character-male.png",
+      "sha256": "6f2a6e63a204c665d81398d5f9931500f0bee1a7a1319b175b152e2a7aef6044"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL09",
+  "generatedAt": "2026-10-05T03:39:46.946Z",
+  "runId": "run-2026-10-05T03-39-35-189Z",
+  "cost": {
+    "queryId": "bhe4wgk4kux809geyc",
+    "costPoints": 2285,
+    "costUsd": 0.069,
+    "costSource": "points_history"
+  },
+  "originalSha256": "6ba6df92e3049bf1e1f55d78306b282834222d714021c68b37456851c4d976f3",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FC01F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 16320,
+      "ring": 16320
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 0,
+    "layout": "templates/avatar-edit/skin-base.layout.json",
+    "cells": [
+      {
+        "name": "head",
+        "mode": "replace",
+        "register": {
+          "s": 0.995,
+          "tx": 0,
+          "ty": -1,
+          "score": 0.9773
+        },
+        "outputs": [
+          {
+            "name": "head",
+            "size1x": [
+              44,
+              44
+            ],
+            "origin1x": [
+              22,
+              41
+            ]
+          }
+        ]
+      },
+      {
+        "name": "torso",
+        "mode": "replace",
+        "register": {
+          "s": 1.005,
+          "tx": 1,
+          "ty": 1,
+          "score": 0.9728
+        },
+        "outputs": [
+          {
+            "name": "torso",
+            "size1x": [
+              26,
+              24
+            ],
+            "origin1x": [
+              13,
+              20
+            ]
+          }
+        ]
+      },
+      {
+        "name": "pelvis",
+        "mode": "replace",
+        "register": {
+          "s": 1.015,
+          "tx": 0,
+          "ty": 1,
+          "score": 0.9849
+        },
+        "outputs": [
+          {
+            "name": "pelvis",
+            "size1x": [
+              26,
+              24
+            ],
+            "origin1x": [
+              13,
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "name": "arm",
+        "mode": "replace",
+        "register": {
+          "s": 0.99,
+          "tx": 2,
+          "ty": 1,
+          "score": 0.9726
+        },
+        "outputs": [
+          {
+            "name": "armFront",
+            "size1x": [
+              16,
+              22
+            ],
+            "origin1x": [
+              8,
+              4
+            ]
+          },
+          {
+            "name": "armBack",
+            "size1x": [
+              16,
+              22
+            ],
+            "origin1x": [
+              8,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "name": "hand",
+        "mode": "replace",
+        "register": {
+          "s": 0.975,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9671
+        },
+        "outputs": [
+          {
+            "name": "handFront",
+            "size1x": [
+              14,
+              14
+            ],
+            "origin1x": [
+              7,
+              4
+            ]
+          },
+          {
+            "name": "handBack",
+            "size1x": [
+              14,
+              14
+            ],
+            "origin1x": [
+              7,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "name": "leg",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 1,
+          "ty": -1,
+          "score": 0.948
+        },
+        "outputs": [
+          {
+            "name": "legFront",
+            "size1x": [
+              20,
+              28
+            ],
+            "origin1x": [
+              11,
+              3
+            ]
+          },
+          {
+            "name": "legBack",
+            "size1x": [
+              20,
+              28
+            ],
+            "origin1x": [
+              11,
+              3
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.948,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "head",
+        "cell": "head",
+        "attach": "head",
+        "size2x": [
+          88,
+          88
+        ],
+        "size1x": [
+          44,
+          44
+        ],
+        "origin1x": [
+          22,
+          41
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 82
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 41
+          }
+        },
+        "pixels": 64317
+      },
+      {
+        "name": "torso",
+        "cell": "torso",
+        "attach": "torso",
+        "size2x": [
+          52,
+          48
+        ],
+        "size1x": [
+          26,
+          24
+        ],
+        "origin1x": [
+          13,
+          20
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 40
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 20
+          }
+        },
+        "pixels": 16157
+      },
+      {
+        "name": "pelvis",
+        "cell": "pelvis",
+        "attach": "pelvis",
+        "size2x": [
+          52,
+          48
+        ],
+        "size1x": [
+          26,
+          24
+        ],
+        "origin1x": [
+          13,
+          17
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 34
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 17
+          }
+        },
+        "pixels": 12045
+      },
+      {
+        "name": "armFront",
+        "cell": "arm",
+        "attach": "armFront",
+        "size2x": [
+          32,
+          44
+        ],
+        "size1x": [
+          16,
+          22
+        ],
+        "origin1x": [
+          8,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 4
+          }
+        },
+        "pixels": 6545
+      },
+      {
+        "name": "armBack",
+        "cell": "arm",
+        "attach": "armBack",
+        "size2x": [
+          32,
+          44
+        ],
+        "size1x": [
+          16,
+          22
+        ],
+        "origin1x": [
+          8,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 4
+          }
+        },
+        "pixels": 6545
+      },
+      {
+        "name": "handFront",
+        "cell": "hand",
+        "attach": "handFront",
+        "size2x": [
+          28,
+          28
+        ],
+        "size1x": [
+          14,
+          14
+        ],
+        "origin1x": [
+          7,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 14,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 7,
+            "y": 4
+          }
+        },
+        "pixels": 3601
+      },
+      {
+        "name": "handBack",
+        "cell": "hand",
+        "attach": "handBack",
+        "size2x": [
+          28,
+          28
+        ],
+        "size1x": [
+          14,
+          14
+        ],
+        "origin1x": [
+          7,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 14,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 7,
+            "y": 4
+          }
+        },
+        "pixels": 3601
+      },
+      {
+        "name": "legFront",
+        "cell": "leg",
+        "attach": "legFront",
+        "size2x": [
+          40,
+          56
+        ],
+        "size1x": [
+          20,
+          28
+        ],
+        "origin1x": [
+          11,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 22,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 11,
+            "y": 3
+          }
+        },
+        "pixels": 10740
+      },
+      {
+        "name": "legBack",
+        "cell": "leg",
+        "attach": "legBack",
+        "size2x": [
+          40,
+          56
+        ],
+        "size1x": [
+          20,
+          28
+        ],
+        "origin1x": [
+          11,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 22,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 11,
+            "y": 3
+          }
+        },
+        "pixels": 10740
+      }
+    ]
+  },
+  "files": {
+    "original.png": "6ba6df92e3049bf1e1f55d78306b282834222d714021c68b37456851c4d976f3",
+    "post/armBack@1x.png": "b3703cc2b8c62986de577c5562b6acc945b60078f72f3387662e252e57d102e9",
+    "post/armBack@2x.png": "7443981e421a70c3c7777529d29f6ad084204de7e4b87b38a786930fb30817cc",
+    "post/armFront@1x.png": "bf36a65f10e3a6949656393ebd852bc2b59ee4de959d93094712893c142d6555",
+    "post/armFront@2x.png": "1654020fc6dd114a33ee34dc9461768b3e5735b8f863b65fee13741deb60187f",
+    "post/handBack@1x.png": "de35a181fca259ed2291390b5d94689c5d4b1535930d66eed6dce49a2b368765",
+    "post/handBack@2x.png": "11ed7d3562db621144047e18352cf5fb3d2edb58075a911cf957edfc3c518e86",
+    "post/handFront@1x.png": "d69eda7a52213ffe4bfbd93dfd25697df5b5134bbad3e1c5ef2837648a607ab7",
+    "post/handFront@2x.png": "deebc388939c86741b36cd93fe57f0154e3264e85fbcc68921da7118c8f443f6",
+    "post/head@1x.png": "1a70c497afbb0de2058bc61c697de38726812f37e4e1049ce77519ef1858daa5",
+    "post/head@2x.png": "c99c099e7ce8943ce8ad09040f60c41cdb034e9974bd576def5aefd0188989b9",
+    "post/legBack@1x.png": "86236d31ae2bb07a522a3242faf98e23af1560cd823d7479ff60a76c33890367",
+    "post/legBack@2x.png": "14f37f8f9caae442ca91ddaa5975563049bc057a2aa213dcc252751f34775fd0",
+    "post/legFront@1x.png": "60d6528bdaa7bd64d962b2c4dcda81504f6b370df0c182176269c960739f3a04",
+    "post/legFront@2x.png": "8c17e208f2a82069c111dcb66c2c76c359c83ea4c098c5ae6a5bad1be52bbe08",
+    "post/pelvis@1x.png": "2c3d4b914f06c6a22f189d37c0bf73faf28bd768b8d4607ef73d265134ab7e2c",
+    "post/pelvis@2x.png": "9333ef0d5f624c806000a1bf101236bd9dd0e00d59e634f10cd51ba7b2e6f875",
+    "post/torso@1x.png": "cd3f26a1b661a27c3df8d4fe44186b2cdcbd9112d942b7d8f4e654180aa4df7b",
+    "post/torso@2x.png": "a557aa89de24202dc65b558e51726eac31b8fa0ed269f14a99d1ae830ba281a5"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/avatar/skin-poe1.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

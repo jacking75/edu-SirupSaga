@@ -1,0 +1,144 @@
+{
+  "jobId": "world/bg-harbor-treeline",
+  "title": "harbor 배경 층 treeline(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T18:13:14.006Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121d8-dc84-72c1-98b9-6690e465c3d6",
+  "promptVersion": 1,
+  "promptHash": "500e8d49fb15656624cdd0f8ae5f68507599e42175cd41a30b8952f0a923447d",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the layer as the near background silhouette row of a sunny seaside harbor with palm trees, sea, barrels, crates and shells, keeping the same shapes, soft three-tone shading and light thin outlines, a near background layer behind the play area.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-harbor-treeline.png",
+      "sha256": "58335db0cf25e3c763ef19d53803b84102011dff7c6aafd21a026686a3e28a2f"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "3:2",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T18:07:51.404Z",
+  "runId": "codex-2026-10-09T17-47-05-943Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "7e907fd974c6b3245f829dc97993849ff64157a7a80235694d65fa949e2df954",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#F605F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 20416,
+      "ring": 20416
+    },
+    "islandRemovedPx": 39,
+    "keyResidue": 1391,
+    "layout": "templates/world-edit/bg-harbor-treeline.png",
+    "strip": {
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "crop": [
+        8,
+        671,
+        1528,
+        1016
+      ],
+      "size1x": [
+        960,
+        218
+      ]
+    },
+    "cells": [
+      {
+        "name": "treeline",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "treeline",
+            "size1x": [
+              960,
+              218
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 2,
+    "outputs": [
+      {
+        "name": "treeline",
+        "cell": "treeline",
+        "attach": null,
+        "size2x": [
+          1920,
+          436
+        ],
+        "size1x": [
+          960,
+          218
+        ],
+        "origin1x": [
+          0,
+          218
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 436
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 218
+          }
+        },
+        "seamX": [
+          42.96,
+          5.98
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "64d3eb35cd52456b247b9f4b31dc0c322caf19bc74e3843640cdb04936c0629b",
+    "post/treeline@1x.png": "97255a8235d35535a93a62c4b394cc8092bca89fc2dffccdf43979d53dd46584",
+    "post/treeline@2x.png": "b1d5b9a912db843d8bb8f6616caf30537865b04fa84dd07f313273f01bddf566"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions-codex.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음.",
+  "cleanResidue": {
+    "tool": "tools/artgen/clean-residue.mjs",
+    "tolerance": 48,
+    "minAlpha": 16,
+    "cleared": {
+      "treeline@1x.png": 0,
+      "treeline@2x.png": 0
+    }
+  }
+}

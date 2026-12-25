@@ -1,0 +1,11 @@
+flowchart LR
+  A["A/B 계산<br/>자산 intent · dirty"] --> E["불변 effect request<br/>OperationId · payload hash"]
+  E --> Z["다음 0<br/>상한·세대 확인 후 발행"]
+  Z --> W["I/O worker<br/>작업별 DbSession"]
+  W --> DB[("SQL transaction<br/>epoch/CAS · 자산 · receipt · outbox")]
+  DB --> W
+  W --> Q["완료 registry<br/>결과 · revision · token"]
+  Q --> Z2["다음 0<br/>해당 필드만 적용"]
+  Z2 --> D["D Deliver<br/>확정 결과 · 개인 full/delta"]
+  D --> B["브라우저 projection"]
+  DB -.-> O["커밋 후 outbox worker<br/>알림 · 중복 제거"]

@@ -1,0 +1,4189 @@
+{
+  "schemaVersion": 1,
+  "sourceScriptCount": 286,
+  "implementedRuntimeScriptCount": 8,
+  "incompleteRuntimeScriptCount": 278,
+  "classification": "개별 script의 실제 분기·자산·복구 증거다. NX·원본 시각 콘텐츠 복원 완료를 뜻하지 않는다.",
+  "cards": [
+    {
+      "contentId": "npc:10000",
+      "npcId": 10000,
+      "sourcePath": "scripts/npc/10000.js",
+      "sourceSha256": "1fd27e3b3f84b05d09374d65a9a6834b53be5df68c8e9af07dbbd2b9d9d0a176",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1001000",
+      "npcId": 1001000,
+      "sourcePath": "scripts/npc/1001000.js",
+      "sourceSha256": "6c75b9bf604bad0daa5377892bcd64ddc4a7c3a119f7f1a3b1bd1e64c651acd2",
+      "kind": "shop",
+      "runtimeStatus": "complete",
+      "verificationEvidence": [
+        {
+          "kind": "document",
+          "path": "docs/verification/P07.md",
+          "scope": "대표 상점 장비 quantity1 구매·동일 ID 재전송/유실/새 fence Query 1회 확정, 판매가·충전가 NX 누락의 명시 거절과 자산 불변이다."
+        },
+        {
+          "kind": "browser-runtime",
+          "provider": "Sqlite",
+          "command": "dotnet tools/SirupSaga.DbTool/bin/Debug/net10.0/SirupSaga.DbTool.dll verify-sqlite-npc-runtime --trace",
+          "result": "PASS",
+          "timestamp": "2026-10-03T13:48:07.9448523+00:00",
+          "scope": "대표 상점 장비 quantity1 구매·동일 ID 재전송/유실/새 fence Query 1회 확정, 판매가·충전가 NX 누락의 명시 거절과 자산 불변이다."
+        },
+        {
+          "kind": "browser-runtime",
+          "provider": "MySql",
+          "command": "dotnet tools/SirupSaga.DbTool/bin/Debug/net10.0/SirupSaga.DbTool.dll verify-mysql-npc-runtime --trace",
+          "result": "PASS",
+          "timestamp": "2026-10-03T13:51:13.8466725+00:00",
+          "scope": "대표 상점 장비 quantity1 구매·동일 ID 재전송/유실/새 fence Query 1회 확정, 판매가·충전가 NX 누락의 명시 거절과 자산 불변이다."
+        }
+      ],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1001001",
+      "npcId": 1001001,
+      "sourcePath": "scripts/npc/1001001.js",
+      "sourceSha256": "3d8bf32e5bd4c593a53abf41cc4ce9346786eccfe7fbd7fd2ce03365c28bed8e",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1001100",
+      "npcId": 1001100,
+      "sourcePath": "scripts/npc/1001100.js",
+      "sourceSha256": "040a4abf1b97b957ecece1e79dccefca6abe8fa1232c9ea105928f8377dd4590",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1002000",
+      "npcId": 1002000,
+      "sourcePath": "scripts/npc/1002000.js",
+      "sourceSha256": "4b817a8d1a8fbe86c555715fcaa4d7abf7f47bf9ec9f625ed97f57c57988d59d",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1002002",
+      "npcId": 1002002,
+      "sourcePath": "scripts/npc/1002002.js",
+      "sourceSha256": "86c82ba91bdbda7edc5ac25dd1699aee68ab0427d66d7a49e7b28f5743546dac",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1002003",
+      "npcId": 1002003,
+      "sourcePath": "scripts/npc/1002003.js",
+      "sourceSha256": "ee8e8910ddad5ab06cf658c830082fb85b24d02e1d01bc60e5a4f2a8b6fde568",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1002004",
+      "npcId": 1002004,
+      "sourcePath": "scripts/npc/1002004.js",
+      "sourceSha256": "ab14cf6acc9acd963445c3cc43636ebc79e564bb18a178b4929c67eb40dcbc5f",
+      "kind": "taxi-vip",
+      "runtimeStatus": "complete",
+      "verificationEvidence": [
+        {
+          "kind": "document",
+          "path": "docs/verification/P07.md",
+          "scope": "VIP 택시의 원본 목적지105070001·메소 같은 확정과 정상 귀환 포탈·새 baseline 복구다."
+        },
+        {
+          "kind": "browser-runtime",
+          "provider": "Sqlite",
+          "command": "dotnet tools/SirupSaga.DbTool/bin/Debug/net10.0/SirupSaga.DbTool.dll verify-sqlite-npc-runtime --trace",
+          "result": "PASS",
+          "timestamp": "2026-10-03T13:48:07.9448523+00:00",
+          "scope": "VIP 택시의 원본 목적지105070001·메소 같은 확정과 정상 귀환 포탈·새 baseline 복구다."
+        },
+        {
+          "kind": "browser-runtime",
+          "provider": "MySql",
+          "command": "dotnet tools/SirupSaga.DbTool/bin/Debug/net10.0/SirupSaga.DbTool.dll verify-mysql-npc-runtime --trace",
+          "result": "PASS",
+          "timestamp": "2026-10-03T13:51:13.8466725+00:00",
+          "scope": "VIP 택시의 원본 목적지105070001·메소 같은 확정과 정상 귀환 포탈·새 baseline 복구다."
+        }
+      ],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1002005",
+      "npcId": 1002005,
+      "sourcePath": "scripts/npc/1002005.js",
+      "sourceSha256": "d3bd0aa6b382c1674704388b3cdd934efc14b64868126f9e119c4387db25c942",
+      "kind": "storage",
+      "runtimeStatus": "complete",
+      "verificationEvidence": [
+        {
+          "kind": "document",
+          "path": "docs/verification/P07.md",
+          "scope": "아이템 맡기기·꺼내기 GUID/stats/expiry/총량·revision 보존, 메소 양방향 보존과 같은 계정 다른 캐릭터 창고 공유·재시작 복구다."
+        },
+        {
+          "kind": "browser-runtime",
+          "provider": "Sqlite",
+          "command": "dotnet tools/SirupSaga.DbTool/bin/Debug/net10.0/SirupSaga.DbTool.dll verify-sqlite-npc-runtime --trace",
+          "result": "PASS",
+          "timestamp": "2026-10-03T13:48:07.9448523+00:00",
+          "scope": "아이템 맡기기·꺼내기 GUID/stats/expiry/총량·revision 보존, 메소 양방향 보존과 같은 계정 다른 캐릭터 창고 공유·재시작 복구다."
+        },
+        {
+          "kind": "browser-runtime",
+          "provider": "MySql",
+          "command": "dotnet tools/SirupSaga.DbTool/bin/Debug/net10.0/SirupSaga.DbTool.dll verify-mysql-npc-runtime --trace",
+          "result": "PASS",
+          "timestamp": "2026-10-03T13:51:13.8466725+00:00",
+          "scope": "아이템 맡기기·꺼내기 GUID/stats/expiry/총량·revision 보존, 메소 양방향 보존과 같은 계정 다른 캐릭터 창고 공유·재시작 복구다."
+        }
+      ],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1002006",
+      "npcId": 1002006,
+      "sourcePath": "scripts/npc/1002006.js",
+      "sourceSha256": "b89cd9b1dd45287c4b214c763bd23c556eb7326853ccc4969f7745fb84e8ffe4",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1002100",
+      "npcId": 1002100,
+      "sourcePath": "scripts/npc/1002100.js",
+      "sourceSha256": "019f26e015ce76159d2d0608aa546288d368559c93b10c41a4a05c725b06961c",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1011000",
+      "npcId": 1011000,
+      "sourcePath": "scripts/npc/1011000.js",
+      "sourceSha256": "fed8f7aa160e1e495d33eee1372b75603ae160bb0eac95835dd8e185c70e2d96",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1011001",
+      "npcId": 1011001,
+      "sourcePath": "scripts/npc/1011001.js",
+      "sourceSha256": "bbf95d3d4334c415fa1aa84c9d15d67dfe022d9dcc703e843f3892c424e27dbe",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1011100",
+      "npcId": 1011100,
+      "sourcePath": "scripts/npc/1011100.js",
+      "sourceSha256": "dc83b8b5a45e46d201940b838fdfea93ed3e915b2e2fff8fdd5d058428bca39e",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1012000",
+      "npcId": 1012000,
+      "sourcePath": "scripts/npc/1012000.js",
+      "sourceSha256": "4b37912a1ae0f4dc70d084eec1d3688afbb2cd538689973a976e00b806876807",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1012002",
+      "npcId": 1012002,
+      "sourcePath": "scripts/npc/1012002.js",
+      "sourceSha256": "186947e7ef6da30945c831474ed7ee7a7bf229cafd3e88f696a9259a0b4f786c",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1012003",
+      "npcId": 1012003,
+      "sourcePath": "scripts/npc/1012003.js",
+      "sourceSha256": "0f9e20e77f1ee890ca31b79b041f17fdc30ac67352dc0d02e8233a32d0f86b2f",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1012004",
+      "npcId": 1012004,
+      "sourcePath": "scripts/npc/1012004.js",
+      "sourceSha256": "9b8d7a5048c1e6ed25c9dfef2d573dce8985d3a06d12a83a3456c4d2b15b302f",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1012005",
+      "npcId": 1012005,
+      "sourcePath": "scripts/npc/1012005.js",
+      "sourceSha256": "2802484c3a9a3459a3ad3089e0a6ac94370be22d50940e21718ba7044789c600",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1012006",
+      "npcId": 1012006,
+      "sourcePath": "scripts/npc/1012006.js",
+      "sourceSha256": "17f9efd899d6824c2290e3926c4871a14326715e778626ac755ac4100e3f6cd9",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1012007",
+      "npcId": 1012007,
+      "sourcePath": "scripts/npc/1012007.js",
+      "sourceSha256": "2330a34048250bfdad969cc074245c60e9b33f6973d8443f6479e3a004dc0467",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1012008",
+      "npcId": 1012008,
+      "sourcePath": "scripts/npc/1012008.js",
+      "sourceSha256": "68c881be4a0ff85aae535c5322b3e23766f1d3ce06f8d4faa5a32e53763de718",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1012009",
+      "npcId": 1012009,
+      "sourcePath": "scripts/npc/1012009.js",
+      "sourceSha256": "265ea9e5e910c7d7934437a631bd641d66eda46d7ee11038471c9358de0776bf",
+      "kind": "storage",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1012100",
+      "npcId": 1012100,
+      "sourcePath": "scripts/npc/1012100.js",
+      "sourceSha256": "fe71ee6306c59fbd2d88f7555ae6548d6ecbded4ae28753a4f9de7557ee2f737",
+      "kind": "job-advancement",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1012102",
+      "npcId": 1012102,
+      "sourcePath": "scripts/npc/1012102.js",
+      "sourceSha256": "2165165c5134f9744d2b0a4c28da5a22010729a39098b780cd244f9ce17589fe",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1012103",
+      "npcId": 1012103,
+      "sourcePath": "scripts/npc/1012103.js",
+      "sourceSha256": "3900eb145638b583458e231b07d4e4cef70b2caec453064a771f7047a4c21625",
+      "kind": "stylist-vip",
+      "runtimeStatus": "complete",
+      "verificationEvidence": [
+        {
+          "kind": "document",
+          "path": "docs/verification/P07.md",
+          "scope": "대표 VIP 컷·염색의 쿠폰 1회 소비와 선택 pool, 지연 자산의 자기·원격 외형 원자 게시·동일 ID 재전송·재시작 외형 복구다."
+        },
+        {
+          "kind": "browser-runtime",
+          "provider": "Sqlite",
+          "command": "dotnet tools/SirupSaga.DbTool/bin/Debug/net10.0/SirupSaga.DbTool.dll verify-sqlite-npc-runtime --trace",
+          "result": "PASS",
+          "timestamp": "2026-10-03T13:48:07.9448523+00:00",
+          "scope": "대표 VIP 컷·염색의 쿠폰 1회 소비와 선택 pool, 지연 자산의 자기·원격 외형 원자 게시·동일 ID 재전송·재시작 외형 복구다."
+        },
+        {
+          "kind": "browser-runtime",
+          "provider": "MySql",
+          "command": "dotnet tools/SirupSaga.DbTool/bin/Debug/net10.0/SirupSaga.DbTool.dll verify-mysql-npc-runtime --trace",
+          "result": "PASS",
+          "timestamp": "2026-10-03T13:51:13.8466725+00:00",
+          "scope": "대표 VIP 컷·염색의 쿠폰 1회 소비와 선택 pool, 지연 자산의 자기·원격 외형 원자 게시·동일 ID 재전송·재시작 외형 복구다."
+        }
+      ],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1012104",
+      "npcId": 1012104,
+      "sourcePath": "scripts/npc/1012104.js",
+      "sourceSha256": "7edf02ebc1315b7c60fede20966c227db6b3e5dc8613fe8f49bb2a5f1ece9b05",
+      "kind": "stylist-random",
+      "runtimeStatus": "complete",
+      "verificationEvidence": [
+        {
+          "kind": "document",
+          "path": "docs/verification/P07.md",
+          "scope": "대표 REG 컷·염색의 쿠폰 1회 소비와 허용 pool·동일 ID RNG 결과 보존·재시작 외형 복구다."
+        },
+        {
+          "kind": "browser-runtime",
+          "provider": "Sqlite",
+          "command": "dotnet tools/SirupSaga.DbTool/bin/Debug/net10.0/SirupSaga.DbTool.dll verify-sqlite-npc-runtime --trace",
+          "result": "PASS",
+          "timestamp": "2026-10-03T13:48:07.9448523+00:00",
+          "scope": "대표 REG 컷·염색의 쿠폰 1회 소비와 허용 pool·동일 ID RNG 결과 보존·재시작 외형 복구다."
+        },
+        {
+          "kind": "browser-runtime",
+          "provider": "MySql",
+          "command": "dotnet tools/SirupSaga.DbTool/bin/Debug/net10.0/SirupSaga.DbTool.dll verify-mysql-npc-runtime --trace",
+          "result": "PASS",
+          "timestamp": "2026-10-03T13:51:13.8466725+00:00",
+          "scope": "대표 REG 컷·염색의 쿠폰 1회 소비와 허용 pool·동일 ID RNG 결과 보존·재시작 외형 복구다."
+        }
+      ],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1012105",
+      "npcId": 1012105,
+      "sourcePath": "scripts/npc/1012105.js",
+      "sourceSha256": "b2abd3a59c48fb5be8a58c5295d9523dd766522bf541a94fba6cc0506079c812",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1021000",
+      "npcId": 1021000,
+      "sourcePath": "scripts/npc/1021000.js",
+      "sourceSha256": "148e7830228e1e7818e7693f43592343138219e84cd6375f9c0ffc416ac2e2fa",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1021001",
+      "npcId": 1021001,
+      "sourcePath": "scripts/npc/1021001.js",
+      "sourceSha256": "8a63a98a694e3deb807b3b9a75aa0b1d9008728f71e85bf3120fec458f2dacda",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1021100",
+      "npcId": 1021100,
+      "sourcePath": "scripts/npc/1021100.js",
+      "sourceSha256": "234b0ac655684c3fe0f42a16483f43ee90f74c7504736875f87fe754f55ebcf1",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1022000",
+      "npcId": 1022000,
+      "sourcePath": "scripts/npc/1022000.js",
+      "sourceSha256": "b2e8ef0f1c395db86923eada35d0ef96c650c1309e9c824ef5fcaa96bdec2c38",
+      "kind": "job-advancement",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1022001",
+      "npcId": 1022001,
+      "sourcePath": "scripts/npc/1022001.js",
+      "sourceSha256": "5d18e6ecb637ce50c3494fcb186d8bbc0f5c75e183e1c500a0e22750b4f5bf41",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1022003",
+      "npcId": 1022003,
+      "sourcePath": "scripts/npc/1022003.js",
+      "sourceSha256": "f5fd77ce65f6dac3df2ab7594754166b37d3e9ce7d1306443b07a3eb81161610",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1022004",
+      "npcId": 1022004,
+      "sourcePath": "scripts/npc/1022004.js",
+      "sourceSha256": "c918f90911cf4e766d463e0c8e03b1dcd022c802aa76eea876340c99e1bc8eb7",
+      "kind": "craft",
+      "runtimeStatus": "complete",
+      "verificationEvidence": [
+        {
+          "kind": "document",
+          "path": "docs/verification/P07.md",
+          "scope": "대표 제작의 숫자·이전 단계, Etc 가방 포화의 재료·비용 전체 rollback과 quantity2 성공·재시작 복구다."
+        },
+        {
+          "kind": "browser-runtime",
+          "provider": "Sqlite",
+          "command": "dotnet tools/SirupSaga.DbTool/bin/Debug/net10.0/SirupSaga.DbTool.dll verify-sqlite-npc-runtime --trace",
+          "result": "PASS",
+          "timestamp": "2026-10-03T13:48:07.9448523+00:00",
+          "scope": "대표 제작의 숫자·이전 단계, Etc 가방 포화의 재료·비용 전체 rollback과 quantity2 성공·재시작 복구다."
+        },
+        {
+          "kind": "browser-runtime",
+          "provider": "MySql",
+          "command": "dotnet tools/SirupSaga.DbTool/bin/Debug/net10.0/SirupSaga.DbTool.dll verify-mysql-npc-runtime --trace",
+          "result": "PASS",
+          "timestamp": "2026-10-03T13:51:13.8466725+00:00",
+          "scope": "대표 제작의 숫자·이전 단계, Etc 가방 포화의 재료·비용 전체 rollback과 quantity2 성공·재시작 복구다."
+        }
+      ],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1022005",
+      "npcId": 1022005,
+      "sourcePath": "scripts/npc/1022005.js",
+      "sourceSha256": "ff43c4689b06bf47824aa6e1cbe0e0fc88cd1117fd5fb3344acfb2a98cfd7cef",
+      "kind": "storage",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1031000",
+      "npcId": 1031000,
+      "sourcePath": "scripts/npc/1031000.js",
+      "sourceSha256": "b9f97781acb311caeaac623af39bc9b8dc14c17488dded64292b2b972485c060",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1031001",
+      "npcId": 1031001,
+      "sourcePath": "scripts/npc/1031001.js",
+      "sourceSha256": "5d34778848ce80f56f5d2c26987c11e971d5e1c89ddf2b665037832bdc797970",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1031100",
+      "npcId": 1031100,
+      "sourcePath": "scripts/npc/1031100.js",
+      "sourceSha256": "bd63fd18eca6e01fa5fc894361109f0082777566a1146b3a5cdea36e2dcf4b0b",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1032000",
+      "npcId": 1032000,
+      "sourcePath": "scripts/npc/1032000.js",
+      "sourceSha256": "cdf8be256f672a04e0a65b2580e71c9515c3fb15c233d057bb6be1b066bd16ca",
+      "kind": "taxi",
+      "runtimeStatus": "complete",
+      "verificationEvidence": [
+        {
+          "kind": "document",
+          "path": "docs/verification/P07.md",
+          "scope": "일반 택시의 대표 원본 목적지 이동·메소 같은 확정, 과거 receipt의 재이동/재차감0·귀환 포탈·새 baseline 복구다. 전체 원본 목적지의 실제 UI 순회 완료를 뜻하지 않는다."
+        },
+        {
+          "kind": "browser-runtime",
+          "provider": "Sqlite",
+          "command": "dotnet tools/SirupSaga.DbTool/bin/Debug/net10.0/SirupSaga.DbTool.dll verify-sqlite-npc-runtime --trace",
+          "result": "PASS",
+          "timestamp": "2026-10-03T13:48:07.9448523+00:00",
+          "scope": "일반 택시의 대표 원본 목적지 이동·메소 같은 확정, 과거 receipt의 재이동/재차감0·귀환 포탈·새 baseline 복구다. 전체 원본 목적지의 실제 UI 순회 완료를 뜻하지 않는다."
+        },
+        {
+          "kind": "browser-runtime",
+          "provider": "MySql",
+          "command": "dotnet tools/SirupSaga.DbTool/bin/Debug/net10.0/SirupSaga.DbTool.dll verify-mysql-npc-runtime --trace",
+          "result": "PASS",
+          "timestamp": "2026-10-03T13:51:13.8466725+00:00",
+          "scope": "일반 택시의 대표 원본 목적지 이동·메소 같은 확정, 과거 receipt의 재이동/재차감0·귀환 포탈·새 baseline 복구다. 전체 원본 목적지의 실제 UI 순회 완료를 뜻하지 않는다."
+        }
+      ],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1032001",
+      "npcId": 1032001,
+      "sourcePath": "scripts/npc/1032001.js",
+      "sourceSha256": "2be6e629fa39a26044ddc9f833f4927b88236349692f7ea1583c79468b0f9177",
+      "kind": "job-advancement",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1032002",
+      "npcId": 1032002,
+      "sourcePath": "scripts/npc/1032002.js",
+      "sourceSha256": "9c5ca38e9fc74210ad1c4733ff1ad8d7d580129414a9ab036e4c71adeac3869f",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1032003",
+      "npcId": 1032003,
+      "sourcePath": "scripts/npc/1032003.js",
+      "sourceSha256": "551a11f778baa07db1a814160f6e2d4af3912551ae36c5c817b0f510e7210405",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1032004",
+      "npcId": 1032004,
+      "sourcePath": "scripts/npc/1032004.js",
+      "sourceSha256": "7513f72ac3ec8c80f6eaf1b60ebf826c49754378af9913cf8e453318cdfd18cf",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1032005",
+      "npcId": 1032005,
+      "sourcePath": "scripts/npc/1032005.js",
+      "sourceSha256": "60c549ec65ee2b27e892bfa9ac9496ce7f63f9a59949d487546963dcc0f80438",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1032006",
+      "npcId": 1032006,
+      "sourcePath": "scripts/npc/1032006.js",
+      "sourceSha256": "b7592a3afc6de50c504901b9be48ed3f9be0a84beefa17cfb9e9005e70be903a",
+      "kind": "storage",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1032007",
+      "npcId": 1032007,
+      "sourcePath": "scripts/npc/1032007.js",
+      "sourceSha256": "137de964b0f809a8c5e1f48574060d21e171a719b40225eec95d37acc979e8a8",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1032008",
+      "npcId": 1032008,
+      "sourcePath": "scripts/npc/1032008.js",
+      "sourceSha256": "b255686533770e3cdeff22cc1aa427d97eb269028614c50f8b40d8ce748d8645",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1032009",
+      "npcId": 1032009,
+      "sourcePath": "scripts/npc/1032009.js",
+      "sourceSha256": "de4a14757a745a8cf2414bfd3aba31958cbce5c587c57f6a7285845d28bd46d8",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1032100",
+      "npcId": 1032100,
+      "sourcePath": "scripts/npc/1032100.js",
+      "sourceSha256": "5e47c31762259ab56fc4722b506e6043095f042cd78576b76cc9392e4b367dea",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1032102",
+      "npcId": 1032102,
+      "sourcePath": "scripts/npc/1032102.js",
+      "sourceSha256": "bc272a24cc1e71451c59cd33bcf607b2fb0237c82bb5bc8132e041ee336fc9cb",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1032103",
+      "npcId": 1032103,
+      "sourcePath": "scripts/npc/1032103.js",
+      "sourceSha256": "da1b599a93084d6f03306eae774bfaa4529c9c4acd63942f8f27707a777372b3",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1040000",
+      "npcId": 1040000,
+      "sourcePath": "scripts/npc/1040000.js",
+      "sourceSha256": "13d357ccf7375a272d270df16de690fe52cd9f3b7780ea631382d9f8d5b2ceb5",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1040001",
+      "npcId": 1040001,
+      "sourcePath": "scripts/npc/1040001.js",
+      "sourceSha256": "ecf6f7b5f42ea1cc54a8502907919e8681b8356fcd12bfa05d5577dda82cc7d2",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1040003",
+      "npcId": 1040003,
+      "sourcePath": "scripts/npc/1040003.js",
+      "sourceSha256": "446e4fbeb0e59f7a2f4664bb18aee150b7d476bd9007bfc75f3f2b611ef3a67a",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1043000",
+      "npcId": 1043000,
+      "sourcePath": "scripts/npc/1043000.js",
+      "sourceSha256": "37075cabc83cc13374417e187cd9841142f2eecbf84bc6fcab3c7a5b335d58b4",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1043001",
+      "npcId": 1043001,
+      "sourcePath": "scripts/npc/1043001.js",
+      "sourceSha256": "c4e138268da7ebaa9c20c3343c501034f1fd024a7db854e7ae915d30a3540123",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1051000",
+      "npcId": 1051000,
+      "sourcePath": "scripts/npc/1051000.js",
+      "sourceSha256": "8b492a50bcd63bca5e044db0ce9e41e7688869287772e6a6354cfd98c4d808e7",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1051001",
+      "npcId": 1051001,
+      "sourcePath": "scripts/npc/1051001.js",
+      "sourceSha256": "c476fe421483555ad3ee4e4a6bf15f54437cc0165faea838e38604dde322cf2a",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1051002",
+      "npcId": 1051002,
+      "sourcePath": "scripts/npc/1051002.js",
+      "sourceSha256": "d96bb041208a4a7bc4989ebb6d130e2cbfd1008f52c77f6ed0a0dee46b78e890",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052000",
+      "npcId": 1052000,
+      "sourcePath": "scripts/npc/1052000.js",
+      "sourceSha256": "63860e4a855405e05a7a323a3dc50dee302090832d75288270366750142f4381",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052001",
+      "npcId": 1052001,
+      "sourcePath": "scripts/npc/1052001.js",
+      "sourceSha256": "87762431dea38095af5979f9b26357f289a2964151161b47e2b7f61e27ca9445",
+      "kind": "job-advancement",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052002",
+      "npcId": 1052002,
+      "sourcePath": "scripts/npc/1052002.js",
+      "sourceSha256": "6857612813721e89c78a20ade8e0ce7582ca457fac2f4e86570f134eb2b276df",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052003",
+      "npcId": 1052003,
+      "sourcePath": "scripts/npc/1052003.js",
+      "sourceSha256": "fe3448335d99663119abba74ef20e7d024e2de6c21f758fdf43ff4e33338969e",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052004",
+      "npcId": 1052004,
+      "sourcePath": "scripts/npc/1052004.js",
+      "sourceSha256": "2421df44fef78400a5676e4a1cd2215b7b75f60492179cb6deb5ad56dd9d9afb",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052005",
+      "npcId": 1052005,
+      "sourcePath": "scripts/npc/1052005.js",
+      "sourceSha256": "987e59573c45a89c3a2004d08ab0c6a1ddb0bd9651a1eaa12840cd05d929a752",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052006",
+      "npcId": 1052006,
+      "sourcePath": "scripts/npc/1052006.js",
+      "sourceSha256": "fd13cb8b6a9bc9a8a849d54b9930c103880f4449029dbf894e7e81093047a71f",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052007",
+      "npcId": 1052007,
+      "sourcePath": "scripts/npc/1052007.js",
+      "sourceSha256": "edcb572e9fd568287958908765d37bdbeba6a19ae48208306856bb9bc08a0f00",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052008",
+      "npcId": 1052008,
+      "sourcePath": "scripts/npc/1052008.js",
+      "sourceSha256": "58a9d85a11869ae916a83edb0b8571a26020aea3863bedde7a6a4e519a4f9ddf",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052009",
+      "npcId": 1052009,
+      "sourcePath": "scripts/npc/1052009.js",
+      "sourceSha256": "87776449cdc3619596a1583e0d850dfde7b8ac9bc28c6d4a02512d5d0dbb820b",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052010",
+      "npcId": 1052010,
+      "sourcePath": "scripts/npc/1052010.js",
+      "sourceSha256": "9c476187d243b5360538be342999fe923d08c9895940eb2fda364db83ebfca1d",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052011",
+      "npcId": 1052011,
+      "sourcePath": "scripts/npc/1052011.js",
+      "sourceSha256": "81929685c66d6c18039d97482b3c9a66846f3eb22d5d942ad568f74d77be1d14",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052012",
+      "npcId": 1052012,
+      "sourcePath": "scripts/npc/1052012.js",
+      "sourceSha256": "77fe1e9858809a8e18d825b20e3cafed0e4824b53a4884e5999bc0a5dcc4a1cc",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052013",
+      "npcId": 1052013,
+      "sourcePath": "scripts/npc/1052013.js",
+      "sourceSha256": "c2ffe3409d9befa96e66fed0848e333e772be06cdca3283a0078fd104ae49fcd",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052014",
+      "npcId": 1052014,
+      "sourcePath": "scripts/npc/1052014.js",
+      "sourceSha256": "2bb99f3c3fce5cd906f3188e9daddc3a96d90c03304509598ff0d63fccd13b73",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052015",
+      "npcId": 1052015,
+      "sourcePath": "scripts/npc/1052015.js",
+      "sourceSha256": "02d7e603a9dc1beba1d3448ed31e067813c83164481a8407de2eae97b47a5739",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052016",
+      "npcId": 1052016,
+      "sourcePath": "scripts/npc/1052016.js",
+      "sourceSha256": "b214160140bde4093b2b529c9890def2ab85ef9dc2edbf27730c9260e24160ef",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052017",
+      "npcId": 1052017,
+      "sourcePath": "scripts/npc/1052017.js",
+      "sourceSha256": "5fdd25713d8073beca6f55939e3d7916edbf3d6e21536af7b3d6a2db08088e18",
+      "kind": "storage",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052100",
+      "npcId": 1052100,
+      "sourcePath": "scripts/npc/1052100.js",
+      "sourceSha256": "e3839ba416bc50f4ee9d0694feea25642cc7b0745efe52fbfd6716bfa42b629e",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052101",
+      "npcId": 1052101,
+      "sourcePath": "scripts/npc/1052101.js",
+      "sourceSha256": "f2f656ee6f0839d0d605b70c33269078be97829e7e7719bd7ef437af4d360b0b",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052102",
+      "npcId": 1052102,
+      "sourcePath": "scripts/npc/1052102.js",
+      "sourceSha256": "4cab85af886be53f70b06fd2b6335c0e1efcc12e077fd8813a3d4ac25cfe7ab3",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052103",
+      "npcId": 1052103,
+      "sourcePath": "scripts/npc/1052103.js",
+      "sourceSha256": "61dacced726f916bbcb548bfa5e2d4261c7aa97bc31a2d85d76244f369dc2605",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1052104",
+      "npcId": 1052104,
+      "sourcePath": "scripts/npc/1052104.js",
+      "sourceSha256": "dd2e84e1a7f5c0e3ffc89cf841d3655b73591f2be295f7f5ef6a3dad3ddff151",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1061000",
+      "npcId": 1061000,
+      "sourcePath": "scripts/npc/1061000.js",
+      "sourceSha256": "645a408f730e55612d741efadaa0c71664fec7eab6047f404eaed940fc99bec0",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1061001",
+      "npcId": 1061001,
+      "sourcePath": "scripts/npc/1061001.js",
+      "sourceSha256": "cec3ef7afc49276d77442838c42bb1fa0673e042c05f7a2d942c3962f3e35f86",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1061002",
+      "npcId": 1061002,
+      "sourcePath": "scripts/npc/1061002.js",
+      "sourceSha256": "2a5be9f3ebdb9a98e66063e397434d05271ab120e6c67c9bf17c0478973624ea",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1061006",
+      "npcId": 1061006,
+      "sourcePath": "scripts/npc/1061006.js",
+      "sourceSha256": "de76442186e3d3732696a4269b09693f88272deaaed6419e68f7f1237f7470eb",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1061007",
+      "npcId": 1061007,
+      "sourcePath": "scripts/npc/1061007.js",
+      "sourceSha256": "2f56a9a1880596576b2b640551a562dd36d9fd63298e38710bb1dfe563223c74",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1061008",
+      "npcId": 1061008,
+      "sourcePath": "scripts/npc/1061008.js",
+      "sourceSha256": "f5c21fec25269b684b52f5b51eff8dd80955e280498f30e7d98bfdece0cb6f19",
+      "kind": "storage",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1061009",
+      "npcId": 1061009,
+      "sourcePath": "scripts/npc/1061009.js",
+      "sourceSha256": "65ebd81da24c2732835a5b0ce1b1b2e3f6e022902f451a0f3bd501c5278d0bc0",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1061010",
+      "npcId": 1061010,
+      "sourcePath": "scripts/npc/1061010.js",
+      "sourceSha256": "bd3e62dcc441de821bf23e996a4f8115696c5112d7c7439788b45ab17081aea8",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1061012",
+      "npcId": 1061012,
+      "sourcePath": "scripts/npc/1061012.js",
+      "sourceSha256": "89000c335cf8746666ee8f375e81e35e29f5d1709dd74e1eff7bb1315a5345d1",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1061014",
+      "npcId": 1061014,
+      "sourcePath": "scripts/npc/1061014.js",
+      "sourceSha256": "ff273f34573589912b01d7b196994fffd227d45b04fa1f13fd1ea8a9a71bf362",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1061016",
+      "npcId": 1061016,
+      "sourcePath": "scripts/npc/1061016.js",
+      "sourceSha256": "8e268e91f31c02f75d60385bb97fb175fd026b4022ccedd2326d8e734d5b582f",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1061018",
+      "npcId": 1061018,
+      "sourcePath": "scripts/npc/1061018.js",
+      "sourceSha256": "f120f805871e40225980321f934ab2cd2a5a3266a0ef64f26964f2234e864877",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1061100",
+      "npcId": 1061100,
+      "sourcePath": "scripts/npc/1061100.js",
+      "sourceSha256": "19490e1bcd52fe2c855f3a9bdc1ebd4c1df2f194d6247054547ab4ec3e8a67e5",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1063000",
+      "npcId": 1063000,
+      "sourcePath": "scripts/npc/1063000.js",
+      "sourceSha256": "f0df4604b2905bc1f42d2c616b928653d4b982a14590f51b07ca366ccca9b2fd",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1063001",
+      "npcId": 1063001,
+      "sourcePath": "scripts/npc/1063001.js",
+      "sourceSha256": "8f377b618758c959c77bc51807fb9bb95ceb91a9f2eebcc163fbb96923b60ed0",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1063002",
+      "npcId": 1063002,
+      "sourcePath": "scripts/npc/1063002.js",
+      "sourceSha256": "6a939c903e67b1757de3ff48368a92a8d022242595698ba2a9d0335aa84c49ed",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1072000",
+      "npcId": 1072000,
+      "sourcePath": "scripts/npc/1072000.js",
+      "sourceSha256": "07c0be66f27117335d9ed14341839a800fd5dc6bec1254bb66db0fdb7863cc95",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1072001",
+      "npcId": 1072001,
+      "sourcePath": "scripts/npc/1072001.js",
+      "sourceSha256": "fe156978d5a1dfc4b2362a9e46acd194118f89b4ed47692e307264583b3c30f5",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1072002",
+      "npcId": 1072002,
+      "sourcePath": "scripts/npc/1072002.js",
+      "sourceSha256": "a9a1d756f43ce6621d27390eefd88c86ad71f0243c39f2d8899d5f6a0c387909",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1072003",
+      "npcId": 1072003,
+      "sourcePath": "scripts/npc/1072003.js",
+      "sourceSha256": "f17f759c260d7282859ae068f9973cb59bf391000c253ba6b3895979b8afc3e1",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1072004",
+      "npcId": 1072004,
+      "sourcePath": "scripts/npc/1072004.js",
+      "sourceSha256": "3371e4ba29853c756cfd921d36277b918264301ef6686befb16f4125116ac284",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1072005",
+      "npcId": 1072005,
+      "sourcePath": "scripts/npc/1072005.js",
+      "sourceSha256": "ed34db0b8ccfe85036c3351ac2cd42489555813b65064a593980ec2fbea88b28",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1072006",
+      "npcId": 1072006,
+      "sourcePath": "scripts/npc/1072006.js",
+      "sourceSha256": "7ea09ebe3aa4b97a05debfdc81cdd97dab81dd27b6a15b108eb177cfbb3c4529",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1072007",
+      "npcId": 1072007,
+      "sourcePath": "scripts/npc/1072007.js",
+      "sourceSha256": "678b5ffba7e75575c1304a200d400d7316bf20bf52ac09e7b8a99e0c134121d7",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1081000",
+      "npcId": 1081000,
+      "sourcePath": "scripts/npc/1081000.js",
+      "sourceSha256": "e13ff88b30b79247697274fabe2d44ddd200bb8715bbaee4c6bc7481104d22ab",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1081001",
+      "npcId": 1081001,
+      "sourcePath": "scripts/npc/1081001.js",
+      "sourceSha256": "7b8a635c75fd13fecaf628d743a69d3422c15e1907729874aa95654de17af5fe",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1081100",
+      "npcId": 1081100,
+      "sourcePath": "scripts/npc/1081100.js",
+      "sourceSha256": "1df8041f58e592590e55cc7e726b72b0fb3cfb4fbd8a9a7c2d673c104aad5972",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1081101",
+      "npcId": 1081101,
+      "sourcePath": "scripts/npc/1081101.js",
+      "sourceSha256": "ec45e8c66136a3c93cfa447a7193ec5d0fd430489d68000df1e50586e24066a1",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1081102",
+      "npcId": 1081102,
+      "sourcePath": "scripts/npc/1081102.js",
+      "sourceSha256": "ec45e8c66136a3c93cfa447a7193ec5d0fd430489d68000df1e50586e24066a1",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1092000",
+      "npcId": 1092000,
+      "sourcePath": "scripts/npc/1092000.js",
+      "sourceSha256": "c3ceb5771bd07cbc731f2921b9ace6d3b0879882a8b9adbf1dde9e42ebacc4e2",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1092007",
+      "npcId": 1092007,
+      "sourcePath": "scripts/npc/1092007.js",
+      "sourceSha256": "6c394795b1c35501e3a833e263ceae3eeaa819a2656c6bab7d3c739f5f4c2eb0",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1092008",
+      "npcId": 1092008,
+      "sourcePath": "scripts/npc/1092008.js",
+      "sourceSha256": "67bf2b0bef2e714366e24f9e82b36240e24ae9b68dacff6887b24f4d6d7d9e04",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1092010",
+      "npcId": 1092010,
+      "sourcePath": "scripts/npc/1092010.js",
+      "sourceSha256": "687dbafe73fa3d102a1661a78693bb30fa42fab4b4017279ef1a1e06173d0713",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1092016",
+      "npcId": 1092016,
+      "sourcePath": "scripts/npc/1092016.js",
+      "sourceSha256": "948f35eed480b2fe6972455a553b76cbbd76dd850f0125db98d39416bec2a479",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:11000",
+      "npcId": 11000,
+      "sourcePath": "scripts/npc/11000.js",
+      "sourceSha256": "7176161933d66b9217e5e1d5904b3b41ff99aebd24dfc227599afb271a690b26",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1102001",
+      "npcId": 1102001,
+      "sourcePath": "scripts/npc/1102001.js",
+      "sourceSha256": "1b55eb0cb76ae3070debe1a9559b4aab2b46a1a6c6ac5d2384c8ece583a84920",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1102002",
+      "npcId": 1102002,
+      "sourcePath": "scripts/npc/1102002.js",
+      "sourceSha256": "3bd29ae4c82d04b2bc6ca9ee0848fe511dea7d656b9ebc6ca1a38233f8d89543",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:1102003",
+      "npcId": 1102003,
+      "sourcePath": "scripts/npc/1102003.js",
+      "sourceSha256": "088f706bab592634cf35e78075b97e55f4e1c4c6ff0d895adf97289f169658ae",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:11100",
+      "npcId": 11100,
+      "sourcePath": "scripts/npc/11100.js",
+      "sourceSha256": "5151b400dca2378a6ef85ff43de459e024a6dd95ffd4ed1d435282245776a8a1",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:12100",
+      "npcId": 12100,
+      "sourcePath": "scripts/npc/12100.js",
+      "sourceSha256": "21b3e061267dfb168caf5a3ced2f927c2843ac303ac6c05adb89f8ae8246c153",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:12101",
+      "npcId": 12101,
+      "sourcePath": "scripts/npc/12101.js",
+      "sourceSha256": "e4f5c70ad0ec45ee47e4152cdd084d72380c463d1b42e8e89bc101d539c1da84",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2000",
+      "npcId": 2000,
+      "sourcePath": "scripts/npc/2000.js",
+      "sourceSha256": "0cfbf976b951c73edf1db76fa7deff7183f1294e38236c4508d4e71def8f0705",
+      "kind": "roger",
+      "runtimeStatus": "complete",
+      "verificationEvidence": [
+        {
+          "kind": "document",
+          "path": "docs/verification/P07.md",
+          "scope": "퀘스트2 시작/사과 소비/완료·동일 ID claim 중복0, HP20→0/EXP5 보존·버튼 차단·대화 종료·명시 부활·저장 복구다."
+        },
+        {
+          "kind": "browser-runtime",
+          "provider": "Sqlite",
+          "command": "dotnet tools/SirupSaga.DbTool/bin/Debug/net10.0/SirupSaga.DbTool.dll verify-sqlite-npc-runtime --trace",
+          "result": "PASS",
+          "timestamp": "2026-10-03T13:48:07.9448523+00:00",
+          "scope": "퀘스트2 시작/사과 소비/완료·동일 ID claim 중복0, HP20→0/EXP5 보존·버튼 차단·대화 종료·명시 부활·저장 복구다."
+        },
+        {
+          "kind": "browser-runtime",
+          "provider": "MySql",
+          "command": "dotnet tools/SirupSaga.DbTool/bin/Debug/net10.0/SirupSaga.DbTool.dll verify-mysql-npc-runtime --trace",
+          "result": "PASS",
+          "timestamp": "2026-10-03T13:51:13.8466725+00:00",
+          "scope": "퀘스트2 시작/사과 소비/완료·동일 ID claim 중복0, HP20→0/EXP5 보존·버튼 차단·대화 종료·명시 부활·저장 복구다."
+        }
+      ],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:20001",
+      "npcId": 20001,
+      "sourcePath": "scripts/npc/20001.js",
+      "sourceSha256": "52f0ad4ddc5e4e401a870724e92c1ab221f33b990279523b345c2dba3999d3c1",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2002",
+      "npcId": 2002,
+      "sourcePath": "scripts/npc/2002.js",
+      "sourceSha256": "bc60ed1c9c968bc1131eb9f60c1a1a52ec45dcd3b99f0fa4566b92a9474b781b",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2002001",
+      "npcId": 2002001,
+      "sourcePath": "scripts/npc/2002001.js",
+      "sourceSha256": "68137c7432d1069a09f4c4fb83b773de6ad697dceec0d39b37996d675dc1981f",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2003",
+      "npcId": 2003,
+      "sourcePath": "scripts/npc/2003.js",
+      "sourceSha256": "8227fc240e111cd9d1d8c39a7499efca766d77075bf33643db96de3475926bcc",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:20100",
+      "npcId": 20100,
+      "sourcePath": "scripts/npc/20100.js",
+      "sourceSha256": "2f84d5a415913592359255d37fa794ed23c48aa6009543b90e5939015f4e7d39",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2010001",
+      "npcId": 2010001,
+      "sourcePath": "scripts/npc/2010001.js",
+      "sourceSha256": "20bce6bc52e59ab6b9322f05b67abdf389d14853c25868ca02a09375ae9d59ae",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2010002",
+      "npcId": 2010002,
+      "sourcePath": "scripts/npc/2010002.js",
+      "sourceSha256": "d79a394fe090cf9325b801c7c476b399c2c8b2020242aaf147963833097f8267",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2010003",
+      "npcId": 2010003,
+      "sourcePath": "scripts/npc/2010003.js",
+      "sourceSha256": "9cb5d356a6d0545a754747a09a8e4ea12a698dc3b954c7bbc7d7779410089f45",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2010004",
+      "npcId": 2010004,
+      "sourcePath": "scripts/npc/2010004.js",
+      "sourceSha256": "b94ca65ba66a4cd8b6cca04698bd702548b52ea6432120b6574a1ac5df930ef7",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2010006",
+      "npcId": 2010006,
+      "sourcePath": "scripts/npc/2010006.js",
+      "sourceSha256": "e52e628823cd68febbd82c7ac0d6e3c1824f845b6fdb19f4f938e9a37988b806",
+      "kind": "storage",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2010007",
+      "npcId": 2010007,
+      "sourcePath": "scripts/npc/2010007.js",
+      "sourceSha256": "6f65d2db7f68860ffd4aca2957306c9d316161ab251808077f48dc11a571c1eb",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2010008",
+      "npcId": 2010008,
+      "sourcePath": "scripts/npc/2010008.js",
+      "sourceSha256": "c81dd84a82935c3938b527c9b2a92b72dd1caeeef484a6f3c68c0038ed51d2f2",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2012000",
+      "npcId": 2012000,
+      "sourcePath": "scripts/npc/2012000.js",
+      "sourceSha256": "0f7fff9c4e7ed107d3253b664a8561e73a67f701e137c615f125639fad1a69cb",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2012001",
+      "npcId": 2012001,
+      "sourcePath": "scripts/npc/2012001.js",
+      "sourceSha256": "e4dbde6af29c79d7272a29a8cc3469ab4c055e5556d6ce965aae405399168f42",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2012003",
+      "npcId": 2012003,
+      "sourcePath": "scripts/npc/2012003.js",
+      "sourceSha256": "ef3e6ede3ec206f85fe9609401cbe8e5c28085e4aba15a1f895a845fa09e7ef8",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2012004",
+      "npcId": 2012004,
+      "sourcePath": "scripts/npc/2012004.js",
+      "sourceSha256": "d2941190fe19e73e081d37629cc3c9eba4341eda5f04463ad9db8a287b575245",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2012005",
+      "npcId": 2012005,
+      "sourcePath": "scripts/npc/2012005.js",
+      "sourceSha256": "150e6d3ccf0b5623d8689fff2eb0ea46d35374855530ec014cb7a6e6fe6fc166",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2012006",
+      "npcId": 2012006,
+      "sourcePath": "scripts/npc/2012006.js",
+      "sourceSha256": "cc76b337489e5032b85d4e57af413ccb6d0382450fcfac0343e10cd574f330f8",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2012007",
+      "npcId": 2012007,
+      "sourcePath": "scripts/npc/2012007.js",
+      "sourceSha256": "296869d49a81ee72972f370cea250ffb714746260295cd92b76d05a67d7ffd5a",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2012008",
+      "npcId": 2012008,
+      "sourcePath": "scripts/npc/2012008.js",
+      "sourceSha256": "c7ddc43c6b712be087175e351a0c604c8660407e1218d170ef9cbd2d8b1ed502",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2012009",
+      "npcId": 2012009,
+      "sourcePath": "scripts/npc/2012009.js",
+      "sourceSha256": "9a26ff5c1dd97b496cb8838dbebdab69ea637142c9600a4040c61af1b22e4078",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2012012",
+      "npcId": 2012012,
+      "sourcePath": "scripts/npc/2012012.js",
+      "sourceSha256": "1b3dd7f5f2dc7aa74da9b756fd2e8f54e179ef21a4723d7f38d69052f6e90711",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2012013",
+      "npcId": 2012013,
+      "sourcePath": "scripts/npc/2012013.js",
+      "sourceSha256": "76739479a8e23ac93a5a48ec5ff6087341d67a4c7fb3de485c82010bec3fe729",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2012014",
+      "npcId": 2012014,
+      "sourcePath": "scripts/npc/2012014.js",
+      "sourceSha256": "2b9b68eb5e3e191d4925cd6e90d8f6de4a68f38630c337e203c9e2894088815b",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2012015",
+      "npcId": 2012015,
+      "sourcePath": "scripts/npc/2012015.js",
+      "sourceSha256": "5f5266892de6d6b3e8b7ddaaddb23ccc6a3bfd8558acc100b78e315516dbc4d6",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2020000",
+      "npcId": 2020000,
+      "sourcePath": "scripts/npc/2020000.js",
+      "sourceSha256": "a56d1338d9d15e8315e33d648f2d0e103731542ea37f80229838fa817cea543c",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2020001",
+      "npcId": 2020001,
+      "sourcePath": "scripts/npc/2020001.js",
+      "sourceSha256": "0ba967a71ae66fd9a938c985042f2f5ef604cc2e38bca7f682126c6ec0594cc8",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2020002",
+      "npcId": 2020002,
+      "sourcePath": "scripts/npc/2020002.js",
+      "sourceSha256": "5ee2a42de5e55d9b0ce8bee93317710bb22dfd3fdc839fa17b6bd2b192839906",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2020004",
+      "npcId": 2020004,
+      "sourcePath": "scripts/npc/2020004.js",
+      "sourceSha256": "2e6d2b7121eed1a9e1db76360219204d80fab098daaaf84669d082982a9d1004",
+      "kind": "storage",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2020008",
+      "npcId": 2020008,
+      "sourcePath": "scripts/npc/2020008.js",
+      "sourceSha256": "5bd04cb4b1b4b99255828b4eb927e87986a55a86a861c94f1d2096f33c7db909",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2020009",
+      "npcId": 2020009,
+      "sourcePath": "scripts/npc/2020009.js",
+      "sourceSha256": "5fc4ee843ebe5edba22dc00f9c27df364ae010175b0c60a22d4cb7b9adebbf4b",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2020010",
+      "npcId": 2020010,
+      "sourcePath": "scripts/npc/2020010.js",
+      "sourceSha256": "a6aaea5f6364cfa94cee6f070ed8c49fe4f088373136ab55fbd48d63b8c1d9ce",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2020011",
+      "npcId": 2020011,
+      "sourcePath": "scripts/npc/2020011.js",
+      "sourceSha256": "d03060316f27d09b20152b937ea13fa7c6bb6c14eeb23949b78ee67771d38cbf",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2022000",
+      "npcId": 2022000,
+      "sourcePath": "scripts/npc/2022000.js",
+      "sourceSha256": "e303a6fbf87def4c5730b698bab4bb28864afaaaa3394e21859e635bef8e09e9",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2022001",
+      "npcId": 2022001,
+      "sourcePath": "scripts/npc/2022001.js",
+      "sourceSha256": "429568453af7605fc84e08c4bb994dddf2edb1dcd4ba095b4f6a5ee1733153df",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2022002",
+      "npcId": 2022002,
+      "sourcePath": "scripts/npc/2022002.js",
+      "sourceSha256": "8a673e385c5e4036f89c8f5525e817c5cc3cdd73ae1e465b4a52daf6ee787eae",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2030000",
+      "npcId": 2030000,
+      "sourcePath": "scripts/npc/2030000.js",
+      "sourceSha256": "7e543386053a54782cd3791763581d8253236125d14d4df4222c26b66c835bbe",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2030006",
+      "npcId": 2030006,
+      "sourcePath": "scripts/npc/2030006.js",
+      "sourceSha256": "f546018c82e01f004d78362cd7c36fce68a2508e744df27650c2cb10706230b0",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2030008",
+      "npcId": 2030008,
+      "sourcePath": "scripts/npc/2030008.js",
+      "sourceSha256": "d919231d87d7affa89d8418e9f3fc10515248a830d91b76948fbb380b9a0196a",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2030009",
+      "npcId": 2030009,
+      "sourcePath": "scripts/npc/2030009.js",
+      "sourceSha256": "6807a6421d5716ee34eb38b666d99626f420c13de610c9c53d6b4ffd0dd32372",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2030010",
+      "npcId": 2030010,
+      "sourcePath": "scripts/npc/2030010.js",
+      "sourceSha256": "56b490e0609ccfb463afc3ab1af9f4be3c38edcf9409a7277c82aeb28d4c4446",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2030011",
+      "npcId": 2030011,
+      "sourcePath": "scripts/npc/2030011.js",
+      "sourceSha256": "f130e4664018f8f306cb9b07aa636e178e2db631f13f5719228a0c6c2fdace59",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2032001",
+      "npcId": 2032001,
+      "sourcePath": "scripts/npc/2032001.js",
+      "sourceSha256": "eccada7eca0b988065585b51437008ee3cba6565fe63826bb822a37941360fbe",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2032002",
+      "npcId": 2032002,
+      "sourcePath": "scripts/npc/2032002.js",
+      "sourceSha256": "301d5b90e8c4e4a0082b4f3a3e784ef0ffe17ec27d7330d38b4e68f0e3b54ca3",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2032003",
+      "npcId": 2032003,
+      "sourcePath": "scripts/npc/2032003.js",
+      "sourceSha256": "450d80f0d3a8dce845bfb9fc45c4a83edb71b7e3fbdac051c2fd273187eeaab9",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2032004",
+      "npcId": 2032004,
+      "sourcePath": "scripts/npc/2032004.js",
+      "sourceSha256": "b1440282eca748db4e255af2933d04f7c8b0da90d462d9e63ca1fe258ec5ec1c",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040000",
+      "npcId": 2040000,
+      "sourcePath": "scripts/npc/2040000.js",
+      "sourceSha256": "a1026f5728fa0a14a2357f26581caee8988c769e234a51e5a9f0bc1bdef629e8",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040014",
+      "npcId": 2040014,
+      "sourcePath": "scripts/npc/2040014.js",
+      "sourceSha256": "33ba566de40a854d053b4ef2f94071a00e2809788bfd7976d89a128e86b25ad1",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040016",
+      "npcId": 2040016,
+      "sourcePath": "scripts/npc/2040016.js",
+      "sourceSha256": "b8f789f0fa305e9efaf9f60d6f244011cfb0615f61e745ec74bc694a4e90a4f0",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040019",
+      "npcId": 2040019,
+      "sourcePath": "scripts/npc/2040019.js",
+      "sourceSha256": "4a46c51f40fcda2986c84f788d3539286153b0c98954f92709fb20efa535d864",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040020",
+      "npcId": 2040020,
+      "sourcePath": "scripts/npc/2040020.js",
+      "sourceSha256": "c82055e72a43535785e79990207f42f1ddeb40028d08ae26923f3b7dbe3465a2",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040021",
+      "npcId": 2040021,
+      "sourcePath": "scripts/npc/2040021.js",
+      "sourceSha256": "3ad2d109b1edc9a3f800b8760e41c22697615fa66cc9424ab7e10bd716ae2809",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040022",
+      "npcId": 2040022,
+      "sourcePath": "scripts/npc/2040022.js",
+      "sourceSha256": "6a9e6f9f84fc42d0e36b2e0426deb641952562ab75916ca261ea7999ff5984bc",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040024",
+      "npcId": 2040024,
+      "sourcePath": "scripts/npc/2040024.js",
+      "sourceSha256": "8d6b810f2dde768dddf04098121f75f10c4c9dc877b9fe6d55e5746d2f5d1152",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040025",
+      "npcId": 2040025,
+      "sourcePath": "scripts/npc/2040025.js",
+      "sourceSha256": "081e99ed3cd41527931a9e4751ddf5dedb0e0b1908f5fcf90b02051f861d0b79",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040026",
+      "npcId": 2040026,
+      "sourcePath": "scripts/npc/2040026.js",
+      "sourceSha256": "9636b77661b67073e585853b003c73d76e29e7f7f94e0c846ebfea26a414334f",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040027",
+      "npcId": 2040027,
+      "sourcePath": "scripts/npc/2040027.js",
+      "sourceSha256": "a99b8eb39fb7dd5632f7dec244f6ac4ecec29a99b2aacaef9861314fc19b947c",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040028",
+      "npcId": 2040028,
+      "sourcePath": "scripts/npc/2040028.js",
+      "sourceSha256": "bd7f29338ffad4176ee7b89c0d111936543fd2e093d73536f02ded0b1525e281",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040030",
+      "npcId": 2040030,
+      "sourcePath": "scripts/npc/2040030.js",
+      "sourceSha256": "73e9f9ad4891f4911ba5d54e6199156df61b264c36c932d1bc203b4d32df4325",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040031",
+      "npcId": 2040031,
+      "sourcePath": "scripts/npc/2040031.js",
+      "sourceSha256": "e46654ca99b1d5e049a09dad39f0a4ca0de673300c33af16483e8806909f7a4a",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040032",
+      "npcId": 2040032,
+      "sourcePath": "scripts/npc/2040032.js",
+      "sourceSha256": "91e1bcc82fed7f2ed6fe712fee2f28bfe2030297730457d20453545eaf03ed32",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040033",
+      "npcId": 2040033,
+      "sourcePath": "scripts/npc/2040033.js",
+      "sourceSha256": "d8fa1366599a7104268a393b6b43b83be30e82a39271eb1cdb1348aa19babb1e",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040034",
+      "npcId": 2040034,
+      "sourcePath": "scripts/npc/2040034.js",
+      "sourceSha256": "0533433d4eb93661b787a8ecc4b413eda42effe4ade78d8b8ed48f1c5439dd69",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040035",
+      "npcId": 2040035,
+      "sourcePath": "scripts/npc/2040035.js",
+      "sourceSha256": "8f3e1a63dcb62ea8746547869a1538ba29686ff0258e7b55698ded102db3f453",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040036",
+      "npcId": 2040036,
+      "sourcePath": "scripts/npc/2040036.js",
+      "sourceSha256": "ad0171eb353f21f6b371b4db5d1f86972d417102ecfdc70a357594a7660946af",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040037",
+      "npcId": 2040037,
+      "sourcePath": "scripts/npc/2040037.js",
+      "sourceSha256": "4fbc02ce9d2536f8d4c2ffd86167e015c2cc69da7e69c2494cb550a77e85e109",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040038",
+      "npcId": 2040038,
+      "sourcePath": "scripts/npc/2040038.js",
+      "sourceSha256": "cd57e0820f6a25bdd18163525689326d302e25fb8cc4af1f15af07e60d15cb8a",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040039",
+      "npcId": 2040039,
+      "sourcePath": "scripts/npc/2040039.js",
+      "sourceSha256": "072f3e4a2b76af4bc7b380d8f95a5c5e76d4dcd80a38dd7f53ebbf548c659c5a",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040040",
+      "npcId": 2040040,
+      "sourcePath": "scripts/npc/2040040.js",
+      "sourceSha256": "c72ed915c36ef36d8ae8272c02f8f00753a09daac1d8ed0af51b0fd44616a505",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040041",
+      "npcId": 2040041,
+      "sourcePath": "scripts/npc/2040041.js",
+      "sourceSha256": "e5482d0c250d7906013c8e9e25f5ace1322cd78d251d7077d2168c03f400022f",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040042",
+      "npcId": 2040042,
+      "sourcePath": "scripts/npc/2040042.js",
+      "sourceSha256": "f1642230f0fac84f868ff912fe9b392b4ff48d2b7430c6c2b3702dae9a0ea1f1",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040043",
+      "npcId": 2040043,
+      "sourcePath": "scripts/npc/2040043.js",
+      "sourceSha256": "21b6d6c2b6a59994f785bb63961711d4caf0ceabd38d187d41bd2045278c1b8c",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040044",
+      "npcId": 2040044,
+      "sourcePath": "scripts/npc/2040044.js",
+      "sourceSha256": "4da7b752a54b0cbf88c76bf0b0bfea708e6d9d054a49d3f5f9cc484cb6b738aa",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040045",
+      "npcId": 2040045,
+      "sourcePath": "scripts/npc/2040045.js",
+      "sourceSha256": "708256633ee67a0bccc72e8a8c9e12b6e54d8a1b46974189166b9fc6ad50eba9",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040046",
+      "npcId": 2040046,
+      "sourcePath": "scripts/npc/2040046.js",
+      "sourceSha256": "fbe8b71ff80ecf53a6b7da44da84b842738f7722492e2a67beec8c464d4bd664",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040047",
+      "npcId": 2040047,
+      "sourcePath": "scripts/npc/2040047.js",
+      "sourceSha256": "363753cbadb9c1e6e4ffa02039ad2cb7908394ecc8759d410d9f1493bb44e231",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040049",
+      "npcId": 2040049,
+      "sourcePath": "scripts/npc/2040049.js",
+      "sourceSha256": "e6d7e3bc3e00d0002569efe8b8fe983c0151dd94c42e7dd94c3ee1ff2273be5e",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040050",
+      "npcId": 2040050,
+      "sourcePath": "scripts/npc/2040050.js",
+      "sourceSha256": "d9050d89788044c86bfab5e4b114197fd005f3fb762df5a582e66936864f237f",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2040051",
+      "npcId": 2040051,
+      "sourcePath": "scripts/npc/2040051.js",
+      "sourceSha256": "5a2d381decaf100a64e5d8cab8e5cf106d7c2a7f3be90852b3baa7d0e5533497",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2041000",
+      "npcId": 2041000,
+      "sourcePath": "scripts/npc/2041000.js",
+      "sourceSha256": "a5908a47c2ed970ae8f6d48d9f0df38f1b8adca87bbc7276d2d25e85a8a2772b",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2041002",
+      "npcId": 2041002,
+      "sourcePath": "scripts/npc/2041002.js",
+      "sourceSha256": "fbf795a3dc76964563267493350e8f8fd743a19ab2486481c56215d1f99ac38e",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2041003",
+      "npcId": 2041003,
+      "sourcePath": "scripts/npc/2041003.js",
+      "sourceSha256": "121f0ab27ffde760b7a212ecb99bc2fcafc9e7aedf5bb6e572f85305ca288ac6",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2041006",
+      "npcId": 2041006,
+      "sourcePath": "scripts/npc/2041006.js",
+      "sourceSha256": "be12614f03cb5c9602b2f166cd41d02ee341c985e807c8db29a5d47a16208b7e",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2041007",
+      "npcId": 2041007,
+      "sourcePath": "scripts/npc/2041007.js",
+      "sourceSha256": "8b108687be2e916af0ac93e0c0a6d78362c4f78f5c226c41c7c999b1fd05fb52",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2041008",
+      "npcId": 2041008,
+      "sourcePath": "scripts/npc/2041008.js",
+      "sourceSha256": "b6a1ca27227c337376fcb2047c191b25920f5fbb6844aaeb7c6b225bf3cbed7d",
+      "kind": "storage",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2041009",
+      "npcId": 2041009,
+      "sourcePath": "scripts/npc/2041009.js",
+      "sourceSha256": "ef71e5531e5e1564b223ad8000133bee44605f438bc65bd91683c4b37b68b191",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2041010",
+      "npcId": 2041010,
+      "sourcePath": "scripts/npc/2041010.js",
+      "sourceSha256": "33dc5968f5aaece7d41e51ff3b4b08c81c2bbb707efad9a05a6d6ebbd14be158",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2041013",
+      "npcId": 2041013,
+      "sourcePath": "scripts/npc/2041013.js",
+      "sourceSha256": "fc914b8d917dc5acfe96ba5d8529d2a105004aa2e435dd19c538668359861246",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2041014",
+      "npcId": 2041014,
+      "sourcePath": "scripts/npc/2041014.js",
+      "sourceSha256": "9b8d7a5048c1e6ed25c9dfef2d573dce8985d3a06d12a83a3456c4d2b15b302f",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2041016",
+      "npcId": 2041016,
+      "sourcePath": "scripts/npc/2041016.js",
+      "sourceSha256": "3720c93d1e733f0a39f8483b85034bdab5bc6b27557a97227ba5cf2f361a8058",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2041024",
+      "npcId": 2041024,
+      "sourcePath": "scripts/npc/2041024.js",
+      "sourceSha256": "fbd88f22dd7d911e1360e048197adbd4439f77e62474cbdfcd536566d79dae2e",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2041025",
+      "npcId": 2041025,
+      "sourcePath": "scripts/npc/2041025.js",
+      "sourceSha256": "d0c07cb160e2ad1b9388ad8dcabf8e26d3b6ee74d3a2eecbd7e7881261f6dc5e",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2050000",
+      "npcId": 2050000,
+      "sourcePath": "scripts/npc/2050000.js",
+      "sourceSha256": "0ba967a71ae66fd9a938c985042f2f5ef604cc2e38bca7f682126c6ec0594cc8",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2050003",
+      "npcId": 2050003,
+      "sourcePath": "scripts/npc/2050003.js",
+      "sourceSha256": "121f0ab27ffde760b7a212ecb99bc2fcafc9e7aedf5bb6e572f85305ca288ac6",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2050004",
+      "npcId": 2050004,
+      "sourcePath": "scripts/npc/2050004.js",
+      "sourceSha256": "1ab692908319d46797a1f45801c35f4f1e305984314a88d665eea50460db9045",
+      "kind": "storage",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2051000",
+      "npcId": 2051000,
+      "sourcePath": "scripts/npc/2051000.js",
+      "sourceSha256": "17bac5ebc0100280a06c5059d568af8166e6812b426c398445a0de6de764db89",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2060003",
+      "npcId": 2060003,
+      "sourcePath": "scripts/npc/2060003.js",
+      "sourceSha256": "fcf8a557dca947ac039de844417fd56f6a024f12f06b845e4af03888a2aaaca8",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2060004",
+      "npcId": 2060004,
+      "sourcePath": "scripts/npc/2060004.js",
+      "sourceSha256": "7dbfb3d8ca2adb60108109a344a966cc89892c254d77de184d22ae24267a834b",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2060007",
+      "npcId": 2060007,
+      "sourcePath": "scripts/npc/2060007.js",
+      "sourceSha256": "81082a2c5e6fe2db3d4484d228254122310a9fbb6fd25ab4b08aa01b355ab401",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2060008",
+      "npcId": 2060008,
+      "sourcePath": "scripts/npc/2060008.js",
+      "sourceSha256": "900f6d2df460707e6f68877b06426a6584ed9881546e2df021fd1464cb563353",
+      "kind": "storage",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2060009",
+      "npcId": 2060009,
+      "sourcePath": "scripts/npc/2060009.js",
+      "sourceSha256": "ce766ef69fdf8011893177eb2e4c153ffeef26b17b181d0b6f6fa25e04be9e63",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2070000",
+      "npcId": 2070000,
+      "sourcePath": "scripts/npc/2070000.js",
+      "sourceSha256": "53babda73e797ff5b5c220d98683152c56ab897fabdc6a6708f16107cb81d115",
+      "kind": "storage",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2070001",
+      "npcId": 2070001,
+      "sourcePath": "scripts/npc/2070001.js",
+      "sourceSha256": "be7a910a40f87f9d37037d872f7d187b169b62b91537fee2480063be3d0ed199",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2070002",
+      "npcId": 2070002,
+      "sourcePath": "scripts/npc/2070002.js",
+      "sourceSha256": "0ba967a71ae66fd9a938c985042f2f5ef604cc2e38bca7f682126c6ec0594cc8",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2070003",
+      "npcId": 2070003,
+      "sourcePath": "scripts/npc/2070003.js",
+      "sourceSha256": "121f0ab27ffde760b7a212ecb99bc2fcafc9e7aedf5bb6e572f85305ca288ac6",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:21000",
+      "npcId": 21000,
+      "sourcePath": "scripts/npc/21000.js",
+      "sourceSha256": "6b12058d2da251a31194893e45728749b2ca8ecfea50b4dfbe7de96881404734",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:2110000",
+      "npcId": 2110000,
+      "sourcePath": "scripts/npc/2110000.js",
+      "sourceSha256": "c6d5863a9bcd918baac46ebed4bc8e63cc2ec76ceedc32af6d88825d198e1e77",
+      "kind": "storage",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:22000",
+      "npcId": 22000,
+      "sourcePath": "scripts/npc/22000.js",
+      "sourceSha256": "215ad9e2fbc485bfa2b70f5a26f89da398fe999f096452d37934486c986ef894",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9000000",
+      "npcId": 9000000,
+      "sourcePath": "scripts/npc/9000000.js",
+      "sourceSha256": "d488e1dd9ad35b4a2131f910960c4a4a0c397681543e4b986f71c2b4046464c5",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9000001",
+      "npcId": 9000001,
+      "sourcePath": "scripts/npc/9000001.js",
+      "sourceSha256": "12c866d1db6bc43707a88d152544109ae3492d043c79a232f59543d3f70a995a",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9000007",
+      "npcId": 9000007,
+      "sourcePath": "scripts/npc/9000007.js",
+      "sourceSha256": "e23c40b8585cd94e78fa2be3c3bf16192c28b5c50dd1af74560fbe5a23f04b0c",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9000008",
+      "npcId": 9000008,
+      "sourcePath": "scripts/npc/9000008.js",
+      "sourceSha256": "f895f2a0746e2b39c223cdc560ca27d771b153f497a1eecbbdd239fedae3b110",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9000009",
+      "npcId": 9000009,
+      "sourcePath": "scripts/npc/9000009.js",
+      "sourceSha256": "0df38a91e08753ac43e4e7a48d29795a47a2af9dec10dac924bba91948c3bebe",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9000014",
+      "npcId": 9000014,
+      "sourcePath": "scripts/npc/9000014.js",
+      "sourceSha256": "ba1ddf6d33e24bf986d072057613fb8436d8f7b3c37e9287ecbdd55fb1530196",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9000015",
+      "npcId": 9000015,
+      "sourcePath": "scripts/npc/9000015.js",
+      "sourceSha256": "782c7cf7fc93be9964b6a4a734ea90938ecc830112cf8b6edebd7f2fce4043d5",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9000017",
+      "npcId": 9000017,
+      "sourcePath": "scripts/npc/9000017.js",
+      "sourceSha256": "8dc09cc24c538c671e72b3f187db4b2b946df2231292c0f5efde21e96eec096e",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9001003",
+      "npcId": 9001003,
+      "sourcePath": "scripts/npc/9001003.js",
+      "sourceSha256": "2d49e61f34697260f68c55d116ed62ff86af8c9ca0d585d8cf32ac1a002a858f",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9010000",
+      "npcId": 9010000,
+      "sourcePath": "scripts/npc/9010000.js",
+      "sourceSha256": "5328849e48ccb96fde57bfbea752abd5de8f867f7046be767674f03b5c9be510",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9010001",
+      "npcId": 9010001,
+      "sourcePath": "scripts/npc/9010001.js",
+      "sourceSha256": "40865da4cade11cc087050b4c5d4d319332ef7f91eb258e39f4f6cc62946998b",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9010002",
+      "npcId": 9010002,
+      "sourcePath": "scripts/npc/9010002.js",
+      "sourceSha256": "aecca0b37b5aae9028dca72eabb70f62cdbb0437cce20c275c59ad4e28a4c27f",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9010003",
+      "npcId": 9010003,
+      "sourcePath": "scripts/npc/9010003.js",
+      "sourceSha256": "1d7534b48016b3fb4463d9d131528b6c610026edd80e6fd5bd07466f36f330d5",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9020000",
+      "npcId": 9020000,
+      "sourcePath": "scripts/npc/9020000.js",
+      "sourceSha256": "c4a42da3fd36409091ca08cd6f56b948977322782a3357a02396c30b1d5e6589",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9020001",
+      "npcId": 9020001,
+      "sourcePath": "scripts/npc/9020001.js",
+      "sourceSha256": "f6655a5364a023c2f7b2f2168f5d52a3228ca14ea0d144258e34531a9d4617ad",
+      "kind": "event",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9020002",
+      "npcId": 9020002,
+      "sourcePath": "scripts/npc/9020002.js",
+      "sourceSha256": "028d5c5a1461823b029e54a3033d2270c55579b3e86719d610c55449a3f5164f",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9040004",
+      "npcId": 9040004,
+      "sourcePath": "scripts/npc/9040004.js",
+      "sourceSha256": "b1e6653dcff2aa1f9ee0a6017ea0de33c807c40cb336aa366b786f5be73827c8",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9040008",
+      "npcId": 9040008,
+      "sourcePath": "scripts/npc/9040008.js",
+      "sourceSha256": "fc633c5d10e67c7e2d4a67531c69a8870e0749498fdd7dc83721a20c333cba6e",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9040011",
+      "npcId": 9040011,
+      "sourcePath": "scripts/npc/9040011.js",
+      "sourceSha256": "9d8123770ae94769ee3664b83581f2c3830edd0002daccf980598406ca4e8797",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9100100",
+      "npcId": 9100100,
+      "sourcePath": "scripts/npc/9100100.js",
+      "sourceSha256": "31ac72bfa0700047b520e45e38f182d8b9a8eaea621dcf8deea20494db8174d5",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9100101",
+      "npcId": 9100101,
+      "sourcePath": "scripts/npc/9100101.js",
+      "sourceSha256": "ee9b5d808a1e1734a02812c4ab5fc88d04e103fab7e4d0fee0ba22471104830b",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9100102",
+      "npcId": 9100102,
+      "sourcePath": "scripts/npc/9100102.js",
+      "sourceSha256": "bf3a70267da7b8d93270aad1a2016c20dd1bb56596ffee678cb1396250ff5998",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9100103",
+      "npcId": 9100103,
+      "sourcePath": "scripts/npc/9100103.js",
+      "sourceSha256": "8609256bfe5cd9d031a55317534e8385c2aeea4b8ebb2cb3d17490cc1da12776",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9100104",
+      "npcId": 9100104,
+      "sourcePath": "scripts/npc/9100104.js",
+      "sourceSha256": "d8852f4f29f0c2e50b748a7d273931a8d9742a1eb0f915c9073fac2e734f2c31",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9100105",
+      "npcId": 9100105,
+      "sourcePath": "scripts/npc/9100105.js",
+      "sourceSha256": "9168da87b1faa12697d4606d67dc6e05dafacbecd9986869236230e228d11584",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9100106",
+      "npcId": 9100106,
+      "sourcePath": "scripts/npc/9100106.js",
+      "sourceSha256": "8a4e3f8225261006b3803b6cfbfd243c57739ac43de2b04fd064eb66cb1e97e9",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9100107",
+      "npcId": 9100107,
+      "sourcePath": "scripts/npc/9100107.js",
+      "sourceSha256": "995284e6c52e5da183c6b445b2e8af65721d1b99d4f23d3c414a1957afe9037f",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9103003",
+      "npcId": 9103003,
+      "sourcePath": "scripts/npc/9103003.js",
+      "sourceSha256": "2efbf104452021a2ae4661c0f47a7d539f727a509c2648c077370e45a1f77653",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9110003",
+      "npcId": 9110003,
+      "sourcePath": "scripts/npc/9110003.js",
+      "sourceSha256": "4344c27db03bdb60778eb9a7eef3ea79efe72bac983cd7c0e82426c666369e9c",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9110004",
+      "npcId": 9110004,
+      "sourcePath": "scripts/npc/9110004.js",
+      "sourceSha256": "bdc433778fa1e9dacaf5b28de1f3eb5e35f5d46a38dfb982de2e3bfa3a4e1c5f",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9110005",
+      "npcId": 9110005,
+      "sourcePath": "scripts/npc/9110005.js",
+      "sourceSha256": "65640b2b6f2620192fe1c3b314549dc5c632a8ddd00415275a36d9d237a4281f",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9110006",
+      "npcId": 9110006,
+      "sourcePath": "scripts/npc/9110006.js",
+      "sourceSha256": "8a76516201eac6741ca67545fea098e178c65812bfc9f8fa1a857bb67aa38da9",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9110007",
+      "npcId": 9110007,
+      "sourcePath": "scripts/npc/9110007.js",
+      "sourceSha256": "cfa53e6a2137aa50425a9f7672017cd480a330b86be3e81ec62cec3c2f196b82",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9120000",
+      "npcId": 9120000,
+      "sourcePath": "scripts/npc/9120000.js",
+      "sourceSha256": "1ba2396eee63c4b8596986e60664c162fcaa0d56692307019a1671e309bc185a",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9120001",
+      "npcId": 9120001,
+      "sourcePath": "scripts/npc/9120001.js",
+      "sourceSha256": "b88ea640b0a274ee643a25ac6def94715f65600fdf63d48e1b318ba7c8b98b5c",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9120002",
+      "npcId": 9120002,
+      "sourcePath": "scripts/npc/9120002.js",
+      "sourceSha256": "1cbd1b9a47620b9ca95f7671e0f61ce3302ba65caed37964dd04bd33c36a69de",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9120003",
+      "npcId": 9120003,
+      "sourcePath": "scripts/npc/9120003.js",
+      "sourceSha256": "b89e3e53c01656e22acad88795ee64e3178a2ab501cf26cc83d663027912fa1c",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9120004",
+      "npcId": 9120004,
+      "sourcePath": "scripts/npc/9120004.js",
+      "sourceSha256": "00e5c22e830fe8150466f8c383369d1c165375bc4102f8dc683bd4529819173c",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9120009",
+      "npcId": 9120009,
+      "sourcePath": "scripts/npc/9120009.js",
+      "sourceSha256": "3d5689018a586100647b0e4930259afe66ad980b2f2cdc1f126002d0291da2bc",
+      "kind": "storage",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9120010",
+      "npcId": 9120010,
+      "sourcePath": "scripts/npc/9120010.js",
+      "sourceSha256": "910a68780f666bef2f33dab8854fb5ecb3d68b300763a75cea06dda27b13621a",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9120013",
+      "npcId": 9120013,
+      "sourcePath": "scripts/npc/9120013.js",
+      "sourceSha256": "8b8b7a0601b23df634f860aab7d570179bcbfa1d5648f5885fa16efffc96fdbd",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9120015",
+      "npcId": 9120015,
+      "sourcePath": "scripts/npc/9120015.js",
+      "sourceSha256": "b2d88c044df6ea6ef7ab64c4889c47ac9decdc8fc3170d1f556d56ca6faf4b70",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9120019",
+      "npcId": 9120019,
+      "sourcePath": "scripts/npc/9120019.js",
+      "sourceSha256": "45f083b96c7f27e937c86cbf437452f1894923641f953dcf3a743848302066b3",
+      "kind": "shop",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9120100",
+      "npcId": 9120100,
+      "sourcePath": "scripts/npc/9120100.js",
+      "sourceSha256": "a5666b74141a94d120d017f77ad90e59c83297eceffe045d10c27cfab33667fd",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9120101",
+      "npcId": 9120101,
+      "sourcePath": "scripts/npc/9120101.js",
+      "sourceSha256": "29f3d3d96b446a64405d9a538c01cc4005ace47af3d80710cadcd1ce404ba256",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9120102",
+      "npcId": 9120102,
+      "sourcePath": "scripts/npc/9120102.js",
+      "sourceSha256": "272f9b2d8dbb6bea352e81ebdd7b05d305c3f5a42eb3ff7feafdc762ec575802",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9120103",
+      "npcId": 9120103,
+      "sourcePath": "scripts/npc/9120103.js",
+      "sourceSha256": "a0046ba7bc03863dd48fa7778e45f1bbf1fdcddc4a9b6c31916da12e6ded3baa",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9200000",
+      "npcId": 9200000,
+      "sourcePath": "scripts/npc/9200000.js",
+      "sourceSha256": "037ff41f020e402d0f26b5f75cea0f7858edf096c91e0ed9808e2d7498c11632",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9200001",
+      "npcId": 9200001,
+      "sourcePath": "scripts/npc/9200001.js",
+      "sourceSha256": "c4bc05a86ff78393f104a6d124eee881caa3afb26b3b69e70768ec1366128401",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9200100",
+      "npcId": 9200100,
+      "sourcePath": "scripts/npc/9200100.js",
+      "sourceSha256": "893312a9f7663a38df2f100cd43245a061811ca38c1ddebc887bfbb482240917",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9200101",
+      "npcId": 9200101,
+      "sourcePath": "scripts/npc/9200101.js",
+      "sourceSha256": "127b5d8814f0bb6c70152a617de3d5a8b560462aa65e5ba942f6b1629dd85646",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:9200102",
+      "npcId": 9200102,
+      "sourcePath": "scripts/npc/9200102.js",
+      "sourceSha256": "133bcb44c4353e44859704514dd8cc0badd4df3358c0b147e4c23d8025c8f847",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    },
+    {
+      "contentId": "npc:default",
+      "npcId": 0,
+      "sourcePath": "scripts/npc/default.js",
+      "sourceSha256": "14ec4198e46ee3e5676a34eadbc938ff2fbf538eb759ed947dad39c8b583ebc5",
+      "kind": "unported",
+      "runtimeStatus": "not-started",
+      "verificationEvidence": [],
+      "reconstructionStatus": "missing",
+      "missingProperties": [
+        "원본 NX의 이름·위치·외형·판매가·충전가·퀘스트 조건"
+      ],
+      "note": "실행 분기 완료와 원본 콘텐츠 전체 복원 상태를 구분한다."
+    }
+  ]
+}

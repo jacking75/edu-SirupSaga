@@ -1,0 +1,389 @@
+{
+  "jobId": "avatar/outfit-poe1-paint",
+  "title": "CL09 기술 검증: 상의·하의 1벌(부위 윤곽 안에 칠하기, 3차)",
+  "candidate": 2,
+  "status": "final",
+  "approvedAt": "2026-10-05T04:10:58.315Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOjhoX0RhcW1SS2RQMjRQb1AyYnp3bUFz",
+  "promptVersion": 1,
+  "promptHash": "a04d7b47878c7f7f7d8c21c5ee8a72f3e7e2e3e346ffe7eac6cbd83d275c40f5",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of separate character body parts on a flat magenta background. Edit that image and return the whole sheet: keep the same canvas framing, and keep every part at exactly the same position, size, silhouette and orientation as in the base sheet, with the same magenta gaps between the parts. Do not move, merge, add or remove parts. Any other attached image is only a style reference: do not copy its character or layout.\nSubject: Repaint the surface of the four skin pieces so they look clothed, painting strictly inside each piece's existing outline like fabric painted directly onto the mannequin pieces: the upper body piece (top left) becomes leaf-green tunic fabric over the whole piece except the neck stub, with a light cream collar line at the neck and a darker green hem line near its bottom edge; the arm piece (top right) gets leaf-green fabric on its upper half only, as a short sleeve with a hem line, and keeps skin below; the hip piece (bottom left) becomes navy-blue shorts fabric; the leg piece (bottom right) gets navy-blue fabric on its upper half, ending above the knee with a hem line, and keeps skin and the bare foot below. Do not change any outline or silhouette, do not make any piece bigger, and do not add new pieces, belts, shoes or accessories.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/avatar-edit/outfit-base.png",
+      "sha256": "271b0b4d75d43561294d63d9b4b2b29572b64cb4cca45c07954457990929d39e"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL09",
+  "generatedAt": "2026-10-05T03:56:45.667Z",
+  "runId": "run-2026-10-05T03-56-33-136Z",
+  "cost": {
+    "queryId": "bhdjarv8a7xdhtl2nr",
+    "costPoints": 2267,
+    "costUsd": 0.068,
+    "costSource": "points_history"
+  },
+  "originalSha256": "e62471fed9f6ebd4212890fad0ea76eb5a8fc04514896ba6ca5d219aaf0f006e",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FC01F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 16320,
+      "ring": 16320
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 9,
+    "layout": "templates/avatar-edit/outfit-base.layout.json",
+    "cells": [
+      {
+        "name": "torso",
+        "mode": "overlay",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.4686,
+          "searched": {
+            "s": 0.9,
+            "tx": 1,
+            "ty": -14,
+            "score": 0.478
+          }
+        },
+        "outputs": [
+          {
+            "name": "coatTorso",
+            "size1x": [
+              26,
+              31
+            ],
+            "origin1x": [
+              13,
+              20
+            ]
+          }
+        ]
+      },
+      {
+        "name": "arm",
+        "mode": "overlay",
+        "register": {
+          "s": 1,
+          "tx": 0.13,
+          "ty": 0,
+          "score": 1,
+          "anchor": "top"
+        },
+        "outputs": [
+          {
+            "name": "coatArmFront",
+            "size1x": [
+              16,
+              22
+            ],
+            "origin1x": [
+              8,
+              4
+            ]
+          },
+          {
+            "name": "coatArmBack",
+            "size1x": [
+              16,
+              22
+            ],
+            "origin1x": [
+              8,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "name": "pelvis",
+        "mode": "overlay",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.4968,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.4968
+          }
+        },
+        "outputs": [
+          {
+            "name": "pantsPelvis",
+            "size1x": [
+              26,
+              24
+            ],
+            "origin1x": [
+              13,
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "name": "leg",
+        "mode": "overlay",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.731,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": 1,
+            "score": 0.7324
+          }
+        },
+        "outputs": [
+          {
+            "name": "pantsLegFront",
+            "size1x": [
+              20,
+              28
+            ],
+            "origin1x": [
+              11,
+              3
+            ]
+          },
+          {
+            "name": "pantsLegBack",
+            "size1x": [
+              20,
+              28
+            ],
+            "origin1x": [
+              11,
+              3
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.4686,
+    "outputResidue": 5,
+    "outputs": [
+      {
+        "name": "coatTorso",
+        "cell": "torso",
+        "attach": "torso",
+        "size2x": [
+          52,
+          62
+        ],
+        "size1x": [
+          26,
+          31
+        ],
+        "origin1x": [
+          13,
+          20
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 40
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 20
+          }
+        },
+        "pixels": 23407
+      },
+      {
+        "name": "coatArmFront",
+        "cell": "arm",
+        "attach": "armFront",
+        "size2x": [
+          32,
+          44
+        ],
+        "size1x": [
+          16,
+          22
+        ],
+        "origin1x": [
+          8,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 4
+          }
+        },
+        "pixels": 6534
+      },
+      {
+        "name": "coatArmBack",
+        "cell": "arm",
+        "attach": "armBack",
+        "size2x": [
+          32,
+          44
+        ],
+        "size1x": [
+          16,
+          22
+        ],
+        "origin1x": [
+          8,
+          4
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 8
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 4
+          }
+        },
+        "pixels": 6534
+      },
+      {
+        "name": "pantsPelvis",
+        "cell": "pelvis",
+        "attach": "pelvis",
+        "size2x": [
+          52,
+          48
+        ],
+        "size1x": [
+          26,
+          24
+        ],
+        "origin1x": [
+          13,
+          17
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 34
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 17
+          }
+        },
+        "pixels": 12088
+      },
+      {
+        "name": "pantsLegFront",
+        "cell": "leg",
+        "attach": "legFront",
+        "size2x": [
+          40,
+          56
+        ],
+        "size1x": [
+          20,
+          28
+        ],
+        "origin1x": [
+          11,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 22,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 11,
+            "y": 3
+          }
+        },
+        "pixels": 5097
+      },
+      {
+        "name": "pantsLegBack",
+        "cell": "leg",
+        "attach": "legBack",
+        "size2x": [
+          40,
+          56
+        ],
+        "size1x": [
+          20,
+          28
+        ],
+        "origin1x": [
+          11,
+          3
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 22,
+            "y": 6
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 11,
+            "y": 3
+          }
+        },
+        "pixels": 5097
+      }
+    ]
+  },
+  "files": {
+    "original.png": "e62471fed9f6ebd4212890fad0ea76eb5a8fc04514896ba6ca5d219aaf0f006e",
+    "post/coatArmBack@1x.png": "1aba63db75f98abd9f067728d52dee5ac845edbbf31f81282cd51da0b918522d",
+    "post/coatArmBack@2x.png": "87010a108cf0f951b0a04d45dc0018896589d9cf139de5d2e4f88e5488cc3988",
+    "post/coatArmFront@1x.png": "0a47b53f63f6d388250bc1d54203b6c62a394ecc140f2975539bda72bd9b757c",
+    "post/coatArmFront@2x.png": "33f113ffe81d19c0c596723b5cf0339df362facc4201e0839637e53d7496fe22",
+    "post/coatTorso@1x.png": "12fd08a376d5373afeb30c2a4e529dc2a95a71512877b00fc5676e2e99342689",
+    "post/coatTorso@2x.png": "12263c023335738ed9bbc7ca43b41d1a124b3f6241707fa1d155ef498e72a0eb",
+    "post/pantsLegBack@1x.png": "edad4aad904d4a2e91568989d62f560a0d735b06dc155f328be1f15a46179fa7",
+    "post/pantsLegBack@2x.png": "053df4c73a877a9b0bf1a68ec341f61171f5a3c90a99a8faf0f6f44fe24fe4db",
+    "post/pantsLegFront@1x.png": "7e119823b19bcc96da88c37f94984caedc73723edfecb6a4f06374b170c96e13",
+    "post/pantsLegFront@2x.png": "bbffa42462520e36236fb443529920553ecfeab93a5db9d79b3cae5cec9e2206",
+    "post/pantsPelvis@1x.png": "17d056173e6983da2ca716445013ec4d7f66da5ee4fb627596ed79720f3dd5c0",
+    "post/pantsPelvis@2x.png": "e05514f5cab9656f293b22191e33036b5d57e11b7479cfff62f88663703509f8"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/avatar/outfit-poe1-paint.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

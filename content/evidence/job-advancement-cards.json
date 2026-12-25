@@ -1,0 +1,2152 @@
+{
+  "status": "source-investigation",
+  "scannedJsFiles": 289,
+  "setJobScriptCalls": [
+    {
+      "path": "scripts/npc/1012100.js",
+      "line": 13,
+      "sha256": "fe71ee6306c59fbd2d88f7555ae6548d6ecbded4ae28753a4f9de7557ee2f737",
+      "npcId": 1012100,
+      "argument": "300"
+    },
+    {
+      "path": "scripts/npc/1012100.js",
+      "line": 52,
+      "sha256": "fe71ee6306c59fbd2d88f7555ae6548d6ecbded4ae28753a4f9de7557ee2f737",
+      "npcId": 1012100,
+      "argument": "jobId"
+    },
+    {
+      "path": "scripts/npc/1022000.js",
+      "line": 11,
+      "sha256": "b2e8ef0f1c395db86923eada35d0ef96c650c1309e9c824ef5fcaa96bdec2c38",
+      "npcId": 1022000,
+      "argument": "100"
+    },
+    {
+      "path": "scripts/npc/1022000.js",
+      "line": 56,
+      "sha256": "b2e8ef0f1c395db86923eada35d0ef96c650c1309e9c824ef5fcaa96bdec2c38",
+      "npcId": 1022000,
+      "argument": "jobId"
+    },
+    {
+      "path": "scripts/npc/1032001.js",
+      "line": 13,
+      "sha256": "2be6e629fa39a26044ddc9f833f4927b88236349692f7ea1583c79468b0f9177",
+      "npcId": 1032001,
+      "argument": "200"
+    },
+    {
+      "path": "scripts/npc/1032001.js",
+      "line": 60,
+      "sha256": "2be6e629fa39a26044ddc9f833f4927b88236349692f7ea1583c79468b0f9177",
+      "npcId": 1032001,
+      "argument": "jobId"
+    },
+    {
+      "path": "scripts/npc/1052001.js",
+      "line": 13,
+      "sha256": "87762431dea38095af5979f9b26357f289a2964151161b47e2b7f61e27ca9445",
+      "npcId": 1052001,
+      "argument": "400"
+    },
+    {
+      "path": "scripts/npc/1052001.js",
+      "line": 52,
+      "sha256": "87762431dea38095af5979f9b26357f289a2964151161b47e2b7f61e27ca9445",
+      "npcId": 1052001,
+      "argument": "jobId"
+    }
+  ],
+  "sourceSetJobCallsCount": 8,
+  "cards": [
+    {
+      "npcId": 1022000,
+      "source": {
+        "path": "scripts/npc/1022000.js",
+        "line": 11,
+        "sha256": "b2e8ef0f1c395db86923eada35d0ef96c650c1309e9c824ef5fcaa96bdec2c38"
+      },
+      "runtimeStatus": "unimplemented",
+      "sourceSetJobCalls": [
+        {
+          "expression": "100",
+          "line": 11
+        },
+        {
+          "expression": "jobId",
+          "line": 56
+        }
+      ],
+      "apiEvidence": {
+        "setJob": {
+          "path": "channel/script.go",
+          "line": 274,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "baseSetter": {
+          "path": "channel/player.go",
+          "line": 591,
+          "sha256": "c0af67639e322250b7a32b35d6620a1c925ed092c4022063c05defe5ba6e8569"
+        },
+        "giveItem": {
+          "path": "channel/script.go",
+          "line": 256,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "nonpositiveItemQuantityClamp": {
+          "path": "channel/item.go",
+          "line": 326,
+          "sha256": "6cb1c81a96626982e3daed08c82f2ec455d31ffa3384ee35e34174ebff7f3079"
+        },
+        "bindings": {
+          "path": "channel/script.go",
+          "line": 805,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        }
+      },
+      "claimedRewardEvidence": [
+        {
+          "text": "I have added slots for your equipment and etc. inventory. You have also gotten much stronger. Train harder, and you may one day reach the very top. I'll be watching you from afar. Please work hard.",
+          "line": 15
+        },
+        {
+          "text": "I also gave you a little bit of #bSP#k. Open the #bSkill Menu#k at the bottom-left to learn skills. Some skills require others first, so choose wisely.",
+          "line": 16
+        },
+        {
+          "text": "Please explain the role of the Spearman.",
+          "line": 33
+        },
+        {
+          "text": "Spearmen wield polearms or spears, striking from reach and bolstering themselves and allies.",
+          "line": 41
+        },
+        {
+          "text": "Spearman",
+          "line": 50
+        },
+        {
+          "text": "Spearman",
+          "line": 52
+        },
+        {
+          "text": "I have also given you a little bit of #bSP#k. Open the #bSkill Menu#k to enhance your 2nd job skills. Some skills require others first; remember that.",
+          "line": 58
+        }
+      ],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "requiredKillsStatus": "없음이며 별도 시험은30개 마블 수집이다.",
+      "cardId": "1022000:first:100",
+      "kind": "first-advancement",
+      "fromJob": 0,
+      "toJob": 100,
+      "minimumLevel": 10,
+      "selection": {
+        "required": "첫 제안 뒤 YesNo=true",
+        "serverValidation": "Yes/No 외 입력 거절"
+      },
+      "actualEffects": [
+        {
+          "kind": "setJob",
+          "value": 100
+        },
+        {
+          "kind": "giveItem",
+          "itemId": 1302000,
+          "quantity": 1
+        }
+      ],
+      "unimplementedDialogueRewards": [
+        "SP",
+        "inventoryCapacity",
+        "baseStatIncrease"
+      ],
+      "trialMapDependencies": [],
+      "sourceBugCandidates": [
+        "setJob 이후 GiveItem 실패 반환을 무시하여 장비bag 포화 때 Job만 변경될 수 있다."
+      ]
+    },
+    {
+      "npcId": 1022000,
+      "source": {
+        "path": "scripts/npc/1022000.js",
+        "line": 11,
+        "sha256": "b2e8ef0f1c395db86923eada35d0ef96c650c1309e9c824ef5fcaa96bdec2c38"
+      },
+      "runtimeStatus": "unimplemented",
+      "sourceSetJobCalls": [
+        {
+          "expression": "100",
+          "line": 11
+        },
+        {
+          "expression": "jobId",
+          "line": 56
+        }
+      ],
+      "apiEvidence": {
+        "setJob": {
+          "path": "channel/script.go",
+          "line": 274,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "baseSetter": {
+          "path": "channel/player.go",
+          "line": 591,
+          "sha256": "c0af67639e322250b7a32b35d6620a1c925ed092c4022063c05defe5ba6e8569"
+        },
+        "giveItem": {
+          "path": "channel/script.go",
+          "line": 256,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "nonpositiveItemQuantityClamp": {
+          "path": "channel/item.go",
+          "line": 326,
+          "sha256": "6cb1c81a96626982e3daed08c82f2ec455d31ffa3384ee35e34174ebff7f3079"
+        },
+        "bindings": {
+          "path": "channel/script.go",
+          "line": 805,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        }
+      },
+      "claimedRewardEvidence": [
+        {
+          "text": "I have added slots for your equipment and etc. inventory. You have also gotten much stronger. Train harder, and you may one day reach the very top. I'll be watching you from afar. Please work hard.",
+          "line": 15
+        },
+        {
+          "text": "I also gave you a little bit of #bSP#k. Open the #bSkill Menu#k at the bottom-left to learn skills. Some skills require others first, so choose wisely.",
+          "line": 16
+        },
+        {
+          "text": "Please explain the role of the Spearman.",
+          "line": 33
+        },
+        {
+          "text": "Spearmen wield polearms or spears, striking from reach and bolstering themselves and allies.",
+          "line": 41
+        },
+        {
+          "text": "Spearman",
+          "line": 50
+        },
+        {
+          "text": "Spearman",
+          "line": 52
+        },
+        {
+          "text": "I have also given you a little bit of #bSP#k. Open the #bSkill Menu#k to enhance your 2nd job skills. Some skills require others first; remember that.",
+          "line": 58
+        }
+      ],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "requiredKillsStatus": "없음이며 별도 시험은30개 마블 수집이다.",
+      "cardId": "1022000:second:110",
+      "kind": "second-advancement-direct-selector",
+      "fromJob": 100,
+      "toJob": 110,
+      "minimumLevel": 30,
+      "selection": {
+        "menuIndex": 0,
+        "confirmation": "YesNo=true",
+        "explanationMenu": "설명 선택 후에도 다음 직업 선택 while로 진행한다.",
+        "loop": "No면 재선택한다.",
+        "sourceBranch": "마지막 else는 범위 밖 선택도 마지막 직업으로 해석할 수 있어 새 서버가 choices를 검증해야 한다."
+      },
+      "actualEffects": [
+        {
+          "kind": "setJob",
+          "value": 110
+        }
+      ],
+      "unimplementedDialogueRewards": [
+        "SP",
+        "inventoryCapacity",
+        "baseHpMpIncrease"
+      ],
+      "trialMapDependencies": [],
+      "trialItemDependencies": [],
+      "disconnectedTrialFlow": "별도1072000~1072007 시험 script는 존재하지만 이 setter는 편지/마블/영웅증표를 확인하거나 소비하지 않는다.",
+      "sourceBugCandidates": [
+        "대사의 시험 통과 언급은 실제 전직 guard가 아니다. 시험과 직접 선택을 서로 완료 증거로 대체하지 않는다."
+      ]
+    },
+    {
+      "npcId": 1022000,
+      "source": {
+        "path": "scripts/npc/1022000.js",
+        "line": 11,
+        "sha256": "b2e8ef0f1c395db86923eada35d0ef96c650c1309e9c824ef5fcaa96bdec2c38"
+      },
+      "runtimeStatus": "unimplemented",
+      "sourceSetJobCalls": [
+        {
+          "expression": "100",
+          "line": 11
+        },
+        {
+          "expression": "jobId",
+          "line": 56
+        }
+      ],
+      "apiEvidence": {
+        "setJob": {
+          "path": "channel/script.go",
+          "line": 274,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "baseSetter": {
+          "path": "channel/player.go",
+          "line": 591,
+          "sha256": "c0af67639e322250b7a32b35d6620a1c925ed092c4022063c05defe5ba6e8569"
+        },
+        "giveItem": {
+          "path": "channel/script.go",
+          "line": 256,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "nonpositiveItemQuantityClamp": {
+          "path": "channel/item.go",
+          "line": 326,
+          "sha256": "6cb1c81a96626982e3daed08c82f2ec455d31ffa3384ee35e34174ebff7f3079"
+        },
+        "bindings": {
+          "path": "channel/script.go",
+          "line": 805,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        }
+      },
+      "claimedRewardEvidence": [
+        {
+          "text": "I have added slots for your equipment and etc. inventory. You have also gotten much stronger. Train harder, and you may one day reach the very top. I'll be watching you from afar. Please work hard.",
+          "line": 15
+        },
+        {
+          "text": "I also gave you a little bit of #bSP#k. Open the #bSkill Menu#k at the bottom-left to learn skills. Some skills require others first, so choose wisely.",
+          "line": 16
+        },
+        {
+          "text": "Please explain the role of the Spearman.",
+          "line": 33
+        },
+        {
+          "text": "Spearmen wield polearms or spears, striking from reach and bolstering themselves and allies.",
+          "line": 41
+        },
+        {
+          "text": "Spearman",
+          "line": 50
+        },
+        {
+          "text": "Spearman",
+          "line": 52
+        },
+        {
+          "text": "I have also given you a little bit of #bSP#k. Open the #bSkill Menu#k to enhance your 2nd job skills. Some skills require others first; remember that.",
+          "line": 58
+        }
+      ],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "requiredKillsStatus": "없음이며 별도 시험은30개 마블 수집이다.",
+      "cardId": "1022000:second:120",
+      "kind": "second-advancement-direct-selector",
+      "fromJob": 100,
+      "toJob": 120,
+      "minimumLevel": 30,
+      "selection": {
+        "menuIndex": 1,
+        "confirmation": "YesNo=true",
+        "explanationMenu": "설명 선택 후에도 다음 직업 선택 while로 진행한다.",
+        "loop": "No면 재선택한다.",
+        "sourceBranch": "마지막 else는 범위 밖 선택도 마지막 직업으로 해석할 수 있어 새 서버가 choices를 검증해야 한다."
+      },
+      "actualEffects": [
+        {
+          "kind": "setJob",
+          "value": 120
+        }
+      ],
+      "unimplementedDialogueRewards": [
+        "SP",
+        "inventoryCapacity",
+        "baseHpMpIncrease"
+      ],
+      "trialMapDependencies": [],
+      "trialItemDependencies": [],
+      "disconnectedTrialFlow": "별도1072000~1072007 시험 script는 존재하지만 이 setter는 편지/마블/영웅증표를 확인하거나 소비하지 않는다.",
+      "sourceBugCandidates": [
+        "대사의 시험 통과 언급은 실제 전직 guard가 아니다. 시험과 직접 선택을 서로 완료 증거로 대체하지 않는다."
+      ]
+    },
+    {
+      "npcId": 1022000,
+      "source": {
+        "path": "scripts/npc/1022000.js",
+        "line": 11,
+        "sha256": "b2e8ef0f1c395db86923eada35d0ef96c650c1309e9c824ef5fcaa96bdec2c38"
+      },
+      "runtimeStatus": "unimplemented",
+      "sourceSetJobCalls": [
+        {
+          "expression": "100",
+          "line": 11
+        },
+        {
+          "expression": "jobId",
+          "line": 56
+        }
+      ],
+      "apiEvidence": {
+        "setJob": {
+          "path": "channel/script.go",
+          "line": 274,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "baseSetter": {
+          "path": "channel/player.go",
+          "line": 591,
+          "sha256": "c0af67639e322250b7a32b35d6620a1c925ed092c4022063c05defe5ba6e8569"
+        },
+        "giveItem": {
+          "path": "channel/script.go",
+          "line": 256,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "nonpositiveItemQuantityClamp": {
+          "path": "channel/item.go",
+          "line": 326,
+          "sha256": "6cb1c81a96626982e3daed08c82f2ec455d31ffa3384ee35e34174ebff7f3079"
+        },
+        "bindings": {
+          "path": "channel/script.go",
+          "line": 805,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        }
+      },
+      "claimedRewardEvidence": [
+        {
+          "text": "I have added slots for your equipment and etc. inventory. You have also gotten much stronger. Train harder, and you may one day reach the very top. I'll be watching you from afar. Please work hard.",
+          "line": 15
+        },
+        {
+          "text": "I also gave you a little bit of #bSP#k. Open the #bSkill Menu#k at the bottom-left to learn skills. Some skills require others first, so choose wisely.",
+          "line": 16
+        },
+        {
+          "text": "Please explain the role of the Spearman.",
+          "line": 33
+        },
+        {
+          "text": "Spearmen wield polearms or spears, striking from reach and bolstering themselves and allies.",
+          "line": 41
+        },
+        {
+          "text": "Spearman",
+          "line": 50
+        },
+        {
+          "text": "Spearman",
+          "line": 52
+        },
+        {
+          "text": "I have also given you a little bit of #bSP#k. Open the #bSkill Menu#k to enhance your 2nd job skills. Some skills require others first; remember that.",
+          "line": 58
+        }
+      ],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "requiredKillsStatus": "없음이며 별도 시험은30개 마블 수집이다.",
+      "cardId": "1022000:second:130",
+      "kind": "second-advancement-direct-selector",
+      "fromJob": 100,
+      "toJob": 130,
+      "minimumLevel": 30,
+      "selection": {
+        "menuIndex": 2,
+        "confirmation": "YesNo=true",
+        "explanationMenu": "설명 선택 후에도 다음 직업 선택 while로 진행한다.",
+        "loop": "No면 재선택한다.",
+        "sourceBranch": "마지막 else는 범위 밖 선택도 마지막 직업으로 해석할 수 있어 새 서버가 choices를 검증해야 한다."
+      },
+      "actualEffects": [
+        {
+          "kind": "setJob",
+          "value": 130
+        }
+      ],
+      "unimplementedDialogueRewards": [
+        "SP",
+        "inventoryCapacity",
+        "baseHpMpIncrease"
+      ],
+      "trialMapDependencies": [],
+      "trialItemDependencies": [],
+      "disconnectedTrialFlow": "별도1072000~1072007 시험 script는 존재하지만 이 setter는 편지/마블/영웅증표를 확인하거나 소비하지 않는다.",
+      "sourceBugCandidates": [
+        "대사의 시험 통과 언급은 실제 전직 guard가 아니다. 시험과 직접 선택을 서로 완료 증거로 대체하지 않는다."
+      ]
+    },
+    {
+      "npcId": 1032001,
+      "source": {
+        "path": "scripts/npc/1032001.js",
+        "line": 13,
+        "sha256": "2be6e629fa39a26044ddc9f833f4927b88236349692f7ea1583c79468b0f9177"
+      },
+      "runtimeStatus": "unimplemented",
+      "sourceSetJobCalls": [
+        {
+          "expression": "200",
+          "line": 13
+        },
+        {
+          "expression": "jobId",
+          "line": 60
+        }
+      ],
+      "apiEvidence": {
+        "setJob": {
+          "path": "channel/script.go",
+          "line": 274,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "baseSetter": {
+          "path": "channel/player.go",
+          "line": 591,
+          "sha256": "c0af67639e322250b7a32b35d6620a1c925ed092c4022063c05defe5ba6e8569"
+        },
+        "giveItem": {
+          "path": "channel/script.go",
+          "line": 256,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "nonpositiveItemQuantityClamp": {
+          "path": "channel/item.go",
+          "line": 326,
+          "sha256": "6cb1c81a96626982e3daed08c82f2ec455d31ffa3384ee35e34174ebff7f3079"
+        },
+        "bindings": {
+          "path": "channel/script.go",
+          "line": 805,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        }
+      },
+      "claimedRewardEvidence": [
+        {
+          "text": "I also gave you a little bit of #bSP#k. Open the #bSkill Menu#k at the bottom-left to learn skills. Some skills require others first, so choose wisely.",
+          "line": 17
+        },
+        {
+          "text": "Your #bUse#k and #bETC#k inventories have been expanded. Your Max MP has also increased. Go check it out!",
+          "line": 62
+        },
+        {
+          "text": "I have also given you a little bit of #bSP#k. Open the #bSkill Menu#k to enhance your 2nd job skills. Some skills require others first; remember that.",
+          "line": 63
+        }
+      ],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "requiredKillsStatus": "없음이며 별도 시험은30개 마블 수집이다.",
+      "cardId": "1032001:first:200",
+      "kind": "first-advancement",
+      "fromJob": 0,
+      "toJob": 200,
+      "minimumLevel": 8,
+      "selection": {
+        "required": "첫 제안 뒤 YesNo=true",
+        "serverValidation": "Yes/No 외 입력 거절"
+      },
+      "actualEffects": [
+        {
+          "kind": "setJob",
+          "value": 200
+        },
+        {
+          "kind": "giveItem",
+          "itemId": 1372000,
+          "quantity": 1
+        }
+      ],
+      "unimplementedDialogueRewards": [
+        "SP",
+        "inventoryCapacity",
+        "baseStatIncrease"
+      ],
+      "trialMapDependencies": [],
+      "sourceBugCandidates": [
+        "setJob 이후 GiveItem 실패 반환을 무시하여 장비bag 포화 때 Job만 변경될 수 있다."
+      ]
+    },
+    {
+      "npcId": 1032001,
+      "source": {
+        "path": "scripts/npc/1032001.js",
+        "line": 13,
+        "sha256": "2be6e629fa39a26044ddc9f833f4927b88236349692f7ea1583c79468b0f9177"
+      },
+      "runtimeStatus": "unimplemented",
+      "sourceSetJobCalls": [
+        {
+          "expression": "200",
+          "line": 13
+        },
+        {
+          "expression": "jobId",
+          "line": 60
+        }
+      ],
+      "apiEvidence": {
+        "setJob": {
+          "path": "channel/script.go",
+          "line": 274,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "baseSetter": {
+          "path": "channel/player.go",
+          "line": 591,
+          "sha256": "c0af67639e322250b7a32b35d6620a1c925ed092c4022063c05defe5ba6e8569"
+        },
+        "giveItem": {
+          "path": "channel/script.go",
+          "line": 256,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "nonpositiveItemQuantityClamp": {
+          "path": "channel/item.go",
+          "line": 326,
+          "sha256": "6cb1c81a96626982e3daed08c82f2ec455d31ffa3384ee35e34174ebff7f3079"
+        },
+        "bindings": {
+          "path": "channel/script.go",
+          "line": 805,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        }
+      },
+      "claimedRewardEvidence": [
+        {
+          "text": "I also gave you a little bit of #bSP#k. Open the #bSkill Menu#k at the bottom-left to learn skills. Some skills require others first, so choose wisely.",
+          "line": 17
+        },
+        {
+          "text": "Your #bUse#k and #bETC#k inventories have been expanded. Your Max MP has also increased. Go check it out!",
+          "line": 62
+        },
+        {
+          "text": "I have also given you a little bit of #bSP#k. Open the #bSkill Menu#k to enhance your 2nd job skills. Some skills require others first; remember that.",
+          "line": 63
+        }
+      ],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "requiredKillsStatus": "없음이며 별도 시험은30개 마블 수집이다.",
+      "cardId": "1032001:second:210",
+      "kind": "second-advancement-direct-selector",
+      "fromJob": 200,
+      "toJob": 210,
+      "minimumLevel": 30,
+      "selection": {
+        "menuIndex": 0,
+        "confirmation": "YesNo=true",
+        "explanationMenu": "설명 선택 후에도 다음 직업 선택 while로 진행한다.",
+        "loop": "No면 재선택한다.",
+        "sourceBranch": "마지막 else는 범위 밖 선택도 마지막 직업으로 해석할 수 있어 새 서버가 choices를 검증해야 한다."
+      },
+      "actualEffects": [
+        {
+          "kind": "setJob",
+          "value": 210
+        }
+      ],
+      "unimplementedDialogueRewards": [
+        "SP",
+        "inventoryCapacity",
+        "baseHpMpIncrease"
+      ],
+      "trialMapDependencies": [],
+      "trialItemDependencies": [],
+      "disconnectedTrialFlow": "별도1072000~1072007 시험 script는 존재하지만 이 setter는 편지/마블/영웅증표를 확인하거나 소비하지 않는다.",
+      "sourceBugCandidates": [
+        "대사의 시험 통과 언급은 실제 전직 guard가 아니다. 시험과 직접 선택을 서로 완료 증거로 대체하지 않는다."
+      ]
+    },
+    {
+      "npcId": 1032001,
+      "source": {
+        "path": "scripts/npc/1032001.js",
+        "line": 13,
+        "sha256": "2be6e629fa39a26044ddc9f833f4927b88236349692f7ea1583c79468b0f9177"
+      },
+      "runtimeStatus": "unimplemented",
+      "sourceSetJobCalls": [
+        {
+          "expression": "200",
+          "line": 13
+        },
+        {
+          "expression": "jobId",
+          "line": 60
+        }
+      ],
+      "apiEvidence": {
+        "setJob": {
+          "path": "channel/script.go",
+          "line": 274,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "baseSetter": {
+          "path": "channel/player.go",
+          "line": 591,
+          "sha256": "c0af67639e322250b7a32b35d6620a1c925ed092c4022063c05defe5ba6e8569"
+        },
+        "giveItem": {
+          "path": "channel/script.go",
+          "line": 256,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "nonpositiveItemQuantityClamp": {
+          "path": "channel/item.go",
+          "line": 326,
+          "sha256": "6cb1c81a96626982e3daed08c82f2ec455d31ffa3384ee35e34174ebff7f3079"
+        },
+        "bindings": {
+          "path": "channel/script.go",
+          "line": 805,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        }
+      },
+      "claimedRewardEvidence": [
+        {
+          "text": "I also gave you a little bit of #bSP#k. Open the #bSkill Menu#k at the bottom-left to learn skills. Some skills require others first, so choose wisely.",
+          "line": 17
+        },
+        {
+          "text": "Your #bUse#k and #bETC#k inventories have been expanded. Your Max MP has also increased. Go check it out!",
+          "line": 62
+        },
+        {
+          "text": "I have also given you a little bit of #bSP#k. Open the #bSkill Menu#k to enhance your 2nd job skills. Some skills require others first; remember that.",
+          "line": 63
+        }
+      ],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "requiredKillsStatus": "없음이며 별도 시험은30개 마블 수집이다.",
+      "cardId": "1032001:second:220",
+      "kind": "second-advancement-direct-selector",
+      "fromJob": 200,
+      "toJob": 220,
+      "minimumLevel": 30,
+      "selection": {
+        "menuIndex": 1,
+        "confirmation": "YesNo=true",
+        "explanationMenu": "설명 선택 후에도 다음 직업 선택 while로 진행한다.",
+        "loop": "No면 재선택한다.",
+        "sourceBranch": "마지막 else는 범위 밖 선택도 마지막 직업으로 해석할 수 있어 새 서버가 choices를 검증해야 한다."
+      },
+      "actualEffects": [
+        {
+          "kind": "setJob",
+          "value": 220
+        }
+      ],
+      "unimplementedDialogueRewards": [
+        "SP",
+        "inventoryCapacity",
+        "baseHpMpIncrease"
+      ],
+      "trialMapDependencies": [],
+      "trialItemDependencies": [],
+      "disconnectedTrialFlow": "별도1072000~1072007 시험 script는 존재하지만 이 setter는 편지/마블/영웅증표를 확인하거나 소비하지 않는다.",
+      "sourceBugCandidates": [
+        "대사의 시험 통과 언급은 실제 전직 guard가 아니다. 시험과 직접 선택을 서로 완료 증거로 대체하지 않는다."
+      ]
+    },
+    {
+      "npcId": 1032001,
+      "source": {
+        "path": "scripts/npc/1032001.js",
+        "line": 13,
+        "sha256": "2be6e629fa39a26044ddc9f833f4927b88236349692f7ea1583c79468b0f9177"
+      },
+      "runtimeStatus": "unimplemented",
+      "sourceSetJobCalls": [
+        {
+          "expression": "200",
+          "line": 13
+        },
+        {
+          "expression": "jobId",
+          "line": 60
+        }
+      ],
+      "apiEvidence": {
+        "setJob": {
+          "path": "channel/script.go",
+          "line": 274,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "baseSetter": {
+          "path": "channel/player.go",
+          "line": 591,
+          "sha256": "c0af67639e322250b7a32b35d6620a1c925ed092c4022063c05defe5ba6e8569"
+        },
+        "giveItem": {
+          "path": "channel/script.go",
+          "line": 256,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "nonpositiveItemQuantityClamp": {
+          "path": "channel/item.go",
+          "line": 326,
+          "sha256": "6cb1c81a96626982e3daed08c82f2ec455d31ffa3384ee35e34174ebff7f3079"
+        },
+        "bindings": {
+          "path": "channel/script.go",
+          "line": 805,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        }
+      },
+      "claimedRewardEvidence": [
+        {
+          "text": "I also gave you a little bit of #bSP#k. Open the #bSkill Menu#k at the bottom-left to learn skills. Some skills require others first, so choose wisely.",
+          "line": 17
+        },
+        {
+          "text": "Your #bUse#k and #bETC#k inventories have been expanded. Your Max MP has also increased. Go check it out!",
+          "line": 62
+        },
+        {
+          "text": "I have also given you a little bit of #bSP#k. Open the #bSkill Menu#k to enhance your 2nd job skills. Some skills require others first; remember that.",
+          "line": 63
+        }
+      ],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "requiredKillsStatus": "없음이며 별도 시험은30개 마블 수집이다.",
+      "cardId": "1032001:second:230",
+      "kind": "second-advancement-direct-selector",
+      "fromJob": 200,
+      "toJob": 230,
+      "minimumLevel": 30,
+      "selection": {
+        "menuIndex": 2,
+        "confirmation": "YesNo=true",
+        "explanationMenu": "설명 선택 후에도 다음 직업 선택 while로 진행한다.",
+        "loop": "No면 재선택한다.",
+        "sourceBranch": "마지막 else는 범위 밖 선택도 마지막 직업으로 해석할 수 있어 새 서버가 choices를 검증해야 한다."
+      },
+      "actualEffects": [
+        {
+          "kind": "setJob",
+          "value": 230
+        }
+      ],
+      "unimplementedDialogueRewards": [
+        "SP",
+        "inventoryCapacity",
+        "baseHpMpIncrease"
+      ],
+      "trialMapDependencies": [],
+      "trialItemDependencies": [],
+      "disconnectedTrialFlow": "별도1072000~1072007 시험 script는 존재하지만 이 setter는 편지/마블/영웅증표를 확인하거나 소비하지 않는다.",
+      "sourceBugCandidates": [
+        "대사의 시험 통과 언급은 실제 전직 guard가 아니다. 시험과 직접 선택을 서로 완료 증거로 대체하지 않는다."
+      ]
+    },
+    {
+      "npcId": 1012100,
+      "source": {
+        "path": "scripts/npc/1012100.js",
+        "line": 13,
+        "sha256": "fe71ee6306c59fbd2d88f7555ae6548d6ecbded4ae28753a4f9de7557ee2f737"
+      },
+      "runtimeStatus": "unimplemented",
+      "sourceSetJobCalls": [
+        {
+          "expression": "300",
+          "line": 13
+        },
+        {
+          "expression": "jobId",
+          "line": 52
+        }
+      ],
+      "apiEvidence": {
+        "setJob": {
+          "path": "channel/script.go",
+          "line": 274,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "baseSetter": {
+          "path": "channel/player.go",
+          "line": 591,
+          "sha256": "c0af67639e322250b7a32b35d6620a1c925ed092c4022063c05defe5ba6e8569"
+        },
+        "giveItem": {
+          "path": "channel/script.go",
+          "line": 256,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "nonpositiveItemQuantityClamp": {
+          "path": "channel/item.go",
+          "line": 326,
+          "sha256": "6cb1c81a96626982e3daed08c82f2ec455d31ffa3384ee35e34174ebff7f3079"
+        },
+        "bindings": {
+          "path": "channel/script.go",
+          "line": 805,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        }
+      },
+      "claimedRewardEvidence": [
+        {
+          "text": "You look qualified for this. With keen eyes to spot true threats and the skill to let arrows fly with precision... we need someone like that. Do you want to become a #rBowman#k?",
+          "line": 12
+        },
+        {
+          "text": "I have added slots for your equipment and etc. inventory. You have also gotten much stronger. Train harder, and you may one day reach the very top of the Bowman ranks. I'll be watching you from afar. Please work hard.",
+          "line": 16
+        },
+        {
+          "text": "I also gave you a little bit of #bSP#k. Open the #bSkill Menu#k at the bottom-left to learn skills. Some skills require others first, so choose wisely.",
+          "line": 17
+        },
+        {
+          "text": "Your #bUse#k and #bETC#k inventories have been expanded. Your Max HP and MP have also increased. Go check it out!",
+          "line": 58
+        },
+        {
+          "text": "I have also given you a little bit of #bSP#k. Open the #bSkill Menu#k to enhance your 2nd job skills. Some skills require others first; remember that.",
+          "line": 59
+        }
+      ],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "requiredKillsStatus": "없음이며 별도 시험은30개 마블 수집이다.",
+      "cardId": "1012100:first:300",
+      "kind": "first-advancement",
+      "fromJob": 0,
+      "toJob": 300,
+      "minimumLevel": 10,
+      "selection": {
+        "required": "첫 제안 뒤 YesNo=true",
+        "serverValidation": "Yes/No 외 입력 거절"
+      },
+      "actualEffects": [
+        {
+          "kind": "setJob",
+          "value": 300
+        },
+        {
+          "kind": "giveItem",
+          "itemId": 1452002,
+          "quantity": 1
+        }
+      ],
+      "unimplementedDialogueRewards": [
+        "SP",
+        "inventoryCapacity",
+        "baseStatIncrease"
+      ],
+      "trialMapDependencies": [],
+      "sourceBugCandidates": [
+        "setJob 이후 GiveItem 실패 반환을 무시하여 장비bag 포화 때 Job만 변경될 수 있다."
+      ]
+    },
+    {
+      "npcId": 1012100,
+      "source": {
+        "path": "scripts/npc/1012100.js",
+        "line": 13,
+        "sha256": "fe71ee6306c59fbd2d88f7555ae6548d6ecbded4ae28753a4f9de7557ee2f737"
+      },
+      "runtimeStatus": "unimplemented",
+      "sourceSetJobCalls": [
+        {
+          "expression": "300",
+          "line": 13
+        },
+        {
+          "expression": "jobId",
+          "line": 52
+        }
+      ],
+      "apiEvidence": {
+        "setJob": {
+          "path": "channel/script.go",
+          "line": 274,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "baseSetter": {
+          "path": "channel/player.go",
+          "line": 591,
+          "sha256": "c0af67639e322250b7a32b35d6620a1c925ed092c4022063c05defe5ba6e8569"
+        },
+        "giveItem": {
+          "path": "channel/script.go",
+          "line": 256,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "nonpositiveItemQuantityClamp": {
+          "path": "channel/item.go",
+          "line": 326,
+          "sha256": "6cb1c81a96626982e3daed08c82f2ec455d31ffa3384ee35e34174ebff7f3079"
+        },
+        "bindings": {
+          "path": "channel/script.go",
+          "line": 805,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        }
+      },
+      "claimedRewardEvidence": [
+        {
+          "text": "You look qualified for this. With keen eyes to spot true threats and the skill to let arrows fly with precision... we need someone like that. Do you want to become a #rBowman#k?",
+          "line": 12
+        },
+        {
+          "text": "I have added slots for your equipment and etc. inventory. You have also gotten much stronger. Train harder, and you may one day reach the very top of the Bowman ranks. I'll be watching you from afar. Please work hard.",
+          "line": 16
+        },
+        {
+          "text": "I also gave you a little bit of #bSP#k. Open the #bSkill Menu#k at the bottom-left to learn skills. Some skills require others first, so choose wisely.",
+          "line": 17
+        },
+        {
+          "text": "Your #bUse#k and #bETC#k inventories have been expanded. Your Max HP and MP have also increased. Go check it out!",
+          "line": 58
+        },
+        {
+          "text": "I have also given you a little bit of #bSP#k. Open the #bSkill Menu#k to enhance your 2nd job skills. Some skills require others first; remember that.",
+          "line": 59
+        }
+      ],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "requiredKillsStatus": "없음이며 별도 시험은30개 마블 수집이다.",
+      "cardId": "1012100:second:310",
+      "kind": "second-advancement-direct-selector",
+      "fromJob": 300,
+      "toJob": 310,
+      "minimumLevel": 30,
+      "selection": {
+        "menuIndex": 0,
+        "confirmation": "YesNo=true",
+        "explanationMenu": "설명 선택 후에도 다음 직업 선택 while로 진행한다.",
+        "loop": "No면 재선택한다.",
+        "sourceBranch": "마지막 else는 범위 밖 선택도 마지막 직업으로 해석할 수 있어 새 서버가 choices를 검증해야 한다."
+      },
+      "actualEffects": [
+        {
+          "kind": "setJob",
+          "value": 310
+        }
+      ],
+      "unimplementedDialogueRewards": [
+        "SP",
+        "inventoryCapacity",
+        "baseHpMpIncrease"
+      ],
+      "trialMapDependencies": [],
+      "trialItemDependencies": [],
+      "disconnectedTrialFlow": "별도1072000~1072007 시험 script는 존재하지만 이 setter는 편지/마블/영웅증표를 확인하거나 소비하지 않는다.",
+      "sourceBugCandidates": [
+        "대사의 시험 통과 언급은 실제 전직 guard가 아니다. 시험과 직접 선택을 서로 완료 증거로 대체하지 않는다."
+      ]
+    },
+    {
+      "npcId": 1012100,
+      "source": {
+        "path": "scripts/npc/1012100.js",
+        "line": 13,
+        "sha256": "fe71ee6306c59fbd2d88f7555ae6548d6ecbded4ae28753a4f9de7557ee2f737"
+      },
+      "runtimeStatus": "unimplemented",
+      "sourceSetJobCalls": [
+        {
+          "expression": "300",
+          "line": 13
+        },
+        {
+          "expression": "jobId",
+          "line": 52
+        }
+      ],
+      "apiEvidence": {
+        "setJob": {
+          "path": "channel/script.go",
+          "line": 274,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "baseSetter": {
+          "path": "channel/player.go",
+          "line": 591,
+          "sha256": "c0af67639e322250b7a32b35d6620a1c925ed092c4022063c05defe5ba6e8569"
+        },
+        "giveItem": {
+          "path": "channel/script.go",
+          "line": 256,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "nonpositiveItemQuantityClamp": {
+          "path": "channel/item.go",
+          "line": 326,
+          "sha256": "6cb1c81a96626982e3daed08c82f2ec455d31ffa3384ee35e34174ebff7f3079"
+        },
+        "bindings": {
+          "path": "channel/script.go",
+          "line": 805,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        }
+      },
+      "claimedRewardEvidence": [
+        {
+          "text": "You look qualified for this. With keen eyes to spot true threats and the skill to let arrows fly with precision... we need someone like that. Do you want to become a #rBowman#k?",
+          "line": 12
+        },
+        {
+          "text": "I have added slots for your equipment and etc. inventory. You have also gotten much stronger. Train harder, and you may one day reach the very top of the Bowman ranks. I'll be watching you from afar. Please work hard.",
+          "line": 16
+        },
+        {
+          "text": "I also gave you a little bit of #bSP#k. Open the #bSkill Menu#k at the bottom-left to learn skills. Some skills require others first, so choose wisely.",
+          "line": 17
+        },
+        {
+          "text": "Your #bUse#k and #bETC#k inventories have been expanded. Your Max HP and MP have also increased. Go check it out!",
+          "line": 58
+        },
+        {
+          "text": "I have also given you a little bit of #bSP#k. Open the #bSkill Menu#k to enhance your 2nd job skills. Some skills require others first; remember that.",
+          "line": 59
+        }
+      ],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "requiredKillsStatus": "없음이며 별도 시험은30개 마블 수집이다.",
+      "cardId": "1012100:second:320",
+      "kind": "second-advancement-direct-selector",
+      "fromJob": 300,
+      "toJob": 320,
+      "minimumLevel": 30,
+      "selection": {
+        "menuIndex": 1,
+        "confirmation": "YesNo=true",
+        "explanationMenu": "설명 선택 후에도 다음 직업 선택 while로 진행한다.",
+        "loop": "No면 재선택한다.",
+        "sourceBranch": "마지막 else는 범위 밖 선택도 마지막 직업으로 해석할 수 있어 새 서버가 choices를 검증해야 한다."
+      },
+      "actualEffects": [
+        {
+          "kind": "setJob",
+          "value": 320
+        }
+      ],
+      "unimplementedDialogueRewards": [
+        "SP",
+        "inventoryCapacity",
+        "baseHpMpIncrease"
+      ],
+      "trialMapDependencies": [],
+      "trialItemDependencies": [],
+      "disconnectedTrialFlow": "별도1072000~1072007 시험 script는 존재하지만 이 setter는 편지/마블/영웅증표를 확인하거나 소비하지 않는다.",
+      "sourceBugCandidates": [
+        "대사의 시험 통과 언급은 실제 전직 guard가 아니다. 시험과 직접 선택을 서로 완료 증거로 대체하지 않는다."
+      ]
+    },
+    {
+      "npcId": 1052001,
+      "source": {
+        "path": "scripts/npc/1052001.js",
+        "line": 13,
+        "sha256": "87762431dea38095af5979f9b26357f289a2964151161b47e2b7f61e27ca9445"
+      },
+      "runtimeStatus": "unimplemented",
+      "sourceSetJobCalls": [
+        {
+          "expression": "400",
+          "line": 13
+        },
+        {
+          "expression": "jobId",
+          "line": 52
+        }
+      ],
+      "apiEvidence": {
+        "setJob": {
+          "path": "channel/script.go",
+          "line": 274,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "baseSetter": {
+          "path": "channel/player.go",
+          "line": 591,
+          "sha256": "c0af67639e322250b7a32b35d6620a1c925ed092c4022063c05defe5ba6e8569"
+        },
+        "giveItem": {
+          "path": "channel/script.go",
+          "line": 256,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "nonpositiveItemQuantityClamp": {
+          "path": "channel/item.go",
+          "line": 326,
+          "sha256": "6cb1c81a96626982e3daed08c82f2ec455d31ffa3384ee35e34174ebff7f3079"
+        },
+        "bindings": {
+          "path": "channel/script.go",
+          "line": 805,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        }
+      },
+      "claimedRewardEvidence": [
+        {
+          "text": "I've added a few slots to your Equip and ETC inventories, and your strength has increased. Train hard. I'll be watching your every move, so don't let me down.",
+          "line": 16
+        },
+        {
+          "text": "I also gave you a little bit of #bSP#k. Open the #bSkill Menu#k to learn skills. Some skills require others first, so choose wisely.",
+          "line": 17
+        },
+        {
+          "text": "Your #bUse#k and #bETC#k inventories have been expanded. Your Max HP and MP have also increased. Go check it out!",
+          "line": 58
+        },
+        {
+          "text": "I have also given you a little bit of #bSP#k. Open the #bSkill Menu#k to enhance your 2nd job skills. Some skills require others first; remember that.",
+          "line": 59
+        }
+      ],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "requiredKillsStatus": "없음이며 별도 시험은30개 마블 수집이다.",
+      "cardId": "1052001:first:400",
+      "kind": "first-advancement",
+      "fromJob": 0,
+      "toJob": 400,
+      "minimumLevel": 10,
+      "selection": {
+        "required": "첫 제안 뒤 YesNo=true",
+        "serverValidation": "Yes/No 외 입력 거절"
+      },
+      "actualEffects": [
+        {
+          "kind": "setJob",
+          "value": 400
+        },
+        {
+          "kind": "giveItem",
+          "itemId": 1332063,
+          "quantity": 1
+        }
+      ],
+      "unimplementedDialogueRewards": [
+        "SP",
+        "inventoryCapacity",
+        "baseStatIncrease"
+      ],
+      "trialMapDependencies": [],
+      "sourceBugCandidates": [
+        "setJob 이후 GiveItem 실패 반환을 무시하여 장비bag 포화 때 Job만 변경될 수 있다."
+      ]
+    },
+    {
+      "npcId": 1052001,
+      "source": {
+        "path": "scripts/npc/1052001.js",
+        "line": 13,
+        "sha256": "87762431dea38095af5979f9b26357f289a2964151161b47e2b7f61e27ca9445"
+      },
+      "runtimeStatus": "unimplemented",
+      "sourceSetJobCalls": [
+        {
+          "expression": "400",
+          "line": 13
+        },
+        {
+          "expression": "jobId",
+          "line": 52
+        }
+      ],
+      "apiEvidence": {
+        "setJob": {
+          "path": "channel/script.go",
+          "line": 274,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "baseSetter": {
+          "path": "channel/player.go",
+          "line": 591,
+          "sha256": "c0af67639e322250b7a32b35d6620a1c925ed092c4022063c05defe5ba6e8569"
+        },
+        "giveItem": {
+          "path": "channel/script.go",
+          "line": 256,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "nonpositiveItemQuantityClamp": {
+          "path": "channel/item.go",
+          "line": 326,
+          "sha256": "6cb1c81a96626982e3daed08c82f2ec455d31ffa3384ee35e34174ebff7f3079"
+        },
+        "bindings": {
+          "path": "channel/script.go",
+          "line": 805,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        }
+      },
+      "claimedRewardEvidence": [
+        {
+          "text": "I've added a few slots to your Equip and ETC inventories, and your strength has increased. Train hard. I'll be watching your every move, so don't let me down.",
+          "line": 16
+        },
+        {
+          "text": "I also gave you a little bit of #bSP#k. Open the #bSkill Menu#k to learn skills. Some skills require others first, so choose wisely.",
+          "line": 17
+        },
+        {
+          "text": "Your #bUse#k and #bETC#k inventories have been expanded. Your Max HP and MP have also increased. Go check it out!",
+          "line": 58
+        },
+        {
+          "text": "I have also given you a little bit of #bSP#k. Open the #bSkill Menu#k to enhance your 2nd job skills. Some skills require others first; remember that.",
+          "line": 59
+        }
+      ],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "requiredKillsStatus": "없음이며 별도 시험은30개 마블 수집이다.",
+      "cardId": "1052001:second:410",
+      "kind": "second-advancement-direct-selector",
+      "fromJob": 400,
+      "toJob": 410,
+      "minimumLevel": 30,
+      "selection": {
+        "menuIndex": 0,
+        "confirmation": "YesNo=true",
+        "explanationMenu": "설명 선택 후에도 다음 직업 선택 while로 진행한다.",
+        "loop": "No면 재선택한다.",
+        "sourceBranch": "마지막 else는 범위 밖 선택도 마지막 직업으로 해석할 수 있어 새 서버가 choices를 검증해야 한다."
+      },
+      "actualEffects": [
+        {
+          "kind": "setJob",
+          "value": 410
+        }
+      ],
+      "unimplementedDialogueRewards": [
+        "SP",
+        "inventoryCapacity",
+        "baseHpMpIncrease"
+      ],
+      "trialMapDependencies": [],
+      "trialItemDependencies": [],
+      "disconnectedTrialFlow": "별도1072000~1072007 시험 script는 존재하지만 이 setter는 편지/마블/영웅증표를 확인하거나 소비하지 않는다.",
+      "sourceBugCandidates": [
+        "대사의 시험 통과 언급은 실제 전직 guard가 아니다. 시험과 직접 선택을 서로 완료 증거로 대체하지 않는다."
+      ]
+    },
+    {
+      "npcId": 1052001,
+      "source": {
+        "path": "scripts/npc/1052001.js",
+        "line": 13,
+        "sha256": "87762431dea38095af5979f9b26357f289a2964151161b47e2b7f61e27ca9445"
+      },
+      "runtimeStatus": "unimplemented",
+      "sourceSetJobCalls": [
+        {
+          "expression": "400",
+          "line": 13
+        },
+        {
+          "expression": "jobId",
+          "line": 52
+        }
+      ],
+      "apiEvidence": {
+        "setJob": {
+          "path": "channel/script.go",
+          "line": 274,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "baseSetter": {
+          "path": "channel/player.go",
+          "line": 591,
+          "sha256": "c0af67639e322250b7a32b35d6620a1c925ed092c4022063c05defe5ba6e8569"
+        },
+        "giveItem": {
+          "path": "channel/script.go",
+          "line": 256,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        },
+        "nonpositiveItemQuantityClamp": {
+          "path": "channel/item.go",
+          "line": 326,
+          "sha256": "6cb1c81a96626982e3daed08c82f2ec455d31ffa3384ee35e34174ebff7f3079"
+        },
+        "bindings": {
+          "path": "channel/script.go",
+          "line": 805,
+          "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+        }
+      },
+      "claimedRewardEvidence": [
+        {
+          "text": "I've added a few slots to your Equip and ETC inventories, and your strength has increased. Train hard. I'll be watching your every move, so don't let me down.",
+          "line": 16
+        },
+        {
+          "text": "I also gave you a little bit of #bSP#k. Open the #bSkill Menu#k to learn skills. Some skills require others first, so choose wisely.",
+          "line": 17
+        },
+        {
+          "text": "Your #bUse#k and #bETC#k inventories have been expanded. Your Max HP and MP have also increased. Go check it out!",
+          "line": 58
+        },
+        {
+          "text": "I have also given you a little bit of #bSP#k. Open the #bSkill Menu#k to enhance your 2nd job skills. Some skills require others first; remember that.",
+          "line": 59
+        }
+      ],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "requiredKillsStatus": "없음이며 별도 시험은30개 마블 수집이다.",
+      "cardId": "1052001:second:420",
+      "kind": "second-advancement-direct-selector",
+      "fromJob": 400,
+      "toJob": 420,
+      "minimumLevel": 30,
+      "selection": {
+        "menuIndex": 1,
+        "confirmation": "YesNo=true",
+        "explanationMenu": "설명 선택 후에도 다음 직업 선택 while로 진행한다.",
+        "loop": "No면 재선택한다.",
+        "sourceBranch": "마지막 else는 범위 밖 선택도 마지막 직업으로 해석할 수 있어 새 서버가 choices를 검증해야 한다."
+      },
+      "actualEffects": [
+        {
+          "kind": "setJob",
+          "value": 420
+        }
+      ],
+      "unimplementedDialogueRewards": [
+        "SP",
+        "inventoryCapacity",
+        "baseHpMpIncrease"
+      ],
+      "trialMapDependencies": [],
+      "trialItemDependencies": [],
+      "disconnectedTrialFlow": "별도1072000~1072007 시험 script는 존재하지만 이 setter는 편지/마블/영웅증표를 확인하거나 소비하지 않는다.",
+      "sourceBugCandidates": [
+        "대사의 시험 통과 언급은 실제 전직 guard가 아니다. 시험과 직접 선택을 서로 완료 증거로 대체하지 않는다."
+      ]
+    },
+    {
+      "cardId": "1072000:trial-entry",
+      "kind": "second-advancement-trial-entry",
+      "npcId": 1072000,
+      "source": {
+        "path": "scripts/npc/1072000.js",
+        "line": 3,
+        "sha256": "07c0be66f27117335d9ed14341839a800fd5dc6bec1254bb66db0fdb7863cc95"
+      },
+      "fromJob": 100,
+      "toJob": null,
+      "minimumLevel": 30,
+      "runtimeStatus": "unimplemented",
+      "actualSetJobCalls": [],
+      "letter": {
+        "itemId": 4031008,
+        "minimumQuantity": 1,
+        "sourceGrantingNpc": "전직4개 script에는 이 편지 지급이 없다. NX quest/drop 출처가 누락됐다."
+      },
+      "darkMarble": {
+        "itemId": 4031013,
+        "entryCondition": "<30"
+      },
+      "heroProof": {
+        "itemId": 4031012,
+        "entryCondition": "==0"
+      },
+      "trialMapDependencies": [
+        108000300,
+        108000301,
+        108000302
+      ],
+      "countApi": "cm.getPlayerCount",
+      "apiStatus": "missing",
+      "apiBindingEvidence": {
+        "path": "channel/script.go",
+        "line": 805,
+        "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+      },
+      "apiMismatch": "원본 vm은 npc/plr/map만 바인딩하며 해당 countAPI 메서드 또는 cm/instanceProperties global을 정의하지 않는다.",
+      "selection": "설명→Yes→첫 빈 map으로 warp, No는 거절 대화다.",
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "claimedKillPolicy": "경험치/일반drop 없음·30마블 수집이라는 대사만 있다. 실제 mob/dropNX가 없으므로 mob ID와 kill수를 만들지 않는다.",
+      "actualEffects": [
+        "warp"
+      ],
+      "missing": [
+        "시험 map NX",
+        "시험 mob spawn/drop NX",
+        "letter source",
+        "원자 chamber 예약·owner binding"
+      ],
+      "sourceBugCandidates": [
+        "검사 count→warp 사이 동시 입장이 가능하다. 실서비스는 map/instance 예약과 Warp intent fence가 필요하다."
+      ]
+    },
+    {
+      "cardId": "1072001:trial-entry",
+      "kind": "second-advancement-trial-entry",
+      "npcId": 1072001,
+      "source": {
+        "path": "scripts/npc/1072001.js",
+        "line": 3,
+        "sha256": "fe156978d5a1dfc4b2362a9e46acd194118f89b4ed47692e307264583b3c30f5"
+      },
+      "fromJob": 200,
+      "toJob": null,
+      "minimumLevel": 30,
+      "runtimeStatus": "unimplemented",
+      "actualSetJobCalls": [],
+      "letter": {
+        "itemId": 4031009,
+        "minimumQuantity": 1,
+        "sourceGrantingNpc": "전직4개 script에는 이 편지 지급이 없다. NX quest/drop 출처가 누락됐다."
+      },
+      "darkMarble": {
+        "itemId": 4031013,
+        "entryCondition": "<30"
+      },
+      "heroProof": {
+        "itemId": 4031012,
+        "entryCondition": "==0"
+      },
+      "trialMapDependencies": [
+        108000200,
+        108000201,
+        108000202
+      ],
+      "countApi": "instanceProperties().getPlayerCount",
+      "apiStatus": "missing",
+      "apiBindingEvidence": {
+        "path": "channel/script.go",
+        "line": 805,
+        "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+      },
+      "apiMismatch": "원본 vm은 npc/plr/map만 바인딩하며 해당 countAPI 메서드 또는 cm/instanceProperties global을 정의하지 않는다.",
+      "selection": "설명→Yes→첫 빈 map으로 warp, No는 거절 대화다.",
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "claimedKillPolicy": "경험치/일반drop 없음·30마블 수집이라는 대사만 있다. 실제 mob/dropNX가 없으므로 mob ID와 kill수를 만들지 않는다.",
+      "actualEffects": [
+        "warp"
+      ],
+      "missing": [
+        "시험 map NX",
+        "시험 mob spawn/drop NX",
+        "letter source",
+        "원자 chamber 예약·owner binding"
+      ],
+      "sourceBugCandidates": [
+        "검사 count→warp 사이 동시 입장이 가능하다. 실서비스는 map/instance 예약과 Warp intent fence가 필요하다."
+      ]
+    },
+    {
+      "cardId": "1072002:trial-entry",
+      "kind": "second-advancement-trial-entry",
+      "npcId": 1072002,
+      "source": {
+        "path": "scripts/npc/1072002.js",
+        "line": 8,
+        "sha256": "a9a1d756f43ce6621d27390eefd88c86ad71f0243c39f2d8899d5f6a0c387909"
+      },
+      "fromJob": 300,
+      "toJob": null,
+      "minimumLevel": 30,
+      "runtimeStatus": "unimplemented",
+      "actualSetJobCalls": [],
+      "letter": {
+        "itemId": 4031010,
+        "minimumQuantity": 1,
+        "sourceGrantingNpc": "전직4개 script에는 이 편지 지급이 없다. NX quest/drop 출처가 누락됐다."
+      },
+      "darkMarble": {
+        "itemId": 4031013,
+        "entryCondition": "<30"
+      },
+      "heroProof": {
+        "itemId": 4031012,
+        "entryCondition": "==0"
+      },
+      "trialMapDependencies": [
+        108000100,
+        108000101,
+        108000102
+      ],
+      "countApi": "plr.getPlayerCount",
+      "apiStatus": "missing",
+      "apiBindingEvidence": {
+        "path": "channel/script.go",
+        "line": 805,
+        "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+      },
+      "apiMismatch": "원본 vm은 npc/plr/map만 바인딩하며 해당 countAPI 메서드 또는 cm/instanceProperties global을 정의하지 않는다.",
+      "selection": "설명→Yes→첫 빈 map으로 warp, No는 거절 대화다.",
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "claimedKillPolicy": "경험치/일반drop 없음·30마블 수집이라는 대사만 있다. 실제 mob/dropNX가 없으므로 mob ID와 kill수를 만들지 않는다.",
+      "actualEffects": [
+        "warp"
+      ],
+      "missing": [
+        "시험 map NX",
+        "시험 mob spawn/drop NX",
+        "letter source",
+        "원자 chamber 예약·owner binding"
+      ],
+      "sourceBugCandidates": [
+        "검사 count→warp 사이 동시 입장이 가능하다. 실서비스는 map/instance 예약과 Warp intent fence가 필요하다."
+      ]
+    },
+    {
+      "cardId": "1072003:trial-entry",
+      "kind": "second-advancement-trial-entry",
+      "npcId": 1072003,
+      "source": {
+        "path": "scripts/npc/1072003.js",
+        "line": 8,
+        "sha256": "f17f759c260d7282859ae068f9973cb59bf391000c253ba6b3895979b8afc3e1"
+      },
+      "fromJob": 400,
+      "toJob": null,
+      "minimumLevel": 30,
+      "runtimeStatus": "unimplemented",
+      "actualSetJobCalls": [],
+      "letter": {
+        "itemId": 4031011,
+        "minimumQuantity": 1,
+        "sourceGrantingNpc": "전직4개 script에는 이 편지 지급이 없다. NX quest/drop 출처가 누락됐다."
+      },
+      "darkMarble": {
+        "itemId": 4031013,
+        "entryCondition": "==0"
+      },
+      "heroProof": {
+        "itemId": 4031012,
+        "entryCondition": "==0"
+      },
+      "trialMapDependencies": [
+        108000400,
+        108000401,
+        108000402
+      ],
+      "countApi": "npc.getPlayerCount",
+      "apiStatus": "missing",
+      "apiBindingEvidence": {
+        "path": "channel/script.go",
+        "line": 805,
+        "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+      },
+      "apiMismatch": "원본 vm은 npc/plr/map만 바인딩하며 해당 countAPI 메서드 또는 cm/instanceProperties global을 정의하지 않는다.",
+      "selection": "설명→Yes→첫 빈 map으로 warp, No는 거절 대화다.",
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "claimedKillPolicy": "경험치/일반drop 없음·30마블 수집이라는 대사만 있다. 실제 mob/dropNX가 없으므로 mob ID와 kill수를 만들지 않는다.",
+      "actualEffects": [
+        "warp"
+      ],
+      "missing": [
+        "시험 map NX",
+        "시험 mob spawn/drop NX",
+        "letter source",
+        "원자 chamber 예약·owner binding"
+      ],
+      "sourceBugCandidates": [
+        "검사 count→warp 사이 동시 입장이 가능하다. 실서비스는 map/instance 예약과 Warp intent fence가 필요하다."
+      ]
+    },
+    {
+      "cardId": "1072004:trial-complete",
+      "kind": "second-advancement-trial-completion",
+      "npcId": 1072004,
+      "source": {
+        "path": "scripts/npc/1072004.js",
+        "line": 3,
+        "sha256": "3371e4ba29853c756cfd921d36277b918264301ef6686befb16f4125116ac284"
+      },
+      "fromJob": null,
+      "expectedLineageJob": 100,
+      "toJob": null,
+      "minimumLevel": null,
+      "runtimeStatus": "unimplemented",
+      "actualGuard": "마블4031013>=30만 검사한다. Job/level/시험map/대화generation guard는 없다.",
+      "actualCalls": [
+        {
+          "api": "warp",
+          "arguments": "102020300, 0",
+          "line": 5
+        },
+        {
+          "api": "removeItemsByID",
+          "arguments": "4031013, 30",
+          "line": 6
+        },
+        {
+          "api": "takeItem",
+          "arguments": "4031008, 0, 1, 1",
+          "line": 7
+        },
+        {
+          "api": "giveItem",
+          "arguments": "4031012, 1",
+          "line": 8
+        }
+      ],
+      "actualSetJobCalls": [],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "marbleRemovalQuantity": 30,
+      "returnMap": 102020300,
+      "proofGrant": {
+        "itemId": 4031012,
+        "quantity": 1
+      },
+      "expectedLetterId": 4031008,
+      "actualLetterEffect": "takeItem4031008 slot0 amount1 invID1로 지정하므로 Etc가 아닌 Equip의0번slot을 찾는다.",
+      "sourceBugCandidates": [
+        "warp→아이템제거→증표지급이 각기 수행되어 giveItem 실패 시 비용만 소비될 수 있다.",
+        "원본 반환map만 기록하며 누락NX의 portal/foothold 좌표는 복원됐다고 표시하지 않는다.",
+        "takeItem slot0/inv1 지정은 원래 Etc 편지 위치를 찾을 수 없으며 반환을 무시한다."
+      ]
+    },
+    {
+      "cardId": "1072005:trial-complete",
+      "kind": "second-advancement-trial-completion",
+      "npcId": 1072005,
+      "source": {
+        "path": "scripts/npc/1072005.js",
+        "line": 1,
+        "sha256": "ed34db0b8ccfe85036c3351ac2cd42489555813b65064a593980ec2fbea88b28"
+      },
+      "fromJob": null,
+      "expectedLineageJob": 200,
+      "toJob": null,
+      "minimumLevel": null,
+      "runtimeStatus": "unimplemented",
+      "actualGuard": "마블4031013>=30만 검사한다. Job/level/시험map/대화generation guard는 없다.",
+      "actualCalls": [
+        {
+          "api": "warp",
+          "arguments": "101020000",
+          "line": 3
+        },
+        {
+          "api": "removeItemsByID",
+          "arguments": "4031013, 9999",
+          "line": 4
+        },
+        {
+          "api": "giveItem",
+          "arguments": "4031009, -1",
+          "line": 5
+        },
+        {
+          "api": "giveItem",
+          "arguments": "4031012, 1",
+          "line": 6
+        }
+      ],
+      "actualSetJobCalls": [],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "marbleRemovalQuantity": 9999,
+      "returnMap": 101020000,
+      "proofGrant": {
+        "itemId": 4031012,
+        "quantity": 1
+      },
+      "expectedLetterId": 4031009,
+      "actualLetterEffect": "giveItem4031009,-1은 quantity가1로 clamp되어 마법사 편지를 추가한다.",
+      "sourceBugCandidates": [
+        "warp→아이템제거→증표지급이 각기 수행되어 giveItem 실패 시 비용만 소비될 수 있다.",
+        "원본 반환map만 기록하며 누락NX의 portal/foothold 좌표는 복원됐다고 표시하지 않는다.",
+        "편지 제거 API가 아니라 GiveItem을 사용한다."
+      ]
+    },
+    {
+      "cardId": "1072006:trial-complete",
+      "kind": "second-advancement-trial-completion",
+      "npcId": 1072006,
+      "source": {
+        "path": "scripts/npc/1072006.js",
+        "line": 2,
+        "sha256": "7ea09ebe3aa4b97a05debfdc81cdd97dab81dd27b6a15b108eb177cfbb3c4529"
+      },
+      "fromJob": null,
+      "expectedLineageJob": 300,
+      "toJob": null,
+      "minimumLevel": null,
+      "runtimeStatus": "unimplemented",
+      "actualGuard": "마블4031013>=30만 검사한다. Job/level/시험map/대화generation guard는 없다.",
+      "actualCalls": [
+        {
+          "api": "warp",
+          "arguments": "106010000",
+          "line": 4
+        },
+        {
+          "api": "removeItemsByID",
+          "arguments": "4031013, 30",
+          "line": 5
+        },
+        {
+          "api": "giveItem",
+          "arguments": "4031009, -1",
+          "line": 6
+        },
+        {
+          "api": "giveItem",
+          "arguments": "4031012, 1",
+          "line": 7
+        }
+      ],
+      "actualSetJobCalls": [],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "marbleRemovalQuantity": 30,
+      "returnMap": 106010000,
+      "proofGrant": {
+        "itemId": 4031012,
+        "quantity": 1
+      },
+      "expectedLetterId": 4031010,
+      "actualLetterEffect": "giveItem4031009,-1은 quantity가1로 clamp되어 마법사 편지를 추가한다.",
+      "sourceBugCandidates": [
+        "warp→아이템제거→증표지급이 각기 수행되어 giveItem 실패 시 비용만 소비될 수 있다.",
+        "원본 반환map만 기록하며 누락NX의 portal/foothold 좌표는 복원됐다고 표시하지 않는다.",
+        "편지 제거 API가 아니라 GiveItem을 사용한다.",
+        "궁수/도적의 입력 편지ID와 소비라고 쓰인4031009가 다르다."
+      ]
+    },
+    {
+      "cardId": "1072007:trial-complete",
+      "kind": "second-advancement-trial-completion",
+      "npcId": 1072007,
+      "source": {
+        "path": "scripts/npc/1072007.js",
+        "line": 1,
+        "sha256": "678b5ffba7e75575c1304a200d400d7316bf20bf52ac09e7b8a99e0c134121d7"
+      },
+      "fromJob": null,
+      "expectedLineageJob": 400,
+      "toJob": null,
+      "minimumLevel": null,
+      "runtimeStatus": "unimplemented",
+      "actualGuard": "마블4031013>=30만 검사한다. Job/level/시험map/대화generation guard는 없다.",
+      "actualCalls": [
+        {
+          "api": "warp",
+          "arguments": "102040000, 0",
+          "line": 3
+        },
+        {
+          "api": "removeItemsByID",
+          "arguments": "4031013, 30",
+          "line": 4
+        },
+        {
+          "api": "giveItem",
+          "arguments": "4031009, -1",
+          "line": 5
+        },
+        {
+          "api": "giveItem",
+          "arguments": "4031012, 1",
+          "line": 6
+        }
+      ],
+      "actualSetJobCalls": [],
+      "questRecordDependencies": [],
+      "requiredKills": [],
+      "marbleRemovalQuantity": 30,
+      "returnMap": 102040000,
+      "proofGrant": {
+        "itemId": 4031012,
+        "quantity": 1
+      },
+      "expectedLetterId": 4031011,
+      "actualLetterEffect": "giveItem4031009,-1은 quantity가1로 clamp되어 마법사 편지를 추가한다.",
+      "sourceBugCandidates": [
+        "warp→아이템제거→증표지급이 각기 수행되어 giveItem 실패 시 비용만 소비될 수 있다.",
+        "원본 반환map만 기록하며 누락NX의 portal/foothold 좌표는 복원됐다고 표시하지 않는다.",
+        "편지 제거 API가 아니라 GiveItem을 사용한다.",
+        "궁수/도적의 입력 편지ID와 소비라고 쓰인4031009가 다르다."
+      ]
+    },
+    {
+      "cardId": "missing-third:111",
+      "kind": "third-advancement-missing",
+      "npcId": null,
+      "fromJob": 110,
+      "toJob": 111,
+      "jobEnum": "CrusaderJobID",
+      "enumEvidence": {
+        "path": "constant/constants.go",
+        "line": 58,
+        "sha256": "605dd92ab7549f3d97afe81d4a7ffb80bb5a67df95c91488ffe578dc9442e67b"
+      },
+      "minimumLevel": null,
+      "runtimeStatus": "missing",
+      "sourceSetJobCalls": [],
+      "questRecordDependencies": null,
+      "trialMapDependencies": null,
+      "requiredKills": null,
+      "note": "전직 NPC·level조건·시험·보상 source가 없다. 일반 게임 지식으로70/목걸이/분신시험을 채우지 않는다."
+    },
+    {
+      "cardId": "missing-third:121",
+      "kind": "third-advancement-missing",
+      "npcId": null,
+      "fromJob": 120,
+      "toJob": 121,
+      "jobEnum": "WhiteKnightJobID",
+      "enumEvidence": {
+        "path": "constant/constants.go",
+        "line": 60,
+        "sha256": "605dd92ab7549f3d97afe81d4a7ffb80bb5a67df95c91488ffe578dc9442e67b"
+      },
+      "minimumLevel": null,
+      "runtimeStatus": "missing",
+      "sourceSetJobCalls": [],
+      "questRecordDependencies": null,
+      "trialMapDependencies": null,
+      "requiredKills": null,
+      "note": "전직 NPC·level조건·시험·보상 source가 없다. 일반 게임 지식으로70/목걸이/분신시험을 채우지 않는다."
+    },
+    {
+      "cardId": "missing-third:131",
+      "kind": "third-advancement-missing",
+      "npcId": null,
+      "fromJob": 130,
+      "toJob": 131,
+      "jobEnum": "DragonKnightJobID",
+      "enumEvidence": {
+        "path": "constant/constants.go",
+        "line": 62,
+        "sha256": "605dd92ab7549f3d97afe81d4a7ffb80bb5a67df95c91488ffe578dc9442e67b"
+      },
+      "minimumLevel": null,
+      "runtimeStatus": "missing",
+      "sourceSetJobCalls": [],
+      "questRecordDependencies": null,
+      "trialMapDependencies": null,
+      "requiredKills": null,
+      "note": "전직 NPC·level조건·시험·보상 source가 없다. 일반 게임 지식으로70/목걸이/분신시험을 채우지 않는다."
+    },
+    {
+      "cardId": "missing-third:211",
+      "kind": "third-advancement-missing",
+      "npcId": null,
+      "fromJob": 210,
+      "toJob": 211,
+      "jobEnum": "FirePoisonMageJobID",
+      "enumEvidence": {
+        "path": "constant/constants.go",
+        "line": 66,
+        "sha256": "605dd92ab7549f3d97afe81d4a7ffb80bb5a67df95c91488ffe578dc9442e67b"
+      },
+      "minimumLevel": null,
+      "runtimeStatus": "missing",
+      "sourceSetJobCalls": [],
+      "questRecordDependencies": null,
+      "trialMapDependencies": null,
+      "requiredKills": null,
+      "note": "전직 NPC·level조건·시험·보상 source가 없다. 일반 게임 지식으로70/목걸이/분신시험을 채우지 않는다."
+    },
+    {
+      "cardId": "missing-third:221",
+      "kind": "third-advancement-missing",
+      "npcId": null,
+      "fromJob": 220,
+      "toJob": 221,
+      "jobEnum": "IceLightMageJobID",
+      "enumEvidence": {
+        "path": "constant/constants.go",
+        "line": 68,
+        "sha256": "605dd92ab7549f3d97afe81d4a7ffb80bb5a67df95c91488ffe578dc9442e67b"
+      },
+      "minimumLevel": null,
+      "runtimeStatus": "missing",
+      "sourceSetJobCalls": [],
+      "questRecordDependencies": null,
+      "trialMapDependencies": null,
+      "requiredKills": null,
+      "note": "전직 NPC·level조건·시험·보상 source가 없다. 일반 게임 지식으로70/목걸이/분신시험을 채우지 않는다."
+    },
+    {
+      "cardId": "missing-third:231",
+      "kind": "third-advancement-missing",
+      "npcId": null,
+      "fromJob": 230,
+      "toJob": 231,
+      "jobEnum": "PriestJobID",
+      "enumEvidence": {
+        "path": "constant/constants.go",
+        "line": 70,
+        "sha256": "605dd92ab7549f3d97afe81d4a7ffb80bb5a67df95c91488ffe578dc9442e67b"
+      },
+      "minimumLevel": null,
+      "runtimeStatus": "missing",
+      "sourceSetJobCalls": [],
+      "questRecordDependencies": null,
+      "trialMapDependencies": null,
+      "requiredKills": null,
+      "note": "전직 NPC·level조건·시험·보상 source가 없다. 일반 게임 지식으로70/목걸이/분신시험을 채우지 않는다."
+    },
+    {
+      "cardId": "missing-third:311",
+      "kind": "third-advancement-missing",
+      "npcId": null,
+      "fromJob": 310,
+      "toJob": 311,
+      "jobEnum": "RangerJobID",
+      "enumEvidence": {
+        "path": "constant/constants.go",
+        "line": 74,
+        "sha256": "605dd92ab7549f3d97afe81d4a7ffb80bb5a67df95c91488ffe578dc9442e67b"
+      },
+      "minimumLevel": null,
+      "runtimeStatus": "missing",
+      "sourceSetJobCalls": [],
+      "questRecordDependencies": null,
+      "trialMapDependencies": null,
+      "requiredKills": null,
+      "note": "전직 NPC·level조건·시험·보상 source가 없다. 일반 게임 지식으로70/목걸이/분신시험을 채우지 않는다."
+    },
+    {
+      "cardId": "missing-third:321",
+      "kind": "third-advancement-missing",
+      "npcId": null,
+      "fromJob": 320,
+      "toJob": 321,
+      "jobEnum": "SniperJobID",
+      "enumEvidence": {
+        "path": "constant/constants.go",
+        "line": 76,
+        "sha256": "605dd92ab7549f3d97afe81d4a7ffb80bb5a67df95c91488ffe578dc9442e67b"
+      },
+      "minimumLevel": null,
+      "runtimeStatus": "missing",
+      "sourceSetJobCalls": [],
+      "questRecordDependencies": null,
+      "trialMapDependencies": null,
+      "requiredKills": null,
+      "note": "전직 NPC·level조건·시험·보상 source가 없다. 일반 게임 지식으로70/목걸이/분신시험을 채우지 않는다."
+    },
+    {
+      "cardId": "missing-third:411",
+      "kind": "third-advancement-missing",
+      "npcId": null,
+      "fromJob": 410,
+      "toJob": 411,
+      "jobEnum": "HermitJobID",
+      "enumEvidence": {
+        "path": "constant/constants.go",
+        "line": 80,
+        "sha256": "605dd92ab7549f3d97afe81d4a7ffb80bb5a67df95c91488ffe578dc9442e67b"
+      },
+      "minimumLevel": null,
+      "runtimeStatus": "missing",
+      "sourceSetJobCalls": [],
+      "questRecordDependencies": null,
+      "trialMapDependencies": null,
+      "requiredKills": null,
+      "note": "전직 NPC·level조건·시험·보상 source가 없다. 일반 게임 지식으로70/목걸이/분신시험을 채우지 않는다."
+    },
+    {
+      "cardId": "missing-third:421",
+      "kind": "third-advancement-missing",
+      "npcId": null,
+      "fromJob": 420,
+      "toJob": 421,
+      "jobEnum": "ChiefBanditJobID",
+      "enumEvidence": {
+        "path": "constant/constants.go",
+        "line": 82,
+        "sha256": "605dd92ab7549f3d97afe81d4a7ffb80bb5a67df95c91488ffe578dc9442e67b"
+      },
+      "minimumLevel": null,
+      "runtimeStatus": "missing",
+      "sourceSetJobCalls": [],
+      "questRecordDependencies": null,
+      "trialMapDependencies": null,
+      "requiredKills": null,
+      "note": "전직 NPC·level조건·시험·보상 source가 없다. 일반 게임 지식으로70/목걸이/분신시험을 채우지 않는다."
+    },
+    {
+      "cardId": "gm:job-setter",
+      "kind": "privileged-job-command",
+      "npcId": null,
+      "source": {
+        "path": "channel/commands.go",
+        "line": 828,
+        "sha256": "4f8245e38a0b669cf08441b3a9df3a34c4da5c6bdc8120893b5d5792eb06e9de"
+      },
+      "fromJob": null,
+      "toJob": "사용자 입력 int16 또는 convertJobNameToID",
+      "minimumLevel": null,
+      "runtimeStatus": "unimplemented",
+      "permissionEvidence": {
+        "path": "channel/handlers_client.go",
+        "line": 1016,
+        "sha256": "d7bd7526b1c9a3a6368e84a78bb7e5e73f590dfad976abaf8bf18b8e815b20f8"
+      },
+      "permission": "adminLevel>0 chat 경로만 gmCommand를 호출한다.",
+      "actualEffects": [
+        "setJob만 수행한다."
+      ],
+      "note": "일반 전직 시험/보상 경로로 사용하지 않는다."
+    }
+  ],
+  "apiEvidence": {
+    "setJob": {
+      "path": "channel/script.go",
+      "line": 274,
+      "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+    },
+    "baseSetter": {
+      "path": "channel/player.go",
+      "line": 591,
+      "sha256": "c0af67639e322250b7a32b35d6620a1c925ed092c4022063c05defe5ba6e8569"
+    },
+    "giveItem": {
+      "path": "channel/script.go",
+      "line": 256,
+      "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+    },
+    "nonpositiveItemQuantityClamp": {
+      "path": "channel/item.go",
+      "line": 326,
+      "sha256": "6cb1c81a96626982e3daed08c82f2ec455d31ffa3384ee35e34174ebff7f3079"
+    },
+    "bindings": {
+      "path": "channel/script.go",
+      "line": 805,
+      "sha256": "850df4e66c583660267f3baeb09b1b1148a00f58af9bb09a406665a63ed056da"
+    }
+  },
+  "completionClaim": false,
+  "missingDependencyPolicy": "별도 시험과 단순 setter 및 셋째 누락을 각각 추적한다."
+}

@@ -1,0 +1,672 @@
+{
+  "jobId": "slice/obj-town",
+  "title": "CL16 오브젝트 시트 obj-town",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-05T12:09:28.703Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOjc1RERhdV83RVBIWnNid1BxOE9yOEFN",
+  "promptVersion": 1,
+  "promptHash": "a51c850f25b7eff858fc4c63f9b673f35516db26a33a468b9af10c4a70483101",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of separate game props and terrain pieces on a flat magenta background. Edit that image and return the whole sheet: keep the same canvas framing, and keep every piece at exactly the same position, size, silhouette and orientation, with the same magenta gaps between the pieces. Pieces that repeat side by side or top to bottom must stay seamless and continuous across the repeats. Do not move, merge, add or remove pieces. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw each prop as hand-drawn village props: a small cozy cottage with a red-brown roof, a pine tree, a stone well with a little wooden roof, a wooden lantern post with a warm lamp, a wooden notice board, a wooden arrow sign without any writing, a short wooden fence, a wooden barrel, a wooden crate and a tree stump.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/slice-edit/obj-town.png",
+      "sha256": "6239afd852ee697e8feb21451f7903b18eaa1b05a5082ab5af4f4c1e79012607"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL16",
+  "generatedAt": "2026-10-05T11:58:51.842Z",
+  "runId": "run-2026-10-05T11-55-44-055Z",
+  "cost": {
+    "queryId": "bhsolj5ri7qfosa3ga",
+    "costPoints": 2284,
+    "costUsd": 0.069,
+    "costSource": "points_history"
+  },
+  "originalSha256": "1c5d221745d65ff4ff3996fd8acc8904c6723a0488888afb3c8b5ccc24005472",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FB01F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 16320,
+      "ring": 16320
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 174,
+    "layout": "templates/slice-edit/obj-town.layout.json",
+    "cells": [
+      {
+        "name": "house-small",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9553,
+          "searched": {
+            "s": 0.99,
+            "tx": -1,
+            "ty": -1,
+            "score": 0.9553
+          }
+        },
+        "outputs": [
+          {
+            "name": "house-small",
+            "size1x": [
+              107,
+              99
+            ],
+            "origin1x": [
+              53,
+              97
+            ]
+          }
+        ]
+      },
+      {
+        "name": "tree-pine",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.8984,
+          "searched": {
+            "s": 1.02,
+            "tx": 0,
+            "ty": 7,
+            "score": 0.9168
+          }
+        },
+        "outputs": [
+          {
+            "name": "tree-pine",
+            "size1x": [
+              91,
+              101
+            ],
+            "origin1x": [
+              46,
+              99
+            ]
+          }
+        ]
+      },
+      {
+        "name": "well",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.8603,
+          "searched": {
+            "s": 1.005,
+            "tx": 0,
+            "ty": -1,
+            "score": 0.8633
+          }
+        },
+        "outputs": [
+          {
+            "name": "well",
+            "size1x": [
+              49,
+              53
+            ],
+            "origin1x": [
+              24,
+              51
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lantern-post",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.8532,
+          "searched": {
+            "s": 1.12,
+            "tx": 0,
+            "ty": 12,
+            "score": 0.8818
+          }
+        },
+        "outputs": [
+          {
+            "name": "lantern-post",
+            "size1x": [
+              26,
+              48
+            ],
+            "origin1x": [
+              21,
+              46
+            ]
+          }
+        ]
+      },
+      {
+        "name": "sign-board",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9541,
+          "searched": {
+            "s": 1.01,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9623
+          }
+        },
+        "outputs": [
+          {
+            "name": "sign-board",
+            "size1x": [
+              34,
+              40
+            ],
+            "origin1x": [
+              17,
+              38
+            ]
+          }
+        ]
+      },
+      {
+        "name": "sign-arrow",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9495,
+          "searched": {
+            "s": 1.02,
+            "tx": 1,
+            "ty": 2,
+            "score": 0.963
+          }
+        },
+        "outputs": [
+          {
+            "name": "sign-arrow",
+            "size1x": [
+              39,
+              38
+            ],
+            "origin1x": [
+              19,
+              36
+            ]
+          }
+        ]
+      },
+      {
+        "name": "fence",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9643,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9643
+          }
+        },
+        "outputs": [
+          {
+            "name": "fence",
+            "size1x": [
+              42,
+              29
+            ],
+            "origin1x": [
+              21,
+              28
+            ]
+          }
+        ]
+      },
+      {
+        "name": "barrel",
+        "mode": "replace",
+        "register": {
+          "s": 1.07,
+          "tx": 0,
+          "ty": 3,
+          "score": 0.962
+        },
+        "outputs": [
+          {
+            "name": "barrel",
+            "size1x": [
+              26,
+              30
+            ],
+            "origin1x": [
+              13,
+              29
+            ]
+          }
+        ]
+      },
+      {
+        "name": "crate",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9641,
+          "searched": {
+            "s": 1.04,
+            "tx": 1,
+            "ty": 1,
+            "score": 0.9845
+          }
+        },
+        "outputs": [
+          {
+            "name": "crate",
+            "size1x": [
+              29,
+              27
+            ],
+            "origin1x": [
+              14,
+              25
+            ]
+          }
+        ]
+      },
+      {
+        "name": "stump",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9146,
+          "searched": {
+            "s": 0.97,
+            "tx": 1,
+            "ty": -3,
+            "score": 0.9196
+          }
+        },
+        "outputs": [
+          {
+            "name": "stump",
+            "size1x": [
+              34,
+              23
+            ],
+            "origin1x": [
+              17,
+              21
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.8532,
+    "outputResidue": 5,
+    "outputs": [
+      {
+        "name": "house-small",
+        "cell": "house-small",
+        "attach": null,
+        "size2x": [
+          214,
+          198
+        ],
+        "size1x": [
+          107,
+          99
+        ],
+        "origin1x": [
+          53,
+          97
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 106,
+            "y": 194
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 53,
+            "y": 97
+          }
+        },
+        "pixels": 63685
+      },
+      {
+        "name": "tree-pine",
+        "cell": "tree-pine",
+        "attach": null,
+        "size2x": [
+          182,
+          202
+        ],
+        "size1x": [
+          91,
+          101
+        ],
+        "origin1x": [
+          46,
+          99
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 92,
+            "y": 198
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 46,
+            "y": 99
+          }
+        },
+        "pixels": 31171
+      },
+      {
+        "name": "well",
+        "cell": "well",
+        "attach": null,
+        "size2x": [
+          98,
+          106
+        ],
+        "size1x": [
+          49,
+          53
+        ],
+        "origin1x": [
+          24,
+          51
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 48,
+            "y": 102
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 24,
+            "y": 51
+          }
+        },
+        "pixels": 12122
+      },
+      {
+        "name": "lantern-post",
+        "cell": "lantern-post",
+        "attach": null,
+        "size2x": [
+          52,
+          96
+        ],
+        "size1x": [
+          26,
+          48
+        ],
+        "origin1x": [
+          21,
+          46
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 42,
+            "y": 92
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 21,
+            "y": 46
+          }
+        },
+        "pixels": 5232
+      },
+      {
+        "name": "sign-board",
+        "cell": "sign-board",
+        "attach": null,
+        "size2x": [
+          68,
+          80
+        ],
+        "size1x": [
+          34,
+          40
+        ],
+        "origin1x": [
+          17,
+          38
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 34,
+            "y": 76
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 17,
+            "y": 38
+          }
+        },
+        "pixels": 6169
+      },
+      {
+        "name": "sign-arrow",
+        "cell": "sign-arrow",
+        "attach": null,
+        "size2x": [
+          78,
+          76
+        ],
+        "size1x": [
+          39,
+          38
+        ],
+        "origin1x": [
+          19,
+          36
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 38,
+            "y": 72
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 19,
+            "y": 36
+          }
+        },
+        "pixels": 5225
+      },
+      {
+        "name": "fence",
+        "cell": "fence",
+        "attach": null,
+        "size2x": [
+          84,
+          58
+        ],
+        "size1x": [
+          42,
+          29
+        ],
+        "origin1x": [
+          21,
+          28
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 42,
+            "y": 56
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 21,
+            "y": 28
+          }
+        },
+        "pixels": 6311
+      },
+      {
+        "name": "barrel",
+        "cell": "barrel",
+        "attach": null,
+        "size2x": [
+          52,
+          60
+        ],
+        "size1x": [
+          26,
+          30
+        ],
+        "origin1x": [
+          13,
+          29
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 58
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 29
+          }
+        },
+        "pixels": 4840
+      },
+      {
+        "name": "crate",
+        "cell": "crate",
+        "attach": null,
+        "size2x": [
+          58,
+          54
+        ],
+        "size1x": [
+          29,
+          27
+        ],
+        "origin1x": [
+          14,
+          25
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 28,
+            "y": 50
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 14,
+            "y": 25
+          }
+        },
+        "pixels": 5459
+      },
+      {
+        "name": "stump",
+        "cell": "stump",
+        "attach": null,
+        "size2x": [
+          68,
+          46
+        ],
+        "size1x": [
+          34,
+          23
+        ],
+        "origin1x": [
+          17,
+          21
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 34,
+            "y": 42
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 17,
+            "y": 21
+          }
+        },
+        "pixels": 3621
+      }
+    ]
+  },
+  "files": {
+    "original.png": "1c5d221745d65ff4ff3996fd8acc8904c6723a0488888afb3c8b5ccc24005472",
+    "post/barrel@1x.png": "0387bb321e42a90b2f4e4775cfcd48c8ffd8465280bbceebd9bf3136a5e6cdeb",
+    "post/barrel@2x.png": "5d138dd21ad7589739b03eaff9ee5044c3e3521428ca0a7c82e3a6233641a19a",
+    "post/crate@1x.png": "6a4c111581f8055bc3a27ba8ec49d72053247961ab5cc74186fdc86a9d9cc0dc",
+    "post/crate@2x.png": "09d901d166cf3e86a4dbc038efe1180c15fb06f79a8b01705cb9e173986c66ad",
+    "post/fence@1x.png": "c38e770ef5e623e796c3bc3699da5a2b270a2722273d4a679ac3a95643d8405b",
+    "post/fence@2x.png": "fe57402639df0eb5bdd9a83617bf0eb8470e9eeca0f9b0c661c50114aeda4e98",
+    "post/house-small@1x.png": "933aaa4d723f6c53929ca424a583e0a4be3da892a29c841e07b2df6b47504d99",
+    "post/house-small@2x.png": "5283780373bd654dd4a384a535ae7ca33c9fb45c3ac259cf496519333e571889",
+    "post/lantern-post@1x.png": "c01ba5658f686a705a2574078c3a36a8b1e17a8a3b257ec52b023243ab1259e5",
+    "post/lantern-post@2x.png": "f6dbd1f8955634108a91c8121f277bd1e23f0e6a77b2a3ab1f7ea5375aba3c5b",
+    "post/sign-arrow@1x.png": "cae3f91701c9ae317c0db7a0f6a17740ccf2e31fa44435d02fa17b0967b4dda4",
+    "post/sign-arrow@2x.png": "08a3c675ac7dd1f411c85d35fd75c26354a5846850bdfdccba7baa5eaafc1383",
+    "post/sign-board@1x.png": "67188cac543d745d88c3c50cb7a28a40bfec046d2c57b2a6df6d39cba7311aab",
+    "post/sign-board@2x.png": "aab672fa237c3174a8e5b23d3509486fe5c16edf0bfae34792953ce6f4d86331",
+    "post/stump@1x.png": "be2fc4d062887f7cd9369cfce5d9c685bda457c45961a3c28d684a2ed65b562a",
+    "post/stump@2x.png": "70749f845d0fa3768e6fa84dd647e5b82e99551e76919ddda7daff91e326298f",
+    "post/tree-pine@1x.png": "e49e0a9422279cf67a59c91eb20ab9d7d7204830bc9bfb8ec65987c48a58e026",
+    "post/tree-pine@2x.png": "40322b04f2836ba7d976d95759bedf6cc18090cc8d46cae19ecf287eafe95903",
+    "post/well@1x.png": "e8014120a843f35f57edc49ae68842f112fadf1e8f223418df15afcce0833f59",
+    "post/well@2x.png": "50c15ede586a0c36b7c4208b40a6325207afe876da52204df8b2ba8992d5462f"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/slice/objects.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

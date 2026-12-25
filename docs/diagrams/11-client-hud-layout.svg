@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1366 812" width="1366" height="812" font-family="'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fb2ef"/>
+      <stop offset="1" stop-color="#cfeaff"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3a5c" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#151d31" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a8773f"/>
+      <stop offset="1" stop-color="#6e4823"/>
+    </linearGradient>
+    <linearGradient id="hp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a7a"/><stop offset="1" stop-color="#d62f2f"/></linearGradient>
+    <linearGradient id="mp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ab4ff"/><stop offset="1" stop-color="#2f6fd6"/></linearGradient>
+    <linearGradient id="dmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>
+    <linearGradient id="crit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a9a"/><stop offset="1" stop-color="#e01a1a"/></linearGradient>
+    <g id="island">
+      <path d="M0 0 H240 V18 Q228 60 196 74 Q150 92 120 84 Q80 96 44 74 Q12 60 0 18 Z" fill="url(#soil)"/>
+      <path d="M-6 -4 Q120 -14 246 -4 L246 10 Q120 2 -6 10 Z" fill="#5cb847"/>
+      <path d="M-6 6 Q30 14 50 8 Q80 16 110 9 Q150 16 180 8 Q215 15 246 6 L246 12 Q120 20 -6 12 Z" fill="#3f9435"/>
+    </g>
+    <g id="mob">
+      <ellipse cx="0" cy="-14" rx="20" ry="15" fill="#ffd8a8" stroke="#7a4a1c" stroke-width="2"/>
+      <path d="M-26 -22 Q0 -54 26 -22 Q0 -30 -26 -22 Z" fill="#ff8c2e" stroke="#7a4a1c" stroke-width="2"/>
+      <circle cx="-7" cy="-14" r="2.5" fill="#222"/><circle cx="7" cy="-14" r="2.5" fill="#222"/>
+      <circle cx="-8" cy="-38" r="4" fill="#fff" opacity="0.8"/>
+    </g>
+    <g id="hero">
+      <rect x="-10" y="-40" width="20" height="22" rx="5" fill="#4f7de0" stroke="#22345e" stroke-width="1.5"/>
+      <rect x="-9" y="-18" width="8" height="14" rx="2" fill="#2d3550"/><rect x="1" y="-18" width="8" height="14" rx="2" fill="#2d3550"/>
+      <rect x="-10" y="-5" width="9" height="5" rx="2" fill="#5a3418"/><rect x="1" y="-5" width="9" height="5" rx="2" fill="#5a3418"/>
+      <circle cx="0" cy="-54" r="17" fill="#ffe0c4" stroke="#7a4a2c" stroke-width="1.5"/>
+      <path d="M-18 -56 Q-16 -78 2 -76 Q20 -76 18 -54 Q8 -66 -2 -64 Q-12 -66 -18 -56 Z" fill="#f2c94c" stroke="#8a6a1c" stroke-width="1.5"/>
+      <circle cx="-6" cy="-52" r="2.5" fill="#333"/><circle cx="5" cy="-52" r="2.5" fill="#333"/>
+    </g>
+  </defs>
+
+  <!-- 배경 parallax -->
+  <rect width="1366" height="768" fill="url(#sky)"/>
+  <circle cx="1120" cy="110" r="46" fill="#fff8d0" opacity="0.8"/>
+  <path d="M0 420 L120 300 L220 380 L340 260 L470 370 L600 280 L720 360 L860 250 L1000 350 L1140 270 L1260 340 L1366 290 L1366 768 L0 768 Z" fill="#8fb7e0" opacity="0.8"/>
+  <path d="M0 470 Q200 380 420 450 T860 430 T1366 440 L1366 768 L0 768 Z" fill="#7fc276" opacity="0.85"/>
+  <path d="M0 540 Q240 470 520 520 T1060 510 T1366 520 L1366 768 L0 768 Z" fill="#5eab55" opacity="0.9"/>
+  <g fill="#3f8a3b" opacity="0.9">
+    <circle cx="120" cy="520" r="40"/><circle cx="170" cy="510" r="34"/><circle cx="980" cy="500" r="42"/><circle cx="1030" cy="515" r="30"/>
+  </g>
+
+  <!-- 섬 지형 -->
+  <use href="#island" transform="translate(300,160) scale(1.6,1)"/>
+  <use href="#island" transform="translate(860,200)"/>
+  <use href="#island" transform="translate(90,330)"/>
+  <use href="#island" transform="translate(560,380) scale(1.3,1)"/>
+  <use href="#island" transform="translate(1080,360)"/>
+  <rect x="0" y="600" width="1366" height="168" fill="url(#soil)"/>
+  <rect x="0" y="592" width="1366" height="12" fill="#5cb847"/>
+  <rect x="0" y="602" width="1366" height="5" fill="#3f9435"/>
+  <!-- 사다리·로프 -->
+  <g stroke="#8a5a2b" stroke-width="4">
+    <line x1="650" y1="384" x2="650" y2="596"/><line x1="672" y1="384" x2="672" y2="596"/>
+    <line x1="650" y1="410" x2="672" y2="410"/><line x1="650" y1="440" x2="672" y2="440"/><line x1="650" y1="470" x2="672" y2="470"/>
+    <line x1="650" y1="500" x2="672" y2="500"/><line x1="650" y1="530" x2="672" y2="530"/><line x1="650" y1="560" x2="672" y2="560"/>
+  </g>
+  <line x1="420" y1="166" x2="420" y2="372" stroke="#c9a46a" stroke-width="4" stroke-dasharray="6 3"/>
+  <!-- 오브젝트 -->
+  <g>
+    <rect x="1220" y="300" width="6" height="58" fill="#7a4a1c"/>
+    <path d="M1196 300 L1250 300 L1244 330 L1202 330 Z" fill="#e2884a" stroke="#7a4a1c" stroke-width="2"/>
+    <text x="1223" y="320" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">!</text>
+    <circle cx="120" cy="320" r="26" fill="#4fa443"/><circle cx="150" cy="324" r="20" fill="#5cb847"/>
+    <circle cx="760" cy="590" r="9" fill="#ffd34a"/><circle cx="774" cy="584" r="7" fill="#ff9ec0"/>
+  </g>
+  <!-- 포탈 -->
+  <ellipse cx="1300" cy="560" rx="22" ry="40" fill="#a9d6ff" opacity="0.55"/>
+  <ellipse cx="1300" cy="560" rx="11" ry="26" fill="#ffffff" opacity="0.6"/>
+
+  <!-- 몬스터·이름표 -->
+  <g transform="translate(420,160)"><use href="#mob"/><rect x="-40" y="4" width="80" height="15" rx="4" fill="#000" opacity="0.55"/><text x="0" y="15" font-size="10" fill="#fff" text-anchor="middle">Lv.8 숲버섯</text></g>
+  <g transform="translate(930,200)"><use href="#mob"/><rect x="-40" y="4" width="80" height="15" rx="4" fill="#000" opacity="0.55"/><text x="0" y="15" font-size="10" fill="#fff" text-anchor="middle">Lv.8 숲버섯</text></g>
+  <g transform="translate(200,330)"><use href="#mob"/></g>
+  <g transform="translate(560,592)">
+    <use href="#mob"/>
+    <rect x="-22" y="-62" width="44" height="6" rx="2" fill="#222"/><rect x="-21" y="-61" width="26" height="4" rx="1" fill="#e23a3a"/>
+    <text x="0" y="-74" font-size="26" font-weight="900" fill="url(#dmg)" stroke="#5a2600" stroke-width="2" paint-order="stroke" text-anchor="middle">126</text>
+    <text x="0" y="-102" font-size="30" font-weight="900" fill="url(#crit)" stroke="#4a0000" stroke-width="2" paint-order="stroke" text-anchor="middle">✦248</text>
+  </g>
+  <g transform="translate(1160,360)"><use href="#mob"/></g>
+  <!-- 내 캐릭터 + 말풍선 -->
+  <g transform="translate(480,592)">
+    <use href="#hero"/>
+    <rect x="18" y="-50" width="5" height="34" rx="2" fill="#d8dde8" stroke="#555" transform="rotate(-40 20 -33)"/>
+    <rect x="-34" y="6" width="68" height="17" rx="5" fill="#000" opacity="0.6"/>
+    <text x="0" y="19" font-size="12" fill="#fff" text-anchor="middle">시럽용사</text>
+    <g transform="translate(0,-92)">
+      <rect x="-70" y="-24" width="140" height="28" rx="10" fill="#fff" stroke="#8a8a8a"/>
+      <path d="M-7 4 L0 13 L7 4 Z" fill="#fff" stroke="#8a8a8a"/><rect x="-6" y="2" width="12" height="3" fill="#fff"/>
+      <text x="0" y="-5" font-size="12" fill="#222" text-anchor="middle">같이 사냥해요~</text>
+    </g>
+  </g>
+  <!-- 다른 플레이어 -->
+  <g transform="translate(700,380)">
+    <use href="#hero" transform="scale(-1,1)"/>
+    <rect x="-34" y="6" width="68" height="17" rx="5" fill="#000" opacity="0.6"/>
+    <text x="0" y="19" font-size="12" fill="#fff" text-anchor="middle">메이플러</text>
+    <text x="0" y="36" font-size="11" fill="#d9b8ff" stroke="#000" stroke-width="2" paint-order="stroke" text-anchor="middle">시럽길드</text>
+  </g>
+  <!-- NPC -->
+  <g transform="translate(1000,592)">
+    <rect x="-12" y="-44" width="24" height="44" rx="6" fill="#9b6bd6" stroke="#4a2c6e" stroke-width="1.5"/>
+    <circle cx="0" cy="-56" r="15" fill="#ffe0c4" stroke="#7a4a2c" stroke-width="1.5"/>
+    <rect x="-32" y="6" width="64" height="17" rx="5" fill="#000" opacity="0.6"/>
+    <text x="0" y="19" font-size="12" fill="#ffd54a" text-anchor="middle">상점 주인</text>
+  </g>
+  <!-- 드롭 -->
+  <g transform="translate(600,584)">
+    <circle cx="0" cy="0" r="8" fill="#ffd34a" stroke="#a87900" stroke-width="2"/>
+    <rect x="20" y="-9" width="14" height="18" rx="4" fill="#e0453a" stroke="#7a1a12" stroke-width="1.5"/>
+  </g>
+
+  <!-- 미니맵 -->
+  <g transform="translate(8,8)">
+    <rect width="260" height="170" rx="8" fill="url(#panel)" stroke="#8fa6d8"/>
+    <text x="12" y="20" font-size="11" fill="#9fc2ff">숲 마을 근교</text>
+    <text x="12" y="38" font-size="14" fill="#fff" font-weight="bold">햇살 언덕 사냥터</text>
+    <rect x="10" y="46" width="240" height="114" rx="4" fill="#0d1424"/>
+    <g fill="#8c6a3a"><rect x="62" y="68" width="66" height="4"/><rect x="164" y="76" width="44" height="4"/><rect x="26" y="102" width="44" height="4"/><rect x="104" y="112" width="58" height="4"/><rect x="200" y="110" width="44" height="4"/><rect x="14" y="146" width="232" height="4"/></g>
+    <line x1="122" y1="114" x2="122" y2="146" stroke="#c9a46a" stroke-width="2"/>
+    <circle cx="96" cy="142" r="4" fill="#ffe14a"/><circle cx="132" cy="108" r="4" fill="#ff5a5a"/><circle cx="196" cy="142" r="4" fill="#49d36b"/><circle cx="236" cy="138" r="4" fill="#5a9cff"/>
+  </g>
+  <!-- 알림 아이콘 열 -->
+  <g transform="translate(12,190)">
+    <rect width="34" height="34" rx="8" fill="#ffb84a" stroke="#fff"/><text x="17" y="23" font-size="16" text-anchor="middle" fill="#fff" font-weight="bold">!</text>
+    <rect y="40" width="34" height="34" rx="8" fill="#5aa0ff" stroke="#fff"/><text x="17" y="63" font-size="13" text-anchor="middle" fill="#fff">초대</text>
+    <rect y="80" width="34" height="34" rx="8" fill="#c86bff" stroke="#fff"/><text x="17" y="103" font-size="13" text-anchor="middle" fill="#fff">이벤</text>
+  </g>
+  <!-- 공지 -->
+  <rect x="433" y="8" width="500" height="24" rx="12" fill="#000" opacity="0.5"/>
+  <text x="683" y="25" font-size="13" fill="#ffe14a" text-anchor="middle">[확성기] 시럽용사 : 숲버섯 파티 구합니다 1채널 햇살 언덕</text>
+  <!-- 버프 -->
+  <g transform="translate(1218,8)">
+    <rect width="32" height="32" rx="6" fill="#3b8be0" stroke="#fff"/>
+    <rect x="36" width="32" height="32" rx="6" fill="#e0a43b" stroke="#fff"/>
+    <rect x="72" width="32" height="32" rx="6" fill="#55c28b" stroke="#fff"/>
+    <path d="M52 16 L52 0 A16 16 0 0 1 68 16 Z" fill="#000" opacity="0.4"/>
+  </g>
+  <!-- 퀘스트 도우미 -->
+  <g transform="translate(1146,200)">
+    <rect width="212" height="86" rx="8" fill="url(#panel)" stroke="#8fa6d8"/>
+    <text x="10" y="20" font-size="12" fill="#ffd54a" font-weight="bold">퀘스트 도우미</text>
+    <text x="10" y="42" font-size="12" fill="#fff">숲버섯 퇴치</text>
+    <text x="10" y="60" font-size="11" fill="#cfe0ff">숲버섯  7 / 15</text>
+    <rect x="10" y="68" width="190" height="6" rx="3" fill="#0d1424"/><rect x="10" y="68" width="88" height="6" rx="3" fill="#ffd54a"/>
+  </g>
+
+  <!-- 아이템 창 -->
+  <g transform="translate(820,64)">
+    <rect width="240" height="210" rx="10" fill="url(#panel)" stroke="#c9a46a" stroke-width="2"/>
+    <rect x="0" y="0" width="240" height="26" rx="10" fill="#3a4c78"/>
+    <text x="12" y="18" font-size="13" fill="#ffe7a8" font-weight="bold">아이템</text>
+    <text x="222" y="18" font-size="13" fill="#fff">✕</text>
+    <g font-size="11" text-anchor="middle">
+      <rect x="10" y="32" width="42" height="20" rx="5" fill="#c9a46a"/><text x="31" y="46" fill="#1b2440">장비</text>
+      <rect x="56" y="32" width="42" height="20" rx="5" fill="#2b3a5c" stroke="#5f77ad"/><text x="77" y="46" fill="#cfe0ff">소비</text>
+      <rect x="102" y="32" width="42" height="20" rx="5" fill="#2b3a5c" stroke="#5f77ad"/><text x="123" y="46" fill="#cfe0ff">설치</text>
+      <rect x="148" y="32" width="42" height="20" rx="5" fill="#2b3a5c" stroke="#5f77ad"/><text x="169" y="46" fill="#cfe0ff">기타</text>
+      <rect x="194" y="32" width="38" height="20" rx="5" fill="#2b3a5c" stroke="#5f77ad"/><text x="213" y="46" fill="#cfe0ff">캐시</text>
+    </g>
+    <g fill="#0f1628" stroke="#4b5f8f">
+      <rect x="12" y="60" width="40" height="40" rx="5"/><rect x="56" y="60" width="40" height="40" rx="5"/><rect x="100" y="60" width="40" height="40" rx="5"/><rect x="144" y="60" width="40" height="40" rx="5"/><rect x="188" y="60" width="40" height="40" rx="5"/>
+      <rect x="12" y="104" width="40" height="40" rx="5"/><rect x="56" y="104" width="40" height="40" rx="5"/><rect x="100" y="104" width="40" height="40" rx="5"/><rect x="144" y="104" width="40" height="40" rx="5"/><rect x="188" y="104" width="40" height="40" rx="5"/>
+    </g>
+    <rect x="20" y="66" width="7" height="28" rx="2" fill="#d8dde8" transform="rotate(35 24 80)"/>
+    <rect x="64" y="70" width="24" height="22" rx="5" fill="#4f7de0"/>
+    <rect x="108" y="70" width="24" height="22" rx="5" fill="#2d3550"/>
+    <rect x="12" y="156" width="216" height="40" rx="6" fill="#0f1628"/>
+    <circle cx="30" cy="176" r="8" fill="#ffd34a" stroke="#a87900" stroke-width="2"/>
+    <text x="218" y="181" font-size="13" fill="#fff" text-anchor="end">12,345 메소</text>
+  </g>
+
+  <!-- 획득 메시지 -->
+  <g font-size="12" text-anchor="end" stroke="#000" stroke-width="3" paint-order="stroke">
+    <text x="1356" y="608" fill="#fff">아이템을 얻었습니다 (빨간 포션 1개)</text>
+    <text x="1356" y="626" fill="#fff">메소를 얻었습니다 (+50)</text>
+    <text x="1356" y="644" fill="#ffe14a">경험치를 얻었습니다 (+12)</text>
+  </g>
+
+  <!-- 채팅 -->
+  <g transform="translate(6,600)">
+    <rect width="380" height="150" rx="8" fill="#000" opacity="0.5"/>
+    <g font-size="11" text-anchor="middle">
+      <rect x="6" y="6" width="44" height="18" rx="5" fill="#c9a46a"/><text x="28" y="19" fill="#1b2440">전체</text>
+      <rect x="54" y="6" width="44" height="18" rx="5" fill="#2b3a5c"/><text x="76" y="19" fill="#cfe0ff">파티</text>
+      <rect x="102" y="6" width="44" height="18" rx="5" fill="#2b3a5c"/><text x="124" y="19" fill="#cfe0ff">친구</text>
+      <rect x="150" y="6" width="44" height="18" rx="5" fill="#2b3a5c"/><text x="172" y="19" fill="#cfe0ff">길드</text>
+    </g>
+    <g font-size="12">
+      <text x="10" y="44" fill="#fff">메이플러 : 안녕하세요</text>
+      <text x="10" y="62" fill="#ff9d3b">[파티] 시럽용사 : 위층에 버섯 많아요</text>
+      <text x="10" y="80" fill="#7fe07f">귓속말 &gt;&gt; 친구1 : 이따 봐요</text>
+      <text x="10" y="98" fill="#d9b8ff">[길드] 길드장 : 공지 확인해 주세요</text>
+      <text x="10" y="116" fill="#ffe14a">경험치를 얻었습니다 (+12)</text>
+    </g>
+    <rect x="6" y="124" width="56" height="20" rx="5" fill="#2b3a5c" stroke="#5f77ad"/><text x="34" y="138" font-size="11" fill="#fff" text-anchor="middle">전체 ▾</text>
+    <rect x="66" y="124" width="308" height="20" rx="5" fill="#f5f7ff"/><text x="74" y="138" font-size="11" fill="#888">Enter로 채팅 입력</text>
+  </g>
+
+  <!-- 상태 패널 -->
+  <g transform="translate(493,700)">
+    <rect width="380" height="56" rx="10" fill="url(#panel)" stroke="#8fa6d8"/>
+    <text x="14" y="36" font-size="24" font-weight="900" fill="#ffd54a" stroke="#4a3200" stroke-width="1.5" paint-order="stroke">Lv.32</text>
+    <text x="96" y="22" font-size="11" fill="#9fc2ff">파이터</text>
+    <text x="96" y="40" font-size="13" fill="#fff" font-weight="bold">시럽용사</text>
+    <g font-size="10" fill="#fff">
+      <text x="180" y="22">HP</text><rect x="202" y="12" width="166" height="13" rx="6" fill="#0d1424"/><rect x="203" y="13" width="122" height="11" rx="5" fill="url(#hp)"/><text x="285" y="22" text-anchor="middle">812 / 1100</text>
+      <text x="180" y="42">MP</text><rect x="202" y="32" width="166" height="13" rx="6" fill="#0d1424"/><rect x="203" y="33" width="88" height="11" rx="5" fill="url(#mp)"/><text x="285" y="42" text-anchor="middle">160 / 300</text>
+    </g>
+  </g>
+
+  <!-- 메뉴 버튼 -->
+  <g transform="translate(1000,668)" font-size="11" text-anchor="middle">
+    <rect width="56" height="22" rx="6" fill="#ff8a3d"/><text x="28" y="15" fill="#fff" font-weight="bold">캐시샵</text>
+    <rect x="60" width="56" height="22" rx="6" fill="#2b3a5c" stroke="#5f77ad"/><text x="88" y="15" fill="#fff">이벤트</text>
+    <rect x="120" width="56" height="22" rx="6" fill="#2b3a5c" stroke="#5f77ad"/><text x="148" y="15" fill="#fff">캐릭터</text>
+    <rect x="180" width="60" height="22" rx="6" fill="#2b3a5c" stroke="#5f77ad"/><text x="210" y="15" fill="#fff">커뮤니티</text>
+    <rect x="244" width="52" height="22" rx="6" fill="#2b3a5c" stroke="#5f77ad"/><text x="270" y="15" fill="#fff">설정</text>
+    <rect x="300" width="56" height="22" rx="6" fill="#2b3a5c" stroke="#5f77ad"/><text x="328" y="15" fill="#fff">메뉴</text>
+  </g>
+  <!-- 퀵슬롯 -->
+  <g transform="translate(1000,694)">
+    <g fill="#0f1628" stroke="#5f77ad">
+      <rect x="0" y="0" width="42" height="28" rx="4"/><rect x="45" y="0" width="42" height="28" rx="4"/><rect x="90" y="0" width="42" height="28" rx="4"/><rect x="135" y="0" width="42" height="28" rx="4"/>
+      <rect x="180" y="0" width="42" height="28" rx="4"/><rect x="225" y="0" width="42" height="28" rx="4"/><rect x="270" y="0" width="42" height="28" rx="4"/><rect x="315" y="0" width="41" height="28" rx="4"/>
+      <rect x="0" y="31" width="42" height="28" rx="4"/><rect x="45" y="31" width="42" height="28" rx="4"/><rect x="90" y="31" width="42" height="28" rx="4"/><rect x="135" y="31" width="42" height="28" rx="4"/>
+      <rect x="180" y="31" width="42" height="28" rx="4"/><rect x="225" y="31" width="42" height="28" rx="4"/><rect x="270" y="31" width="42" height="28" rx="4"/><rect x="315" y="31" width="41" height="28" rx="4"/>
+    </g>
+    <rect x="12" y="4" width="20" height="20" rx="4" fill="#e0453a"/><rect x="57" y="4" width="20" height="20" rx="4" fill="#3a7ae2"/>
+    <rect x="102" y="4" width="20" height="20" rx="4" fill="#7bd1ff"/><rect x="147" y="4" width="20" height="20" rx="4" fill="#e0a43b"/>
+    <path d="M147 4 h10 v10 Z" fill="#000" opacity="0.4"/>
+    <g font-size="8" fill="#cfe0ff"><text x="3" y="26">Shift</text><text x="48" y="26">Ins</text><text x="93" y="26">Home</text><text x="138" y="26">PgUp</text><text x="183" y="26">1</text><text x="228" y="26">2</text><text x="273" y="26">3</text><text x="318" y="26">4</text>
+    <text x="3" y="57">Del</text><text x="48" y="57">End</text><text x="93" y="57">PgDn</text><text x="138" y="57">5</text><text x="183" y="57">6</text><text x="228" y="57">7</text><text x="273" y="57">8</text><text x="318" y="57">9</text></g>
+  </g>
+  <!-- EXP 바 -->
+  <rect x="0" y="758" width="1366" height="10" fill="#0d1424"/>
+  <rect x="0" y="759" width="564" height="8" fill="#ffd54a"/>
+  <text x="683" y="767" font-size="8" fill="#fff" text-anchor="middle">EXP 41.27%</text>
+
+  <!-- 범례 -->
+  <rect x="0" y="768" width="1366" height="44" fill="#ffffff"/>
+  <text x="683" y="786" font-size="14" fill="#333" text-anchor="middle">현대풍 배치 자체 목업(1366×768 논리 해상도). 그림체가 아니라 배치를 나타내며 원작 화면 캡처가 아니다.</text>
+  <text x="683" y="804" font-size="12" fill="#666" text-anchor="middle">상단: 미니맵·알림 열·확성기·버프 / 오른쪽: 퀘스트 도우미 / 하단: 채팅·상태 패널·메뉴 버튼·퀵슬롯·획득 메시지·전체 폭 EXP 바</text>
+</svg>

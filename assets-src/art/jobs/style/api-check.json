@@ -1,0 +1,35 @@
+{
+  "comment": "CL05 2단계 API 확인용 최소 작업. 모델마다 1장, 참조 이미지(humanoid 템플릿) 1장을 넣어 참조 반영과 부위 시트 방식을 함께 확인한다.",
+  "jobs": [
+    {
+      "id": "style/api-check-pro",
+      "title": "API 확인: Pro 모델 + 참조 1장(마네킹 부위 시트)",
+      "section": "CL05",
+      "kind": "part-sheet",
+      "model": "nano-banana-pro",
+      "template": "humanoid-parts-v1",
+      "subject": "An original young adventurer split into separate body parts that follow the layout sheet: the head with short chestnut-brown hair and simple big eyes, the torso in a green tunic, the pelvis in brown shorts, both arms with short green sleeves and light skin, both hands, both legs with brown boots.",
+      "refs": ["templates/humanoid-parts-v1.png"],
+      "keyColor": "#FF00FF",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "candidates": 1,
+      "post": { "unitPx2x": 2 }
+    },
+    {
+      "id": "style/api-check-flash",
+      "title": "API 확인: Flash 모델 + 참조 1장(마네킹 부위 시트)",
+      "section": "CL05",
+      "kind": "part-sheet",
+      "model": "nano-banana-2",
+      "template": "humanoid-parts-v1",
+      "subject": "An original young adventurer split into separate body parts that follow the layout sheet: the head with short chestnut-brown hair and simple big eyes, the torso in a green tunic, the pelvis in brown shorts, both arms with short green sleeves and light skin, both hands, both legs with brown boots.",
+      "refs": ["templates/humanoid-parts-v1.png"],
+      "keyColor": "#FF00FF",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "candidates": 1,
+      "post": { "unitPx2x": 2 }
+    }
+  ]
+}

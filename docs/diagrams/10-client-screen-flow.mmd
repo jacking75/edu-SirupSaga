@@ -1,0 +1,17 @@
+flowchart LR
+  T["타이틀<br/>로고 · BGM<br/>자산 버전 확인"] --> L["로그인<br/>ID/PW · 계정 생성<br/>EULA · PIN"]
+  L --> W["월드 선택<br/>월드 ribbon · 상태"]
+  W --> C["채널 선택<br/>번호 · 인원/정원 · 혼잡도<br/>선택 전 입장 비활성"]
+  C --> S["캐릭터 선택<br/>슬롯 · 아바타 미리보기<br/>생성 · 삭제(PIN)"]
+  S --> N["캐릭터 생성<br/>이름 · 성별 · 피부 · 얼굴 · 헤어"]
+  N --> S
+  S --> TK["입장 ticket 발급<br/>선택 World/Channel/Character"]
+  TK --> LD["로딩<br/>WS 인증 · MapEnter<br/>atlas 프리로드 · snapshot 설치"]
+  LD --> F["필드<br/>HUD · 창 · 조작"]
+  F -->|포탈·택시·부활| LD
+  F -->|채널 변경: 목적 채널 선택| LD
+  F -->|캐시샵| CS["캐시샵 화면<br/>상품 · 잔액 · 보관함"]
+  CS --> F
+  F -->|로그아웃·연결 종료| W
+  LD -->|만석·점검·만료| C
+  F -->|복구 불가| C

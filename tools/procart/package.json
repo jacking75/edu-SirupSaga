@@ -1,0 +1,25 @@
+{
+  "name": "sirupsaga-procart",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "three.js 절차적 임시 그림(procart) 렌더 페이지와 실행기. client 빌드와 독립이다(계획 6.7, CL31).",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "25.12.0",
+    "sharp": "0.35.5",
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@types/three": "0.186.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.6"
+  }
+}

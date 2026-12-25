@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import ts from "typescript";
+const source = await readFile(new URL("../src/features/npc/projection.ts", import.meta.url), "utf8");
+const javascript = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
+const { NpcProjection } = await import("data:text/javascript;base64," + Buffer.from(javascript).toString("base64"));
+const changes = [], requests = [];
+const projection = new NpcProjection((snapshot, loading) => changes.push({ snapshot, loading }), () => requests.push(true));
+const key = { worldId: 1, channelId: 1, mapId: 100000000, instanceId: "map", baselineId: 1n, ownerEpoch: 2n, sessionGeneration: 3n, characterId: "self", contentHash: "content", serverTick: 10n };
+const baseline = { ...key, selfSlot: 0, selfGeneration: 1, snapshotId: "world", chunkCount: 1 };
+const inventory = { revision: 1n, stats: { statsRevision: 1n }, serverTick: 10n };
+const appearance = { skin: 0, face: 20000, hair: 30000, gender: 0, revision: 1n };
+const npc = { ...key, operationId: "open", conversation: null, view: null, appearance, inventoryRevision: 1n, statsRevision: 1n, questRevision: 1n, storageRevision: 0n };
+const quest = id => ({ questId: id, status: 1, record: "한글🙂", generation: 1n, completedAt: 0n, kills: [] });
+const quests = { ...key, operationId: "open", snapshotId: "quests", chunkIndex: 0, chunkCount: 4, totalQuests: 4, revision: 1n, quests: [quest(1)] };
+try {
+  projection.session(3n, "self"); projection.project(baseline, false); projection.assets(inventory, true); projection.npc(npc);
+  projection.quest(quests); projection.quest({ ...quests, chunkIndex: 1, quests: [] });
+  assert.equal(changes.at(-1).snapshot, undefined, "일부 퀘스트만 설치하면 안 된다.");
+  projection.quest({ ...quests, chunkIndex: 2, quests: [quest(2), quest(3)] });
+  projection.quest({ ...quests, chunkIndex: 3, quests: [quest(4)] });
+  assert.equal(changes.at(-1).snapshot.quests.quests.length, 4, "가변 개수 chunk를 합쳐야 한다.");
+  const initial = changes.at(-1).snapshot;
+  const future = { ...npc, serverTick: 20n, operationId: "style", inventoryRevision: 2n, statsRevision: 2n, questRevision: 2n, storageRevision: 1n, appearance: { ...appearance, hair: 30030, revision: 2n }, conversation: { conversationId: "conversation", npcId: 1002005, stepId: 1n, state: 0, expiresAt: 999n }, view: { title: "창고", markup: [], allowedActions: [10], choices: [], minNumber: 0n, maxNumber: 0n, maxTextBytes: 0, shopEntries: [], canBack: false } };
+  projection.npc(future);
+  projection.quest({ ...quests, serverTick: 20n, operationId: "style", snapshotId: "future-quests", chunkCount: 1, totalQuests: 1, revision: 2n, quests: [quest(2)] });
+  const storage = { ...key, serverTick: 20n, operationId: "style", snapshotId: "storage", chunkIndex: 0, chunkCount: 1, totalItems: 0, revision: 1n, capacity: 20, mesos: 9007199254740993n, items: [] };
+  projection.store(storage);
+  assert.equal(changes.at(-1).snapshot, initial, "쿠폰·성장 확정 전 새 외형을 게시하면 안 된다.");
+  assert.equal(changes.at(-1).loading, true);
+  projection.assets({ ...inventory, revision: 2n, stats: { statsRevision: 2n }, serverTick: 20n }, true);
+  assert.equal(changes.at(-1).snapshot.full.appearance.hair, 30030);
+  assert.equal(changes.at(-1).snapshot.storage.mesos, 9007199254740993n);
+  const count = changes.length;
+  for (const stale of [{ characterId: "other" }, { sessionGeneration: 2n }, { baselineId: 0n }, { contentHash: "old" }]) projection.npc({ ...future, ...stale });
+  assert.equal(changes.length, count);
+  projection.npc({ ...future, serverTick: 21n, appearance });
+  assert.equal(changes.length, count, "독립 외형 revision을 역행하면 안 된다.");
+
+  projection.clear(); projection.project(baseline, false); projection.assets(inventory, true); projection.npc(npc);
+  projection.quest({ ...quests, chunkCount: 3, totalQuests: 3 });
+  await new Promise(resolve => setTimeout(resolve, 1700));
+  projection.quest({ ...quests, chunkCount: 3, totalQuests: 3, chunkIndex: 1, quests: [quest(2)] });
+  await new Promise(resolve => setTimeout(resolve, 1700));
+  assert.equal(requests.length, 0, "진행 중인 큰 snapshot을 최초 3초에 중단하면 안 된다.");
+  projection.quest({ ...quests, chunkCount: 3, totalQuests: 3, chunkIndex: 2, quests: [quest(3)] });
+  assert.equal(changes.at(-1).snapshot.quests.quests.length, 3);
+  projection.clear(); projection.project(baseline, false);
+  projection.quest(quests);
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  projection.quest(quests);
+  projection.quest({ ...quests, snapshotId: "foreign" });
+  projection.quest({ ...quests, baselineId: 2n, chunkIndex: 1 });
+  await new Promise(resolve => setTimeout(resolve, 1600));
+  assert.equal(requests.length, 1, "중복·다른 fence·다른 snapshot으로 idle 기한을 연장하면 안 된다.");
+  projection.clear(); projection.project(baseline, false); projection.quest(quests);
+  const realNow = Date.now;
+  try {
+    const futureTime = realNow() + 60001; Date.now = () => futureTime;
+    projection.quest({ ...quests, chunkIndex: 1, quests: [quest(2)] });
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(requests.length, 2, "유효 progress가 전체 60초 기한을 연장하면 안 된다.");
+  } finally { Date.now = realNow; }
+  console.log(JSON.stringify({ variableChunkAtomic: true, assetAppearanceAtomic: true, storageBigint: true, staleFence: true, appearanceMonotonic: true, validProgressIdle: true, duplicateNotProgress: true, totalDeadline: true }));
+} finally { projection.clear(); }

@@ -1,0 +1,135 @@
+{
+  "jobId": "world/bg-market-mountains",
+  "title": "market 배경 층 mountains(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T18:12:25.205Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121d3-95c4-7c43-a847-9f866e60b365",
+  "promptVersion": 1,
+  "promptHash": "b89102f2d5c5eef1514f038a7535a232070ab679436aa2425bc6a0a4c259c6bd",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the layer as far-away a lively market street with awning stalls, crates, barrels, lanterns and shop houses mountain ridges in soft pastel colors with gentle shading, very light thin outlines, low contrast, a distant background layer.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-market-mountains.png",
+      "sha256": "3da0dc6c6308aaa95046fabe48070560f975890abdb1965502591875cabbc0d5"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "3:2",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T18:02:05.302Z",
+  "runId": "codex-2026-10-09T17-47-05-943Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "ea7aaf88818763649681104772bcce6c590c222fd1a87cb949f674605ff9769c",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#F704F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 20416,
+      "ring": 20416
+    },
+    "islandRemovedPx": 1,
+    "keyResidue": 18,
+    "layout": "templates/world-edit/bg-market-mountains.png",
+    "strip": {
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "crop": [
+        8,
+        718,
+        1528,
+        1016
+      ],
+      "size1x": [
+        960,
+        188
+      ]
+    },
+    "cells": [
+      {
+        "name": "mountains",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "mountains",
+            "size1x": [
+              960,
+              188
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "mountains",
+        "cell": "mountains",
+        "attach": null,
+        "size2x": [
+          1920,
+          376
+        ],
+        "size1x": [
+          960,
+          188
+        ],
+        "origin1x": [
+          0,
+          188
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 376
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 188
+          }
+        },
+        "seamX": [
+          0,
+          2.46
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "c923182ace8127486fd3e9f8e9cf6984241c5c8a99d0b9d6004d5cb7c91e4e13",
+    "post/mountains@1x.png": "6e0567ca8faebd0fccaf145203c12e5b22596ee7fb8a05010b5dc90a890e7c52",
+    "post/mountains@2x.png": "32df16bba156ce8e73d06a76abe6452c01e56a8fb4ed564728c1f6b1e5cf8b3d"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions-codex.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음."
+}

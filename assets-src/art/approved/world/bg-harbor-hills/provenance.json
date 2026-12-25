@@ -1,0 +1,137 @@
+{
+  "jobId": "world/bg-harbor-hills",
+  "title": "CL26 harbor 배경 층 hills",
+  "candidate": 2,
+  "status": "final",
+  "approvedAt": "2026-10-06T03:01:16.377Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOmJXUEVhb0xZSGVxYm90UVAydVRyMEE4",
+  "promptVersion": 1,
+  "promptHash": "4585f89bef40cc0bdffee001365251bc5cae1abc523241f1b0b1eb48a46ed714",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the layer as soft rolling mid-distance hills of a sunny seaside harbor with palm trees, sea, barrels, crates and shells, gentle highlights, light thin outlines, a mid-distance background layer.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-harbor-hills.png",
+      "sha256": "be28aca236d15d815fe07a8383563e335101699e81f2f5b8a8a2f592aa3cbb4b"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "21:9",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL26",
+  "generatedAt": "2026-10-06T02:56:56.145Z",
+  "runId": "run-2026-10-06T02-51-18-734Z",
+  "cost": {
+    "queryId": "bjcq9xok94oyts4m9l",
+    "costPoints": 2283,
+    "costUsd": 0.068,
+    "costSource": "points_history"
+  },
+  "originalSha256": "2a7bf9ca7a4b23d4ec6ad629db313de9bc173910ec11ceb84aade48bfaefe27b",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1584,
+      672
+    ],
+    "keyEstimate": {
+      "hex": "#FC02F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 8976,
+      "ring": 17984
+    },
+    "islandRemovedPx": 2,
+    "keyResidue": 281,
+    "layout": "templates/world-edit/bg-harbor-hills.png",
+    "strip": {
+      "sourceSize": [
+        1584,
+        672
+      ],
+      "crop": [
+        8,
+        61,
+        1576,
+        664
+      ],
+      "size1x": [
+        960,
+        369
+      ]
+    },
+    "cells": [
+      {
+        "name": "hills",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "hills",
+            "size1x": [
+              960,
+              369
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 8,
+    "outputs": [
+      {
+        "name": "hills",
+        "cell": "hills",
+        "attach": null,
+        "size2x": [
+          1920,
+          738
+        ],
+        "size1x": [
+          960,
+          369
+        ],
+        "origin1x": [
+          0,
+          369
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 738
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 369
+          }
+        },
+        "seamX": [
+          1.58,
+          2.3
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "f4f1fba844832ad96d6e579cc4a409947ca6f0bc6a0e38b59daccc54e613632a",
+    "post/hills@1x.png": "3bc3a500e30487a1e78f63065ecb3c87882fe5d7e0df0205fe8783f1274eebf1",
+    "post/hills@2x.png": "90846d9f1350e4ca6a154759b2bdecc7dac3005d9c06e5ac320344fa099b27d5"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

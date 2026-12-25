@@ -1,0 +1,28 @@
+sequenceDiagram
+  participant B as 브라우저
+  participant G as Gateway
+  participant S as Source Node
+  participant C as Coordinator
+  participant DB as SQL
+  participant T as Target Node
+  B->>G: 선택한 대상 채널/포탈 이동 RequestId
+  G->>S: 인증된 세션 명령
+  S->>C: 목적 WorldId/ChannelId 입장 확인
+  C->>DB: 채널 변경이면 target admission 예약
+  C-->>S: AdmissionId 또는 기존 예약 유지
+  S->>S: 입력 차단 · durable operation/저장 확정
+  S->>DB: TransferId · snapshot · Prepared
+  C->>T: 대상 맵 lease/capacity 확인
+  T->>DB: TargetReady
+  C->>DB: CAS owner 변경 · epoch 증가 · OwnerTransferred
+  Note over DB: 이 커밋이 소유권 전환 지점이다
+  C->>T: 새 owner epoch 활성화 요청
+  T->>DB: epoch · transfer 재확인
+  T->>T: 페이즈 0에서 actor 활성화
+  T->>DB: Activated
+  C->>G: 확정 ChannelId/route/epoch 변경
+  T->>G: 새 맵 baseline
+  G->>B: MapEnter · baseline
+  S->>S: 옛 epoch 거절 · tombstone
+  C->>DB: 채널 변경 완료 후 source 슬롯 해제
+  Note over C,T: 전환 뒤 장애는 같은 TransferId로 이어서 복구한다

@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1610" viewBox="0 0 1540 1610" role="img" aria-labelledby="title desc">
+  <title id="title">SirupSaga 서버 배치 구조와 채널 선택</title>
+  <desc id="desc">클라이언트가 로그인 후 채널을 선택한다. 방화벽과 L4를 거쳐 API 및 WebSocket Gateway에 접속하고 Gateway가 선택한 채널의 GameNode로 게임 패킷을 전달한다. 서버 역할별 호스트 A와 B, 월드 조정 서버, MySQL의 USER와 GAME 논리 영역, 백업과 테스트 DB, 선택적인 Redis를 구분한다.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#4b5563"/></marker>
+    <style>
+      text {font-family:'Malgun Gothic','Noto Sans KR',Arial,sans-serif;fill:#111827;text-anchor:middle}
+      .title {font-size:27px;font-weight:700}.label {font-size:20px;font-weight:600}.body {font-size:17px}.small {font-size:15px;fill:#374151}
+      .box {fill:white;stroke:#374151;stroke-width:1.7}.group {fill:#fafafa;stroke:#374151;stroke-width:1.7}
+      .host {fill:white;stroke:#6b7280;stroke-width:1.3}.process {fill:#f3f4f6;stroke:#6b7280;stroke-width:1.2}
+      .line {fill:none;stroke:#4b5563;stroke-width:1.7;marker-end:url(#arrow)}
+      .dashed {fill:none;stroke:#6b7280;stroke-width:1.5;stroke-dasharray:6 5;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1540" height="1610" fill="white"/>
+  <text x="770" y="38" class="title">SirupSaga 서버 배치 구조</text>
+  <text x="770" y="66" class="small">목표 설계 · 예시 호스트/복제본 · 실제 서버 수와 채널 수는 설정으로 결정한다</text>
+
+  <path class="line" d="M910 134 H1260"/><text x="1090" y="118" class="small">HTTPS · HTML / 콘텐츠 pack</text>
+  <path class="line" d="M785 186 V226"/>
+  <path class="line" d="M785 291 V329"/>
+  <text x="394" y="436" class="small">HTTPS / WSS 연결 분산</text>
+  <path class="dashed" d="M1380 226 V173"/><text x="1471" y="205" class="small">배포</text>
+
+  <rect x="650" y="91" width="270" height="95" class="box"/>
+  <text x="785" y="121" class="label">HTML 클라이언트</text>
+  <text x="785" y="148" class="body">three.js · 2D 횡스크롤</text>
+  <text x="785" y="174" class="body">로그인 → 채널 선택 → 입장</text>
+  <rect x="650" y="226" width="270" height="65" class="box"/><text x="785" y="265" class="label">방화벽 · TLS 진입</text>
+  <rect x="650" y="329" width="270" height="74" class="box"/>
+  <text x="785" y="359" class="label">L4 / Load Balancer</text><text x="785" y="385" class="small">API · Gateway 접속 분산</text>
+  <rect x="1260" y="91" width="240" height="82" class="box"/>
+  <text x="1380" y="122" class="label">CDN / 정적 파일</text><text x="1380" y="150" class="body">HTML · 이미지 · 콘텐츠 pack</text>
+  <rect x="1260" y="226" width="240" height="86" class="box"/>
+  <text x="1380" y="257" class="label">배포·패치 Origin</text><text x="1380" y="285" class="body">버전 manifest · 정적 산출물</text>
+
+  <rect x="30" y="478" width="1190" height="937" class="box"/>
+  <path class="line" d="M785 403 V449 H187 V523"/>
+  <path class="line" d="M785 449 H482 V523"/>
+  <text x="625" y="503" class="small">서버 실행 영역 · VM 또는 Docker · 호스트 분리는 운영 배치 예시다</text>
+
+  <rect x="50" y="523" width="275" height="530" class="group"/>
+  <text x="187" y="555" class="label">로그인·로비 API</text>
+  <text x="187" y="582" class="small">ASP.NET Core Web API</text>
+  <rect x="65" y="604" width="245" height="180" class="host"/>
+  <text x="187" y="633" class="body">호스트 A · VM / Docker</text>
+  <rect x="80" y="650" width="215" height="112" class="process"/>
+  <text x="187" y="681" class="label">API-01</text><text x="187" y="708" class="body">로그인 · 캐릭터 · 채널 목록</text><text x="187" y="735" class="body">선택 채널 ticket 발급</text>
+  <rect x="65" y="815" width="245" height="180" class="host"/>
+  <text x="187" y="844" class="body">호스트 B · VM / Docker</text>
+  <rect x="80" y="861" width="215" height="112" class="process"/>
+  <text x="187" y="892" class="label">API-02</text><text x="187" y="919" class="body">동일 계약 · 공유 인증 상태</text><text x="187" y="946" class="body">일회용 입장 예약</text>
+  <text x="187" y="1031" class="small">채널 미선택이면 입장을 거절한다</text>
+
+  <rect x="345" y="523" width="275" height="530" class="group"/>
+  <text x="482" y="555" class="label">WebSocket Gateway</text><text x="482" y="582" class="small">브라우저 게임 연결의 진입점</text>
+  <rect x="360" y="604" width="245" height="180" class="host"/>
+  <text x="482" y="633" class="body">호스트 A · VM / Docker</text>
+  <rect x="375" y="650" width="215" height="112" class="process"/>
+  <text x="482" y="681" class="label">GW-01</text><text x="482" y="708" class="body">ticket 검증 · session 바인딩</text><text x="482" y="735" class="body">선택 채널 route · 패킷 중계</text>
+  <rect x="360" y="815" width="245" height="180" class="host"/>
+  <text x="482" y="844" class="body">호스트 B · VM / Docker</text>
+  <rect x="375" y="861" width="215" height="112" class="process"/>
+  <text x="482" y="892" class="label">GW-02</text><text x="482" y="919" class="body">연결별 송신 큐 · 역압</text><text x="482" y="946" class="body">복구 시 새 route / baseline</text>
+  <text x="482" y="1031" class="small">Gateway와 채널은 1:1이 아니다</text>
+
+  <rect x="640" y="523" width="275" height="530" class="group"/>
+  <text x="777" y="555" class="label">월드·채널 GameNode</text><text x="777" y="582" class="small">채널 01 · 02 · … · N</text>
+  <rect x="655" y="604" width="245" height="180" class="host"/>
+  <text x="777" y="633" class="body">호스트 A · VM / Docker</text>
+  <rect x="670" y="650" width="215" height="112" class="process"/>
+  <text x="777" y="681" class="label">CH-NODE-A01 / …</text><text x="777" y="708" class="body">선택 채널의 일반 맵 집합</text><text x="777" y="735" class="body">프로세스별 FrameDriver 1개</text>
+  <rect x="655" y="815" width="245" height="180" class="host"/>
+  <text x="777" y="844" class="body">호스트 B · VM / Docker</text>
+  <rect x="670" y="861" width="215" height="112" class="process"/>
+  <text x="777" y="892" class="label">CH-NODE-B01 / …</text><text x="777" y="919" class="body">채널별 맵 소유권 분산</text><text x="777" y="946" class="body">태스크 그래프 · 멀티스레드</text>
+  <text x="777" y="1031" class="small">채널 1개를 여러 node에 배치한다</text>
+
+  <rect x="935" y="523" width="265" height="530" class="group"/>
+  <text x="1067" y="555" class="label">인스턴스 GameNode</text><text x="1067" y="582" class="small">PQ · 보스 · 이벤트 맵</text>
+  <rect x="950" y="604" width="235" height="180" class="host"/>
+  <text x="1067" y="633" class="body">호스트 A · VM / Docker</text>
+  <rect x="965" y="650" width="205" height="112" class="process"/>
+  <text x="1067" y="681" class="label">INST-NODE-A01 / …</text><text x="1067" y="708" class="body">선택 채널의 PQ 인스턴스</text><text x="1067" y="735" class="body">FrameDriver · 맵 DAG</text>
+  <rect x="950" y="815" width="235" height="180" class="host"/>
+  <text x="1067" y="844" class="body">호스트 B · VM / Docker</text>
+  <rect x="965" y="861" width="205" height="112" class="process"/>
+  <text x="1067" y="892" class="label">INST-NODE-B01 / …</text><text x="1067" y="919" class="body">입장 예약 · 인계 · 복구</text><text x="1067" y="946" class="body">같은 GameNode 실행 코드</text>
+  <text x="1067" y="1031" class="small">원래 WorldId / ChannelId를 유지한다</text>
+
+  <path class="line" d="M482 1053 V1120 H777 V1053"/>
+  <path class="line" d="M777 1120 H1067 V1053"/>
+  <text x="763" y="1097" class="body">내부 TLS TCP · MemoryPack 바이트 중계</text>
+
+  <rect x="50" y="1160" width="1150" height="220" class="group"/>
+  <text x="625" y="1194" class="label">WorldCoordinator · 내부 조정 영역</text>
+  <rect x="70" y="1213" width="330" height="104" class="process"/>
+  <text x="235" y="1247" class="label">WORLD-01</text><text x="235" y="1275" class="body">채널 상태 · 배치 · route · 소셜</text><text x="235" y="1301" class="small">SQL lease로 역할 소유권을 획득한다</text>
+  <rect x="420" y="1213" width="330" height="104" class="process"/>
+  <text x="585" y="1247" class="label">WORLD-02</text><text x="585" y="1275" class="body">복구 replica · 인계 재개</text><text x="585" y="1301" class="small">이중 owner는 epoch로 차단한다</text>
+  <rect x="770" y="1213" width="410" height="104" class="process"/>
+  <text x="975" y="1247" class="label">DB I/O · Outbox 작업</text><text x="975" y="1275" class="body">비동기 저장 · transaction · 완료 큐</text><text x="975" y="1301" class="small">실제 I/O worker는 각 서비스에 소속한다</text>
+  <text x="625" y="1351" class="body">API / Gateway / GameNode와 내부 control RPC로 연결한다</text>
+
+  <rect x="1260" y="478" width="240" height="484" class="group"/>
+  <text x="1380" y="512" class="label">MySQL 영속 저장소</text><text x="1380" y="539" class="small">같은 transaction 경계</text>
+  <path class="line" d="M1220 721 H1260"/>
+  <path class="box" d="M1276 580 C1276 548 1484 548 1484 580 V691 C1484 723 1276 723 1276 691 Z"/>
+  <ellipse cx="1380" cy="580" rx="104" ry="23" class="box"/>
+  <text x="1380" y="638" class="label">USER 논리 영역</text><text x="1380" y="666" class="body">계정 · 인증 · 입장 ticket</text>
+  <path class="box" d="M1276 782 C1276 750 1484 750 1484 782 V893 C1484 925 1276 925 1276 893 Z"/>
+  <ellipse cx="1380" cy="782" rx="104" ry="23" class="box"/>
+  <text x="1380" y="840" class="label">GAME 논리 영역</text><text x="1380" y="868" class="body">캐릭터 · 자산 · lease</text>
+  <path class="dashed" d="M1380 962 V1001"/>
+  <path class="box" d="M1276 1030 C1276 998 1484 998 1484 1030 V1106 C1484 1138 1276 1138 1276 1106 Z"/>
+  <ellipse cx="1380" cy="1030" rx="104" ry="23" class="box"/>
+  <text x="1380" y="1078" class="label">백업 DB / 보관소</text><text x="1380" y="1103" class="small">복구 검증용 백업</text>
+  <path class="box" d="M1276 1188 C1276 1156 1484 1156 1484 1188 V1264 C1484 1296 1276 1296 1276 1264 Z"/>
+  <ellipse cx="1380" cy="1188" rx="104" ry="23" class="box"/>
+  <text x="1380" y="1232" class="label">테스트 DB</text><text x="1380" y="1259" class="small">운영 데이터와 분리한다</text>
+  <rect x="1260" y="1326" width="240" height="89" class="box"/>
+  <text x="1380" y="1357" class="label">Redis · 선택 사항</text><text x="1380" y="1386" class="body">presence · route cache</text>
+
+  <rect x="30" y="1450" width="1470" height="129" class="group"/>
+  <text x="765" y="1483" class="body">접속 분산: L4 → API / Gateway    ·    플레이어 분산: 선택 ChannelId → 맵 소유 GameNode</text>
+  <text x="765" y="1513" class="body">일반 맵과 인스턴스는 같은 GameNode 엔진을 사용한다. 한 맵 인스턴스의 활성 owner는 하나다.</text>
+  <text x="765" y="1543" class="body">개발은 SQLite, 분산 검증은 MySQL이다. USER / GAME은 물리 DB 분리를 강제하지 않는 논리 영역이다.</text>
+  <text x="765" y="1566" class="small">CDN · L4 · 복제본 · 백업은 목표 운영 배치이며 로컬 개발에서 모두 별도 서버를 요구하지 않는다.</text>
+</svg>

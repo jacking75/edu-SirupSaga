@@ -1,0 +1,12 @@
+flowchart LR
+  B["브라우저<br/>입력 · Authenticate"] --> W["WSS 수신<br/>fragment 합산 · 크기 상한"]
+  W --> H["고정 헤더 검사<br/>버전 · ID · 빈도"]
+  H --> A{"인증·입장 완료인가"}
+  A -->|"처음 연결"| T["API에서 ticket 소비<br/>신원·캐릭터 검증"]
+  T --> ROUTE["선택 ChannelId의 route<br/>GameNode 입장 승인"]
+  ROUTE --> S["인증된 session binding<br/>WorldId · CharacterId · ChannelId"]
+  A -->|"게임 명령"| S
+  S --> I["내부 envelope<br/>epoch · session · 원본 바이트"]
+  I --> N["GameNode<br/>본문 해석 · 게임 계산"]
+  N --> Q["Gateway 세션별 송신 큐<br/>상한 · 단일 sender"]
+  Q --> B

@@ -1,0 +1,127 @@
+namespace Mmo.Server;
+
+internal readonly record struct CompletionToken(int SlotIndex, ulong Generation);
+
+/// <summary>
+/// 비동기 완료의 유실 없는 bounded 저장소. 예약/소비는 페이즈 0, Publish는 IO worker가 호출한다.
+/// 알림 큐는 두지 않으며 페이즈 0이 round-robin으로 Ready 슬롯을 회수한다.
+/// </summary>
+internal sealed class CompletionRegistry
+{
+    private enum SlotState : byte { Free, Running, Ready, Consuming }
+
+    private sealed class Slot
+    {
+        public readonly object Gate = new();
+        public SlotState State;
+        public ulong Generation;
+        public InboundMessage Message;
+    }
+
+    private readonly Slot[] _slots;
+    private int _reserveCursor;
+    private int _consumeCursor;
+    private int _occupied;
+    private int _running;
+    private int _ready;
+
+    public CompletionRegistry(int capacity)
+    {
+        if (capacity <= 0) throw new ArgumentOutOfRangeException(nameof(capacity), capacity, "1 이상이어야 한다.");
+        _slots = new Slot[capacity];
+        for (int i = 0; i < capacity; i++) _slots[i] = new Slot();
+    }
+
+    public int Capacity => _slots.Length;
+    public int Occupied => Volatile.Read(ref _occupied);
+    public int Running => Volatile.Read(ref _running);
+    public int Ready => Volatile.Read(ref _ready);
+
+    public bool TryReserve(out CompletionToken token)
+    {
+        int start = _reserveCursor;
+        for (int offset = 0; offset < _slots.Length; offset++)
+        {
+            int index = (start + offset) % _slots.Length;
+            var slot = _slots[index];
+            lock (slot.Gate)
+            {
+                if (slot.State != SlotState.Free) continue;
+                slot.Generation = checked(slot.Generation + 1);
+                slot.State = SlotState.Running;
+                slot.Message = default;
+                _reserveCursor = (index + 1) % _slots.Length;
+                Interlocked.Increment(ref _occupied);
+                Interlocked.Increment(ref _running);
+                token = new CompletionToken(index, slot.Generation);
+                return true;
+            }
+        }
+
+        token = default;
+        return false;
+    }
+
+    public bool TryPublish(CompletionToken token, in InboundMessage message)
+    {
+        if ((uint)token.SlotIndex >= (uint)_slots.Length) return false;
+        var slot = _slots[token.SlotIndex];
+        lock (slot.Gate)
+        {
+            if (slot.Generation != token.Generation || slot.State != SlotState.Running) return false;
+            slot.Message = message;
+            slot.State = SlotState.Ready;
+            Interlocked.Decrement(ref _running);
+            Interlocked.Increment(ref _ready);
+            return true;
+        }
+    }
+
+    public int ConsumeReady(int budget, Action<InboundMessage> consume)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(budget);
+        ArgumentNullException.ThrowIfNull(consume);
+        int consumed = 0;
+        int inspected = 0;
+
+        while (consumed < budget && inspected < _slots.Length)
+        {
+            int index = _consumeCursor;
+            _consumeCursor = (_consumeCursor + 1) % _slots.Length;
+            inspected++;
+
+            var slot = _slots[index];
+            InboundMessage message;
+            ulong generation;
+            lock (slot.Gate)
+            {
+                if (slot.State != SlotState.Ready) continue;
+                slot.State = SlotState.Consuming;
+                message = slot.Message;
+                generation = slot.Generation;
+            }
+
+            try
+            {
+                consume(message);
+            }
+            finally
+            {
+                message.Release();
+                lock (slot.Gate)
+                {
+                    if (slot.Generation != generation || slot.State != SlotState.Consuming)
+                        throw new InvalidOperationException("완료 슬롯이 소비 중 재사용됐다.");
+                    slot.Message = default;
+                    slot.State = SlotState.Free;
+                    Interlocked.Decrement(ref _ready);
+                    Interlocked.Decrement(ref _occupied);
+                }
+            }
+
+            consumed++;
+        }
+
+        return consumed;
+    }
+}

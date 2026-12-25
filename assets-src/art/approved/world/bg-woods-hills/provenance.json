@@ -1,0 +1,137 @@
+{
+  "jobId": "world/bg-woods-hills",
+  "title": "CL26 woods 배경 층 hills",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-06T03:01:18.815Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOlVHTEVhb0RXR2FEWHNid1A5dl9ybUFN",
+  "promptVersion": 1,
+  "promptHash": "b40c2b9b98eb1744f26178246c2444f9c853402112c1ac09fa3fa10a209a9795",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the layer as soft rolling mid-distance hills of a deep teal-green enchanted woodland with tall trees, mushrooms and soft glowing crystals, gentle highlights, light thin outlines, a mid-distance background layer.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-woods-hills.png",
+      "sha256": "fc983a697c227f43f1e4eec2ceb7fa2b65b103f9c1658f372fa6cae87cf9b259"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "21:9",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL26",
+  "generatedAt": "2026-10-06T02:52:11.821Z",
+  "runId": "run-2026-10-06T02-51-18-734Z",
+  "cost": {
+    "queryId": "bjd6afog4wqkvk4lhf",
+    "costPoints": 2283,
+    "costUsd": 0.068,
+    "costSource": "points_history"
+  },
+  "originalSha256": "aa5bbb1cef88e103631a5a4abafb25bc68c2b56d8eb8b464b5adb056471d24b6",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1584,
+      672
+    ],
+    "keyEstimate": {
+      "hex": "#F40CE4",
+      "t0": 15.84,
+      "t1": 60,
+      "samples": 14864,
+      "ring": 17984
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 117,
+    "layout": "templates/world-edit/bg-woods-hills.png",
+    "strip": {
+      "sourceSize": [
+        1584,
+        672
+      ],
+      "crop": [
+        8,
+        0,
+        1576,
+        664
+      ],
+      "size1x": [
+        960,
+        407
+      ]
+    },
+    "cells": [
+      {
+        "name": "hills",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "hills",
+            "size1x": [
+              960,
+              407
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 6,
+    "outputs": [
+      {
+        "name": "hills",
+        "cell": "hills",
+        "attach": null,
+        "size2x": [
+          1920,
+          814
+        ],
+        "size1x": [
+          960,
+          407
+        ],
+        "origin1x": [
+          0,
+          407
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 814
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 407
+          }
+        },
+        "seamX": [
+          62.43,
+          2.21
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "f8d8edaf7aff1498cf5102a4a6dccdc28091f7359319625daabdb5289394e5f3",
+    "post/hills@1x.png": "eac78fbd0dacd214ab9cabb19bbaa2833b3646fc17eaf69de59608893ff4c0bb",
+    "post/hills@2x.png": "f37508dd3d6ec76a021f19a3eb93812a7c1bc90f5f8b0b604b28996a170d4e58"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

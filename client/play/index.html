@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SirupSaga</title>
+    <!-- CL28: 정식 클라이언트는 `/`로 옮겼다. 예전 주소(`/play/?scene=…` 개발 장면 포함)는 같은 query로 `/`에 보낸다. -->
+    <script>location.replace("/" + location.search + location.hash);</script>
+  </head>
+  <body></body>
+</html>

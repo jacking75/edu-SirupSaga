@@ -1,0 +1,12 @@
+CREATE TABLE MysticDoors (
+ OwnerCharacterId CHAR(32) PRIMARY KEY, InstanceId CHAR(32) NOT NULL UNIQUE,
+ WorldId INT NOT NULL, ChannelId INT NOT NULL, OwnerEpoch BIGINT NOT NULL, SourceMapId INT NOT NULL, SourceX INT NOT NULL, SourceY INT NOT NULL,
+ TownMapId INT NOT NULL, TownX INT NOT NULL, TownY INT NOT NULL, StartedAt BIGINT NOT NULL, ExpiresAt BIGINT NOT NULL,
+ Active INT NOT NULL CHECK(Active IN(0,1)), PairJson LONGTEXT NOT NULL,
+ FOREIGN KEY(OwnerCharacterId) REFERENCES Characters(CharacterId)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE MysticDoorOperations (
+ OperationId CHAR(32) PRIMARY KEY, CharacterId CHAR(32) NOT NULL, RequestHash CHAR(64) NOT NULL,
+ ResultJson LONGTEXT NOT NULL, CreatedAt BIGINT NOT NULL,
+ FOREIGN KEY(CharacterId) REFERENCES Characters(CharacterId)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

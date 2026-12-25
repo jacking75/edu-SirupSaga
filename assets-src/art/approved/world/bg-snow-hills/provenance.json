@@ -1,0 +1,135 @@
+{
+  "jobId": "world/bg-snow-hills",
+  "title": "snow 배경 층 hills(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T18:11:14.116Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121cb-0c32-7bf1-9a90-a2ff2402a3c4",
+  "promptVersion": 1,
+  "promptHash": "a30ffd7060c4732a5ecef74053124792b58e46de0918b7bd1cf25348eb216221",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the layer as soft rolling mid-distance hills of a snowy mountain land with snow-covered pine trees, icy rocks and cozy wooden cabins, gentle highlights, light thin outlines, a mid-distance background layer.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-snow-hills.png",
+      "sha256": "d4a34633836b684834ad1ce39100f465fb86142779357ce87531ddac3e575d8b"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "3:2",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T17:52:42.607Z",
+  "runId": "codex-2026-10-09T17-47-05-943Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "4c54602679ad5959fd5036bae1a01745a9bbaae5ad1a1db9642f4be091364cfe",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FB04FB",
+      "t0": 10,
+      "t1": 60,
+      "samples": 20416,
+      "ring": 20416
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 47,
+    "layout": "templates/world-edit/bg-snow-hills.png",
+    "strip": {
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "crop": [
+        8,
+        751,
+        1528,
+        1016
+      ],
+      "size1x": [
+        960,
+        167
+      ]
+    },
+    "cells": [
+      {
+        "name": "hills",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "hills",
+            "size1x": [
+              960,
+              167
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "hills",
+        "cell": "hills",
+        "attach": null,
+        "size2x": [
+          1920,
+          334
+        ],
+        "size1x": [
+          960,
+          167
+        ],
+        "origin1x": [
+          0,
+          167
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 334
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 167
+          }
+        },
+        "seamX": [
+          13.71,
+          1.65
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "f7445f429b00a86bd65b7dbccac345507a40a7940c12ee144c4749397e5ac7d1",
+    "post/hills@1x.png": "43620022b56eb6c8a57024cbb571456a529101a4d23939525dd340619245ef25",
+    "post/hills@2x.png": "9c907f0ead1c5f980c3ad53b7c39fc5aa24f44b66f53231b6a0c2af00f521e79"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions-codex.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음."
+}

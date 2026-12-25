@@ -1,0 +1,77 @@
+{
+  "comment": "avatar-sheets.mjs가 만든 편집 기준 시트의 칸 정의. pivot은 시트 px, baseFrame은 1x px다. editsheet.mjs가 읽는다.",
+  "sheet": "templates/avatar-edit/face-base.png",
+  "width": 1024,
+  "height": 1024,
+  "scale": 8,
+  "keyColor": "#FF00FF",
+  "template": "humanoid-parts-v1",
+  "cells": [
+    {
+      "name": "faceOpen",
+      "mode": "overlay",
+      "pivot": [
+        280,
+        700
+      ],
+      "baseFrame": {
+        "size": [
+          44,
+          44
+        ],
+        "origin": [
+          22,
+          41
+        ]
+      },
+      "region": {
+        "x": 56,
+        "y": 324,
+        "w": 448,
+        "h": 448
+      },
+      "attach": "head",
+      "outputs": [
+        {
+          "name": "eyes",
+          "componentsAbove": -12
+        },
+        {
+          "name": "mouth",
+          "componentsBelow": -12
+        }
+      ]
+    },
+    {
+      "name": "faceBlink",
+      "mode": "overlay",
+      "pivot": [
+        744,
+        700
+      ],
+      "baseFrame": {
+        "size": [
+          44,
+          44
+        ],
+        "origin": [
+          22,
+          41
+        ]
+      },
+      "region": {
+        "x": 520,
+        "y": 324,
+        "w": 448,
+        "h": 448
+      },
+      "attach": "head",
+      "outputs": [
+        {
+          "name": "eyesBlink",
+          "componentsAbove": -12
+        }
+      ]
+    }
+  ]
+}

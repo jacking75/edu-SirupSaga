@@ -1,0 +1,22 @@
+{
+  "name": "mob-boss",
+  "comment": "큰 보스 몹 리그(CL10). 뼈 구성은 둥근 몸과 같고 머리를 따로 움직인다. 클립은 느리고 무거운 동작(쿵쿵 걷기·내려찍기)이다. 보스 content(72×64 bounds)는 아직 부위 그림이 없어 대체 sprite로 그리며, 개발 장면은 procart 견본 부위로 이 리그를 확인한다.",
+  "bones": [
+    { "name": "root" },
+    { "name": "body", "parent": "root" },
+    { "name": "head", "parent": "body", "y": -21 },
+    { "name": "eyes", "parent": "head", "x": -5, "y": -9 },
+    { "name": "mouth", "parent": "head", "x": -6, "y": -4 },
+    { "name": "decorTop", "parent": "head", "y": -18 },
+    { "name": "decorBack", "parent": "body", "x": 11, "y": -11 }
+  ],
+  "slots": [
+    { "name": "decorBack", "bone": "decorBack", "z": 0 },
+    { "name": "body", "bone": "body", "z": 3 },
+    { "name": "head", "bone": "head", "z": 6 },
+    { "name": "eyes", "bone": "eyes", "z": 7 },
+    { "name": "mouth", "bone": "mouth", "z": 8 },
+    { "name": "decorTop", "bone": "decorTop", "z": 9 }
+  ],
+  "actionAlias": { "idle": "stand", "stand": "stand", "walk": "move", "move": "move", "jump": "move", "fall": "move", "hit": "hit1", "dead": "die1", "die": "die1", "attack": "attack1", "skill": "attack1" }
+}

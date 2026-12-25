@@ -1,0 +1,375 @@
+{
+  "comment": "slice-sheets.mjs가 만든 CL16 편집 기준 시트의 칸 정의. pivot은 시트 px, baseFrame은 1x px다. editsheet.mjs가 읽는다.",
+  "sheet": "templates/slice-edit/terrain-forest.png",
+  "width": 1024,
+  "height": 1024,
+  "scale": 3,
+  "pad": 40,
+  "keyColor": "#FF00FF",
+  "template": null,
+  "editTarget": "props",
+  "cells": [
+    {
+      "name": "grass-top",
+      "mode": "replace",
+      "pivot": [
+        40,
+        82
+      ],
+      "baseFrame": {
+        "size": [
+          128,
+          32
+        ],
+        "origin": [
+          0,
+          14
+        ]
+      },
+      "region": {
+        "x": 8,
+        "y": 8,
+        "w": 832,
+        "h": 160
+      },
+      "outputs": [
+        {
+          "name": "grass-top",
+          "exact": true,
+          "seamX": true
+        }
+      ]
+    },
+    {
+      "name": "underside",
+      "mode": "replace",
+      "pivot": [
+        40,
+        172
+      ],
+      "baseFrame": {
+        "size": [
+          128,
+          40
+        ],
+        "origin": [
+          0,
+          0
+        ]
+      },
+      "region": {
+        "x": 8,
+        "y": 140,
+        "w": 832,
+        "h": 184
+      },
+      "outputs": [
+        {
+          "name": "underside",
+          "exact": true,
+          "seamX": true
+        }
+      ]
+    },
+    {
+      "name": "dirt",
+      "mode": "replace",
+      "pivot": [
+        40,
+        328
+      ],
+      "baseFrame": {
+        "size": [
+          128,
+          128
+        ],
+        "origin": [
+          0,
+          0
+        ]
+      },
+      "region": {
+        "x": 8,
+        "y": 296,
+        "w": 448,
+        "h": 448
+      },
+      "outputs": [
+        {
+          "name": "dirt",
+          "exact": true,
+          "opaque": true,
+          "seamX": true,
+          "seamY": true
+        }
+      ]
+    },
+    {
+      "name": "edge-left",
+      "mode": "replace",
+      "pivot": [
+        502,
+        463
+      ],
+      "baseFrame": {
+        "size": [
+          34,
+          96
+        ],
+        "origin": [
+          14,
+          13
+        ]
+      },
+      "region": {
+        "x": 428,
+        "y": 392,
+        "w": 166,
+        "h": 352
+      },
+      "outputs": [
+        {
+          "name": "edge-left"
+        }
+      ]
+    },
+    {
+      "name": "edge-right",
+      "mode": "replace",
+      "pivot": [
+        658,
+        463
+      ],
+      "baseFrame": {
+        "size": [
+          34,
+          96
+        ],
+        "origin": [
+          20,
+          13
+        ]
+      },
+      "region": {
+        "x": 566,
+        "y": 392,
+        "w": 166,
+        "h": 352
+      },
+      "outputs": [
+        {
+          "name": "edge-right"
+        }
+      ]
+    },
+    {
+      "name": "plank",
+      "mode": "replace",
+      "pivot": [
+        40,
+        895
+      ],
+      "baseFrame": {
+        "size": [
+          64,
+          20
+        ],
+        "origin": [
+          0,
+          5
+        ]
+      },
+      "region": {
+        "x": 8,
+        "y": 848,
+        "w": 448,
+        "h": 124
+      },
+      "outputs": [
+        {
+          "name": "plank",
+          "exact": true,
+          "seamX": true
+        }
+      ]
+    },
+    {
+      "name": "plank-end-left",
+      "mode": "replace",
+      "pivot": [
+        478,
+        883
+      ],
+      "baseFrame": {
+        "size": [
+          12,
+          28
+        ],
+        "origin": [
+          6,
+          9
+        ]
+      },
+      "region": {
+        "x": 428,
+        "y": 824,
+        "w": 100,
+        "h": 148
+      },
+      "outputs": [
+        {
+          "name": "plank-end-left"
+        }
+      ]
+    },
+    {
+      "name": "plank-end-right",
+      "mode": "replace",
+      "pivot": [
+        550,
+        883
+      ],
+      "baseFrame": {
+        "size": [
+          12,
+          28
+        ],
+        "origin": [
+          6,
+          9
+        ]
+      },
+      "region": {
+        "x": 500,
+        "y": 824,
+        "w": 100,
+        "h": 148
+      },
+      "outputs": [
+        {
+          "name": "plank-end-right"
+        }
+      ]
+    },
+    {
+      "name": "ladder",
+      "mode": "replace",
+      "pivot": [
+        652,
+        748
+      ],
+      "baseFrame": {
+        "size": [
+          32,
+          32
+        ],
+        "origin": [
+          16,
+          0
+        ]
+      },
+      "region": {
+        "x": 572,
+        "y": 716,
+        "w": 160,
+        "h": 256
+      },
+      "outputs": [
+        {
+          "name": "ladder",
+          "exact": true,
+          "seamY": true
+        }
+      ]
+    },
+    {
+      "name": "rope",
+      "mode": "replace",
+      "pivot": [
+        760,
+        748
+      ],
+      "baseFrame": {
+        "size": [
+          16,
+          32
+        ],
+        "origin": [
+          8,
+          0
+        ]
+      },
+      "region": {
+        "x": 704,
+        "y": 716,
+        "w": 112,
+        "h": 256
+      },
+      "outputs": [
+        {
+          "name": "rope",
+          "exact": true,
+          "seamY": true
+        }
+      ]
+    },
+    {
+      "name": "roots-1",
+      "mode": "replace",
+      "pivot": [
+        841,
+        841
+      ],
+      "baseFrame": {
+        "size": [
+          15,
+          38
+        ],
+        "origin": [
+          7,
+          5
+        ]
+      },
+      "region": {
+        "x": 788,
+        "y": 794,
+        "w": 109,
+        "h": 178
+      },
+      "outputs": [
+        {
+          "name": "roots-1"
+        }
+      ]
+    },
+    {
+      "name": "roots-2",
+      "mode": "replace",
+      "pivot": [
+        922,
+        868
+      ],
+      "baseFrame": {
+        "size": [
+          14,
+          29
+        ],
+        "origin": [
+          7,
+          5
+        ]
+      },
+      "region": {
+        "x": 869,
+        "y": 821,
+        "w": 106,
+        "h": 151
+      },
+      "outputs": [
+        {
+          "name": "roots-2"
+        }
+      ]
+    }
+  ]
+}

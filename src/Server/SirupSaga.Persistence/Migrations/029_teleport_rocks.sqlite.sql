@@ -1,0 +1,1 @@
+CREATE TABLE CharacterTeleportRocks(CharacterId TEXT PRIMARY KEY REFERENCES Characters(CharacterId) ON DELETE CASCADE,Revision INTEGER NOT NULL,RegularJson TEXT NOT NULL,VipJson TEXT NOT NULL);

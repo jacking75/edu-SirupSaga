@@ -1,0 +1,373 @@
+{
+  "jobId": "world/obj-woods-large",
+  "title": "CL26 woods 오브젝트 시트 large",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-06T03:01:22.785Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOllXTEVhdkhzRDZIMHNid1A5ZXI2c0Fn",
+  "promptVersion": 1,
+  "promptHash": "e78cb57f0bae9f6f31032e0b66ab548cf9e347e9a2fe04ffb25d45481a41e2ff",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of separate game props and terrain pieces on a flat magenta background. Edit that image and return the whole sheet: keep the same canvas framing, and keep every piece at exactly the same position, size, silhouette and orientation, with the same magenta gaps between the pieces. Pieces that repeat side by side or top to bottom must stay seamless and continuous across the repeats. Do not move, merge, add or remove pieces. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw each piece as hand-drawn props for a deep teal-green enchanted woodland with tall trees, mushrooms and soft glowing crystals: tree large, tree medium, tree dark, tree pine, house small. Keep the colors and shapes of the base sheet; signs carry no writing.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/obj-woods-large.png",
+      "sha256": "acdac1807ae8eb7379ce2a7a34d34b6f9919f55baa116838f9dd123863c3c3bc"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL26",
+  "generatedAt": "2026-10-06T02:52:25.847Z",
+  "runId": "run-2026-10-06T02-51-18-734Z",
+  "cost": {
+    "queryId": "bjcydbs9fp5macugfc",
+    "costPoints": 2289,
+    "costUsd": 0.069,
+    "costSource": "points_history"
+  },
+  "originalSha256": "d841cb826fe2f5759ceeb0fe73ebb388f26b7e75aafe0a3ce62eb2d82a0c8215",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FB02F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 16320,
+      "ring": 16320
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 42,
+    "layout": "templates/world-edit/obj-woods-large.layout.json",
+    "cells": [
+      {
+        "name": "tree-large",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9262,
+          "searched": {
+            "s": 1.035,
+            "tx": 0,
+            "ty": 12,
+            "score": 0.9384
+          }
+        },
+        "outputs": [
+          {
+            "name": "tree-large",
+            "size1x": [
+              118,
+              157
+            ],
+            "origin1x": [
+              55,
+              154
+            ]
+          }
+        ]
+      },
+      {
+        "name": "tree-medium",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9398,
+          "searched": {
+            "s": 1.02,
+            "tx": 0,
+            "ty": 4,
+            "score": 0.9502
+          }
+        },
+        "outputs": [
+          {
+            "name": "tree-medium",
+            "size1x": [
+              81,
+              118
+            ],
+            "origin1x": [
+              38,
+              115
+            ]
+          }
+        ]
+      },
+      {
+        "name": "tree-dark",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9405,
+          "searched": {
+            "s": 1.04,
+            "tx": 0,
+            "ty": 12,
+            "score": 0.9507
+          }
+        },
+        "outputs": [
+          {
+            "name": "tree-dark",
+            "size1x": [
+              91,
+              130
+            ],
+            "origin1x": [
+              46,
+              127
+            ]
+          }
+        ]
+      },
+      {
+        "name": "tree-pine",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9669,
+          "searched": {
+            "s": 1.015,
+            "tx": 0,
+            "ty": 3,
+            "score": 0.9738
+          }
+        },
+        "outputs": [
+          {
+            "name": "tree-pine",
+            "size1x": [
+              91,
+              100
+            ],
+            "origin1x": [
+              45,
+              98
+            ]
+          }
+        ]
+      },
+      {
+        "name": "house-small",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9902,
+          "searched": {
+            "s": 1.005,
+            "tx": 0,
+            "ty": 1,
+            "score": 0.9944
+          }
+        },
+        "outputs": [
+          {
+            "name": "house-small",
+            "size1x": [
+              106,
+              99
+            ],
+            "origin1x": [
+              53,
+              97
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.9262,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "tree-large",
+        "cell": "tree-large",
+        "attach": null,
+        "size2x": [
+          236,
+          314
+        ],
+        "size1x": [
+          118,
+          157
+        ],
+        "origin1x": [
+          55,
+          154
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 110,
+            "y": 308
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 55,
+            "y": 154
+          }
+        },
+        "pixels": 84562
+      },
+      {
+        "name": "tree-medium",
+        "cell": "tree-medium",
+        "attach": null,
+        "size2x": [
+          162,
+          236
+        ],
+        "size1x": [
+          81,
+          118
+        ],
+        "origin1x": [
+          38,
+          115
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 76,
+            "y": 230
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 38,
+            "y": 115
+          }
+        },
+        "pixels": 43398
+      },
+      {
+        "name": "tree-dark",
+        "cell": "tree-dark",
+        "attach": null,
+        "size2x": [
+          182,
+          260
+        ],
+        "size1x": [
+          91,
+          130
+        ],
+        "origin1x": [
+          46,
+          127
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 92,
+            "y": 254
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 46,
+            "y": 127
+          }
+        },
+        "pixels": 55256
+      },
+      {
+        "name": "tree-pine",
+        "cell": "tree-pine",
+        "attach": null,
+        "size2x": [
+          182,
+          200
+        ],
+        "size1x": [
+          91,
+          100
+        ],
+        "origin1x": [
+          45,
+          98
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 90,
+            "y": 196
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 45,
+            "y": 98
+          }
+        },
+        "pixels": 29549
+      },
+      {
+        "name": "house-small",
+        "cell": "house-small",
+        "attach": null,
+        "size2x": [
+          212,
+          198
+        ],
+        "size1x": [
+          106,
+          99
+        ],
+        "origin1x": [
+          53,
+          97
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 106,
+            "y": 194
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 53,
+            "y": 97
+          }
+        },
+        "pixels": 64142
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "744af877da29136defd69c83ae436b282b382369f184361bbc73eb16b1730288",
+    "post/house-small@1x.png": "7c18b5d0cbe542e8bd9c18dda2dd79b8f45851b8bae189760e7017793c20e799",
+    "post/house-small@2x.png": "41762635db11d04dcdfe675d2d75f8ba44b9af52b7f90019dc6583cddb55e595",
+    "post/tree-dark@1x.png": "9b050918ac92358c890d0ba41977b31a5125c15e4599c5bfbf17a81171ffb01c",
+    "post/tree-dark@2x.png": "e29f5babe3e1c5887526ef0879cd3cfb68e519ade9ee8771bffd6152a57a2bbe",
+    "post/tree-large@1x.png": "70fb1b0e7c429d4f25ac9032b11f9e66c1a936c975ab485dccd3fb2f44fd8c22",
+    "post/tree-large@2x.png": "7124f3186e5bfa42b5f6fec398d5e2d0a45112729626ee53ffe782e3e45f0aa1",
+    "post/tree-medium@1x.png": "585528e42febb12eab195fcc633d489d01960c83b62358da81dcab839b22676f",
+    "post/tree-medium@2x.png": "c9165b3b797e91d0b0df4ee1d0fd3f72b8ef40e90408ebadff752ea16db3781a",
+    "post/tree-pine@1x.png": "7f80cada1eda15571fabab30baa52ea01f27dd91020e82713ed6c9e342c8b22f",
+    "post/tree-pine@2x.png": "048aba37b557b912c9dbd473827d921ab09928d55ffbeafff84fdbed1be8e3e4"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

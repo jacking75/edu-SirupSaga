@@ -1,0 +1,44 @@
+{
+  "comment": "avatar-sheets.mjs가 만든 편집 기준 시트의 칸 정의. pivot은 시트 px, baseFrame은 1x px다. editsheet.mjs가 읽는다.",
+  "sheet": "templates/avatar-edit/sword-base.png",
+  "width": 1024,
+  "height": 1024,
+  "scale": 16,
+  "keyColor": "#FF00FF",
+  "template": "humanoid-parts-v1",
+  "cells": [
+    {
+      "name": "sword",
+      "mode": "grip",
+      "pivot": [
+        512,
+        830
+      ],
+      "baseFrame": {
+        "size": [
+          14,
+          37
+        ],
+        "origin": [
+          7,
+          29
+        ]
+      },
+      "region": {
+        "x": 336,
+        "y": 302,
+        "w": 352,
+        "h": 720
+      },
+      "tip": [
+        0,
+        -27
+      ],
+      "outputs": [
+        {
+          "name": "weapon"
+        }
+      ]
+    }
+  ]
+}

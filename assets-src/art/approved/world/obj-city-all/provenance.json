@@ -1,0 +1,672 @@
+{
+  "jobId": "world/obj-city-all",
+  "title": "CL26 city 오브젝트 시트 all",
+  "candidate": 2,
+  "status": "final",
+  "approvedAt": "2026-10-06T03:01:21.072Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOk1tUEVhdnlYTE9lVXNid1Bqc0h3Z0FR",
+  "promptVersion": 1,
+  "promptHash": "6f1fad8cd35ed33981bfefbe40f7ec2da56a2904c687a3754784533d1b82911c",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of separate game props and terrain pieces on a flat magenta background. Edit that image and return the whole sheet: keep the same canvas framing, and keep every piece at exactly the same position, size, silhouette and orientation, with the same magenta gaps between the pieces. Pieces that repeat side by side or top to bottom must stay seamless and continuous across the repeats. Do not move, merge, add or remove pieces. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw each piece as hand-drawn props for a cozy back-alley harbor city with brick buildings, street lamps and wooden crates: street lamp, crate, barrel, sign board, sign arrow, fence, house small, rock small, stall, pillar. Keep the colors and shapes of the base sheet; signs carry no writing.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/obj-city-all.png",
+      "sha256": "b63de3bfb33057aa4be5dd2cd4f9361f8dbb0c4e0f459013af5cb76dcc3d9f2a"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL26",
+  "generatedAt": "2026-10-06T02:56:04.710Z",
+  "runId": "run-2026-10-06T02-51-18-734Z",
+  "cost": {
+    "queryId": "bjcrlw5wtjfzxob5hd",
+    "costPoints": 2284,
+    "costUsd": 0.069,
+    "costSource": "points_history"
+  },
+  "originalSha256": "f25c6868d3eca4939571b184f4359e27df22ffc22d8f1e18aab55f5fee12aefa",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FB01F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 16320,
+      "ring": 16320
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 34,
+    "layout": "templates/world-edit/obj-city-all.layout.json",
+    "cells": [
+      {
+        "name": "street-lamp",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.8386,
+          "searched": {
+            "s": 1,
+            "tx": 1,
+            "ty": 1,
+            "score": 0.8429
+          }
+        },
+        "outputs": [
+          {
+            "name": "street-lamp",
+            "size1x": [
+              24,
+              75
+            ],
+            "origin1x": [
+              12,
+              73
+            ]
+          }
+        ]
+      },
+      {
+        "name": "crate",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9698,
+          "searched": {
+            "s": 1.03,
+            "tx": 0,
+            "ty": 1,
+            "score": 0.9731
+          }
+        },
+        "outputs": [
+          {
+            "name": "crate",
+            "size1x": [
+              28,
+              27
+            ],
+            "origin1x": [
+              14,
+              25
+            ]
+          }
+        ]
+      },
+      {
+        "name": "barrel",
+        "mode": "replace",
+        "register": {
+          "s": 1.08,
+          "tx": 1,
+          "ty": 3,
+          "score": 0.9642
+        },
+        "outputs": [
+          {
+            "name": "barrel",
+            "size1x": [
+              26,
+              30
+            ],
+            "origin1x": [
+              13,
+              29
+            ]
+          }
+        ]
+      },
+      {
+        "name": "sign-board",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9778,
+          "searched": {
+            "s": 1,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9778
+          }
+        },
+        "outputs": [
+          {
+            "name": "sign-board",
+            "size1x": [
+              34,
+              40
+            ],
+            "origin1x": [
+              17,
+              38
+            ]
+          }
+        ]
+      },
+      {
+        "name": "sign-arrow",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9647,
+          "searched": {
+            "s": 1,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9647
+          }
+        },
+        "outputs": [
+          {
+            "name": "sign-arrow",
+            "size1x": [
+              39,
+              38
+            ],
+            "origin1x": [
+              19,
+              36
+            ]
+          }
+        ]
+      },
+      {
+        "name": "fence",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9653,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9653
+          }
+        },
+        "outputs": [
+          {
+            "name": "fence",
+            "size1x": [
+              42,
+              30
+            ],
+            "origin1x": [
+              21,
+              28
+            ]
+          }
+        ]
+      },
+      {
+        "name": "house-small",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9864,
+          "searched": {
+            "s": 1,
+            "tx": 0,
+            "ty": 1,
+            "score": 0.9879
+          }
+        },
+        "outputs": [
+          {
+            "name": "house-small",
+            "size1x": [
+              106,
+              99
+            ],
+            "origin1x": [
+              53,
+              97
+            ]
+          }
+        ]
+      },
+      {
+        "name": "rock-small",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9428,
+          "searched": {
+            "s": 0.98,
+            "tx": 1,
+            "ty": 0,
+            "score": 0.9449
+          }
+        },
+        "outputs": [
+          {
+            "name": "rock-small",
+            "size1x": [
+              27,
+              19
+            ],
+            "origin1x": [
+              13,
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "name": "stall",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.8859,
+          "searched": {
+            "s": 0.995,
+            "tx": 0,
+            "ty": -4,
+            "score": 0.8951
+          }
+        },
+        "outputs": [
+          {
+            "name": "stall",
+            "size1x": [
+              74,
+              63
+            ],
+            "origin1x": [
+              37,
+              61
+            ]
+          }
+        ]
+      },
+      {
+        "name": "pillar",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9103,
+          "searched": {
+            "s": 1,
+            "tx": 0,
+            "ty": 1,
+            "score": 0.9125
+          }
+        },
+        "outputs": [
+          {
+            "name": "pillar",
+            "size1x": [
+              30,
+              87
+            ],
+            "origin1x": [
+              15,
+              85
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.8386,
+    "outputResidue": 5,
+    "outputs": [
+      {
+        "name": "street-lamp",
+        "cell": "street-lamp",
+        "attach": null,
+        "size2x": [
+          48,
+          150
+        ],
+        "size1x": [
+          24,
+          75
+        ],
+        "origin1x": [
+          12,
+          73
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 24,
+            "y": 146
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 12,
+            "y": 73
+          }
+        },
+        "pixels": 6506
+      },
+      {
+        "name": "crate",
+        "cell": "crate",
+        "attach": null,
+        "size2x": [
+          56,
+          54
+        ],
+        "size1x": [
+          28,
+          27
+        ],
+        "origin1x": [
+          14,
+          25
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 28,
+            "y": 50
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 14,
+            "y": 25
+          }
+        },
+        "pixels": 7146
+      },
+      {
+        "name": "barrel",
+        "cell": "barrel",
+        "attach": null,
+        "size2x": [
+          52,
+          60
+        ],
+        "size1x": [
+          26,
+          30
+        ],
+        "origin1x": [
+          13,
+          29
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 58
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 29
+          }
+        },
+        "pixels": 6382
+      },
+      {
+        "name": "sign-board",
+        "cell": "sign-board",
+        "attach": null,
+        "size2x": [
+          68,
+          80
+        ],
+        "size1x": [
+          34,
+          40
+        ],
+        "origin1x": [
+          17,
+          38
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 34,
+            "y": 76
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 17,
+            "y": 38
+          }
+        },
+        "pixels": 7837
+      },
+      {
+        "name": "sign-arrow",
+        "cell": "sign-arrow",
+        "attach": null,
+        "size2x": [
+          78,
+          76
+        ],
+        "size1x": [
+          39,
+          38
+        ],
+        "origin1x": [
+          19,
+          36
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 38,
+            "y": 72
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 19,
+            "y": 36
+          }
+        },
+        "pixels": 6626
+      },
+      {
+        "name": "fence",
+        "cell": "fence",
+        "attach": null,
+        "size2x": [
+          84,
+          60
+        ],
+        "size1x": [
+          42,
+          30
+        ],
+        "origin1x": [
+          21,
+          28
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 42,
+            "y": 56
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 21,
+            "y": 28
+          }
+        },
+        "pixels": 8047
+      },
+      {
+        "name": "house-small",
+        "cell": "house-small",
+        "attach": null,
+        "size2x": [
+          212,
+          198
+        ],
+        "size1x": [
+          106,
+          99
+        ],
+        "origin1x": [
+          53,
+          97
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 106,
+            "y": 194
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 53,
+            "y": 97
+          }
+        },
+        "pixels": 86455
+      },
+      {
+        "name": "rock-small",
+        "cell": "rock-small",
+        "attach": null,
+        "size2x": [
+          54,
+          38
+        ],
+        "size1x": [
+          27,
+          19
+        ],
+        "origin1x": [
+          13,
+          17
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 34
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 17
+          }
+        },
+        "pixels": 3580
+      },
+      {
+        "name": "stall",
+        "cell": "stall",
+        "attach": null,
+        "size2x": [
+          148,
+          126
+        ],
+        "size1x": [
+          74,
+          63
+        ],
+        "origin1x": [
+          37,
+          61
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 74,
+            "y": 122
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 37,
+            "y": 61
+          }
+        },
+        "pixels": 36246
+      },
+      {
+        "name": "pillar",
+        "cell": "pillar",
+        "attach": null,
+        "size2x": [
+          60,
+          174
+        ],
+        "size1x": [
+          30,
+          87
+        ],
+        "origin1x": [
+          15,
+          85
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 30,
+            "y": 170
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 15,
+            "y": 85
+          }
+        },
+        "pixels": 19058
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "113084d46f291462e9daa7263e9ade0ed17f1cb6ca291ba76f2b28f4f1e8e9d9",
+    "post/barrel@1x.png": "88922cdcc9b5fe002b72ef18251167fee02cc9b084417ddde38aecf000044da6",
+    "post/barrel@2x.png": "5219793ba027ba8e63772454fbe79929bd35cb65536fc36a4c180596a1825b6a",
+    "post/crate@1x.png": "81b24c0f9ce2bea1c2618d8dca8c6b578c5a5f0296e2c94f9d039727c1a8fc71",
+    "post/crate@2x.png": "0a7259668e60916ce1f48ef7218fffa9124012d22b5f2816e867711330fffbdd",
+    "post/fence@1x.png": "f88689bf25b04ec58177f35f0606f0993fa971bbb607a4138223fb975c59e20d",
+    "post/fence@2x.png": "973343370d74ebc51f66d6d4088be2a03dd909759a2ef4b119def7def4e60536",
+    "post/house-small@1x.png": "aeb4d03dcff15dc3935942c89a6611a19215b70e161aff20bb571554888904e5",
+    "post/house-small@2x.png": "b89484ef5da1e769c52396af3beb9e820ea1131a44dacdf092899b91d01cfb5c",
+    "post/pillar@1x.png": "ac7f387933dd1dcffd5f1adc61ea6b2216fdad902575a0cb96f2d463a9bceb5f",
+    "post/pillar@2x.png": "1b62d7bf62dbd22d2b5424c8ac5f16671a16170f31486b082025ff4d326e57bc",
+    "post/rock-small@1x.png": "5bde5b959f426efdbaf49093ec2720af0da5a1f41f90fc13ba60950475aaf814",
+    "post/rock-small@2x.png": "7d8822b3c3591a21aa74ea8ab586ed56a26f89f6ab603ea91f993140da691626",
+    "post/sign-arrow@1x.png": "012c5a8c98c4e0068de920eebad9a46e1799217692b61f658029b5f062af27ab",
+    "post/sign-arrow@2x.png": "026e7157a5ee6eb50b4254bb778f7f89dd0a0df425e17ed9f5480bb5c5b8f5a9",
+    "post/sign-board@1x.png": "47bb3d1f840522cc92196e6a7a4f5c96e66b4a74c8c125e984c3fd82b9d6c591",
+    "post/sign-board@2x.png": "716c5f5cba1ff964638c875f553bc7a9e819646d70b9a2b09b6969578c2aba5b",
+    "post/stall@1x.png": "0e1f14c718780497bc483eb80248d86514d1f6eddfafac7b2dc6ad15e2b4937f",
+    "post/stall@2x.png": "b0f6ba8d7d8c78c732aa20d450976fbeca5f53f5dd72ab38fac8b1974b0c0ac5",
+    "post/street-lamp@1x.png": "3f684c9f6050481e5b705045a65143359bed369fdf9fabe0004e68e7de2fbde0",
+    "post/street-lamp@2x.png": "c91d6f4e20085ac6e51619b4910a16ec195bd1b1140269bd88d34ed64e629ace"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

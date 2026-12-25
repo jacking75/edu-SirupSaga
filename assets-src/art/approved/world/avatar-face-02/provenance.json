@@ -1,0 +1,634 @@
+{
+  "jobId": "world/avatar-face-02",
+  "title": "얼굴·표정 2(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T18:33:27.600Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121d6-41be-74e1-8a94-2b4eaff7e774",
+  "promptVersion": 1,
+  "promptHash": "955f4791c44a3f06dd14eb535509a62d242b8467cb8583820eb8cf8c5bea779e",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of separate character body parts on a flat magenta background. Edit that image and return the whole sheet: keep the same canvas framing, and keep every part at exactly the same position, size, silhouette and orientation as in the base sheet, with the same magenta gaps between the parts. Do not move, merge, add or remove parts. Any other attached image is only a style reference: do not copy its character or layout.\nSubject: Each piece is a facial feature of a cute chibi game character seen from the side (facing left), floating where it sits on the face. Redraw every piece in the same position and size: big round glossy eyes with white highlights, closed eyes as short curved lines, and small simple mouths, keeping each expression of the base piece.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/avatar-face-02.png",
+      "sha256": "aaa8bdf4c3f9fde79623d87db747438f12d0acc8b8a4fa1e16f475722c08d2e6"
+    },
+    {
+      "path": "style/anchor-character-male.png",
+      "sha256": "6f2a6e63a204c665d81398d5f9931500f0bee1a7a1319b175b152e2a7aef6044"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T18:04:57.515Z",
+  "runId": "codex-2026-10-09T18-03-09-973Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "41fc5c0199ca95d0160e3ab7ccce6fb704d56ed4808ae368dde7ab0e3d96f81c",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "keyEstimate": {
+      "hex": "#FA05FA",
+      "t0": 10,
+      "t1": 60,
+      "samples": 20000,
+      "ring": 20000
+    },
+    "islandRemovedPx": 49,
+    "keyResidue": 0,
+    "layout": "templates/world-edit/avatar-face-02.layout.json",
+    "cells": [
+      {
+        "name": "avatar_face_11_eyes",
+        "mode": "replace",
+        "register": {
+          "s": 1.085,
+          "tx": 6,
+          "ty": 7,
+          "score": 0.8739
+        },
+        "outputs": [
+          {
+            "name": "avatar_face_11_eyes",
+            "size1x": [
+              44,
+              44
+            ],
+            "origin1x": [
+              22,
+              41
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_face_11_eyesBlink",
+        "mode": "replace",
+        "register": {
+          "s": 1.02,
+          "tx": 1,
+          "ty": 0,
+          "score": 0.8365
+        },
+        "outputs": [
+          {
+            "name": "avatar_face_11_eyesBlink",
+            "size1x": [
+              44,
+              44
+            ],
+            "origin1x": [
+              22,
+              41
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_face_11_mouth",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.7626,
+          "searched": {
+            "s": 0.87,
+            "tx": -6,
+            "ty": -4,
+            "score": 0.7194
+          }
+        },
+        "outputs": [
+          {
+            "name": "avatar_face_11_mouth",
+            "size1x": [
+              44,
+              44
+            ],
+            "origin1x": [
+              22,
+              41
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_expression_eyes-angry",
+        "mode": "replace",
+        "register": {
+          "s": 1.085,
+          "tx": 6,
+          "ty": 7,
+          "score": 0.9195
+        },
+        "outputs": [
+          {
+            "name": "avatar_expression_eyes-angry",
+            "size1x": [
+              44,
+              44
+            ],
+            "origin1x": [
+              22,
+              41
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_expression_eyes-happy",
+        "mode": "replace",
+        "register": {
+          "s": 1.005,
+          "tx": 1,
+          "ty": -1,
+          "score": 0.8057
+        },
+        "outputs": [
+          {
+            "name": "avatar_expression_eyes-happy",
+            "size1x": [
+              44,
+              44
+            ],
+            "origin1x": [
+              22,
+              41
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_expression_mouth-cat",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.6935,
+          "searched": {
+            "s": 0.815,
+            "tx": -12,
+            "ty": -6,
+            "score": 0.5806
+          }
+        },
+        "outputs": [
+          {
+            "name": "avatar_expression_mouth-cat",
+            "size1x": [
+              44,
+              44
+            ],
+            "origin1x": [
+              22,
+              41
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_expression_mouth-frown",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.6897,
+          "searched": {
+            "s": 0.835,
+            "tx": -8,
+            "ty": -7,
+            "score": 0.6638
+          }
+        },
+        "outputs": [
+          {
+            "name": "avatar_expression_mouth-frown",
+            "size1x": [
+              44,
+              44
+            ],
+            "origin1x": [
+              22,
+              41
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_expression_mouth-o",
+        "mode": "replace",
+        "register": {
+          "s": 1.07,
+          "tx": 4,
+          "ty": 2,
+          "score": 0.8428
+        },
+        "outputs": [
+          {
+            "name": "avatar_expression_mouth-o",
+            "size1x": [
+              44,
+              44
+            ],
+            "origin1x": [
+              22,
+              41
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_expression_mouth-open",
+        "mode": "replace",
+        "register": {
+          "s": 1.195,
+          "tx": 9,
+          "ty": 7,
+          "score": 0.8868
+        },
+        "outputs": [
+          {
+            "name": "avatar_expression_mouth-open",
+            "size1x": [
+              44,
+              44
+            ],
+            "origin1x": [
+              22,
+              41
+            ]
+          }
+        ]
+      },
+      {
+        "name": "avatar_expression_mouth-smile",
+        "mode": "replace",
+        "register": {
+          "s": 1.18,
+          "tx": 10,
+          "ty": 6,
+          "score": 0.8278
+        },
+        "outputs": [
+          {
+            "name": "avatar_expression_mouth-smile",
+            "size1x": [
+              44,
+              44
+            ],
+            "origin1x": [
+              22,
+              41
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.6897,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "avatar_face_11_eyes",
+        "cell": "avatar_face_11_eyes",
+        "attach": null,
+        "size2x": [
+          88,
+          88
+        ],
+        "size1x": [
+          44,
+          44
+        ],
+        "origin1x": [
+          22,
+          41
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 82
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 41
+          }
+        },
+        "pixels": 1857
+      },
+      {
+        "name": "avatar_face_11_eyesBlink",
+        "cell": "avatar_face_11_eyesBlink",
+        "attach": null,
+        "size2x": [
+          88,
+          88
+        ],
+        "size1x": [
+          44,
+          44
+        ],
+        "origin1x": [
+          22,
+          41
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 82
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 41
+          }
+        },
+        "pixels": 553
+      },
+      {
+        "name": "avatar_face_11_mouth",
+        "cell": "avatar_face_11_mouth",
+        "attach": null,
+        "size2x": [
+          88,
+          88
+        ],
+        "size1x": [
+          44,
+          44
+        ],
+        "origin1x": [
+          22,
+          41
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 82
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 41
+          }
+        },
+        "pixels": 117
+      },
+      {
+        "name": "avatar_expression_eyes-angry",
+        "cell": "avatar_expression_eyes-angry",
+        "attach": null,
+        "size2x": [
+          88,
+          88
+        ],
+        "size1x": [
+          44,
+          44
+        ],
+        "origin1x": [
+          22,
+          41
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 82
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 41
+          }
+        },
+        "pixels": 2002
+      },
+      {
+        "name": "avatar_expression_eyes-happy",
+        "cell": "avatar_expression_eyes-happy",
+        "attach": null,
+        "size2x": [
+          88,
+          88
+        ],
+        "size1x": [
+          44,
+          44
+        ],
+        "origin1x": [
+          22,
+          41
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 82
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 41
+          }
+        },
+        "pixels": 625
+      },
+      {
+        "name": "avatar_expression_mouth-cat",
+        "cell": "avatar_expression_mouth-cat",
+        "attach": null,
+        "size2x": [
+          88,
+          88
+        ],
+        "size1x": [
+          44,
+          44
+        ],
+        "origin1x": [
+          22,
+          41
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 82
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 41
+          }
+        },
+        "pixels": 105
+      },
+      {
+        "name": "avatar_expression_mouth-frown",
+        "cell": "avatar_expression_mouth-frown",
+        "attach": null,
+        "size2x": [
+          88,
+          88
+        ],
+        "size1x": [
+          44,
+          44
+        ],
+        "origin1x": [
+          22,
+          41
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 82
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 41
+          }
+        },
+        "pixels": 95
+      },
+      {
+        "name": "avatar_expression_mouth-o",
+        "cell": "avatar_expression_mouth-o",
+        "attach": null,
+        "size2x": [
+          88,
+          88
+        ],
+        "size1x": [
+          44,
+          44
+        ],
+        "origin1x": [
+          22,
+          41
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 82
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 41
+          }
+        },
+        "pixels": 241
+      },
+      {
+        "name": "avatar_expression_mouth-open",
+        "cell": "avatar_expression_mouth-open",
+        "attach": null,
+        "size2x": [
+          88,
+          88
+        ],
+        "size1x": [
+          44,
+          44
+        ],
+        "origin1x": [
+          22,
+          41
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 82
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 41
+          }
+        },
+        "pixels": 365
+      },
+      {
+        "name": "avatar_expression_mouth-smile",
+        "cell": "avatar_expression_mouth-smile",
+        "attach": null,
+        "size2x": [
+          88,
+          88
+        ],
+        "size1x": [
+          44,
+          44
+        ],
+        "origin1x": [
+          22,
+          41
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 82
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 41
+          }
+        },
+        "pixels": 100
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "f62a8d5ad4d3b283472fc1ec273feea77f4c5a7e22ae8119d959bca1c1db5966",
+    "post/avatar_expression_eyes-angry@1x.png": "572ad0869aa30bf72f75e93d585d06b86bae70b305bc9f5af9faee9c85f4be11",
+    "post/avatar_expression_eyes-angry@2x.png": "e5c583ae1b4827e584ddd1839b667b71ea86008e1979c3e89ebdc2daf5f16688",
+    "post/avatar_expression_eyes-happy@1x.png": "9fa625e88a4b0ae05d522787b5ce072a0870af2d1c1c4b0919bae8c88f2998d8",
+    "post/avatar_expression_eyes-happy@2x.png": "b3046cb7b247d1b68eac510817ba5645677899a921c2153daad006a4e6639f6d",
+    "post/avatar_expression_mouth-cat@1x.png": "d52ef5b791c1cf50100289cb8c93105edb02059612f52e2e098de0dbb0eba5ca",
+    "post/avatar_expression_mouth-cat@2x.png": "6b407286fcf11dd9bd1657bb4f6d8e3ae7fc65683af6df75b34d332b7f7e11cb",
+    "post/avatar_expression_mouth-frown@1x.png": "7e97c301fbebe565f564c6e687e92befb9dc1342a0dbf183c7a26410b9392d4d",
+    "post/avatar_expression_mouth-frown@2x.png": "928dcaf8a7af43be37c76543765d1adb24012ee23851d9ccb0ae3e7f5728238a",
+    "post/avatar_expression_mouth-o@1x.png": "c5d1ecae8785b7de3f82acb040347f85e10aacc34d212fde3e19bc4da18daa91",
+    "post/avatar_expression_mouth-o@2x.png": "8f843b30908e414216992c513622fc67cd986ba4b20a91d18f846f12d8090bd7",
+    "post/avatar_expression_mouth-open@1x.png": "41402723de8dab5ed1d6c37e174b8441a7ff197c2a4d31003d06453de7b3803d",
+    "post/avatar_expression_mouth-open@2x.png": "5997ea4cb740659b298fc37318db33c7dacec159d9bc9e6545ba30cb88595d51",
+    "post/avatar_expression_mouth-smile@1x.png": "a9f6c9e9ecec4e7af24f245e2f678426898f461e4343738ec0453c7910f6cb8a",
+    "post/avatar_expression_mouth-smile@2x.png": "54a4250de8150c2ea328adb614c5fa5fecd19a4305a83d79f000d1f8abb4bd24",
+    "post/avatar_face_11_eyes@1x.png": "da53f1571a0eca3ad6234e08f9d5f82e063fe8e7e57afc2e099a1571d32962ed",
+    "post/avatar_face_11_eyes@2x.png": "9814d5923e93b392a695e8eb4ca4a49a57a61fa1284982900284de8f859b1187",
+    "post/avatar_face_11_eyesBlink@1x.png": "4595721f34e58cc68be106a56f466702d672f11773fbb8095f7f1353a262ee6d",
+    "post/avatar_face_11_eyesBlink@2x.png": "420c7c9658e438ae27f32f66e91013d848e4ae1ceeddb2b1679aa366720ed5e2",
+    "post/avatar_face_11_mouth@1x.png": "8466732d558f1627bde6832b394d4ade6073b0f651ec793193f9804b866122aa",
+    "post/avatar_face_11_mouth@2x.png": "6239a40e6b105c0336c02155c4d9345d2df27861b78d554375384c04501f43c8"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/avatar-codex.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음."
+}

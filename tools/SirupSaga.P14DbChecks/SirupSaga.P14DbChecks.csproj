@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup Condition="'$(P14FrozenDependencyRoot)' == ''"><ProjectReference Include="../../src/Server/SirupSaga.Persistence/SirupSaga.Persistence.csproj" /></ItemGroup>
+  <ItemGroup Condition="'$(P14FrozenDependencyRoot)' != ''">
+    <Reference Include="$(P14FrozenDependencyRoot)/*.dll" Exclude="$(P14FrozenDependencyRoot)/SirupSaga.P14DbChecks.dll;$(P14FrozenDependencyRoot)/SirupSaga.P14RuntimeChecks.dll" />
+    <Content Include="$(P14FrozenDependencyRoot)/runtimes/win-x64/native/*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

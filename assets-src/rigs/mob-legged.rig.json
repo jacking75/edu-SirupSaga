@@ -1,0 +1,30 @@
+{
+  "name": "mob-legged",
+  "comment": "다리 있는 몹 리그(CL10). 다리 4개는 몸통 아래 엉덩이 높이에 붙고 걷기 클립에서 대각선 쌍(앞 가까운+뒤 먼, 앞 먼+뒤 가까운)이 번갈아 흔들린다. 기본 뼈 위치는 px이며 몹마다 부위 배치로 바꾼다.",
+  "bones": [
+    { "name": "root" },
+    { "name": "body", "parent": "root" },
+    { "name": "head", "parent": "body", "x": -10, "y": -19 },
+    { "name": "eyes", "parent": "head", "x": -5, "y": -8 },
+    { "name": "mouth", "parent": "head", "x": -12, "y": -2 },
+    { "name": "decorTop", "parent": "head", "x": -1, "y": -12 },
+    { "name": "decorBack", "parent": "body", "x": 16, "y": -18 },
+    { "name": "legFrontNear", "parent": "body", "x": -7, "y": -9 },
+    { "name": "legFrontFar", "parent": "body", "x": -4, "y": -9 },
+    { "name": "legHindNear", "parent": "body", "x": 10, "y": -9 },
+    { "name": "legHindFar", "parent": "body", "x": 13, "y": -9 }
+  ],
+  "slots": [
+    { "name": "decorBack", "bone": "decorBack", "z": 0 },
+    { "name": "legFrontFar", "bone": "legFrontFar", "z": 1 },
+    { "name": "legHindFar", "bone": "legHindFar", "z": 2 },
+    { "name": "body", "bone": "body", "z": 3 },
+    { "name": "legFrontNear", "bone": "legFrontNear", "z": 4 },
+    { "name": "legHindNear", "bone": "legHindNear", "z": 5 },
+    { "name": "head", "bone": "head", "z": 6 },
+    { "name": "eyes", "bone": "eyes", "z": 7 },
+    { "name": "mouth", "bone": "mouth", "z": 8 },
+    { "name": "decorTop", "bone": "decorTop", "z": 9 }
+  ],
+  "actionAlias": { "idle": "stand", "stand": "stand", "walk": "move", "move": "move", "jump": "move", "fall": "move", "hit": "hit1", "dead": "die1", "die": "die1", "attack": "attack1" }
+}

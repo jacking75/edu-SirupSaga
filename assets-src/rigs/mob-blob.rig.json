@@ -1,0 +1,22 @@
+{
+  "name": "mob-blob",
+  "comment": "둥근 몸 몹 리그(CL10). 뼈 위치는 기본값(px)이며 몹마다 mob-parts.json이 가리키는 부위 배치(catalog bones × unitScale)로 바꾼다. 머리 부위가 없는 몹은 head 뼈가 얼굴 부위의 부모 역할만 한다.",
+  "bones": [
+    { "name": "root" },
+    { "name": "body", "parent": "root" },
+    { "name": "head", "parent": "body", "y": -21 },
+    { "name": "eyes", "parent": "head", "x": -5, "y": -9 },
+    { "name": "mouth", "parent": "head", "x": -6, "y": -4 },
+    { "name": "decorTop", "parent": "head", "y": -18 },
+    { "name": "decorBack", "parent": "body", "x": 11, "y": -11 }
+  ],
+  "slots": [
+    { "name": "decorBack", "bone": "decorBack", "z": 0 },
+    { "name": "body", "bone": "body", "z": 3 },
+    { "name": "head", "bone": "head", "z": 6 },
+    { "name": "eyes", "bone": "eyes", "z": 7 },
+    { "name": "mouth", "bone": "mouth", "z": 8 },
+    { "name": "decorTop", "bone": "decorTop", "z": 9 }
+  ],
+  "actionAlias": { "idle": "stand", "stand": "stand", "walk": "move", "move": "move", "jump": "move", "fall": "move", "hit": "hit1", "dead": "die1", "die": "die1", "attack": "attack1" }
+}

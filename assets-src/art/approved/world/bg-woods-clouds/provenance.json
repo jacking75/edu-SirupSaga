@@ -1,0 +1,135 @@
+{
+  "jobId": "world/bg-woods-clouds",
+  "title": "woods 배경 층 clouds(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T18:12:47.869Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121d5-f745-7323-b22c-b533e0861ffe",
+  "promptVersion": 1,
+  "promptHash": "91a02df03a2b74a67e2e3a12114f55ae18c064640f98024acdf6719f048df105",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the layer as a row of soft fluffy hand-drawn clouds for the sky of a deep teal-green enchanted woodland with tall trees, mushrooms and soft glowing crystals, keeping the same positions and sizes, gentle shading and light thin outlines, a far background layer.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-woods-clouds.png",
+      "sha256": "c6c30c5c138f61e803ae9fc06d1d309be99c0bbf3de91490945724c5765c05f7"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "3:2",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T18:04:34.777Z",
+  "runId": "codex-2026-10-09T17-47-05-943Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "a81c0ab9877af9e78e38712bd01e373024c0f9e905ae44083905d549e24cc62d",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#F805FA",
+      "t0": 10,
+      "t1": 60,
+      "samples": 20416,
+      "ring": 20416
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 30,
+    "layout": "templates/world-edit/bg-woods-clouds.png",
+    "strip": {
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "crop": [
+        8,
+        826,
+        1528,
+        971
+      ],
+      "size1x": [
+        960,
+        92
+      ]
+    },
+    "cells": [
+      {
+        "name": "clouds",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "clouds",
+            "size1x": [
+              960,
+              92
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "clouds",
+        "cell": "clouds",
+        "attach": null,
+        "size2x": [
+          1920,
+          184
+        ],
+        "size1x": [
+          960,
+          92
+        ],
+        "origin1x": [
+          0,
+          92
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 184
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 92
+          }
+        },
+        "seamX": [
+          176.37,
+          0
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "991b72fd19a5b2d8e49cc722fb77f96cc6f6d77a258cc77457212b476c7ae25c",
+    "post/clouds@1x.png": "c18d1b77543550ac1bd28b160d2ab5c61098c65e8eabefcf1ccacf2935212657",
+    "post/clouds@2x.png": "1f74f917ca97dcbb6cc6254b9155bd96e7933aef4fd36882d7b8b4663451093d"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions-codex.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음."
+}

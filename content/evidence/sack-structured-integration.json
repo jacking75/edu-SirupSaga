@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "input": "C:\\github_dev\\SirupSaga\\.runtime\\p16-npc-appearance-candidate-v15",
+  "positive": [
+    {
+      "itemId": 2100000,
+      "spawnMobs": [
+        {
+          "mobId": 100100,
+          "probability": 100
+        },
+        {
+          "mobId": 5100001,
+          "probability": 1
+        }
+      ],
+      "previousDefinition": {
+        "itemId": 2100000,
+        "name": "구조화 원본 ID 2100000 임시 아이템",
+        "category": 2,
+        "stackMax": 200,
+        "equipSlots": [],
+        "stats": {
+          "strength": 0,
+          "dexterity": 0,
+          "intelligence": 0,
+          "luck": 0,
+          "maxHp": 0,
+          "maxMp": 0,
+          "weaponAttack": 0,
+          "magicAttack": 0,
+          "physicalDefense": 0,
+          "magicDefense": 0,
+          "accuracy": 0,
+          "avoidability": 0,
+          "hands": 0,
+          "speed": 0,
+          "jump": 0
+        },
+        "requirements": {
+          "level": 1,
+          "jobFamily": -1,
+          "strength": 0,
+          "dexterity": 0,
+          "intelligence": 0,
+          "luck": 0
+        },
+        "upgradeSlots": 0,
+        "randomizeStats": false,
+        "hp": 0,
+        "mp": 0,
+        "hpPercent": 0,
+        "mpPercent": 0,
+        "scrollSuccess": 0,
+        "scrollCurse": 0,
+        "scrollStats": null,
+        "canDrop": true,
+        "definitionStatus": "provisional",
+        "missing": [
+          "원본 NX 이름·개별 능력치·요구 조건·ISlot·SlotMax·효과·가격·이미지"
+        ],
+        "sourceEvidence": [
+          {
+            "path": "reactor_drops.json",
+            "sha256": "145b1cb7a2ad8e806cd41ef275beaee600a6c767f545123458c5c0a90837edb1",
+            "location": "/9202012/23"
+          }
+        ],
+        "reconstructionPolicy": {
+          "status": "inferred",
+          "decision": "Q03",
+          "inventory": "원본 ID/범주·drop 조건을 보존한다. 장비stack1/기타stack200·level1·upgrade7은 자체 정책이다.",
+          "use": "기본 보유·양도·drop/pickup만 구성한다. 특수 원본 효과의 실행 완료를 뜻하지 않는다."
+        }
+      },
+      "source": {
+        "path": "channel/handlers_client.go",
+        "sha256": "d7bd7526b1c9a3a6368e84a78bb7e5e73f590dfad976abaf8bf18b8e815b20f8",
+        "function": "playerUseSack"
+      },
+      "authoredEvidence": {
+        "path": "evidence/sacks.json",
+        "sha256": "66729e2ef6c2878f446149464af4fa6a3e5885f777a0445675229b24fbea7665",
+        "policy": "Q03-self-authored-sack-policy"
+      },
+      "numericOrigin": "Q03-authored",
+      "acceptanceVerified": false
+    },
+    {
+      "itemId": 2100001,
+      "spawnMobs": [
+        {
+          "mobId": 100100,
+          "probability": 1
+        }
+      ],
+      "previousDefinition": null,
+      "source": {
+        "path": "channel/handlers_client.go",
+        "sha256": "d7bd7526b1c9a3a6368e84a78bb7e5e73f590dfad976abaf8bf18b8e815b20f8",
+        "function": "playerUseSack"
+      },
+      "authoredEvidence": {
+        "path": "evidence/sacks.json",
+        "sha256": "66729e2ef6c2878f446149464af4fa6a3e5885f777a0445675229b24fbea7665",
+        "policy": "Q03-self-authored-sack-policy"
+      },
+      "numericOrigin": "Q03-authored",
+      "acceptanceVerified": false
+    }
+  ],
+  "preservedPackHashes": {
+    "rules/maps.json": "412fd3649e7b2bfe514cb0f5f62567e8e653de9c4f0ecca9efa25f7a0d1582c9",
+    "collision/world.json": "63d49ee3c9dd1ae92b3a16698a638e0fc68d1e2378c043c23b6799d970e9e5cd",
+    "visuals/actors.json": "a928f8c1627e43f63014bdcd3cb5203d91aff2bcdc380a9cc669320ea683a8a6",
+    "rules/combat.json": "eb9d010170e6bb3a35b27ffef15020be4f8b9e16faa914a6e0a4711b2e7b820d",
+    "rules/npcs.json": "b57b8744b4ff2aaa9fc0c17a4fda3d54d27502c465a78d1b3f13fadfd0d3bd0a",
+    "rules/abilities.json": "e93c27ccd4dd9b79aaeeca91173bc01a452a440df70c23b1bdbefc98bf7d0692",
+    "rules/events.json": "baf13ac239e58a35fe868c9fa874685d6c8d3af31d41c0082857e12ce72296fd",
+    "rules/event-maps.json": "088db5d47b775a9762fdb093da3bca5f58b51b8da447fc509c76feb4ee3e4793",
+    "evidence/gm-candidate.json": "b42023376a1b60ef9a1bc1b1215f47a3d9768db7cc7884fc1d2345500a15faf7"
+  },
+  "acceptanceVerified": false
+}

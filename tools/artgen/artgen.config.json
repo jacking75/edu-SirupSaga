@@ -1,0 +1,64 @@
+{
+  "comment": "CL05 artgen 설정. 예산·구간 배정·요청 상한은 사용자 결정으로만 바꾼다(계획 6.4.7, Q04-5, D8). 키는 이 파일에 쓰지 않는다.",
+  "api": {
+    "baseUrl": "https://api.poe.com",
+    "generateTimeoutMs": 240000,
+    "usageTimeoutMs": 30000,
+    "historyLimit": 50,
+    "historyPollAttempts": 4,
+    "historyPollDelayMs": 1500,
+    "maxRetries": 3,
+    "backoffBaseMs": 4000,
+    "backoffMaxMs": 60000
+  },
+  "imageSize": "1K",
+  "allowedImageSizes": ["1K"],
+  "allowedAspectRatios": ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"],
+  "maxRefsPerJob": 6,
+  "concurrency": 3,
+  "models": {
+    "nano-banana-pro": {
+      "botName": "Nano-Banana-Pro",
+      "expectedRealModel": "gemini-3-pro-image",
+      "unitUsd1K": 0.14,
+      "unitPoints1K": 4620,
+      "measured": "2026-10-05 1K 실측(약 4,620 point)"
+    },
+    "nano-banana-2": {
+      "botName": "Nano-Banana-2",
+      "expectedRealModel": "gemini-3.1-flash-image",
+      "unitUsd1K": 0.068,
+      "unitPoints1K": 2260,
+      "measured": "2026-10-05 1K 실측(2,260 point)"
+    }
+  },
+  "budget": {
+    "budgetUsdTotal": 20,
+    "estimateMargin": 0.1,
+    "carryOverUnused": true,
+    "sections": [
+      { "name": "test", "allocationUsd": 0.49, "purpose": "모델 선정 시험(사용 완료)" },
+      { "name": "CL05", "allocationUsd": 3.5, "purpose": "API 확인·스타일 기준" },
+      { "name": "CL09", "allocationUsd": 2.5, "purpose": "아바타 기술 검증" },
+      { "name": "CL16", "allocationUsd": 7.5, "purpose": "수직 단면 핵심" },
+      { "name": "reserve", "allocationUsd": 1.01, "purpose": "안전 필터 거절·실패 재생성" },
+      { "name": "CL26", "allocationUsd": 5.0, "purpose": "2026-10-06 증액분. 앞 구간 미사용액이 넘어온다. 전 지역 적용 중 Poe 우선 대상" }
+    ],
+    "maxRequestsPerRun": 60,
+    "maxRequestsPerDay": 400,
+    "dayTimeZone": "Asia/Seoul"
+  },
+  "postprocess": {
+    "keyTransparentDeltaE": 10,
+    "keyOpaqueDeltaE": 60,
+    "softEdgePx": 2,
+    "despillSearchPx": 4,
+    "minIslandPx": 48,
+    "erodePx": 1,
+    "trimPaddingPx": 2,
+    "unsharpSigma": 0.5,
+    "residueDeltaE": 25,
+    "residueMinAlpha": 16,
+    "seamBlendFraction": 0.25
+  }
+}

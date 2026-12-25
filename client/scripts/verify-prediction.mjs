@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import ts from "typescript";
+const compile = text => ts.transpileModule(text, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
+const uri = javascript => "data:text/javascript;base64," + Buffer.from(javascript).toString("base64");
+const physicsUri = uri(compile(await readFile(new URL("../src/features/world/physics.ts", import.meta.url), "utf8")));
+const predictionSource = compile(await readFile(new URL("../src/features/world/prediction.ts", import.meta.url), "utf8")).replace('"./physics"', JSON.stringify(physicsUri));
+const { MovementPrediction } = await import(uri(predictionSource));
+const { createState, stepTick, worldFromMap, PHYSICS_VERSION } = await import(physicsUri);
+const preview = JSON.parse(await readFile(new URL("../../content/preview.json", import.meta.url), "utf8"));
+const world = worldFromMap(preview.maps[0]);
+const key = { worldId: 1, channelId: 1, mapId: preview.maps[0].mapId, instanceId: "test", baselineId: 2n, ownerEpoch: 3n };
+const prediction = new MovementPrediction(key, 4n, preview.contentHash, world);
+const initial = createState(world, 0, 300), right = { horizontal: 1, vertical: 0, jump: false, dropThrough: false };
+const ack = { ...key, sessionGeneration: 4n, physicsVersion: PHYSICS_VERSION, contentHash: preview.contentHash, state: initial, serverTick: 10n, lastAcceptedInput: 0n };
+assert(prediction.acknowledge(ack, 0n));
+prediction.push({ ...right, inputSequence: 1n, clientTick: 1n });
+prediction.push({ ...right, inputSequence: 2n, clientTick: 2n });
+const serverFirst = stepTick(world, initial, right), second = stepTick(world, serverFirst, right);
+assert(prediction.acknowledge({ ...ack, state: serverFirst, serverTick: 11n, lastAcceptedInput: 1n }, 2n));
+assert.deepEqual(prediction.state, second, "full state 이후 미확정 입력을 한 번만 replay해야 한다.");
+assert.equal(prediction.pendingCount, 1);
+assert.equal(prediction.acknowledge({ ...ack, baselineId: 1n, serverTick: 20n }, 2n), false);
+assert.equal(prediction.acknowledge({ ...ack, ownerEpoch: 2n, serverTick: 20n }, 2n), false);
+assert.equal(prediction.acknowledge({ ...ack, sessionGeneration: 3n, serverTick: 20n }, 2n), false);
+assert.equal(prediction.acknowledge({ ...ack, serverTick: 10n }, 2n), false);
+assert.deepEqual(prediction.state, second, "과거 baseline/owner/session/tick이 새 prediction을 덮으면 안 된다.");
+assert.throws(() => prediction.acknowledge({ ...ack, serverTick: 20n, lastAcceptedInput: 3n }, 2n), /보내지 않은/);
+assert.throws(() => prediction.acknowledge({ ...ack, serverTick: 20n, lastAcceptedInput: 1n, physicsVersion: "wrong" }, 2n), /version/);
+const correction = { ...serverFirst, x: serverFirst.x - 256, vx: 0, jumpHeld: true, dropHeld: true, dropRemaining: 5, droppedFootholdId: 1 };
+assert(prediction.acknowledge({ ...ack, state: correction, serverTick: 12n, lastAcceptedInput: 1n }, 2n));
+assert.deepEqual(prediction.state, stepTick(world, correction, right), "보정에서 held/drop/속도 상태도 재생해야 한다.");
+prediction.discardPending();
+assert.equal(prediction.pendingCount, 0);
+prediction.push({ ...right, inputSequence: 3n, clientTick: 3n });
+const hasteWorld = { ...world, speedPercent: 140, jumpPercent: 123 };
+assert(prediction.acknowledge({ ...ack, state: correction, serverTick: 13n, lastAcceptedInput: 2n, speedPercent: 140, jumpPercent: 123 }, 3n));
+assert.deepEqual(prediction.state, stepTick(hasteWorld, correction, right), "하스트 ACK 뒤 남은 입력은 확정된 서버 modifier로 재생해야 한다.");
+assert(prediction.acknowledge({ ...ack, state: correction, serverTick: 14n, lastAcceptedInput: 2n, speedPercent: 100, jumpPercent: 100 }, 3n));
+assert.deepEqual(prediction.state, stepTick({ ...world, speedPercent: 100, jumpPercent: 100 }, correction, right), "하스트 만료 ACK 뒤 남은 입력도 기본 속도로 재생해야 한다.");
+assert.throws(() => prediction.acknowledge({ ...ack, serverTick: 15n, lastAcceptedInput: 2n, speedPercent: 141 }, 3n), /보정값/);
+// 굳히기 직후 발판 위 ACK가 오면 기존 지형으로 미확정 입력을 재생하다 invalid_state가 날 수 있다.
+// 녹이기 ACK는 반대로 열린 발판으로 낙하를 잘못 멈출 수 있다.
+const routeSource = compile(await readFile(new URL("../src/game/state/syrup/route.ts", import.meta.url), "utf8"));
+const { syrupFootholds, SYRUP_MAP_ID } = await import(uri(routeSource));
+const practice = preview.maps.find(map => map.mapId === SYRUP_MAP_ID);
+const practiceWorld = worldFromMap(practice);
+const practiceKey = { ...key, mapId: practice.mapId };
+const practicePrediction = new MovementPrediction(practiceKey, 4n, preview.contentHash, practiceWorld);
+const routeView = {
+  slots: [{ id: 2, footholdId: 905, x1: -435, x2: -275, y: 225, leftBankId: 903, rightBankId: 904 }],
+  activeSlotId: 2
+};
+const dryGround = practice.footholds;
+const syrupGround = syrupFootholds(dryGround, routeView);
+assert(practicePrediction.acknowledge({ ...ack, ...practiceKey, state: createState(practiceWorld, -442, 225) }, 0n));
+practicePrediction.push({ ...right, inputSequence: 1n, clientTick: 1n });
+practicePrediction.push({ ...right, inputSequence: 2n, clientTick: 2n });
+const onSyrup = createState({ ...practiceWorld, footholds: syrupGround }, -420, 225);
+assert(practicePrediction.acknowledge({ ...ack, ...practiceKey, state: onSyrup, serverTick: 11n, lastAcceptedInput: 1n }, 2n, syrupGround));
+assert.equal(practicePrediction.state.footholdId, 905);
+const removedSyrup = syrupFootholds(dryGround, { ...routeView, activeSlotId: 0 });
+const atMelt = createState({ ...practiceWorld, footholds: removedSyrup }, -420, 225);
+assert(practicePrediction.acknowledge({ ...ack, ...practiceKey, state: atMelt, serverTick: 12n, lastAcceptedInput: 1n }, 2n, removedSyrup));
+assert.equal(practicePrediction.state.footholdId, 0);
+assert(practicePrediction.state.y > onSyrup.y, "녹인 발판에서 미확정 입력을 재실행하면 캐릭터가 떨어져야 한다.");
+console.log(JSON.stringify({ authoritativeFullStateReplay: true, oldMapEpochSessionTickIgnored: true, futureInputAckRejected: true, physicsVersionRejected: true, fullHeldDropStatePreserved: true, discardedBacklog: true, syrupFootholdReplay: true }));

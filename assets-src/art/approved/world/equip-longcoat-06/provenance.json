@@ -1,0 +1,396 @@
+{
+  "jobId": "world/equip-longcoat-06",
+  "title": "장비 longcoat 6(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T18:34:12.601Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121dd-a1b8-7c23-9214-d57d1341ed67",
+  "promptVersion": 1,
+  "promptHash": "e0d3d1ce55b14986e46b22d5bdba89500ee584f3cc4d6f6d4322d673a9000a9f",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of separate character body parts on a flat magenta background. Edit that image and return the whole sheet: keep the same canvas framing, and keep every part at exactly the same position, size, silhouette and orientation as in the base sheet, with the same magenta gaps between the parts. Do not move, merge, add or remove parts. Any other attached image is only a style reference: do not copy its character or layout.\nSubject: The pieces are separate body-part pieces of a cute chibi side-view game character (facing left); each row holds the pieces of one item, and the pieces must keep their exact shapes so they still fit together on the body. Redraw every piece as hand-drawn fantasy adventurer long robes and overalls: the upper body piece, the sleeve, the skirt or hip piece and the leg piece, with the same main colors, trims and silhouette as the base piece, clean cloth or metal shading. Draw only the clothing piece itself, no skin, no body.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/equip-longcoat-06.png",
+      "sha256": "1f71647299ac463431c455f1cfab18caf38a99458ab7bca3cd582c7b3d427aa5"
+    },
+    {
+      "path": "style/anchor-character-male.png",
+      "sha256": "6f2a6e63a204c665d81398d5f9931500f0bee1a7a1319b175b152e2a7aef6044"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T18:13:02.911Z",
+  "runId": "codex-2026-10-09T18-03-09-973Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "fe88a0d1fe10999064cece4b9fe8095cf957629c28ce5499fd89f0b77d5b51d5",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "keyEstimate": {
+      "hex": "#FA04FA",
+      "t0": 10,
+      "t1": 60,
+      "samples": 20000,
+      "ring": 20000
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 0,
+    "layout": "templates/world-edit/equip-longcoat-06.layout.json",
+    "cells": [
+      {
+        "name": "equip_longcoat_g25_torso",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9854,
+          "searched": {
+            "s": 0.995,
+            "tx": 1,
+            "ty": 1,
+            "score": 0.987
+          }
+        },
+        "outputs": [
+          {
+            "name": "equip_longcoat_g25_torso",
+            "size1x": [
+              26,
+              35
+            ],
+            "origin1x": [
+              13,
+              20
+            ]
+          }
+        ]
+      },
+      {
+        "name": "equip_longcoat_g25_armFront",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.94,
+          "searched": {
+            "s": 0.97,
+            "tx": 2,
+            "ty": 0,
+            "score": 0.9371
+          }
+        },
+        "outputs": [
+          {
+            "name": "equip_longcoat_g25_armFront",
+            "size1x": [
+              16,
+              23
+            ],
+            "origin1x": [
+              8,
+              5
+            ]
+          },
+          {
+            "name": "equip_longcoat_g25_armBack",
+            "size1x": [
+              16,
+              23
+            ],
+            "origin1x": [
+              8,
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "name": "equip_longcoat_g25_pelvis",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9775,
+          "searched": {
+            "s": 0.995,
+            "tx": 1,
+            "ty": 0,
+            "score": 0.9866
+          }
+        },
+        "outputs": [
+          {
+            "name": "equip_longcoat_g25_pelvis",
+            "size1x": [
+              26,
+              24
+            ],
+            "origin1x": [
+              13,
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "name": "equip_longcoat_g25_legFront",
+        "mode": "replace",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9505,
+          "searched": {
+            "s": 1.02,
+            "tx": 2,
+            "ty": -1,
+            "score": 0.9764
+          }
+        },
+        "outputs": [
+          {
+            "name": "equip_longcoat_g25_legFront",
+            "size1x": [
+              20,
+              30
+            ],
+            "origin1x": [
+              11,
+              5
+            ]
+          },
+          {
+            "name": "equip_longcoat_g25_legBack",
+            "size1x": [
+              20,
+              30
+            ],
+            "origin1x": [
+              11,
+              5
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.94,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "equip_longcoat_g25_torso",
+        "cell": "equip_longcoat_g25_torso",
+        "attach": null,
+        "size2x": [
+          52,
+          70
+        ],
+        "size1x": [
+          26,
+          35
+        ],
+        "origin1x": [
+          13,
+          20
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 40
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 20
+          }
+        },
+        "pixels": 12964
+      },
+      {
+        "name": "equip_longcoat_g25_armFront",
+        "cell": "equip_longcoat_g25_armFront",
+        "attach": null,
+        "size2x": [
+          32,
+          46
+        ],
+        "size1x": [
+          16,
+          23
+        ],
+        "origin1x": [
+          8,
+          5
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 10
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 5
+          }
+        },
+        "pixels": 2079
+      },
+      {
+        "name": "equip_longcoat_g25_armBack",
+        "cell": "equip_longcoat_g25_armFront",
+        "attach": null,
+        "size2x": [
+          32,
+          46
+        ],
+        "size1x": [
+          16,
+          23
+        ],
+        "origin1x": [
+          8,
+          5
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 16,
+            "y": 10
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 8,
+            "y": 5
+          }
+        },
+        "pixels": 2079
+      },
+      {
+        "name": "equip_longcoat_g25_pelvis",
+        "cell": "equip_longcoat_g25_pelvis",
+        "attach": null,
+        "size2x": [
+          52,
+          48
+        ],
+        "size1x": [
+          26,
+          24
+        ],
+        "origin1x": [
+          13,
+          17
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 26,
+            "y": 34
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 13,
+            "y": 17
+          }
+        },
+        "pixels": 6312
+      },
+      {
+        "name": "equip_longcoat_g25_legFront",
+        "cell": "equip_longcoat_g25_legFront",
+        "attach": null,
+        "size2x": [
+          40,
+          60
+        ],
+        "size1x": [
+          20,
+          30
+        ],
+        "origin1x": [
+          11,
+          5
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 22,
+            "y": 10
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 11,
+            "y": 5
+          }
+        },
+        "pixels": 4812
+      },
+      {
+        "name": "equip_longcoat_g25_legBack",
+        "cell": "equip_longcoat_g25_legFront",
+        "attach": null,
+        "size2x": [
+          40,
+          60
+        ],
+        "size1x": [
+          20,
+          30
+        ],
+        "origin1x": [
+          11,
+          5
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 22,
+            "y": 10
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 11,
+            "y": 5
+          }
+        },
+        "pixels": 4812
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "f4aacd44462a4ba05d9a2d2398ea799fc873d126bdf97d9b12d1114cc3a9881e",
+    "post/equip_longcoat_g25_armBack@1x.png": "fe3ac0e239675bcedcfc381d0883b329e9e84708c95d870c815d1c91491a186a",
+    "post/equip_longcoat_g25_armBack@2x.png": "fd239389a4b147a4346a96286a13e9470c9612e0e5f248d2a34f9c5609873a89",
+    "post/equip_longcoat_g25_armFront@1x.png": "d4658c1d01967bdfdaa1b4cf7708734c07b79dfb554d86812a5850dc30ee2635",
+    "post/equip_longcoat_g25_armFront@2x.png": "4de1c16b7a898aa8e6d9bc7c17b9415ba525e163ff612b50162ab62e54418249",
+    "post/equip_longcoat_g25_legBack@1x.png": "22acb63bec599705d9ce04a8621f1bf22c97a9f35c51317c7c5605a8d42b310e",
+    "post/equip_longcoat_g25_legBack@2x.png": "c44054ef7e904a70041de6bc05f485a08548ae1d2b584714a845afa3fe3b546b",
+    "post/equip_longcoat_g25_legFront@1x.png": "63270e50285a886bdab10677437448064619344afbc72273cfaa6dfc1fcd7b59",
+    "post/equip_longcoat_g25_legFront@2x.png": "bdfa3a775a8c6faec92f9b0adb473bac16a753700c938e6d9f21ca55736c5cd4",
+    "post/equip_longcoat_g25_pelvis@1x.png": "17b2c99380f9faa34bbe473b276c5fcd2ab999278cbe8461678b3f40652be03f",
+    "post/equip_longcoat_g25_pelvis@2x.png": "47c75da74d9732c307756b69a894121e83cee027fac35b0e5ac72fb74ed77d09",
+    "post/equip_longcoat_g25_torso@1x.png": "d9752051e1cbd8c790057deeb86099a2c310eff866400072d7a6df41be20ece9",
+    "post/equip_longcoat_g25_torso@2x.png": "225fa7c1adda40dcd47fdd2a9c95bfb6911aacff81c2d365a0e7558b7cf06620"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/avatar-codex.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음."
+}

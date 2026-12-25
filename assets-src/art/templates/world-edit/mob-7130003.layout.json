@@ -1,0 +1,289 @@
+{
+  "comment": "world-sheets.mjs가 만든 CL26 편집 기준 시트의 칸 정의. pivot은 시트 px, baseFrame은 1x px다. editsheet.mjs가 읽는다.",
+  "sheet": "templates/world-edit/mob-7130003.webp",
+  "width": 1024,
+  "height": 1024,
+  "scale": 6,
+  "pad": 40,
+  "keyColor": "#FF00FF",
+  "template": null,
+  "editTarget": "creature-new",
+  "cells": [
+    {
+      "name": "full",
+      "mode": "replace",
+      "pivot": [
+        208,
+        340
+      ],
+      "baseFrame": {
+        "size": [
+          56,
+          50
+        ],
+        "origin": [
+          28,
+          50
+        ]
+      },
+      "region": {
+        "x": 12,
+        "y": 12,
+        "w": 392,
+        "h": 356
+      },
+      "outputs": [
+        {
+          "name": "full",
+          "footAtBottom": true
+        }
+      ]
+    },
+    {
+      "name": "body",
+      "mode": "replace",
+      "pivot": [
+        155.44,
+        595.6
+      ],
+      "baseFrame": {
+        "size": [
+          39,
+          33
+        ],
+        "origin": [
+          19.24,
+          29.6
+        ]
+      },
+      "region": {
+        "x": 12,
+        "y": 390,
+        "w": 290,
+        "h": 254
+      },
+      "outputs": [
+        {
+          "name": "body"
+        }
+      ]
+    },
+    {
+      "name": "decorBack",
+      "mode": "replace",
+      "pivot": [
+        390.64,
+        561.28
+      ],
+      "baseFrame": {
+        "size": [
+          25,
+          38
+        ],
+        "origin": [
+          11.44,
+          28.88
+        ]
+      },
+      "region": {
+        "x": 294,
+        "y": 360,
+        "w": 206,
+        "h": 284
+      },
+      "outputs": [
+        {
+          "name": "decorBack"
+        }
+      ]
+    },
+    {
+      "name": "decorTop",
+      "mode": "replace",
+      "pivot": [
+        598.84,
+        580.36
+      ],
+      "baseFrame": {
+        "size": [
+          32,
+          25
+        ],
+        "origin": [
+          13.14,
+          19.06
+        ]
+      },
+      "region": {
+        "x": 492,
+        "y": 438,
+        "w": 248,
+        "h": 206
+      },
+      "outputs": [
+        {
+          "name": "decorTop"
+        }
+      ]
+    },
+    {
+      "name": "eyes",
+      "mode": "replace",
+      "pivot": [
+        819.28,
+        581.08
+      ],
+      "baseFrame": {
+        "size": [
+          19,
+          12
+        ],
+        "origin": [
+          9.88,
+          6.18
+        ]
+      },
+      "region": {
+        "x": 732,
+        "y": 516,
+        "w": 170,
+        "h": 128
+      },
+      "outputs": [
+        {
+          "name": "eyes"
+        }
+      ]
+    },
+    {
+      "name": "eyesBlink",
+      "mode": "replace",
+      "pivot": [
+        99.28,
+        791.08
+      ],
+      "baseFrame": {
+        "size": [
+          19,
+          11
+        ],
+        "origin": [
+          9.88,
+          5.18
+        ]
+      },
+      "region": {
+        "x": 12,
+        "y": 732,
+        "w": 170,
+        "h": 122
+      },
+      "outputs": [
+        {
+          "name": "eyesBlink"
+        }
+      ]
+    },
+    {
+      "name": "head",
+      "mode": "replace",
+      "pivot": [
+        302.8,
+        806.0799999999999
+      ],
+      "baseFrame": {
+        "size": [
+          32,
+          27
+        ],
+        "origin": [
+          16.8,
+          23.68
+        ]
+      },
+      "region": {
+        "x": 174,
+        "y": 636,
+        "w": 248,
+        "h": 218
+      },
+      "outputs": [
+        {
+          "name": "head"
+        }
+      ]
+    },
+    {
+      "name": "legFrontNear",
+      "mode": "replace",
+      "pivot": [
+        478,
+        766
+      ],
+      "baseFrame": {
+        "size": [
+          11,
+          13
+        ],
+        "origin": [
+          6,
+          3
+        ]
+      },
+      "region": {
+        "x": 414,
+        "y": 720,
+        "w": 122,
+        "h": 134
+      },
+      "outputs": [
+        {
+          "name": "legFrontNear"
+        },
+        {
+          "name": "legFrontFar",
+          "copyOf": "legFrontNear",
+          "darken": 0.84
+        },
+        {
+          "name": "legHindFar",
+          "copyOf": "legFrontNear",
+          "darken": 0.84
+        },
+        {
+          "name": "legHindNear",
+          "copyOf": "legFrontNear"
+        }
+      ]
+    },
+    {
+      "name": "mouth",
+      "mode": "replace",
+      "pivot": [
+        591.52,
+        800.2
+      ],
+      "baseFrame": {
+        "size": [
+          12,
+          8
+        ],
+        "origin": [
+          5.92,
+          3.7
+        ]
+      },
+      "region": {
+        "x": 528,
+        "y": 750,
+        "w": 128,
+        "h": 104
+      },
+      "outputs": [
+        {
+          "name": "mouth"
+        }
+      ]
+    }
+  ]
+}

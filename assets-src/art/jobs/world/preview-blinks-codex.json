@@ -1,0 +1,50 @@
+{
+  "jobs": [
+    {
+      "section": "codex",
+      "kind": "edit-sheet",
+      "model": "codex-image",
+      "keyColor": "#FF00FF",
+      "imageSize": "1K",
+      "candidates": 1,
+      "id": "world/preview-male-blink",
+      "title": "캐릭터 미리보기 male 눈 감기(Codex)",
+      "layout": "templates/world-edit/preview-male-blink.layout.json",
+      "editTarget": "eyes",
+      "subject": "Close both eyes of the character. Everything else stays exactly the same.",
+      "refs": [
+        "templates/world-edit/preview-male-blink.webp"
+      ],
+      "aspectRatio": "1:1",
+      "sprites": {
+        "atlas": "poe-npc-preview",
+        "frames": {
+          "blink": "avatar/preview/male/blink"
+        }
+      }
+    },
+    {
+      "section": "codex",
+      "kind": "edit-sheet",
+      "model": "codex-image",
+      "keyColor": "#FF00FF",
+      "imageSize": "1K",
+      "candidates": 1,
+      "id": "world/preview-female-blink",
+      "title": "캐릭터 미리보기 female 눈 감기(Codex)",
+      "layout": "templates/world-edit/preview-female-blink.layout.json",
+      "editTarget": "eyes",
+      "subject": "Close both eyes of the character. Everything else stays exactly the same.",
+      "refs": [
+        "templates/world-edit/preview-female-blink.webp"
+      ],
+      "aspectRatio": "1:1",
+      "sprites": {
+        "atlas": "poe-npc-preview",
+        "frames": {
+          "blink": "avatar/preview/female/blink"
+        }
+      }
+    }
+  ]
+}

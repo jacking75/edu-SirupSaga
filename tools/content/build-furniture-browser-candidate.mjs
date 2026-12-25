@@ -1,0 +1,21 @@
+import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises';
+import {resolve,dirname} from 'node:path';
+import {createHash} from 'node:crypto';
+const source=resolve('content'),target=resolve(process.argv[2]??'.runtime/p16-furniture-browser-candidate');
+if(target===source)throw new Error('검증 콘텐츠를 운영 경로에 출력할 수 없다.');
+const json=value=>JSON.stringify(value,null,2)+'\n',hash=value=>createHash('sha256').update(value).digest('hex');
+const manifest=JSON.parse(await readFile(resolve(source,'manifest.json'),'utf8'));
+for(const pack of manifest.packs){const output=resolve(target,pack.path);await mkdir(dirname(output),{recursive:true});await copyFile(resolve(source,pack.path),output);}
+const preview=JSON.parse(await readFile(resolve(source,'preview.json'),'utf8')),combat=JSON.parse(await readFile(resolve(source,'rules/combat.json'),'utf8'));
+const original=combat.mobs.find(mob=>mob.mobId===100100);original.provisional.walkPixelsPerSecond=0;original.physicalAttack=1;
+combat.mobs.push({...structuredClone(original),mobId:100101,name:'의자 검증 전용 접촉 사망 몬스터',physicalAttack:1000,ailmentSkills:[]});
+combat.browserFixturePolicy='의자 실제 사망 검증용 별도 정지 몬스터100101/접촉1000은 Q03 fixture이며 운영 원본 몬스터 수치가 아니다.';
+const base=preview.actors.find(actor=>actor.contentId==='mob:100100');preview.actors.push({...structuredClone(base),contentId:'mob:100101',name:'의자 검증 전용 접촉 사망 몬스터'});
+const map=preview.maps.find(map=>map.mapId===100000000);map.rules.returnMapId=100000001;map.spawns.push({id:'furniture-lethal-contact',contentId:'mob:100101',x:750,y:300,footholdId:1});
+await writeFile(resolve(target,'rules/combat.json'),json(combat));
+for(const pack of manifest.packs)if(pack.path!=='preview.json')pack.sha256=hash(await readFile(resolve(target,pack.path)));
+manifest.contentHash=hash(json(manifest.packs.filter(pack=>pack.path!=='preview.json')));preview.contentHash=manifest.contentHash;
+await writeFile(resolve(target,'preview.json'),json(preview));
+for(const pack of manifest.packs)if(pack.path==='preview.json')pack.sha256=hash(await readFile(resolve(target,pack.path)));
+await writeFile(resolve(target,'manifest.json'),json(manifest));
+console.log(JSON.stringify({result:'PASS',target,contentHash:manifest.contentHash,abilityPackUnchanged:true,fixtureOnly:true}));

@@ -1,0 +1,137 @@
+{
+  "jobId": "slice/bg-clouds",
+  "title": "CL16 배경 층 clouds",
+  "candidate": 2,
+  "status": "final",
+  "approvedAt": "2026-10-05T12:09:30.219Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOlFwRERhcjM3RllXYW90UVAzNnVmZ0Fn",
+  "promptVersion": 1,
+  "promptHash": "a619559315cdb01e19abd7967d912e0460b08b44e45f48fe3b8af04a11a82f21",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the layer as soft hand-painted fluffy white and pale blue cumulus clouds with gentle rounded shapes and very soft light outlines, a distant sky layer.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/slice-edit/bg-clouds.png",
+      "sha256": "be05eae6e44ca7cc9e0a8d079327838512501feed3209e31000394e1cfaebe1d"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "21:9",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL16",
+  "generatedAt": "2026-10-05T11:55:56.413Z",
+  "runId": "run-2026-10-05T11-55-44-055Z",
+  "cost": {
+    "queryId": "bhsrl5knfrt5jou355",
+    "costPoints": 2283,
+    "costUsd": 0.068,
+    "costSource": "points_history"
+  },
+  "originalSha256": "e3e75076f321130ae1e4e449c66bd2572a5c4e87bd0d0d7206e93fae9dc4308e",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1584,
+      672
+    ],
+    "keyEstimate": {
+      "hex": "#FC02F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 16000,
+      "ring": 17984
+    },
+    "islandRemovedPx": 4,
+    "keyResidue": 0,
+    "layout": "templates/slice-edit/bg-clouds.png",
+    "strip": {
+      "sourceSize": [
+        1584,
+        672
+      ],
+      "crop": [
+        8,
+        149,
+        1576,
+        527
+      ],
+      "size1x": [
+        960,
+        231
+      ]
+    },
+    "cells": [
+      {
+        "name": "clouds",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "clouds",
+            "size1x": [
+              960,
+              231
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "clouds",
+        "cell": "clouds",
+        "attach": null,
+        "size2x": [
+          1920,
+          462
+        ],
+        "size1x": [
+          960,
+          231
+        ],
+        "origin1x": [
+          0,
+          231
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 462
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 231
+          }
+        },
+        "seamX": [
+          5.57,
+          0.36
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.png": "e3e75076f321130ae1e4e449c66bd2572a5c4e87bd0d0d7206e93fae9dc4308e",
+    "post/clouds@1x.png": "7dece699576fbfd153a366cc546f4e04e0a6449259a59f55045b5d7b5fc6c075",
+    "post/clouds@2x.png": "b7ab94f1a70500977f49ee7558c5277e03defa7f981cea349b9c3d4ee37e470a"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/slice/backgrounds.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

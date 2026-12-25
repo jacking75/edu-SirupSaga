@@ -1,0 +1,52 @@
+{
+  "region": "forest",
+  "areaName": "숲 지역",
+  "bgm": "bgm/field-forest-1",
+  "terrain": {
+    "material": "terrain/forest",
+    "thickness": 90,
+    "underside": true,
+    "roots": ["roots-1", "roots-2"],
+    "rootSpacing": [70, 130],
+    "plankMaxWidth": 140,
+    "cap": { "top": 24, "bottom": 38, "align": 74 },
+    "ladderTop": 14,
+    "ropeBottomGap": 8
+  },
+  "backgrounds": [
+    { "sprite": "bg/forest/sky", "type": "fill" },
+    { "sprite": "bg/forest/clouds", "type": "scroll", "rx": 0.08, "ry": 0.04, "x": 0, "y": -430, "vx": -6, "fillBelow": false, "alpha": 0.95 },
+    { "sprite": "bg/forest/mountains", "type": "htile", "rx": 0.15, "ry": 0.06, "x": -200, "y": -170 },
+    { "sprite": "bg/forest/hills", "type": "htile", "rx": 0.35, "ry": 0.15, "x": 120, "y": -120 },
+    { "sprite": "bg/forest/treeline", "type": "htile", "rx": 0.6, "ry": 0.3, "x": 0, "y": -40 }
+  ],
+  "decor": {
+    "spacing": [55, 130],
+    "clearance": 40,
+    "items": [
+      { "sprite": "obj/forest/tree-large", "weight": 0.8, "sway": 0.25, "on": ["ground"], "minWidth": 400 },
+      { "sprite": "obj/forest/tree-medium", "weight": 1.2, "sway": 0.3, "on": ["ground", "island"], "minWidth": 300 },
+      { "sprite": "obj/forest/tree-pine", "weight": 0.8, "sway": 0.2, "on": ["ground", "island"], "minWidth": 300 },
+      { "sprite": "obj/forest/tree-dark", "weight": 0.5, "sway": 0.25, "on": ["ground"], "minWidth": 400 },
+      { "sprite": "obj/forest/bush-small", "weight": 2.5, "sway": 0.4 },
+      { "sprite": "obj/forest/bush-large", "weight": 1.5, "sway": 0.3 },
+      { "sprite": "obj/forest/bush-flower-pink", "weight": 1.2, "sway": 0.4 },
+      { "sprite": "obj/forest/bush-flower-yellow", "weight": 1.2, "sway": 0.4 },
+      { "sprite": "obj/forest/flower-yellow", "weight": 1, "sway": 0.6, "front": true },
+      { "sprite": "obj/forest/flower-pink", "weight": 1, "sway": 0.6, "front": true },
+      { "sprite": "obj/forest/flower-blue", "weight": 0.8, "sway": 0.6 },
+      { "sprite": "obj/forest/flower-white", "weight": 0.8, "sway": 0.6 },
+      { "sprite": "obj/forest/grass-tuft", "weight": 2.5, "sway": 0.7, "front": true },
+      { "sprite": "obj/forest/rock-small", "weight": 1 },
+      { "sprite": "obj/forest/rock-mossy", "weight": 0.8 },
+      { "sprite": "obj/forest/mushroom-cluster", "weight": 0.8 },
+      { "sprite": "obj/forest/stump", "weight": 0.6 },
+      { "sprite": "obj/forest/log", "weight": 0.4, "on": ["ground"] }
+    ]
+  },
+  "portal": {
+    "frames": ["fx/portal/0", "fx/portal/1", "fx/portal/2", "fx/portal/3", "fx/portal/4", "fx/portal/5"],
+    "delay": 100,
+    "blend": "additive"
+  }
+}

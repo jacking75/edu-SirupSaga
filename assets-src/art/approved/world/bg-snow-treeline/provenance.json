@@ -1,0 +1,135 @@
+{
+  "jobId": "world/bg-snow-treeline",
+  "title": "snow 배경 층 treeline(Codex)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-09T18:11:17.541Z",
+  "source": "Codex CLI",
+  "model": "codex-image",
+  "botName": null,
+  "realModel": "codex image_generation",
+  "responseId": "01a121cb-6336-7e11-ad02-bf22b431518e",
+  "promptVersion": 1,
+  "promptHash": "ee98a25f2029afa0c0536bfafe1a318c294d7747cae9c23b4680c03137036005",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one wide parallax background layer on a flat magenta background. Edit that image and return the whole picture: keep the same canvas framing, and keep the layer silhouette at the same position and height, filling the full width from the left edge to the right edge so that the left and right ends could connect. Any other attached image is only a style reference: do not copy its layout.\nSubject: Redraw the layer as the near background silhouette row of a snowy mountain land with snow-covered pine trees, icy rocks and cozy wooden cabins, keeping the same shapes, soft three-tone shading and light thin outlines, a near background layer behind the play area.\n2D side-scrolling game background layer that spans the full image width. Solid flat magenta (#FF00FF) background above and around the layer: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere in the layer. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/bg-snow-treeline.png",
+      "sha256": "461e64ab6e5d391751e130393a53d439ab76831a6050d17e77e7dd8aa4ad9a21"
+    },
+    {
+      "path": "style/keyart-forest-town.png",
+      "sha256": "8415a6d3b75933cba05c7c0a6e6609e829b05c727052496f1a69f856c842a5ed"
+    }
+  ],
+  "aspectRatio": "3:2",
+  "imageSize": null,
+  "keyColor": "#FF00FF",
+  "section": "codex",
+  "generatedAt": "2026-10-09T17:53:09.618Z",
+  "runId": "codex-2026-10-09T17-47-05-943Z",
+  "cost": {
+    "costSource": "codex-subscription",
+    "costUsd": 0
+  },
+  "originalSha256": "8f9eef0c0a16df4149d1d034a49f3197d6d37b5a76d39dda7523a36e59fabde1",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#F704FA",
+      "t0": 10,
+      "t1": 60,
+      "samples": 20416,
+      "ring": 20416
+    },
+    "islandRemovedPx": 20,
+    "keyResidue": 136,
+    "layout": "templates/world-edit/bg-snow-treeline.png",
+    "strip": {
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "crop": [
+        8,
+        718,
+        1528,
+        1016
+      ],
+      "size1x": [
+        960,
+        188
+      ]
+    },
+    "cells": [
+      {
+        "name": "treeline",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 1
+        },
+        "outputs": [
+          {
+            "name": "treeline",
+            "size1x": [
+              960,
+              188
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 1,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "treeline",
+        "cell": "treeline",
+        "attach": null,
+        "size2x": [
+          1920,
+          376
+        ],
+        "size1x": [
+          960,
+          188
+        ],
+        "origin1x": [
+          0,
+          188
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 0,
+            "y": 376
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 0,
+            "y": 188
+          }
+        },
+        "seamX": [
+          21.81,
+          11.33
+        ]
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "adf1b5a1d0db68fb9b116ca5caf816d6db694fa3d22a743d43875ebfd9ac76ae",
+    "post/treeline@1x.png": "6caa9c3c484008b1607d2bfcdcdb4a4552c0ef25eebd2c1655fb32d10851bffc",
+    "post/treeline@2x.png": "eba10250bb09589f5813ef43d97a92848ab42c0931de572f5b0fa22e88222990"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/regions-codex.json",
+  "provenanceNote": "Codex CLI 내장 이미지 생성 도구 출력(OpenAI 이미지 모델). Poe 원장 비용 없음."
+}

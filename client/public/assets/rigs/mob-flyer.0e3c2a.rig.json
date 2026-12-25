@@ -1,0 +1,98 @@
+{
+  "name": "mob-flyer",
+  "comment": "날개 있는 몹 리그(CL10). decorBack은 뒤 날개, wingFront는 앞 날개로 쓰며 두 날개가 반대 위상으로 퍼덕인다. 발 기준점(root)은 지면에 두고 몸통(body)만 떠오른다. 기본 뼈 위치는 px이며 몹마다 부위 배치로 바꾼다.",
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "body",
+      "parent": "root"
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "y": -21
+    },
+    {
+      "name": "eyes",
+      "parent": "head",
+      "x": -7,
+      "y": -1
+    },
+    {
+      "name": "mouth",
+      "parent": "head",
+      "x": -9,
+      "y": 5
+    },
+    {
+      "name": "decorTop",
+      "parent": "head",
+      "x": -2,
+      "y": -12
+    },
+    {
+      "name": "decorBack",
+      "parent": "body",
+      "x": 7,
+      "y": -27
+    },
+    {
+      "name": "wingFront",
+      "parent": "body",
+      "x": 9,
+      "y": -20
+    }
+  ],
+  "slots": [
+    {
+      "name": "decorBack",
+      "bone": "decorBack",
+      "z": 0
+    },
+    {
+      "name": "body",
+      "bone": "body",
+      "z": 3
+    },
+    {
+      "name": "head",
+      "bone": "head",
+      "z": 6
+    },
+    {
+      "name": "eyes",
+      "bone": "eyes",
+      "z": 7
+    },
+    {
+      "name": "mouth",
+      "bone": "mouth",
+      "z": 8
+    },
+    {
+      "name": "decorTop",
+      "bone": "decorTop",
+      "z": 9
+    },
+    {
+      "name": "wingFront",
+      "bone": "wingFront",
+      "z": 10
+    }
+  ],
+  "actionAlias": {
+    "idle": "stand",
+    "stand": "stand",
+    "walk": "move",
+    "move": "move",
+    "jump": "move",
+    "fall": "move",
+    "fly": "move",
+    "hit": "hit1",
+    "dead": "die1",
+    "die": "die1",
+    "attack": "attack1"
+  }
+}

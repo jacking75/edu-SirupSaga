@@ -1,0 +1,481 @@
+using System.Diagnostics;
+using Mmo.Core;
+using Mmo.Net;
+using Mmo.Protocol;
+using Microsoft.Extensions.Logging;
+
+namespace Mmo.Server;
+
+/// <summary>
+/// 프레임 루프를 도는 전용 스레드 하나(§7.4). 페이즈 0을 직접 실행하고 나머지를 오케스트레이션한다.
+///
+/// <code>
+///  │ 0 Admin │ A NonSpatial │ B Spatial (가장 큼) │ C Migrate │ D Deliver │ 유휴 │
+///  │ 드라이버 │ 워커(동적DAG) │ 워커(정적DAG)        │ 워커(병렬) │ 워커(병렬) │      │
+/// </code>
+///
+/// 페이즈 경계는 전부 배리어이고, 그 대기가 full fence 를 포함하므로 페이즈 N 에서 쓴 값은
+/// 페이즈 N+1 에서 어느 스레드가 읽어도 보인다(§6.3). 이것이 이 설계에서 락이 없는 이유다.
+///
+/// 오버런 정책: 예산을 넘겨도 다음 프레임을 즉시 시작하되 "밀린 프레임을 몰아 돌려 따라잡기"는
+/// 하지 않는다. 게임 시간은 프레임 번호가 아니라 실제 경과 시간으로 계산한다(§22 D17).
+/// </summary>
+public sealed class FrameDriver
+{
+    /// <summary>
+    /// 지금 어느 페이즈인가. 시스템 코드가 드라이버 참조 없이 소유권 assert 를 걸 수 있도록 정적이다.
+    /// 프로세스에 드라이버는 하나뿐이라는 전제다(§6.1).
+    /// </summary>
+    public static volatile Phase CurrentPhase = Phase.Idle;
+
+    private readonly ServerOptions _options;
+    private readonly InboundQueues _queues;
+    private readonly World _world;
+    private readonly AdminDispatcher _admin;
+    private readonly NonSpatialDispatcher _nonSpatial;
+    private readonly TimerSystem _timers;
+    private readonly SpawnSystem _spawns;
+    private readonly SectionTick _tick;
+    private readonly MigrationSystem _migrate;
+    private readonly DeliverySystem _deliver;
+    private readonly SessionSystem _sessions;
+    private readonly PersistenceService _persist;
+    private readonly EconomyCoordinator _economy;
+    private readonly AuctionSystem _auctions;
+    private readonly MailSystem _mail;
+    private readonly GuildSystem _guilds;
+    private readonly ProgressionSystem _progression;
+    private readonly AsyncBridge _async;
+    private readonly FrameClock _clock;
+    private readonly ServerMetrics? _serverMetrics;
+    private readonly ILogger<FrameDriver> _log;
+    private readonly Action<Exception>? _onFatal;
+
+    private readonly PhaseLatch _latchA = new();
+    private readonly ParallelOptions _parallel;
+    private readonly Action<int> _migrateBody;
+    private readonly Action<int> _deliverBody;
+    private readonly Action<int> _tickBody;
+    private readonly long[] _phaseTicks;
+
+    // 페이즈 D 의 대상. 드라이버가 C 와 D 사이에서 채우고, D 의 Parallel.For 본체가 읽기만 한다.
+    private Player[] _deliverTargets = [];
+    private int _deliverCount;
+    private readonly List<ClientConnection> _closeRequested = new();
+
+    private Thread? _thread;
+    private volatile bool _stop;
+
+    private long _groundExpired;
+    private long _adminHandled;
+    private long _adminDeferred;
+    private long _nonSpatialDeferred;
+    private long _unhandled;
+    private int _overrunStreak;
+    private Exception? _fatalException;
+
+    public FrameDriver(ServerOptions options, InboundQueues queues, World world,
+                       AdminDispatcher admin, NonSpatialDispatcher nonSpatial,
+                       TimerSystem timers, SpawnSystem spawns, SectionTick tick,
+                       MigrationSystem migrate, DeliverySystem deliver, SessionSystem sessions,
+                       PersistenceService persist, AuctionSystem auctions, MailSystem mail,
+                       EconomyCoordinator economy,
+                       GuildSystem guilds,
+                       ProgressionSystem progression,
+                       AsyncBridge async, FrameClock clock, ServerMetrics? serverMetrics, ILogger<FrameDriver> log,
+                       Action<Exception>? onFatal = null)
+    {
+        _options = options;
+        _queues = queues;
+        _world = world;
+        _admin = admin;
+        _nonSpatial = nonSpatial;
+        _timers = timers;
+        _spawns = spawns;
+        _tick = tick;
+        _migrate = migrate;
+        _deliver = deliver;
+        _sessions = sessions;
+        _persist = persist;
+        _economy = economy;
+        _auctions = auctions;
+        _mail = mail;
+        _guilds = guilds;
+        _progression = progression;
+        _async = async;
+        _clock = clock;
+        _serverMetrics = serverMetrics;
+        _log = log;
+        _onFatal = onFatal;
+
+        Metrics = new FrameMetrics(serverMetrics);
+
+        // 페이즈 C/D 는 섹션 수가 코어보다 훨씬 많아 Parallel.For 의 범위 분할이 잘 맞는다(§7.4).
+        _parallel = new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount };
+        _migrateBody = _migrate.MigrateSection;
+        _deliverBody = i => _deliver.DeliverPlayer(_deliverTargets[i]);
+        _tickBody = _tick.Run;
+        _phaseTicks = new long[Enum.GetValues<Phase>().Length];
+    }
+
+    public FrameMetrics Metrics { get; }
+
+    /// <summary>
+    /// 페이즈 B 를 어떻게 돌릴 것인가. 운영은 항상 <see cref="SpatialMode.Graph"/> 이고,
+    /// 나머지 둘은 <c>bench/Mmo.Bench</c> 가 쓴다(§18.6).
+    ///
+    /// 벤치를 위해 <b>드라이버에</b> 스위치를 두는 이유: 벤치가 페이즈 B 만 따로 흉내 내면
+    /// 재는 대상이 운영 코드가 아니게 된다. "페이즈 B 를 어떻게 도느냐"만 바꾸고 나머지
+    /// (페이즈 0/A/C/D, 큐, 배달)는 실물 그대로여야 비교에 의미가 있다.
+    ///
+    /// 프레임 경계에서만 바꾼다.
+    /// </summary>
+    public SpatialMode Spatial { get; set; } = SpatialMode.Graph;
+
+    public long Frame => _clock.Frame;
+    public long AdminHandled => Interlocked.Read(ref _adminHandled);
+
+    /// <summary>페이즈 0 예산을 넘겨 다음 프레임으로 미룬 메시지 수.</summary>
+    public long AdminDeferred => Interlocked.Read(ref _adminDeferred);
+    public long NonSpatialDeferred => Interlocked.Read(ref _nonSpatialDeferred);
+
+    /// <summary>페이즈 0 처리 중 삼킨 예외 수. 0이 아니면 검증 실패다.</summary>
+    public long Unhandled => Interlocked.Read(ref _unhandled);
+    public Exception? FatalException => Volatile.Read(ref _fatalException);
+
+    /// <summary>
+    /// 페이즈 B 가 소비한 액터 명령 수. 섹션별 카운터의 합이다.
+    ///
+    /// 틱에 카운터를 하나 두지 않는 이유는 §17 그대로다: 페이즈 B 의 워커가 동시에 도는데
+    /// 공유 필드를 원자 연산 없이 올리면 값이 새고, <c>Interlocked</c> 를 쓰면 프레임당 수백만 번의
+    /// 경합을 진단용 숫자 하나 때문에 만들게 된다. 섹션 카운터는 그 섹션의 틱만 만지므로 공짜다.
+    /// 읽기는 프레임 밖에서만 한다.
+    /// </summary>
+    public long CommandsHandled
+    {
+        get
+        {
+            long n = 0;
+            foreach (var s in _world.AllSections) n += s.PacketsHandled;
+            return n;
+        }
+    }
+
+    /// <summary>페이즈 A 가 제출한 배타 태스크 수.</summary>
+    public long NonSpatialSubmitted => _nonSpatial.Submitted;
+
+    /// <summary>수명이 다해 사라진 지면 아이템 수(v3 M11).</summary>
+    public long GroundExpired => _groundExpired;
+
+    public void Start()
+    {
+        if (_thread is not null) throw new InvalidOperationException("이미 시작했다.");
+
+        // IOCP 콜백과 워커가 같은 풀을 쓰므로 1배로 시작한다(§6.1). 부하 테스트에서 조정한다.
+        ThreadPool.SetMinThreads(Environment.ProcessorCount, Environment.ProcessorCount);
+
+        _thread = new Thread(Loop)
+        {
+            Name = "mmo-frame",
+            IsBackground = false,
+            Priority = ThreadPriority.AboveNormal,
+        };
+        _thread.Start();
+    }
+
+    public void RequestStop() => _stop = true;
+
+    public bool Join(TimeSpan timeout)
+    {
+        var t = _thread;
+        if (t is null) return true;
+        if (!t.Join(timeout))
+        {
+            _log.LogError("프레임 스레드가 {Timeout} 안에 멈추지 않았다.", timeout);
+            return false;
+        }
+        _thread = null;
+        return true;
+    }
+
+    private void Loop()
+    {
+        _log.LogInformation("프레임 루프 시작 (틱 {TickMs}ms, 섹션 {Sections}개, 그래프 평균 선행 {Avg:F2})",
+                            _options.Frame.TickMs, _world.SectionCount, _world.Graph.AverageDependencies);
+
+        // 주기 요약은 MetricsConsoleReporter 가 별도 타이머에서 찍는다(§18.4) —
+        // 프레임 루프가 밀리거나 멈춘 순간에도 수치가 계속 나와야 하기 때문이다.
+        while (!_stop)
+        {
+            try { RunSingleFrame(); }
+            catch (Exception ex)
+            {
+                Interlocked.CompareExchange(ref _fatalException, ex, null);
+                _log.LogCritical(ex, "프레임 실행이 실패해 서버 종료를 요청한다.");
+                _onFatal?.Invoke(ex);
+                break;
+            }
+            _clock.WaitForNextTick();
+            TrackOverrun();
+        }
+
+        _log.LogInformation("프레임 루프 종료 (총 {Frames} 프레임, 관리 메시지 {Handled}건)",
+                            _clock.Frame, AdminHandled);
+    }
+
+    /// <summary>
+    /// 프레임 하나. 루프에서도 부르고, 헤드리스 테스트가 결정적으로 한 프레임씩 돌릴 때도 부른다
+    /// (§19.2 — 50ms 루프와 경주하는 테스트는 간헐적으로 실패한다).
+    /// </summary>
+    /// <param name="afterAdmin">
+    /// 페이즈 0이 끝나고 페이즈 A 가 시작하기 전에 불린다. 헤드리스 테스트가 <b>이 창에서만
+    /// 나타나는 갈래</b>를 재현하기 위한 자리다: IOCP 는 프레임과 무관하게 도니까, 방금 입장한
+    /// 플레이어의 첫 이동 명령이 같은 프레임의 페이즈 B 에 실릴 수 있다. 운영 경로는 항상 null 이다.
+    /// </param>
+    public void RunSingleFrame(Action? afterAdmin = null)
+    {
+        if (Volatile.Read(ref _fatalException) is { } previous)
+            throw new InvalidOperationException("실패한 월드에서 다음 프레임을 실행할 수 없다.", previous);
+
+        long frameStart = Stopwatch.GetTimestamp();
+        try
+        {
+            _clock.BeginFrame();
+
+            RunPhase(Phase.Admin, RunAdmin);
+            afterAdmin?.Invoke();
+            RunPhase(Phase.NonSpatial, RunNonSpatial);
+            RunPhase(Phase.Spatial, RunSpatial);
+            RunPhase(Phase.Migrate, RunMigrate);
+            RunPhase(Phase.Deliver, RunDeliver);
+
+            Metrics.Record(Stopwatch.GetTimestamp() - frameStart, _phaseTicks, _clock.LastFrameOverran);
+            ReportSlowestSection();
+        }
+        catch (Exception ex)
+        {
+            Interlocked.CompareExchange(ref _fatalException, ex, null);
+            throw;
+        }
+        finally
+        {
+            CurrentPhase = Phase.Idle;
+        }
+    }
+
+    /// <summary>
+    /// 가장 느렸던 섹션 틱을 계측기로 넘긴다(§18.4 <c>taskgraph.spatial.node_max_ms</c>).
+    ///
+    /// <see cref="StaticGraph.EnableNodeTiming"/> 이 꺼져 있으면 <c>NodeTicks</c> 가 갱신되지 않으므로
+    /// 아무것도 하지 않는다 — 켜져 있을 때만 의미가 있는 값이라 켜져 있을 때만 판다(§18.5-2).
+    /// </summary>
+    private void ReportSlowestSection()
+    {
+        if (_serverMetrics is null || !_world.Graph.EnableNodeTiming) return;
+
+        long max = 0;
+        var ticks = _world.Graph.NodeTicks;
+        for (int i = 0; i < ticks.Length; i++)
+            if (ticks[i] > max) max = ticks[i];
+
+        _serverMetrics.RecordSpatialNodeMax(max * (1000.0 / Stopwatch.Frequency));
+    }
+
+    private void RunPhase(Phase phase, Action body)
+    {
+        CurrentPhase = phase;
+        long t0 = Stopwatch.GetTimestamp();
+        body();
+        _phaseTicks[(int)phase] = Stopwatch.GetTimestamp() - t0;
+    }
+
+    /// <summary>
+    /// 페이즈 0. 프레임 로컬 버퍼를 비우고 → 스폰/부활을 돌리고 → 타이머를 발화시키고 →
+    /// 관리 큐를 상한까지 소비한다.
+    ///
+    /// 순서가 중요하다. 버퍼를 먼저 비워야 이 페이즈의 입장/퇴장/스폰이 남기는
+    /// Arrivals/Departures 가 살아남는다(§13.3). 상한을 두는 것은 접속 폭주가 프레임 예산을
+    /// 통째로 먹지 않게 하기 위해서다.
+    /// </summary>
+    [LogicPhase(LogicPhase.Zero)]
+    private void RunAdmin()
+    {
+        _world.ClearFrameScratch();
+
+        // 종료 알림 큐가 포화되거나 송신 실패가 D에서 발생해도 다음 0에서 회수한다.
+        // 순회 중 Dictionary를 바꾸지 않도록 재사용 List에 먼저 모은다.
+        _closeRequested.Clear();
+        foreach (var connection in _world.Connections.All)
+            if (connection.CloseRequested) _closeRequested.Add(connection);
+        foreach (var connection in _closeRequested)
+            _sessions.OnConnectionClosed(connection, connection.RequestedCloseReason);
+
+        // 내부 IO 완료는 외부 Admin 큐와 용량을 공유하지 않는다. 슬롯을 소비한 뒤에만
+        // AsyncBridge의 수용권이 돌아가므로 큐 포화로 완료가 사라지지 않는다.
+        _async.ConsumeReady(_options.Limits.AsyncCompletionMaxPerFrame, m => _admin.Dispatch(in m));
+        _persist.Tick();
+        _economy.Tick(_clock.Frame);
+
+        _spawns.RunFrame();                  // 첫 프레임의 초기 스폰 + 죽은 액터를 타이머로 옮기기
+        _timers.RunDue(_clock.Frame);        // 그 타이머가 이번 프레임에 발화할 수도 있다
+
+        // AFK 훑기는 초당 한 번이면 충분하다. 매 프레임 연결 5,000개를 훑을 이유가 없다(§15).
+        // 주기 저장 훑기도 같은 박자로 돈다 — 실제 저장 여부는 PersistenceService 가 판단한다(v3 §2.8).
+        int sweepEvery = _options.Game.AfkSweepIntervalFrames;
+        if (sweepEvery > 0 && _clock.Frame % sweepEvery == 0)
+        {
+            _sessions.SweepAfk(_clock.Frame);
+            _persist.Sweep(_clock.Frame);
+
+            // 전리품 만료도 같은 박자로. 수명이 분 단위라 초당 한 번이면 충분하고,
+            // 이 훑기는 ClearFrameScratch 와 같은 비용대다(v3 §4.2).
+            _groundExpired += LootSystem.ExpireAll(_world, _clock.Frame);
+        }
+
+        // 경매는 페이즈 A 가 만든 DB 요청을 여기서 띄운다. 매 프레임 도는 이유는 초당 한 번짜리
+        // 훑기와 달리 이게 <b>사람이 누른 버튼의 응답 지연</b>이기 때문이다(설계 v3 §5.2).
+        _auctions.Tick(_clock.Frame);
+        _mail.Tick(_clock.Frame);
+
+        // 길드 창고도 같은 자리다(v5 D3). 하는 일은 살아 있는 길드의 <c>bool</c> 하나를 보는
+        // 것뿐이고, 입출금은 사람이 누른 버튼이라 반영이 늦으면 "넣었는데 사라졌다"로 보인다.
+        _guilds.Tick(_clock.Frame);
+
+        int budget = _options.Frame.AdminMaxPerFrame;
+
+        while (budget > 0 && _queues.Admin.TryDequeue(out var msg))
+        {
+            budget--;
+            try
+            {
+                _admin.Dispatch(in msg);
+                Interlocked.Increment(ref _adminHandled);
+            }
+            catch (Exception ex)
+            {
+                Interlocked.Increment(ref _unhandled);
+                RaceReport.UnhandledException(ex, $"Admin:{(PacketId)msg.PacketId}");
+            }
+            finally
+            {
+                msg.Release();
+            }
+        }
+
+        if (budget == 0 && !_queues.Admin.IsEmpty)
+            Interlocked.Add(ref _adminDeferred, _queues.Admin.ApproxCount);
+    }
+
+    /// <summary>
+    /// 페이즈 A. 자원 두 개 이상을 잡는 작업(거래/파티)을 <c>ExclusiveTask</c> 로 제출하고 기다린다.
+    ///
+    /// 상한이 없는 이유(§12.3): 제출은 태스크당 ~1µs 라 드라이버 스레드에 쌓이는 비용이 작고,
+    /// 실제 일은 스레드풀이 한다. 큐 용량 자체가 상한 노릇을 한다.
+    ///
+    /// 제출 중에 이미 앞선 태스크가 <b>돌고 있다</b>는 점이 이 페이즈의 유일한 함정이다 —
+    /// 그래서 제출 경로는 파티 멤버 목록을 <c>List</c> 가 아니라 불변 스냅샷으로 읽는다
+    /// (<see cref="Party.MembersSnapshot"/>).
+    /// </summary>
+    [LogicPhase(LogicPhase.A)]
+    private void RunNonSpatial()
+    {
+        // 경험치 분배는 패킷이 아니라 <b>페이즈 B 가 넣은 큐</b>에서 온다(v4 M23).
+        // 그래서 비공간 큐가 비어 있어도 이 페이즈를 건너뛰면 안 된다.
+        bool hasExp = !_world.ExpGrantQueue.IsEmpty;
+        if (_queues.NonSpatial.IsEmpty && !hasExp) return;
+
+        _latchA.Reset();
+
+        // 큐를 먼저 비운다. 제출 순서는 상관없지만(태스크 그래프가 자원별로 직렬화한다)
+        // 여기서 하면 "페이즈 A 의 일이 큐 하나가 아니다"가 코드에 드러난다.
+        if (hasExp) _progression.SubmitPending(_latchA);
+
+        int budget = _options.Frame.NonSpatialMaxPerFrame;
+        while (budget > 0 && _queues.NonSpatial.TryDequeue(out var msg))
+        {
+            budget--;
+            try
+            {
+                _nonSpatial.Submit(in msg, _latchA);
+            }
+            catch (Exception ex)
+            {
+                Interlocked.Increment(ref _unhandled);
+                RaceReport.UnhandledException(ex, $"NonSpatial:{(PacketId)msg.PacketId}");
+            }
+            finally
+            {
+                msg.Release();
+            }
+        }
+
+
+        if (budget == 0 && !_queues.NonSpatial.IsEmpty)
+            Interlocked.Add(ref _nonSpatialDeferred, _queues.NonSpatial.ApproxCount);
+
+        if (!_latchA.CloseAndWait(TaskGraphOptions.DeadlockTimeout))
+            throw new TimeoutException($"페이즈 A가 {TaskGraphOptions.DeadlockTimeout} 안에 끝나지 않았다.");
+
+        _latchA.ThrowIfFaulted();
+    }
+
+    /// <summary>
+    /// 페이즈 B. 기본은 정적 웨이브프론트 DAG 다.
+    ///
+    /// <see cref="SpatialMode.Unsync"/> 는 <b>일부러 깨뜨린 모드</b>다 — 선행 관계를 무시하고
+    /// 전 섹션을 동시에 돌린다. 이건 성능 비교용이 아니라 <b>탐지기 검증용</b>이다: RACEGUARD 가
+    /// 켜져 있는데도 이 모드에서 위반이 0으로 나온다면, 다른 모드의 "위반 0"도 믿을 수 없다.
+    /// </summary>
+    [LogicPhase(LogicPhase.B)]
+    private void RunSpatial()
+    {
+        switch (Spatial)
+        {
+            case SpatialMode.Single:
+                _world.Graph.RunFrameSingleThreaded();
+                break;
+
+            case SpatialMode.Unsync:
+                Parallel.For(0, _world.SectionCount, _parallel, _tickBody);
+                break;
+
+            default:
+                _world.Graph.RunFrame();
+                break;
+        }
+    }
+
+    [LogicPhase(LogicPhase.C)]
+    private void RunMigrate() => Parallel.For(0, _world.SectionCount, _parallel, _migrateBody);
+
+    /// <summary>
+    /// 페이즈 D. 배달 대상 플레이어를 먼저 연속 배열로 모으고, 그 위에서 병렬로 돈다.
+    ///
+    /// 섹션 인덱스 위에서 <c>Parallel.For</c> 를 돌리면 (1) 사람이 없는 섹션 수천 개를 헛돌고
+    /// (2) 사람이 몰린 섹션 하나가 통째로 한 스레드에 묶인다. 모으는 비용은 섹션 수에 비례하는
+    /// 훑기 한 번(실측 0.03ms 수준)이고, 그 대가로 루프가 완전히 균형 잡힌다.
+    /// </summary>
+    [LogicPhase(LogicPhase.D)]
+    private void RunDeliver()
+    {
+        _deliver.Frame = _clock.Frame;
+        _deliverCount = _world.GatherDeliverTargets(out _deliverTargets);
+        if (_deliverCount == 0) return;
+
+        Parallel.For(0, _deliverCount, _parallel, _deliverBody);
+    }
+
+    private void TrackOverrun()
+    {
+        if (!_clock.LastFrameOverran)
+        {
+            _overrunStreak = 0;
+            return;
+        }
+
+        _overrunStreak++;
+        if (_overrunStreak == _options.Frame.OverrunWarnStreak)
+            _log.LogWarning("프레임 예산({TickMs}ms) 초과가 {Streak}회 연속됐다. {Metrics}",
+                            _options.Frame.TickMs, _overrunStreak, Metrics.Snapshot());
+    }
+}

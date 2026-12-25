@@ -1,0 +1,219 @@
+/* 기능 창 본문(CL17~CL20). 창 틀·버튼·탭·아이콘 칸은 skin.css(CL13)다. 좌표는 논리 px. */
+.game-ui .dim { color: var(--ui-text-dim); }
+.game-ui .bad { color: var(--ui-text-bad); }
+.game-ui .good { color: var(--ui-text-good); }
+.game-ui .small { font-size: 11px; }
+.window-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.window-status { margin-top: 6px; color: var(--ui-gold); font-size: 11px; }
+
+/* ---- 아이템 ---- */
+.inventory-window .tabs { margin-bottom: 6px; }
+.bag-grid { display: grid; grid-template-columns: repeat(6, 36px); gap: 6px; justify-content: center; max-height: 268px; overflow-y: auto; padding: 4px 2px; }
+.bag-grid.busy { opacity: 0.8; }
+.mesos { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 10px; background: var(--ui-panel-bg); color: var(--ui-gold); font-weight: bold; }
+.meso-icon { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6c2, #f0b432 60%, #a9701a); box-shadow: 0 0 0 1px #6d4a12; }
+
+/* ---- 장비 ---- */
+.equip-grid { display: grid; grid-template-columns: repeat(4, 60px); grid-template-rows: repeat(6, 52px); gap: 2px 8px; justify-content: center; }
+.equip-cell { display: flex; flex-direction: column; align-items: center; }
+.equip-label { font-size: 10px; color: var(--ui-text-dim); margin-top: 1px; white-space: nowrap; }
+.equip-avatar { display: flex; align-items: center; justify-content: center; border-radius: 8px; background: radial-gradient(ellipse at 50% 70%, rgba(120, 170, 255, 0.22), rgba(0, 0, 0, 0.15)); }
+.avatar-portrait { display: block; }
+
+/* ---- 능력치 ---- */
+.stat-list { display: grid; grid-template-columns: 64px 1fr; gap: 3px 8px; margin: 0 0 8px; }
+.stat-list dt { color: var(--ui-text-dim); }
+.stat-list dd { margin: 0; font-weight: bold; }
+.stat-list.derived { grid-template-columns: 76px 1fr 76px 1fr; font-size: 11px; }
+.ap-box { background: var(--ui-panel-bg); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 6px 8px; margin-bottom: 8px; }
+.ap-head, .skill-head { display: flex; justify-content: space-between; margin-bottom: 4px; font-weight: bold; }
+.ap-left { color: var(--ui-gold); font-weight: bold; }
+.ap-row { display: grid; grid-template-columns: 56px 1fr 26px; align-items: center; gap: 6px; height: 24px; }
+.ap-label { color: var(--ui-text-dim); }
+.ap-plus { min-width: 22px; padding: 0 4px; }
+
+/* ---- 스킬 ---- */
+.skill-list { display: flex; flex-direction: column; gap: 4px; max-height: 300px; overflow-y: auto; }
+.skill-row { display: grid; grid-template-columns: 36px 1fr 28px; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; background: var(--ui-panel-bg); }
+.skill-row.unlearned { opacity: 0.72; }
+.skill-name { font-weight: bold; }
+
+/* ---- 퀘스트 ---- */
+.quest-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.quest-entry { padding: 6px 8px; border-radius: 6px; background: var(--ui-panel-bg); }
+.quest-title { font-weight: bold; color: var(--ui-gold); margin-bottom: 2px; }
+
+/* ---- 키 설정 ---- */
+.keyboard { display: flex; gap: 14px; }
+.keyboard-main, .keyboard-side { display: flex; flex-direction: column; gap: 3px; }
+.key-row { display: flex; gap: 3px; }
+.key-cell { position: relative; width: 44px; display: flex; flex-direction: column; align-items: center; }
+.key-cell.wide { width: 70px; }
+.key-cell .icon-slot { width: 40px; height: 34px; }
+.key-cell.wide .icon-slot { width: 66px; }
+.key-cell.system .icon-slot { opacity: 0.45; }
+.key-gap { display: inline-block; width: 44px; }
+.key-text { position: absolute; left: 0; right: 0; top: 13px; text-align: center; font-size: 10px; line-height: 1.1; color: #fff4c8; pointer-events: none; text-shadow: 0 0 2px #000; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 2px; }
+.action-palette { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+.action-chip { padding: 3px 8px; border-radius: 10px; background: linear-gradient(180deg, #3e5793, #2a3b66); border: 1px solid rgba(190, 210, 255, 0.35); cursor: grab; user-select: none; }
+.action-chip:hover { border-color: var(--ui-gold); }
+
+/* ---- 캐릭터 정보 ---- */
+.info-top { display: flex; gap: 10px; align-items: flex-end; }
+.info-equips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+
+/* ---- NPC(CL18) ---- */
+.npc-dialog { display: flex; flex-direction: column; height: 100%; }
+.npc-dialog-main { flex: 1; display: flex; gap: 12px; min-height: 0; }
+.npc-dialog-side { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 120px; }
+.npc-portrait { position: relative; display: block; border-radius: 10px; background: radial-gradient(ellipse at 50% 80%, rgba(255, 230, 160, 0.18), rgba(0, 0, 0, 0.2)); overflow: hidden; }
+.npc-portrait > div { flex: none; background-repeat: no-repeat; }
+.npc-dialog-name { color: var(--ui-gold); font-weight: bold; }
+.npc-dialog-body { flex: 1; min-width: 0; overflow-y: auto; padding: 8px 10px; border-radius: 8px; background: rgba(250, 252, 255, 0.95); color: #253049; font-size: 13px; line-height: 1.6; user-select: text; }
+.npc-dialog-title { font-weight: bold; margin-bottom: 4px; color: #1f3e7a; }
+.npc-markup { white-space: pre-wrap; }
+.npc-markup .npc-choice, .npc-choices .npc-choice, .style-list .npc-choice { display: block; width: 100%; text-align: left; padding: 2px 4px; margin: 1px 0; border: none; border-radius: 4px; background: none; color: #1d5bd8; cursor: pointer; font: inherit; }
+.npc-choice:hover:not(:disabled) { background: rgba(29, 91, 216, 0.1); }
+.npc-choice:disabled { color: #8794ad; cursor: default; }
+.npc-choice.picked { background: rgba(29, 91, 216, 0.16); font-weight: bold; }
+.npc-item-icon { display: inline-block; width: 24px; height: 24px; vertical-align: middle; background-repeat: no-repeat; }
+.npc-input-row { display: flex; gap: 6px; margin-top: 6px; }
+.npc-input-row .input { flex: 1; color: #1d2a44; background: #fff; }
+.npc-buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+.style-select { display: flex; gap: 10px; align-items: flex-start; margin-top: 6px; }
+.style-list { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.npc-shop, .npc-storage { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; height: 100%; }
+.shop-column { display: flex; flex-direction: column; min-height: 0; }
+.shop-head { display: flex; align-items: center; gap: 8px; height: 50px; font-weight: bold; color: var(--ui-gold); }
+.shop-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 2px; min-height: 0; max-height: 330px; }
+.shop-row { display: grid; grid-template-columns: 36px 1fr auto; gap: 8px; align-items: center; padding: 3px 6px; border-radius: 6px; background: var(--ui-panel-bg); }
+.shop-buttons { display: flex; gap: 4px; }
+.shop-footer { grid-column: 1 / span 2; }
+.storage-grid { display: grid; grid-template-columns: repeat(6, 36px); gap: 6px; align-content: start; flex: 1; min-height: 250px; max-height: 290px; overflow-y: auto; padding: 4px 2px; }
+
+/* ---- 소셜(CL19) ---- */
+.social-head { display: flex; justify-content: space-between; margin-bottom: 6px; font-weight: bold; }
+.social-list { display: flex; flex-direction: column; gap: 4px; max-height: 250px; overflow-y: auto; }
+.social-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; background: var(--ui-panel-bg); }
+.social-row.offline { opacity: 0.6; }
+.social-text { flex: 1; min-width: 0; }
+.social-name { font-weight: bold; }
+.online-dot { width: 9px; height: 9px; border-radius: 50%; background: #5a6680; flex: none; }
+.online-dot.on { background: #6ee07a; box-shadow: 0 0 4px #6ee07a; }
+.party-crown { width: 14px; color: transparent; flex: none; }
+.party-crown.on { color: var(--ui-gold); }
+.mini-gauge { position: relative; height: 5px; margin-top: 3px; border-radius: 3px; background: rgba(0, 0, 0, 0.5); overflow: hidden; }
+.mini-gauge span { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #ff5a5a, #ff9a8a); }
+.social-add { display: flex; gap: 6px; margin-top: 8px; }
+.social-add .input { flex: 1; }
+.guild-head { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+.guild-notice-view { min-height: 48px; padding: 6px 8px; border-radius: 6px; background: var(--ui-panel-bg); white-space: pre-wrap; margin-bottom: 6px; user-select: text; }
+.guild-notice textarea { width: 100%; resize: none; }
+.emblem-editor { display: flex; gap: 16px; align-items: center; padding: 8px; }
+.emblem-controls { display: flex; flex-direction: column; gap: 4px; }
+.emblem-row { display: grid; grid-template-columns: 64px 26px 56px 26px; align-items: center; gap: 4px; }
+.emblem-value { text-align: center; }
+.guild-titles { display: grid; grid-template-columns: repeat(5, 1fr) auto; gap: 4px; margin-top: 8px; }
+
+/* ---- 경제·방(CL20) ---- */
+.trade-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.trade-offer { padding: 6px; border-radius: 8px; border: 1px solid rgba(190, 210, 255, 0.25); background: var(--ui-panel-bg); }
+.trade-offer.locked { border-color: var(--ui-gold); box-shadow: 0 0 0 1px var(--ui-gold); }
+.trade-offer-head { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 4px; }
+.trade-grid { display: grid; grid-template-columns: repeat(3, 36px); gap: 6px; justify-content: center; margin-bottom: 6px; }
+.trade-mesos { display: flex; gap: 6px; margin-top: 8px; }
+.trade-mesos .input { flex: 1; }
+.pshop-drop { padding: 14px; margin-bottom: 8px; border: 1px dashed rgba(190, 210, 255, 0.5); border-radius: 8px; text-align: center; color: var(--ui-text-dim); }
+.pshop-drop.drop-hover { border-color: var(--ui-gold); color: var(--ui-gold); }
+.meso-icon.big { width: 24px; height: 24px; margin: 6px; }
+.room-kind { padding: 1px 6px; border-radius: 8px; background: rgba(90, 184, 255, 0.25); font-size: 11px; }
+.room-create { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.room-create .input { flex: 1; min-width: 80px; }
+.room-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.room-players { display: flex; gap: 10px; }
+.room-player { padding: 2px 8px; border-radius: 10px; background: var(--ui-panel-bg); }
+.room-player.turn { box-shadow: 0 0 0 1px var(--ui-gold); color: var(--ui-gold); }
+.room-status { font-weight: bold; }
+.room-status.mine { color: var(--ui-gold); }
+.room-body { display: flex; gap: 12px; }
+.room-side { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.room-buttons { display: flex; flex-wrap: wrap; gap: 4px; }
+.room-request { width: 100%; display: flex; align-items: center; gap: 4px; color: var(--ui-gold); }
+.room-chat { flex: 1; margin: 0; padding: 4px 8px; list-style: none; overflow-y: auto; min-height: 120px; max-height: 220px; border-radius: 6px; background: var(--ui-panel-bg); user-select: text; }
+.omok-board { display: grid; grid-template-columns: repeat(15, 28px); grid-template-rows: repeat(15, 28px); padding: 6px; border-radius: 6px; background: linear-gradient(135deg, #e7c27c, #d4a65a); box-shadow: inset 0 0 0 2px #8a6038; }
+.omok-cell { position: relative; padding: 0; border: none; background: none; cursor: pointer; }
+.omok-cell::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(80, 50, 20, 0.6); }
+.omok-cell::after { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: rgba(80, 50, 20, 0.6); }
+.omok-cell:disabled { cursor: default; }
+.omok-cell:hover:not(:disabled) { background: rgba(255, 255, 255, 0.25); border-radius: 50%; }
+.omok-stone { position: absolute; z-index: 1; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; }
+.omok-stone.black { background: radial-gradient(circle at 35% 35%, #666, #111 70%); }
+.omok-stone.white { background: radial-gradient(circle at 35% 35%, #fff, #cfcfcf 70%); box-shadow: 0 0 0 1px #888; }
+.card-board { display: grid; gap: 6px; align-content: start; padding: 6px; }
+.match-card { width: 44px; height: 56px; border-radius: 6px; border: 1px solid #8fa6d8; background: linear-gradient(135deg, #3e5793, #2a3b66); color: #fff; font-size: 20px; cursor: pointer; }
+.match-card.open { background: #fff; color: #253049; }
+.match-card.matched { opacity: 0.45; }
+.match-card { position: relative; padding: 0; overflow: hidden; }
+.match-card .card-art { display: block; background-repeat: no-repeat; margin: auto !important; }
+.match-card .card-art.back { position: absolute; inset: 0; }
+.omok-stone.art { background-repeat: no-repeat; margin: 0 !important; border-radius: 0; box-shadow: none; }
+.messenger-members { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+.messenger-member { padding: 4px; border-radius: 8px; background: var(--ui-panel-bg); display: flex; flex-direction: column; align-items: center; }
+.messenger-empty { width: 80px; height: 96px; display: flex; align-items: center; justify-content: center; color: var(--ui-text-dim); }
+.messenger-chat { min-height: 110px; max-height: 140px; margin-top: 6px; }
+
+/* ---- 이벤트 NPC·순간이동 돌(CL21) ---- */
+.event-npc-window { display: grid; gap: 8px; }
+.event-npc-name { font-weight: bold; font-size: 14px; color: var(--ui-gold); }
+.event-section { display: grid; gap: 4px; padding: 6px 8px; border-radius: 8px; background: var(--ui-panel-bg); }
+.event-section h4 { margin: 0; font-size: 13px; color: #fff; }
+.event-section p { margin: 0; font-size: 12px; }
+.event-question { color: #cfe6ff; }
+.teleport-window { display: grid; gap: 6px; }
+.teleport-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+.teleport-list { margin: 0; padding: 0 0 0 22px; display: grid; gap: 3px; font-size: 12px; }
+.teleport-row { padding: 3px 4px; border-radius: 6px; background: var(--ui-panel-bg); }
+.teleport-row > * { vertical-align: middle; }
+.teleport-map { display: inline-block; min-width: 150px; }
+.teleport-row .button { margin-left: 4px; }
+
+/* ---- 펫 창(CL22) ---- */
+.pet-window { display: grid; gap: 8px; }
+.pet-window h4 { margin: 0; font-size: 13px; }
+.pet-card { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; padding: 8px; border-radius: 8px; background: var(--ui-panel-bg); }
+.pet-info { display: grid; gap: 4px; font-size: 12px; }
+.pet-name { font-weight: bold; color: #fff; font-size: 13px; }
+.pet-gauge { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 6px; }
+.pet-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+.input.wide { width: 100%; box-sizing: border-box; }
+
+/* ---- 채널 변경(CL23) ---- */
+.channel-change { display: grid; gap: 8px; }
+.channel-change-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.channel-change-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 8px; border: 1px solid rgba(190, 210, 255, 0.35); background: var(--ui-panel-bg); color: var(--ui-text); font: inherit; cursor: pointer; }
+.channel-change-cell .channel-number { font-weight: bold; }
+.channel-change-cell .channel-state { font-size: 11px; color: var(--ui-text-dim); }
+.channel-change-cell.current { border-color: var(--ui-accent); box-shadow: 0 0 0 1px var(--ui-accent) inset; }
+.channel-change-cell.selected { border-color: var(--ui-gold); background: rgba(255, 215, 106, 0.18); }
+.channel-change-cell:disabled { opacity: 0.55; cursor: default; }
+.channel-change-cell.current:disabled { opacity: 1; }
+
+/* ---- 옵션(CL24·CL25) ---- */
+.options-window { display: grid; gap: 10px; }
+.options-section { display: grid; gap: 6px; padding: 8px 10px; border-radius: 8px; background: var(--ui-panel-bg); }
+.options-section h4 { margin: 0 0 2px; font-size: 13px; color: #fff; }
+.options-row { display: grid; grid-template-columns: 90px 1fr 32px; align-items: center; gap: 8px; font-size: 12px; }
+.options-row input[type=range] { width: 100%; accent-color: var(--ui-gold); }
+.options-value { text-align: right; color: var(--ui-text-dim); }
+.options-check { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.options-select { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 8px; font-size: 12px; }
+
+/* ---- 시스템 메뉴·GM 도구(CL25) ---- */
+.system-menu { display: grid; gap: 6px; }
+.system-menu hr { width: 100%; border: 0; border-top: 1px solid rgba(190, 210, 255, 0.25); margin: 2px 0; }
+.gm-panel { display: grid; gap: 8px; font-size: 12px; }
+.gm-form { display: grid; gap: 6px; }
+.gm-form label { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 6px; }
+.gm-result, .gm-history { padding: 6px 8px; border-radius: 8px; background: var(--ui-panel-bg); }
+.gm-result ol, .gm-history ol { margin: 4px 0 0; padding-left: 18px; word-break: break-all; }
+.gm-history h4 { margin: 0; font-size: 12px; }

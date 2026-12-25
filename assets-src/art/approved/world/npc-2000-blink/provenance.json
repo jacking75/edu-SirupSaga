@@ -1,0 +1,125 @@
+{
+  "jobId": "world/npc-2000-blink",
+  "title": "CL26 NPC 2000 눈 감은 전신(승인 전신 위 덧그림)",
+  "candidate": 1,
+  "status": "final",
+  "approvedAt": "2026-10-06T03:12:01.999Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOnltVEVhb1BjRmZ2N3Nid1BwLW12eVFV",
+  "promptVersion": 1,
+  "promptHash": "08dbd8ee87a41327a9f17dc117a0b41f3e0832a811618c3b93274de13d2d4fb9",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is one standing game character on a flat magenta background. Edit that image and return the whole picture unchanged except for the eyes: draw the eyes gently closed as short curved lines in the same outline color, and keep every other pixel, color, outline and the position of the character exactly the same.\nSubject: Close both eyes of the character. Everything else stays exactly the same.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/world-edit/npc-2000-blink.png",
+      "sha256": "718d199680f8d859cee467d34e67aad1f2314bd80809d0d1697a3db8caada197"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL26",
+  "generatedAt": "2026-10-06T03:03:01.052Z",
+  "runId": "run-2026-10-06T03-02-31-577Z",
+  "cost": {
+    "queryId": "bjcmvcifr8h6z7tsh8",
+    "costPoints": 2264,
+    "costUsd": 0.068,
+    "costSource": "points_history"
+  },
+  "originalSha256": "9988eb735f86360e5228c4bba06413dc916487049a4761e3e57b95378928ed0b",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FC02F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 16320,
+      "ring": 16320
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 62,
+    "layout": "templates/world-edit/npc-2000-blink.layout.json",
+    "cells": [
+      {
+        "name": "full",
+        "mode": "overlay",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.9846,
+          "searched": {
+            "s": 1,
+            "tx": 0,
+            "ty": 0,
+            "score": 0.9846
+          }
+        },
+        "outputs": [
+          {
+            "name": "blink",
+            "size1x": [
+              56,
+              95
+            ],
+            "origin1x": [
+              27,
+              93
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.9846,
+    "outputResidue": 0,
+    "outputs": [
+      {
+        "name": "blink",
+        "cell": "full",
+        "attach": null,
+        "size2x": [
+          112,
+          190
+        ],
+        "size1x": [
+          56,
+          95
+        ],
+        "origin1x": [
+          27,
+          93
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 54,
+            "y": 186
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 27,
+            "y": 93
+          }
+        },
+        "pixels": 5240
+      }
+    ]
+  },
+  "files": {
+    "original.jpg": "34dfa13e0117d2d20693e75b2a8d7514112d77a0a87db4fb46ec4ecf03f5811a",
+    "post/blink@1x.png": "669594f0ad4fb6246bd2049a3ab82156ec22845ab4f4f061f9b169bdfde4db20",
+    "post/blink@2x.png": "05e5f6e8cd9973780ec74ef2817568c3ee6499c1d85a6c52b35b1e95915a50db"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/world/npc-blink.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

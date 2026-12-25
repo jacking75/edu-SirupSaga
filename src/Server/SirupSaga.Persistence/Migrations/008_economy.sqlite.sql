@@ -1,0 +1,11 @@
+CREATE TABLE EconomyWorldState(WorldId INTEGER PRIMARY KEY,Revision INTEGER NOT NULL,StateJson TEXT NOT NULL);
+INSERT INTO EconomyWorldState(WorldId,Revision,StateJson) SELECT WorldId,0,'{"Revision":0,"Trades":[],"Listings":[],"Guilds":[],"Invitations":[]}' FROM Worlds;
+CREATE TABLE EconomyOperations(OperationId TEXT PRIMARY KEY,CharacterId TEXT NOT NULL,RequestHash TEXT NOT NULL,ResultJson TEXT NOT NULL,CreatedAt INTEGER NOT NULL);
+CREATE TABLE EconomyReturns(ReturnId TEXT PRIMARY KEY,CharacterId TEXT NOT NULL,ItemJson TEXT NOT NULL,CreatedAt INTEGER NOT NULL);
+CREATE INDEX IX_EconomyReturns_Character ON EconomyReturns(CharacterId);
+CREATE TABLE EconomyBalanceReturns(ReturnId TEXT PRIMARY KEY,CharacterId TEXT NOT NULL,Mesos INTEGER NOT NULL,CreatedAt INTEGER NOT NULL);
+CREATE INDEX IX_EconomyBalanceReturns_Character ON EconomyBalanceReturns(CharacterId);
+CREATE TABLE EconomyFeeSink(OperationId TEXT PRIMARY KEY,WorldId INTEGER NOT NULL,Kind TEXT NOT NULL,Amount INTEGER NOT NULL,CreatedAt INTEGER NOT NULL);
+CREATE TABLE EconomyGuildPointCredits(KillRewardId TEXT NOT NULL,GuildId TEXT NOT NULL,Amount INTEGER NOT NULL,PRIMARY KEY(KillRewardId,GuildId));
+CREATE TABLE EconomyOutbox(EventId TEXT NOT NULL,RecipientId TEXT NOT NULL,WorldId INTEGER NOT NULL,Revision INTEGER NOT NULL,CreatedAt INTEGER NOT NULL,AcknowledgedAt INTEGER NULL,PRIMARY KEY(EventId,RecipientId));
+CREATE INDEX IX_EconomyOutbox_Recipient ON EconomyOutbox(RecipientId,AcknowledgedAt,CreatedAt);

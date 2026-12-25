@@ -1,0 +1,172 @@
+{
+  "jobId": "avatar/hair-poe2",
+  "title": "CL09 기술 검증: 헤어 2(앞·뒤)",
+  "candidate": 2,
+  "status": "final",
+  "approvedAt": "2026-10-05T04:29:41.717Z",
+  "source": "Poe API",
+  "model": "nano-banana-2",
+  "botName": "Nano-Banana-2",
+  "realModel": "gemini-3.1-flash-image",
+  "responseId": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOnZlcnRleF9haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOkFSM0Rhdl9xQkwzZHNid1BxOVRMaVFN",
+  "promptVersion": 1,
+  "promptHash": "82a77f18dd2c77396050968eeb5507fde2ccd86acd8268a7e62784dd0a94c716",
+  "prompt": "Original modern 2D side-scrolling fantasy MMORPG game art. Clean hand-drawn look with smooth, even dark warm-brown outlines (about 3 px thick at 1024 px), cel shading in exactly three tones per material (highlight, base, shadow), single soft light source from the top-left, bright and cheerful saturated colors that are not neon, simple readable shapes, no realistic textures or photographic detail.\nThe first attached image is a base sheet of separate character body parts on a flat magenta background. Edit that image and return the whole sheet: keep the same canvas framing, and keep every part at exactly the same position, size, silhouette and orientation as in the base sheet, with the same magenta gaps between the parts. Do not move, merge, add or remove parts. Any other attached image is only a style reference: do not copy its character or layout.\nSubject: Add an original long hairstyle to the blank bald head: smooth dark navy-blue hair with side-swept bangs over the forehead on the left (front) side, covering the top and back of the skull and the ear, gathered into a long ponytail tied with a small red ribbon that hangs down behind the back of the head to well below the neck. Draw only the hair: do not add eyes, a mouth or a nose, and do not change the head shape, skin or neck.\n2D side-scrolling game sprite. Every part keeps the side view facing left of the base sheet, fully visible and not cropped. Solid flat magenta (#FF00FF) background: one uniform chroma key color with no gradient, texture, vignette or lighting. Do not use magenta or similar colors anywhere on the subject. No cast shadow, no ground shadow, no floor line. No text, no letters, no numbers, no labels, no logo, no watermark, no signature, no frame or border.",
+  "refs": [
+    {
+      "path": "templates/avatar-edit/hair-base.png",
+      "sha256": "eaf31511ce3fb999d64d3fd26361f7539b5c094a0932abd3bcbc3d0a1ac88bfb"
+    },
+    {
+      "path": "style/anchor-character-male.png",
+      "sha256": "6f2a6e63a204c665d81398d5f9931500f0bee1a7a1319b175b152e2a7aef6044"
+    }
+  ],
+  "aspectRatio": "1:1",
+  "imageSize": "1K",
+  "keyColor": "#FF00FF",
+  "section": "CL09",
+  "generatedAt": "2026-10-05T03:44:22.102Z",
+  "runId": "run-2026-10-05T03-42-54-263Z",
+  "cost": {
+    "queryId": "bhdzhsjw92d3w4dp21",
+    "costPoints": 2284,
+    "costUsd": 0.069,
+    "costSource": "points_history"
+  },
+  "originalSha256": "3a57aceef471dcd8e11a7af891ac1405262fcb11d08ff188bd878174512cf5a4",
+  "post": {
+    "kind": "edit-sheet",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "keyEstimate": {
+      "hex": "#FD01F9",
+      "t0": 10,
+      "t1": 60,
+      "samples": 16320,
+      "ring": 16320
+    },
+    "islandRemovedPx": 0,
+    "keyResidue": 16,
+    "layout": "templates/avatar-edit/hair-base.layout.json",
+    "cells": [
+      {
+        "name": "hair",
+        "mode": "overlay",
+        "register": {
+          "s": 1,
+          "tx": 0,
+          "ty": 0,
+          "score": 0.4874,
+          "searched": {
+            "s": 0.92,
+            "tx": -8,
+            "ty": -1,
+            "score": 0.5072
+          }
+        },
+        "outputs": [
+          {
+            "name": "front",
+            "size1x": [
+              68,
+              60
+            ],
+            "origin1x": [
+              28,
+              57
+            ]
+          },
+          {
+            "name": "back",
+            "size1x": [
+              58,
+              70
+            ],
+            "origin1x": [
+              22,
+              41
+            ]
+          }
+        ]
+      }
+    ],
+    "emptyCells": [],
+    "minRegisterScore": 0.4874,
+    "outputResidue": 1,
+    "outputs": [
+      {
+        "name": "front",
+        "cell": "hair",
+        "attach": "head",
+        "size2x": [
+          136,
+          120
+        ],
+        "size1x": [
+          68,
+          60
+        ],
+        "origin1x": [
+          28,
+          57
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 56,
+            "y": 114
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 28,
+            "y": 57
+          }
+        },
+        "pixels": 141564
+      },
+      {
+        "name": "back",
+        "cell": "hair",
+        "attach": "head",
+        "size2x": [
+          116,
+          140
+        ],
+        "size1x": [
+          58,
+          70
+        ],
+        "origin1x": [
+          22,
+          41
+        ],
+        "points2x": {
+          "pivot": {
+            "x": 44,
+            "y": 82
+          }
+        },
+        "points1x": {
+          "pivot": {
+            "x": 22,
+            "y": 41
+          }
+        },
+        "pixels": 37235
+      }
+    ]
+  },
+  "files": {
+    "original.png": "3a57aceef471dcd8e11a7af891ac1405262fcb11d08ff188bd878174512cf5a4",
+    "post/back@1x.png": "3f2ef7f639260366470eb46231adc0f4ae73ac3b308be47949a7cba6a5bf4b3f",
+    "post/back@2x.png": "8d423efd1bcb375cc0ce087c4c334a853b2e0476908a08f9e5b2ded5de00119b",
+    "post/front@1x.png": "16ca63bba144a06ed22df02f63ba69aba78bab0d6a81e15d659d53ad261c1344",
+    "post/front@2x.png": "f790f2ceea13c636786e997b15e9ff6d82abb9dc58925ab5b964dc6aebc8e6fe"
+  },
+  "styleCopy": null,
+  "jobDefinition": "assets-src/art/jobs/avatar/hair-poe2.json",
+  "provenanceNote": "Poe API 경유 Google Gemini 이미지 모델 출력. SynthID 워터마크가 포함된 것으로 본다."
+}

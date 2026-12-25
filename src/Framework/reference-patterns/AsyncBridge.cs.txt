@@ -1,0 +1,194 @@
+using Mmo.Core;
+using Mmo.Net;
+using Mmo.Protocol;
+using Microsoft.Extensions.Logging;
+
+namespace Mmo.Server;
+
+/// <summary>
+/// 로직 세계와 <c>Task</c> 세계를 잇는 유일한 통로(§16.1).
+///
+/// 규칙 셋. 이걸 어기면 소유권 모델이 통째로 무너진다:
+/// 1. 비동기 작업은 <b>페이즈 0에서만</b> 시작한다.
+/// 2. 시작할 때 필요한 데이터는 <b>값으로 복사</b>해 넘긴다(월드 객체 참조 금지).
+/// 3. 완료 컨티뉴에이션은 결과를 관리 큐에 넣는 것 <b>만</b> 한다. 결과 처리는 다음 프레임 페이즈 0이다.
+///
+/// 컨티뉴에이션이 짧아야 하는 실질적 이유도 있다: 이 <c>Task</c> 들은 페이즈 A/B 의 워커와
+/// 같은 ThreadPool 을 쓴다(§6.2). 여기서 오래 붙들면 프레임이 밀린다.
+/// </summary>
+public enum AsyncStartResult : byte
+{
+    Accepted,
+    Busy,
+    Stopping,
+}
+
+public sealed class AsyncBridge : IDisposable
+{
+    private readonly ILogger _log;
+    private readonly CompletionRegistry _completions;
+    private readonly CancellationTokenSource _cts = new();
+
+    private int _runningWorkers;
+    private long _started;
+    private long _failed;
+    private long _dropped;
+    private bool _disposed;
+
+    public AsyncBridge(MpscInbox<InboundMessage> adminQueue, ILogger log, int capacity = 1024)
+    {
+        ArgumentNullException.ThrowIfNull(adminQueue); // 기존 조립 계약. 완료는 더 이상 이 큐에 의존하지 않는다.
+        ArgumentNullException.ThrowIfNull(log);
+        _log = log;
+        _completions = new CompletionRegistry(capacity);
+    }
+
+    /// <summary>아직 끝나지 않은 비동기 작업 수. 종료 시퀀스가 드레인 대기에 쓴다.</summary>
+    public int InFlight => _completions.Occupied;
+    public int RunningIo => _completions.Running;
+    public int ReadyCompletions => _completions.Ready;
+
+    public long Started => Interlocked.Read(ref _started);
+    public long Failed => Interlocked.Read(ref _failed);
+
+    /// <summary>관리 큐가 가득 차 결과를 버린 횟수. 0이 아니면 큐 용량이나 소비 속도가 잘못됐다.</summary>
+    public long Dropped => Interlocked.Read(ref _dropped);
+
+    public CancellationToken Token => _cts.Token;
+
+    /// <summary>
+    /// 페이즈 0에서만 호출한다. 작업이 끝나면 <paramref name="toMessage"/> 가 만든 내부 메시지를
+    /// 관리 큐에 넣는다. 예외는 여기서 잡아 로그 + <see cref="AsyncFailed"/> 메시지로 바꾼다 —
+    /// 처리되지 않은 <c>Task</c> 예외로 프로세스가 죽는 일이 없어야 한다.
+    /// </summary>
+    public AsyncStartResult Run<TResult>(Func<CancellationToken, Task<TResult>> work,
+                                        PacketId innerPacketId,
+                                        Func<TResult, object> toMessage,
+                                        ClientConnection? conn = null,
+                                        object? failureContext = null)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        ArgumentNullException.ThrowIfNull(toMessage);
+
+        if (_disposed) return AsyncStartResult.Stopping;
+        if (!_completions.TryReserve(out var token)) return AsyncStartResult.Busy;
+
+        Interlocked.Increment(ref _runningWorkers);
+        Interlocked.Increment(ref _started);
+        ThreadPool.UnsafeQueueUserWorkItem(
+            new AsyncWorkItem<TResult>(this, token, work, innerPacketId, toMessage, conn, failureContext),
+            preferLocal: false);
+        return AsyncStartResult.Accepted;
+    }
+
+    private async Task RunCoreAsync<TResult>(CompletionToken token,
+                                             Func<CancellationToken, Task<TResult>> work,
+                                             PacketId innerPacketId,
+                                             Func<TResult, object> toMessage,
+                                             ClientConnection? conn,
+                                             object? failureContext)
+    {
+        object payload;
+        try
+        {
+            var r = await work(_cts.Token).ConfigureAwait(false);
+            payload = toMessage(r);
+        }
+        catch (OperationCanceledException)
+        {
+            Interlocked.Increment(ref _failed);
+            payload = new AsyncFailed
+            {
+                InnerPacketId = (ushort)innerPacketId,
+                Error = "Canceled",
+                Context = failureContext,
+            };
+            innerPacketId = PacketId.IN_AsyncFailed;
+        }
+        catch (Exception ex)
+        {
+            Interlocked.Increment(ref _failed);
+            _log.LogError(ex, "비동기 작업 실패 ({PacketId})", innerPacketId);
+            payload = new AsyncFailed
+            {
+                InnerPacketId = (ushort)innerPacketId,
+                Error = ex.GetType().Name,
+                Context = failureContext,
+            };
+            innerPacketId = PacketId.IN_AsyncFailed;
+        }
+
+        var msg = new InboundMessage((ushort)innerPacketId, payload, conn, 0, holdsInFlight: false);
+        if (!_completions.TryPublish(token, in msg))
+        {
+            Interlocked.Increment(ref _dropped);
+            _log.LogCritical("완료 슬롯의 세대/상태가 바뀌어 결과를 게시하지 못했다 ({PacketId})", innerPacketId);
+        }
+
+        Interlocked.Decrement(ref _runningWorkers);
+    }
+
+    public int ConsumeReady(int budget, Action<InboundMessage> consume)
+        => _completions.ConsumeReady(budget, consume);
+
+    private sealed class AsyncWorkItem<TResult> : IThreadPoolWorkItem
+    {
+        private readonly AsyncBridge _owner;
+        private readonly CompletionToken _token;
+        private readonly Func<CancellationToken, Task<TResult>> _work;
+        private readonly PacketId _innerPacketId;
+        private readonly Func<TResult, object> _toMessage;
+        private readonly ClientConnection? _conn;
+        private readonly object? _failureContext;
+
+        public AsyncWorkItem(AsyncBridge owner, CompletionToken token,
+                             Func<CancellationToken, Task<TResult>> work, PacketId innerPacketId,
+                             Func<TResult, object> toMessage, ClientConnection? conn,
+                             object? failureContext)
+        {
+            _owner = owner;
+            _token = token;
+            _work = work;
+            _innerPacketId = innerPacketId;
+            _toMessage = toMessage;
+            _conn = conn;
+            _failureContext = failureContext;
+        }
+
+        public async void Execute()
+        {
+            try
+            {
+                await _owner.RunCoreAsync(_token, _work, _innerPacketId, _toMessage, _conn,
+                                          _failureContext)
+                            .ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                _owner._log.LogCritical(ex, "비동기 완료 게시 경로가 실패했다.");
+                Interlocked.Increment(ref _owner._dropped);
+                Interlocked.Decrement(ref _owner._runningWorkers);
+            }
+        }
+    }
+
+    /// <summary>진행 중인 작업이 전부 끝날 때까지 기다린다(§20.3 종료 시퀀스).</summary>
+    public async Task<bool> DrainAsync(TimeSpan timeout)
+    {
+        long startedAt = System.Diagnostics.Stopwatch.GetTimestamp();
+        while (InFlight > 0)
+        {
+            if (System.Diagnostics.Stopwatch.GetElapsedTime(startedAt) >= timeout) return false;
+            await Task.Delay(5).ConfigureAwait(false);
+        }
+        return true;
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

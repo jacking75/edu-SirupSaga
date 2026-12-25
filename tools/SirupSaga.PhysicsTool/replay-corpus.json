@@ -1,0 +1,2214 @@
+[
+  {
+    "caseId": "haste-apply-expiry",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 5,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 10,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        },
+        "speedPercent": 140,
+        "jumpPercent": 123
+      },
+      {
+        "ticks": 10,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        },
+        "speedPercent": 100,
+        "jumpPercent": 100
+      }
+    ]
+  },
+  {
+    "caseId": "haste-jump",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46,
+      "speedPercent": 140,
+      "jumpPercent": 123
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": true,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 30,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "invalid-modifier",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46,
+      "speedPercent": 2147483647
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "flat-positive",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 10,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "flat-negative",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 10,
+        "input": {
+          "horizontal": -1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "slope-and-linked-edge",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 2,
+          "x1": -200,
+          "y1": 250,
+          "x2": 0,
+          "y2": 150,
+          "oneWay": true,
+          "previous": 0,
+          "next": 3
+        },
+        {
+          "id": 3,
+          "x1": 0,
+          "y1": 150,
+          "x2": 200,
+          "y2": 50,
+          "oneWay": true,
+          "previous": 2,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": -150,
+    "startY": 225,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 40,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "platform-edge-fall",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 2,
+          "x1": -50,
+          "y1": 150,
+          "x2": 50,
+          "y2": 150,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 45,
+    "startY": 150,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 2,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 20,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "oneway-jump-through",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 2,
+          "x1": -100,
+          "y1": 230,
+          "x2": 100,
+          "y2": 230,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 3,
+          "x1": 250,
+          "y1": 100,
+          "x2": 350,
+          "y2": 100,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 4,
+          "x1": -350,
+          "y1": 50,
+          "x2": -250,
+          "y2": 50,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [
+        {
+          "id": "ladder",
+          "x": 300,
+          "y1": 100,
+          "y2": 300,
+          "kind": "ladder"
+        },
+        {
+          "id": "rope",
+          "x": -300,
+          "y1": 50,
+          "y2": 300,
+          "kind": "rope"
+        }
+      ],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": true,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 25,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "jump-held-repeats",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 2,
+          "x1": -100,
+          "y1": 230,
+          "x2": 100,
+          "y2": 230,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 3,
+          "x1": 250,
+          "y1": 100,
+          "x2": 350,
+          "y2": 100,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 4,
+          "x1": -350,
+          "y1": 50,
+          "x2": -250,
+          "y2": 50,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [
+        {
+          "id": "ladder",
+          "x": 300,
+          "y1": 100,
+          "y2": 300,
+          "kind": "ladder"
+        },
+        {
+          "id": "rope",
+          "x": -300,
+          "y1": 50,
+          "y2": 300,
+          "kind": "rope"
+        }
+      ],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 40,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": true,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "drop-through-only-source",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 2,
+          "x1": -100,
+          "y1": 230,
+          "x2": 100,
+          "y2": 230,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 3,
+          "x1": 250,
+          "y1": 100,
+          "x2": 350,
+          "y2": 100,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 4,
+          "x1": -350,
+          "y1": 50,
+          "x2": -250,
+          "y2": 50,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [
+        {
+          "id": "ladder",
+          "x": 300,
+          "y1": 100,
+          "y2": 300,
+          "kind": "ladder"
+        },
+        {
+          "id": "rope",
+          "x": -300,
+          "y1": 50,
+          "y2": 300,
+          "kind": "rope"
+        }
+      ],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 230,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": true,
+          "dropThrough": true
+        }
+      },
+      {
+        "ticks": 20,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "drop-through-rope-overlap",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 2,
+          "x1": -100,
+          "y1": 230,
+          "x2": 100,
+          "y2": 230,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 3,
+          "x1": 250,
+          "y1": 100,
+          "x2": 350,
+          "y2": 100,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 4,
+          "x1": -350,
+          "y1": 50,
+          "x2": -250,
+          "y2": 50,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [
+        {
+          "id": "overlap-rope",
+          "x": 0,
+          "y1": 230,
+          "y2": 300,
+          "kind": "rope"
+        }
+      ],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 230,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": 0,
+          "vertical": 1,
+          "jump": false,
+          "dropThrough": true
+        }
+      },
+      {
+        "ticks": 20,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "ladder-top",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 2,
+          "x1": -100,
+          "y1": 230,
+          "x2": 100,
+          "y2": 230,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 3,
+          "x1": 250,
+          "y1": 100,
+          "x2": 350,
+          "y2": 100,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 4,
+          "x1": -350,
+          "y1": 50,
+          "x2": -250,
+          "y2": 50,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [
+        {
+          "id": "ladder",
+          "x": 300,
+          "y1": 100,
+          "y2": 300,
+          "kind": "ladder"
+        },
+        {
+          "id": "rope",
+          "x": -300,
+          "y1": 50,
+          "y2": 300,
+          "kind": "rope"
+        }
+      ],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 300,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 40,
+        "input": {
+          "horizontal": 0,
+          "vertical": -1,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "rope-top",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 2,
+          "x1": -100,
+          "y1": 230,
+          "x2": 100,
+          "y2": 230,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 3,
+          "x1": 250,
+          "y1": 100,
+          "x2": 350,
+          "y2": 100,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 4,
+          "x1": -350,
+          "y1": 50,
+          "x2": -250,
+          "y2": 50,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [
+        {
+          "id": "ladder",
+          "x": 300,
+          "y1": 100,
+          "y2": 300,
+          "kind": "ladder"
+        },
+        {
+          "id": "rope",
+          "x": -300,
+          "y1": 50,
+          "y2": 300,
+          "kind": "rope"
+        }
+      ],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": -300,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 50,
+        "input": {
+          "horizontal": 0,
+          "vertical": -1,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "ladder-jump-detach",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 2,
+          "x1": -100,
+          "y1": 230,
+          "x2": 100,
+          "y2": 230,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 3,
+          "x1": 250,
+          "y1": 100,
+          "x2": 350,
+          "y2": 100,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 4,
+          "x1": -350,
+          "y1": 50,
+          "x2": -250,
+          "y2": 50,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [
+        {
+          "id": "ladder",
+          "x": 300,
+          "y1": 100,
+          "y2": 300,
+          "kind": "ladder"
+        },
+        {
+          "id": "rope",
+          "x": -300,
+          "y1": 50,
+          "y2": 300,
+          "kind": "rope"
+        }
+      ],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 300,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 20,
+        "input": {
+          "horizontal": 0,
+          "vertical": -1,
+          "jump": false,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": true,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 3,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "swim-up",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": true,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 20,
+        "input": {
+          "horizontal": 0,
+          "vertical": -1,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "swim-neutral-drag",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": true,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 100,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 40,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "jump-disabled",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": false,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 20,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": true,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "map-bound-speed",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 480,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 100,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "hostile-velocity-clamped",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 0,
+    "initial": {
+      "x": 0,
+      "y": 0,
+      "vx": 2147483647,
+      "vy": 2147483647,
+      "footholdId": 0,
+      "climbingId": null,
+      "dropRemaining": 0,
+      "droppedFootholdId": 0,
+      "jumpHeld": false,
+      "dropHeld": false,
+      "action": "fall"
+    },
+    "segments": [
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "hostile-coordinate",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 0,
+    "initial": {
+      "x": 2147483647,
+      "y": 0,
+      "vx": 0,
+      "vy": 0,
+      "footholdId": 0,
+      "climbingId": null,
+      "dropRemaining": 0,
+      "droppedFootholdId": 0,
+      "jumpHeld": false,
+      "dropHeld": false,
+      "action": "fall"
+    },
+    "segments": [
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "invalid-input",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": 2,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "invalid-map-overflow",
+    "world": {
+      "bounds": {
+        "x": 1,
+        "y": 0,
+        "width": 2147483647,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 0,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "prone-grounded",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 3,
+        "input": {
+          "horizontal": 0,
+          "vertical": 1,
+          "jump": false,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 2,
+        "input": {
+          "horizontal": 1,
+          "vertical": 1,
+          "jump": false,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 2,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ],
+    "note": "prone은 시각 action이다. halfWidth/height 충돌·피격 bounds와 위치 계산은 바꾸지 않는다."
+  },
+  {
+    "caseId": "prone-after-landing",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": true,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 60,
+        "input": {
+          "horizontal": 0,
+          "vertical": 1,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ],
+    "note": "prone은 시각 action이다. halfWidth/height 충돌·피격 bounds와 위치 계산은 바꾸지 않는다."
+  },
+  {
+    "caseId": "prone-ladder-bottom",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 2,
+          "x1": -100,
+          "y1": 230,
+          "x2": 100,
+          "y2": 230,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 3,
+          "x1": 250,
+          "y1": 100,
+          "x2": 350,
+          "y2": 100,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 4,
+          "x1": -350,
+          "y1": 50,
+          "x2": -250,
+          "y2": 50,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [
+        {
+          "id": "ladder",
+          "x": 300,
+          "y1": 100,
+          "y2": 300,
+          "kind": "ladder"
+        },
+        {
+          "id": "rope",
+          "x": -300,
+          "y1": 50,
+          "y2": 300,
+          "kind": "rope"
+        }
+      ],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 300,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 3,
+        "input": {
+          "horizontal": 0,
+          "vertical": 1,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ],
+    "note": "prone은 시각 action이다. halfWidth/height 충돌·피격 bounds와 위치 계산은 바꾸지 않는다."
+  },
+  {
+    "caseId": "solid-ceiling",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 2,
+          "x1": -100,
+          "y1": 230,
+          "x2": 100,
+          "y2": 230,
+          "oneWay": false,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": true,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 25,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "jump-apex",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": true,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 20,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "ground-decel",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 10,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 6,
+        "input": {
+          "horizontal": 0,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "ground-reverse",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 10,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 10,
+        "input": {
+          "horizontal": -1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "air-reverse-slow",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": -300,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 10,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": -1,
+          "vertical": 0,
+          "jump": true,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 14,
+        "input": {
+          "horizontal": -1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "standing-jump-drift",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": true,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 14,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "landing-carry",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": -300,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 10,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": true,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 14,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 4,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "prone-stops-slide",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 0,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 10,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 3,
+        "input": {
+          "horizontal": 0,
+          "vertical": 1,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "coyote-jump",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 2,
+          "x1": -50,
+          "y1": 150,
+          "x2": 50,
+          "y2": 150,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 45,
+    "startY": 150,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 2,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": true,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 20,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "coyote-expired",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 480,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        },
+        {
+          "id": 2,
+          "x1": -50,
+          "y1": 150,
+          "x2": 50,
+          "y2": 150,
+          "oneWay": true,
+          "previous": 0,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": 45,
+    "startY": 150,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 4,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 1,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": true,
+          "dropThrough": false
+        }
+      },
+      {
+        "ticks": 20,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "slope-accel",
+    "world": {
+      "bounds": {
+        "x": -500,
+        "y": -300,
+        "width": 1000,
+        "height": 800
+      },
+      "footholds": [
+        {
+          "id": 1,
+          "x1": -480,
+          "y1": 300,
+          "x2": 0,
+          "y2": 300,
+          "oneWay": true,
+          "previous": 0,
+          "next": 2
+        },
+        {
+          "id": 2,
+          "x1": 0,
+          "y1": 300,
+          "x2": 300,
+          "y2": 150,
+          "oneWay": true,
+          "previous": 1,
+          "next": 0
+        }
+      ],
+      "ladders": [],
+      "swim": false,
+      "jumpAllowed": true,
+      "halfWidth": 11,
+      "height": 46
+    },
+    "startX": -60,
+    "startY": 300,
+    "initial": null,
+    "segments": [
+      {
+        "ticks": 30,
+        "input": {
+          "horizontal": 1,
+          "vertical": 0,
+          "jump": false,
+          "dropThrough": false
+        }
+      }
+    ]
+  }
+]

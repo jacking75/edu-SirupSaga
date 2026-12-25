@@ -1,0 +1,3261 @@
+{
+  "schemaVersion": 1,
+  "source": "정적 원본 변환이며 실제 실행 검증은 아직 수행하지 않았다.",
+  "results": [
+    {
+      "npcId": 10000,
+      "status": "source-compiled",
+      "sourceSha256": "1fd27e3b3f84b05d09374d65a9a6834b53be5df68c8e9af07dbbd2b9d9d0a176",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1002000,
+      "status": "source-compiled",
+      "sourceSha256": "4b817a8d1a8fbe86c555715fcaa4d7abf7f47bf9ec9f625ed97f57c57988d59d",
+      "family": "taxi-custom",
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1002002,
+      "status": "source-compiled",
+      "sourceSha256": "86c82ba91bdbda7edc5ac25dd1699aee68ab0427d66d7a49e7b28f5743546dac",
+      "nodes": 15,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1002003,
+      "status": "source-compiled",
+      "sourceSha256": "ee8e8910ddad5ab06cf658c830082fb85b24d02e1d01bc60e5a4f2a8b6fde568",
+      "nodes": 9,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1002006,
+      "status": "source-compiled",
+      "sourceSha256": "b89cd9b1dd45287c4b214c763bd23c556eb7326853ccc4969f7745fb84e8ffe4",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1002100,
+      "status": "source-compiled",
+      "sourceSha256": "019f26e015ce76159d2d0608aa546288d368559c93b10c41a4a05c725b06961c",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1012000,
+      "status": "source-compiled",
+      "sourceSha256": "4b37912a1ae0f4dc70d084eec1d3688afbb2cd538689973a976e00b806876807",
+      "family": "taxi-custom",
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1012002,
+      "status": "source-partial-original-api-missing",
+      "sourceSha256": "186947e7ef6da30945c831474ed7ee7a7bf229cafd3e88f696a9259a0b4f786c",
+      "kind": "repair-missing",
+      "repair": {
+        "prompt": "I'll be on repair duty for a while. Do you have something to you need fixed?",
+        "declined": "Good items break easily. \r\nYou should repair them once in a while."
+      },
+      "repairEvidence": {
+        "calls": [
+          "npc.sendYesNo",
+          "npc.sendRepairWindow",
+          "npc.sendNext"
+        ],
+        "status": "source-partial-original-api-missing",
+        "originalMissing": [
+          "수리 창 API와 장비 내구도/수리 handler가 제공된 원본 서버에 없다."
+        ],
+        "authored": [],
+        "behavior": "No 대화와 중복 확인을 보존하고 Yes는 명시적 미지원 거절로 자산을 보존한다.",
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1012003,
+      "status": "source-compiled",
+      "sourceSha256": "0f9e20e77f1ee890ca31b79b041f17fdc30ac67352dc0d02e8233a32d0f86b2f",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1012005,
+      "status": "source-compiled",
+      "sourceSha256": "2802484c3a9a3459a3ad3089e0a6ac94370be22d50940e21718ba7044789c600",
+      "nodes": 20,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1012006,
+      "status": "source-compiled",
+      "sourceSha256": "17f9efd899d6824c2290e3926c4871a14326715e778626ac755ac4100e3f6cd9",
+      "nodes": 10,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1012007,
+      "status": "source-compiled",
+      "sourceSha256": "2330a34048250bfdad969cc074245c60e9b33f6973d8443f6479e3a004dc0467",
+      "kind": "pet-training",
+      "petTrainingEvidence": {
+        "sourceSha256": "2330a34048250bfdad969cc074245c60e9b33f6973d8443f6479e3a004dc0467",
+        "calls": [
+          "plr.getPosition",
+          "plr.notice",
+          "plr.itemQuantity",
+          "npc.sendOk",
+          "npc.sendNext",
+          "plr.getPet",
+          "plr.takeItemById",
+          "plr.giveClosenessAll",
+          "Math.floor",
+          "Math.random",
+          "npc.sendOk",
+          "npc.sendOk"
+        ],
+        "messages": [
+          "My brother told me to take care of the pet obstacle course, but ... since I'm so far away from him, I can't help but wanting to goof around ...hehe, since I don't see him in sight, might as well just chill for a few minutes.",
+          "Eh, that's my brother's letter! Probably scolding me for thinking I'm not working and stuff...Eh? Ahhh...you followed my brother's advice and trained your pet and got up here, huh? Nice!! Since you worked hard to get here, I'll boost your intimacy level with your pet.",
+          "What do you think? Don't you think you have gotten much closer with your pet? If you have time, train your pet again on this obstacle course...of course, with my brother's permission.",
+          "Hmmm ... did you really get here with your pet? These obstacles are for pets. What are you here for without it?? Get outta here!"
+        ],
+        "letterItemId": 4031035,
+        "letterQuantity": 1,
+        "closenessChoices": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "requiresCurrentPetIndex": 0,
+        "notice": {
+          "minimumYExclusive": -1586,
+          "noticeType": 5,
+          "stopsExecution": false
+        },
+        "originalMissing": [
+          "script.go에 getPosition/getPet/itemQuantity/takeItemById/giveClosenessAll wrapper 구현이 없다."
+        ],
+        "authored": [
+          "Q03 typed 펫 훈련 API와 계정 cash 잠금·장착 펫 snapshot·NPC 영수증 같은 TX를 제공한다.",
+          "원본 Go와 현재 서버의 single 장착 펫 집합 전체를 변경한다. 다중 펫 복원 완료로 보고하지 않는다.",
+          "편지 부족 안내 뒤에도 원문은 진행하지만 실제 친밀도 효과에는 편지1 원자 소비를 필수로 한다.",
+          "원본2040033 성공 뒤 마지막 안내를 표시한다. 후진으로 효과를 반복하지 않도록 효과 단계 뒤 history를 비운다."
+        ],
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1012008,
+      "status": "source-compiled",
+      "sourceSha256": "68c881be4a0ff85aae535c5322b3e23766f1d3ce06f8d4faa5a32e53763de718",
+      "nodes": 87,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1012102,
+      "status": "source-compiled",
+      "sourceSha256": "2165165c5134f9744d2b0a4c28da5a22010729a39098b780cd244f9ce17589fe",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1012105,
+      "status": "source-compiled",
+      "sourceSha256": "b2abd3a59c48fb5be8a58c5295d9523dd766522bf541a94fba6cc0506079c812",
+      "nodes": 9,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1022001,
+      "status": "source-compiled",
+      "sourceSha256": "5d18e6ecb637ce50c3494fcb186d8bbc0f5c75e183e1c500a0e22750b4f5bf41",
+      "family": "taxi-custom",
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1022003,
+      "status": "source-compiled",
+      "sourceSha256": "f5fd77ce65f6dac3df2ab7594754166b37d3e9ce7d1306443b07a3eb81161610",
+      "kind": "repair-shop",
+      "repair": {
+        "prompt": "I'll be on repair duty for a while. Do you have something to you need fixed?",
+        "declined": "Good items break easily. \r\nYou should repair them once in a while."
+      },
+      "shop": [
+        {
+          "itemId": 1000000,
+          "price": 0
+        }
+      ],
+      "repairEvidence": {
+        "calls": [
+          "npc.sendYesNo",
+          "npc.sendShop",
+          "npc.sendOk"
+        ],
+        "status": "source-compiled",
+        "originalMissing": [],
+        "authored": [],
+        "behavior": "원본의 수리 주석과 실제 무료 모자 상점을 구분한다.",
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1032002,
+      "status": "source-partial-original-api-missing",
+      "sourceSha256": "9c5ca38e9fc74210ad1c4733ff1ad8d7d580129414a9ab036e4c71adeac3869f",
+      "kind": "repair-missing",
+      "repair": {
+        "prompt": "I'll be on repair duty for a while. Do you have something to you need fixed?",
+        "declined": "Good items break easily. \r\nYou should repair them once in a while.",
+        "firstPrompt": "I'll be on repair duty for a while. Do you have something to you need fixed?"
+      },
+      "repairEvidence": {
+        "calls": [
+          "npc.sendYesNo",
+          "npc.sendYesNo",
+          "npc.sendRepairWindow",
+          "npc.sendNext"
+        ],
+        "status": "source-partial-original-api-missing",
+        "originalMissing": [
+          "수리 창 API와 장비 내구도/수리 handler가 제공된 원본 서버에 없다."
+        ],
+        "authored": [],
+        "behavior": "No 대화와 중복 확인을 보존하고 Yes는 명시적 미지원 거절로 자산을 보존한다.",
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1032003,
+      "status": "source-compiled",
+      "sourceSha256": "551a11f778baa07db1a814160f6e2d4af3912551ae36c5c817b0f510e7210405",
+      "nodes": 20,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1032004,
+      "status": "source-compiled",
+      "sourceSha256": "7513f72ac3ec8c80f6eaf1b60ebf826c49754378af9913cf8e453318cdfd18cf",
+      "nodes": 3,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1032005,
+      "status": "source-compiled",
+      "sourceSha256": "60c549ec65ee2b27e892bfa9ac9496ce7f63f9a59949d487546963dcc0f80438",
+      "nodes": 11,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1032009,
+      "status": "source-compiled",
+      "sourceSha256": "de4a14757a745a8cf2414bfd3aba31958cbce5c587c57f6a7285845d28bd46d8",
+      "nodes": 3,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1032100,
+      "status": "source-compiled",
+      "sourceSha256": "5e47c31762259ab56fc4722b506e6043095f042cd78576b76cc9392e4b367dea",
+      "nodes": 12,
+      "exchangeEvidence": {
+        "npcId": 1032100,
+        "path": "scripts/npc/1032100.js",
+        "sourceSha256": "5e47c31762259ab56fc4722b506e6043095f042cd78576b76cc9392e4b367dea",
+        "corrections": [
+          "Q03: 재료·메소 선소모 후 giveItem 실패 경로를 같은 TX에서 전체 원복한다. Black Feather의 원본 문구상 거래/폐기 제한과 NX item flag 누락은 별도 정의 정책이다."
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1032102,
+      "status": "source-compiled",
+      "sourceSha256": "bc272a24cc1e71451c59cd33bcf607b2fb0237c82bb5bc8132e041ee336fc9cb",
+      "nodes": 3,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1040000,
+      "status": "source-compiled",
+      "sourceSha256": "13d357ccf7375a272d270df16de690fe52cd9f3b7780ea631382d9f8d5b2ceb5",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1040001,
+      "status": "source-compiled",
+      "sourceSha256": "ecf6f7b5f42ea1cc54a8502907919e8681b8356fcd12bfa05d5577dda82cc7d2",
+      "nodes": 7,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1040003,
+      "status": "source-compiled",
+      "sourceSha256": "446e4fbeb0e59f7a2f4664bb18aee150b7d476bd9007bfc75f3f2b611ef3a67a",
+      "nodes": 2,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1043000,
+      "status": "source-compiled",
+      "sourceSha256": "37075cabc83cc13374417e187cd9841142f2eecbf84bc6fcab3c7a5b335d58b4",
+      "nodes": 8,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1043001,
+      "status": "source-compiled",
+      "sourceSha256": "c4e138268da7ebaa9c20c3343c501034f1fd024a7db854e7ae915d30a3540123",
+      "nodes": 8,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052000,
+      "status": "source-compiled",
+      "sourceSha256": "63860e4a855405e05a7a323a3dc50dee302090832d75288270366750142f4381",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052002,
+      "status": "source-compiled",
+      "sourceSha256": "6857612813721e89c78a20ade8e0ce7582ca457fac2f4e86570f134eb2b276df",
+      "kind": "repair-noop",
+      "repair": {
+        "prompt": "I'll be on repair duty for a while. Do you have something to you need fixed?",
+        "declined": "Good items break easily. \r\nYou should repair them once in a while."
+      },
+      "repairEvidence": {
+        "calls": [
+          "npc.sendYesNo",
+          "npc.sendOk",
+          "npc.sendRepairWindow"
+        ],
+        "status": "source-compiled",
+        "originalMissing": [],
+        "authored": [],
+        "behavior": "원본 단락 평가로 수리 호출에 도달하지 않는다. Yes는 닫고 No는 원문 표시 뒤 닫는다.",
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052003,
+      "status": "source-partial-original-api-missing",
+      "sourceSha256": "fe3448335d99663119abba74ef20e7d024e2de6c21f758fdf43ff4e33338969e",
+      "kind": "repair-missing",
+      "repair": {
+        "prompt": "I'll be on repair duty for a while. Do you have something to you need fixed?",
+        "declined": "Good items break easily. \r\nYou should repair them once in a while."
+      },
+      "repairEvidence": {
+        "calls": [
+          "npc.sendYesNo",
+          "npc.selection",
+          "npc.sendRepairWindow",
+          "npc.sendOk"
+        ],
+        "status": "source-partial-original-api-missing",
+        "originalMissing": [
+          "수리 창 API와 장비 내구도/수리 handler가 제공된 원본 서버에 없다."
+        ],
+        "authored": [],
+        "behavior": "No 대화와 중복 확인을 보존하고 Yes는 명시적 미지원 거절로 자산을 보존한다.",
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052004,
+      "status": "source-compiled",
+      "sourceSha256": "2421df44fef78400a5676e4a1cd2215b7b75f60492179cb6deb5ad56dd9d9afb",
+      "nodes": 16,
+      "appearanceEvidence": {
+        "npcId": 1052004,
+        "path": "scripts/npc/1052004.js",
+        "sourceSha256": "2421df44fef78400a5676e4a1cd2215b7b75f60492179cb6deb5ad56dd9d9afb",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            20000,
+            20001,
+            20002,
+            20003,
+            20004
+          ],
+          [
+            21000,
+            21001,
+            21002,
+            21003,
+            21004
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052005,
+      "status": "source-compiled",
+      "sourceSha256": "987e59573c45a89c3a2004d08ab0c6a1ddb0bd9651a1eaa12840cd05d929a752",
+      "nodes": 6,
+      "appearanceEvidence": {
+        "npcId": 1052005,
+        "path": "scripts/npc/1052005.js",
+        "sourceSha256": "987e59573c45a89c3a2004d08ab0c6a1ddb0bd9651a1eaa12840cd05d929a752",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            20005,
+            20006,
+            20007,
+            20008,
+            20009
+          ],
+          [
+            21005,
+            21006,
+            21007,
+            21008,
+            21009
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052006,
+      "status": "source-compiled",
+      "sourceSha256": "fd13cb8b6a9bc9a8a849d54b9930c103880f4449029dbf894e7e81093047a71f",
+      "nodes": 22,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052007,
+      "status": "source-partial-original-api-missing",
+      "sourceSha256": "edcb572e9fd568287958908765d37bdbeba6a19ae48208306856bb9bc08a0f00",
+      "kind": "training-timed",
+      "trainingEvidence": {
+        "status": "source-partial-original-api-missing",
+        "sourceSha256": "edcb572e9fd568287958908765d37bdbeba6a19ae48208306856bb9bc08a0f00",
+        "calls": [
+          "plr.getQuestStatus",
+          "plr.getQuestStatus",
+          "npc.sendMenu",
+          "pickerLine",
+          "cm.getEventManager",
+          "em.getProperty",
+          "em.startInstance",
+          "cm.getClient().getSession().write",
+          "cm.getClient().getSession",
+          "cm.getClient",
+          "Packages.tools.packet.MaplePacketCreator.serverNotice",
+          "plr.changeMap",
+          "cm.getMap",
+          "cm.getMap(103020100).getPortal",
+          "cm.getMap",
+          "plr.changeMap",
+          "cm.getMap",
+          "cm.getMap(103020010).getPortal",
+          "cm.getMap",
+          "cm.getClient().getSession().write",
+          "cm.getClient().getSession",
+          "cm.getClient",
+          "Packages.tools.packet.MaplePacketCreator.topMsg",
+          "cm.getClient().getSession().write",
+          "cm.getClient().getSession",
+          "cm.getClient",
+          "Packages.tools.packet.MaplePacketCreator.serverNotice",
+          "plr.startMapTimeLimitTask",
+          "cm.getMap",
+          "plr.itemCount",
+          "npc.sendOk",
+          "plr.itemCount",
+          "npc.sendMenu",
+          "plr.itemCount",
+          "plr.removeItem",
+          "plr.changeMap",
+          "cm.getMap",
+          "cm.getMap(map[siteSel]).getPortal",
+          "cm.getMap",
+          "plr.itemCount",
+          "npc.sendOk",
+          "npc.sendMenu",
+          "cm.getEventManager",
+          "em2.getProperty",
+          "em2.getProperty",
+          "npc.sendOk",
+          "em2.getProperty",
+          "npc.sendOk",
+          "npc.sendYesNo",
+          "plr.removeItem",
+          "plr.changeMap",
+          "cm.getMap",
+          "cm.getMap(600010004).getPortal",
+          "cm.getMap"
+        ],
+        "messages": [
+          "Here's the ticket reader. You are not allowed in without the ticket.",
+          "Here's the ticket reader. You are not allowed in without the ticket.",
+          "Here's the ticket reader. You will be brought in immediately. Which ticket would you like to use? \r\n#L1##bNew Leaf city (Normal)#l"
+        ],
+        "course": null,
+        "minimumLevel": null,
+        "entranceMarbleCondition": null,
+        "proofItemId": null,
+        "proofQuantity": null,
+        "marbleItemId": null,
+        "completionMinimumMarbles": null,
+        "originalCompletionLetterId": null,
+        "originalMarbleRemovalQuantity": null,
+        "requiredItemIds": [
+          4031036,
+          4031037,
+          4031038,
+          4031711
+        ],
+        "branches": [
+          {
+            "choice": 0,
+            "questId": 1600,
+            "questStatus": ">0",
+            "blockedQuestId": 1602,
+            "blockedQuestStatus": ">=2",
+            "status": "original-event-missing"
+          },
+          {
+            "choice": 1,
+            "mapId": 103020100,
+            "portalIndex": 2,
+            "status": "typed-warp-q03-geometry"
+          },
+          {
+            "choice": 2,
+            "mapId": 103020010,
+            "portalIndex": 0,
+            "deadlineSeconds": 10,
+            "exitMapId": 103020020,
+            "status": "q03-durable-timed-warp"
+          },
+          {
+            "choice": 3,
+            "ticketIds": [
+              4031036,
+              4031037,
+              4031038
+            ],
+            "maps": [
+              910360000,
+              910360100,
+              910360200
+            ],
+            "quantity": 1,
+            "status": "typed-ticket-warp-q03-geometry"
+          },
+          {
+            "choice": 4,
+            "ticketId": 4031711,
+            "mapId": 600010004,
+            "status": "original-subway-manager-missing"
+          }
+        ],
+        "originalMissing": [
+          "원본 scripts/event에 q1600/Subway script가 없으며 cm/Packages/getMap/getPortal/changeMap/startMapTimeLimitTask wrapper 구현이 없다.",
+          "Kerning Square의 원본 타이머 API는 없으므로 SQL 기한·기존 인계·현재 owner 재결합을 Q03으로 구현한다. New Leaf entry/docked 일정은 별도 정책 구현이 필요하다."
+        ],
+        "authored": [
+          "Q03 typed 유한 대화 상태 머신과 기존 NPC 영수증·자산·이동 같은 TX를 사용한다.",
+          "조건 실패·No·Cancel 및 만실 뒤 이동하지 않는다. 원문 return 누락의 fallthrough를 안전하게 차단한다.",
+          "원문 getPortal 숫자 index의 NX 좌표가 없어 목적지 spawn은 Q03 정규화 맵 데이터의 접근 가능한 포털을 사용한다.",
+          "Kerning Square는103020010 입장 NPC TX의 SQL 생성 시각에10000ms를 더한 기한으로103020020에 도착한다. 원래 ID의 Query는 이동/기한을 다시 시작하지 않는다."
+        ],
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052008,
+      "status": "source-compiled",
+      "sourceSha256": "58a9d85a11869ae916a83edb0b8571a26020aea3863bedde7a6a4e519a4f9ddf",
+      "nodes": 6,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052009,
+      "status": "source-compiled",
+      "sourceSha256": "87776449cdc3619596a1583e0d850dfde7b8ac9bc28c6d4a02512d5d0dbb820b",
+      "nodes": 7,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052010,
+      "status": "source-compiled",
+      "sourceSha256": "9c476187d243b5360538be342999fe923d08c9895940eb2fda364db83ebfca1d",
+      "nodes": 8,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052011,
+      "status": "source-compiled",
+      "sourceSha256": "81929685c66d6c18039d97482b3c9a66846f3eb22d5d942ad568f74d77be1d14",
+      "nodes": 2,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052012,
+      "status": "source-compiled",
+      "sourceSha256": "77fe1e9858809a8e18d825b20e3cafed0e4824b53a4884e5999bc0a5dcc4a1cc",
+      "nodes": 7,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052013,
+      "status": "source-compiled",
+      "sourceSha256": "c2ffe3409d9befa96e66fed0848e333e772be06cdca3283a0078fd104ae49fcd",
+      "nodes": 6,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052015,
+      "status": "source-compiled",
+      "sourceSha256": "02d7e603a9dc1beba1d3448ed31e067813c83164481a8407de2eae97b47a5739",
+      "nodes": 12,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052016,
+      "status": "source-compiled",
+      "sourceSha256": "b214160140bde4093b2b529c9890def2ab85ef9dc2edbf27730c9260e24160ef",
+      "family": "taxi-custom",
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052100,
+      "status": "source-compiled",
+      "sourceSha256": "e3839ba416bc50f4ee9d0694feea25642cc7b0745efe52fbfd6716bfa42b629e",
+      "nodes": 39,
+      "appearanceEvidence": {
+        "npcId": 1052100,
+        "path": "scripts/npc/1052100.js",
+        "sourceSha256": "e3839ba416bc50f4ee9d0694feea25642cc7b0745efe52fbfd6716bfa42b629e",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            30030,
+            30020,
+            30000,
+            30780,
+            30130,
+            30350,
+            30190,
+            30110,
+            30180,
+            30050,
+            30040,
+            30160
+          ],
+          [
+            31050,
+            31040,
+            31000,
+            31760,
+            31060,
+            31090,
+            31330,
+            31020,
+            31130,
+            31120,
+            31140,
+            31010
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052101,
+      "status": "source-compiled",
+      "sourceSha256": "f2f656ee6f0839d0d605b70c33269078be97829e7e7719bd7ef437af4d360b0b",
+      "nodes": 7,
+      "appearanceEvidence": {
+        "npcId": 1052101,
+        "path": "scripts/npc/1052101.js",
+        "sourceSha256": "f2f656ee6f0839d0d605b70c33269078be97829e7e7719bd7ef437af4d360b0b",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            30000,
+            30020,
+            30030,
+            30040,
+            30050,
+            30110,
+            30130,
+            30160,
+            30180,
+            30190,
+            30350,
+            30610,
+            30440,
+            30400
+          ],
+          [
+            31000,
+            31010,
+            31020,
+            31040,
+            31050,
+            31060,
+            31090,
+            31120,
+            31130,
+            31140,
+            31330,
+            31700,
+            31620,
+            31610
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052102,
+      "status": "source-compiled",
+      "sourceSha256": "4cab85af886be53f70b06fd2b6335c0e1efcc12e077fd8813a3d4ac25cfe7ab3",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1052103,
+      "status": "source-compiled",
+      "sourceSha256": "61dacced726f916bbcb548bfa5e2d4261c7aa97bc31a2d85d76244f369dc2605",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1061000,
+      "status": "source-partial-original-api-missing",
+      "sourceSha256": "645a408f730e55612d741efadaa0c71664fec7eab6047f404eaed940fc99bec0",
+      "kind": "repair-missing",
+      "repair": {
+        "prompt": "I'll be on repair duty for a while. Do you have something to you need fixed?",
+        "declined": "Good items break easily. \r\nYou should repair them once in a while."
+      },
+      "repairEvidence": {
+        "calls": [
+          "npc.sendYesNo",
+          "npc.sendRepairWindow",
+          "npc.sendNext"
+        ],
+        "status": "source-partial-original-api-missing",
+        "originalMissing": [
+          "수리 창 API와 장비 내구도/수리 handler가 제공된 원본 서버에 없다."
+        ],
+        "authored": [],
+        "behavior": "No 대화와 중복 확인을 보존하고 Yes는 명시적 미지원 거절로 자산을 보존한다.",
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1061006,
+      "status": "source-compiled",
+      "sourceSha256": "de76442186e3d3732696a4269b09693f88272deaaed6419e68f7f1237f7470eb",
+      "nodes": 9,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1061007,
+      "status": "source-compiled",
+      "sourceSha256": "2f56a9a1880596576b2b640551a562dd36d9fd63298e38710bb1dfe563223c74",
+      "nodes": 3,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1061009,
+      "status": "source-compiled",
+      "sourceSha256": "65ebd81da24c2732835a5b0ce1b1b2e3f6e022902f451a0f3bd501c5278d0bc0",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1061010,
+      "status": "source-compiled",
+      "sourceSha256": "bd3e62dcc441de821bf23e996a4f8115696c5112d7c7439788b45ab17081aea8",
+      "nodes": 2,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1061012,
+      "status": "source-compiled",
+      "sourceSha256": "89000c335cf8746666ee8f375e81e35e29f5d1709dd74e1eff7bb1315a5345d1",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1061014,
+      "status": "source-compiled",
+      "sourceSha256": "ff273f34573589912b01d7b196994fffd227d45b04fa1f13fd1ea8a9a71bf362",
+      "family": "balrog-q03-instance",
+      "originalMissing": [
+        "BossBalrog_EASY event manager",
+        "보스/맵/시간/보상 NX 정의"
+      ],
+      "trainingEvidence": {
+        "status": "source-partial-original-api-missing",
+        "sourceSha256": "ff273f34573589912b01d7b196994fffd227d45b04fa1f13fd1ea8a9a71bf362",
+        "calls": [
+          "plr.getLevel",
+          "npc.sendOk",
+          "npc.sendSelection",
+          "npc.selection",
+          "plr.isPartyLeader",
+          "npc.sendOk",
+          "plr.partyMembersOnMapCount",
+          "plr.getPartySize",
+          "npc.sendNext",
+          "plr.getPartySize",
+          "plr.getPartyMember(i).getLevel",
+          "plr.getPartyMember",
+          "npc.sendOk",
+          "npc.getEventManager",
+          "em.getProperty",
+          "em.getProperty",
+          "em.startInstance",
+          "plr.getParty",
+          "plr.getMap",
+          "npc.sendNext"
+        ],
+        "messages": [
+          "The Balrog imprisoned here is incredibly dangerous. Only a fearsome warrior can join the #e<Boss: Balrog>#n expedition. \r\nYou must be above Lv. 65 to join.",
+          "Only party leaders can initiate entry.",
+          "All party members must be on the same map to enter.",
+          "Party members must be at least Lv. 65.",
+          "Another party is already inside."
+        ],
+        "course": null,
+        "minimumLevel": 65,
+        "entranceMarbleCondition": null,
+        "proofItemId": null,
+        "proofQuantity": null,
+        "marbleItemId": null,
+        "completionMinimumMarbles": null,
+        "originalCompletionLetterId": null,
+        "originalMarbleRemovalQuantity": null,
+        "requiredItemIds": [],
+        "branches": [
+          {
+            "minimumLevel": 65,
+            "leader": true,
+            "partySize": [
+              1,
+              6
+            ],
+            "allMembersSameMap": true,
+            "allMembersMinimumLevel": 65,
+            "eventName": "BossBalrog_EASY",
+            "instanceArgument": 200,
+            "status": "original-event-missing"
+          }
+        ],
+        "originalMissing": [
+          "원본 scripts/event에 BossBalrog_EASY가 없으며 getEventManager/startInstance/party wrapper 구현이 없다.",
+          "파티 조건 안내만 제공한다. 다른 보스나 임의 인스턴스로 입장을 대체하지 않는다."
+        ],
+        "authored": [
+          "Q03 typed 유한 대화 상태 머신과 기존 NPC 영수증·자산·이동 같은 TX를 사용한다.",
+          "조건 실패·No·Cancel 및 만실 뒤 이동하지 않는다. 원문 return 누락의 fallthrough를 안전하게 차단한다.",
+          "원문 getPortal 숫자 index의 NX 좌표가 없어 목적지 spawn은 Q03 정규화 맵 데이터의 접근 가능한 포털을 사용한다."
+        ],
+        "acceptanceVerified": false
+      },
+      "authored": "PartyEventKind.ShadowLordEasy: 원문65/1~6/리더/같은맵 조건, Q03 105100300/9901060/30분/멤버별EXP10000. 실제 SQL kill proof 뒤 보상·정리·퇴장을 기존 이벤트 TX로 확정한다.",
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1061016,
+      "status": "source-compiled",
+      "sourceSha256": "8e268e91f31c02f75d60385bb97fb175fd026b4022ccedd2326d8e734d5b582f",
+      "nodes": 7,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1061018,
+      "status": "source-compiled",
+      "sourceSha256": "f120f805871e40225980321f934ab2cd2a5a3266a0ef64f26964f2234e864877",
+      "nodes": 3,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1061100,
+      "status": "source-compiled",
+      "sourceSha256": "19490e1bcd52fe2c855f3a9bdc1ebd4c1df2f194d6247054547ab4ec3e8a67e5",
+      "nodes": 13,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1063000,
+      "status": "source-compiled",
+      "sourceSha256": "f0df4604b2905bc1f42d2c616b928653d4b982a14590f51b07ca366ccca9b2fd",
+      "nodes": 6,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1063001,
+      "status": "source-compiled",
+      "sourceSha256": "8f377b618758c959c77bc51807fb9bb95ceb91a9f2eebcc163fbb96923b60ed0",
+      "nodes": 5,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1063002,
+      "status": "source-compiled",
+      "sourceSha256": "6a939c903e67b1757de3ff48368a92a8d022242595698ba2a9d0335aa84c49ed",
+      "nodes": 6,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1072000,
+      "status": "source-compiled",
+      "sourceSha256": "07c0be66f27117335d9ed14341839a800fd5dc6bec1254bb66db0fdb7863cc95",
+      "kind": "training",
+      "trainingEvidence": {
+        "status": "source-compiled",
+        "sourceSha256": "07c0be66f27117335d9ed14341839a800fd5dc6bec1254bb66db0fdb7863cc95",
+        "calls": [
+          "plr.job",
+          "plr.getLevel",
+          "plr.itemCount",
+          "plr.itemCount",
+          "plr.itemCount",
+          "npc.sendOk",
+          "npc.sendBackNext",
+          "npc.sendBackNext",
+          "npc.sendBackNext",
+          "npc.sendYesNo",
+          "npc.sendOk",
+          "cm.getPlayerCount",
+          "plr.warp",
+          "cm.getPlayerCount",
+          "plr.warp",
+          "cm.getPlayerCount",
+          "plr.warp",
+          "npc.sendOk",
+          "npc.sendOk"
+        ],
+        "messages": [
+          "What?... Do you want something from me?...",
+          "Hmmm...it is definitely the letter from #bDances with Balrog#k...so you came all the way here to take the test and make the 2nd job advancement as the warrior. Alright, I'll explain the test to you. Don't sweat it too much, it's not that complicated.",
+          "I'll send you to a hidden map. You'll see monsters you don't normally see. They look the same like the regular ones, but with a totally different attitude. They neither boost your experience level nor provide you with item.",
+          "You'll be able to acquire a marble called #bDark Marble#k while knocking down those monsters. It is a special marble made out of their sinister, evil minds. Collect 30 of those, and then go talk to a colleague of mine in there. That's how you pass the test.",
+          "Once you go inside, you can't leave until you take care of your mission. If you die, your experience level will decrease..so you better really buckle up and get ready...well, do you want to go for it now?",
+          "Really? Have to give more though to it, huh? Take your time, take your time. This is not something you should take lightly...come talk to me once you have made your decision.",
+          "I am sorry, but all test chambers are currently taken, you will have to wait until the people inside them finish their job advancement.",
+          "Defeat the monsters inside, collect 30 Dark Marbles, then strike up a conversation with a colleague of mine inside. He'll give you #bThe Proof of a Hero#k, the proof that you've passed the test. Best of luck to you."
+        ],
+        "course": {
+          "jobId": 100,
+          "letterItemId": 4031008,
+          "chamberMaps": [
+            108000300,
+            108000301,
+            108000302
+          ],
+          "returnMapId": 102020300
+        },
+        "minimumLevel": 30,
+        "entranceMarbleCondition": "less-than-30",
+        "proofItemId": 4031012,
+        "proofQuantity": null,
+        "marbleItemId": 4031013,
+        "completionMinimumMarbles": null,
+        "originalCompletionLetterId": null,
+        "originalMarbleRemovalQuantity": null,
+        "requiredItemIds": [
+          4031008,
+          4031013,
+          4031012
+        ],
+        "branches": [],
+        "originalMissing": [
+          "channel/script.go에 cm/npc/plr.getPlayerCount 및 instanceProperties wrapper 구현이 없다. SQL의 현재 live owner·채널·미완료 NPC 입장 예약 집계로 보완한다."
+        ],
+        "authored": [
+          "Q03 typed 유한 대화 상태 머신과 기존 NPC 영수증·자산·이동 같은 TX를 사용한다.",
+          "조건 실패·No·Cancel 및 만실 뒤 이동하지 않는다. 원문 return 누락의 fallthrough를 안전하게 차단한다.",
+          "원문 getPortal 숫자 index의 NX 좌표가 없어 목적지 spawn은 Q03 정규화 맵 데이터의 접근 가능한 포털을 사용한다."
+        ],
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1072001,
+      "status": "source-compiled",
+      "sourceSha256": "fe156978d5a1dfc4b2362a9e46acd194118f89b4ed47692e307264583b3c30f5",
+      "kind": "training",
+      "trainingEvidence": {
+        "status": "source-compiled",
+        "sourceSha256": "fe156978d5a1dfc4b2362a9e46acd194118f89b4ed47692e307264583b3c30f5",
+        "calls": [
+          "plr.job",
+          "plr.getLevel",
+          "plr.itemCount",
+          "plr.itemCount",
+          "plr.itemCount",
+          "npc.sendNext",
+          "npc.sendBackNext",
+          "npc.sendBackNext",
+          "npc.sendYesNo",
+          "portals.findIndex",
+          "instanceProperties().getPlayerCount",
+          "instanceProperties",
+          "plr.warp",
+          "npc.sendOk",
+          "npc.sendOk",
+          "npc.sendOk",
+          "npc.sendOk"
+        ],
+        "messages": [
+          "Hmmm...it is definitely the letter from #bGrendel The Really Old#k...so you came all the way here to take the test and make the 2nd job advancement as the Magician. Alright, I'll explain the test to you. Don't sweat it too much, it's not that complicated.",
+          "I'll send you to a hidden map. You'll see monsters you don't normally see. They look the same like the regular ones, but with a totally different attitude. They neither boost your experience level nor provide you with item.",
+          "You'll be able to acquire a marble called #b#t4031013##k while knocking down those monsters. It is a special marble made out of their sinister, evil minds. Collect 30 of those, and then go talk to a colleague of mine in there. That's how you pass the test.",
+          "Once you go inside, you can't leave until you take care of your mission. If you die, your experience level will decrease..so you better really buckle up and get ready...well, do you want to go for it now?",
+          "Defeat the monsters inside, collect 30 Dark Marbles, then strike up a conversation with a colleague of mine inside. He'll give you #bThe Proof of a Hero#k, the proof that you've passed the test. Best of luck to you.",
+          "I am sorry, but all test chambers are currently taken, you will have to wait until the people inside them finish their job advancement.",
+          "Really? Have to give more thought to it, huh? Take your time, take your time. This is not something you should take lightly...come talk to me once you have made your decision.",
+          "What?... Do you want something from me?..."
+        ],
+        "course": {
+          "jobId": 200,
+          "letterItemId": 4031009,
+          "chamberMaps": [
+            108000200,
+            108000201,
+            108000202
+          ],
+          "returnMapId": 101020000
+        },
+        "minimumLevel": 30,
+        "entranceMarbleCondition": "less-than-30",
+        "proofItemId": 4031012,
+        "proofQuantity": null,
+        "marbleItemId": 4031013,
+        "completionMinimumMarbles": null,
+        "originalCompletionLetterId": null,
+        "originalMarbleRemovalQuantity": null,
+        "requiredItemIds": [
+          4031009,
+          4031013,
+          4031012
+        ],
+        "branches": [],
+        "originalMissing": [
+          "channel/script.go에 cm/npc/plr.getPlayerCount 및 instanceProperties wrapper 구현이 없다. SQL의 현재 live owner·채널·미완료 NPC 입장 예약 집계로 보완한다."
+        ],
+        "authored": [
+          "Q03 typed 유한 대화 상태 머신과 기존 NPC 영수증·자산·이동 같은 TX를 사용한다.",
+          "조건 실패·No·Cancel 및 만실 뒤 이동하지 않는다. 원문 return 누락의 fallthrough를 안전하게 차단한다.",
+          "원문 getPortal 숫자 index의 NX 좌표가 없어 목적지 spawn은 Q03 정규화 맵 데이터의 접근 가능한 포털을 사용한다."
+        ],
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1072002,
+      "status": "source-compiled",
+      "sourceSha256": "a9a1d756f43ce6621d27390eefd88c86ad71f0243c39f2d8899d5f6a0c387909",
+      "kind": "training",
+      "trainingEvidence": {
+        "status": "source-compiled",
+        "sourceSha256": "a9a1d756f43ce6621d27390eefd88c86ad71f0243c39f2d8899d5f6a0c387909",
+        "calls": [
+          "plr.job",
+          "plr.getLevel",
+          "plr.itemCount",
+          "plr.itemCount",
+          "plr.itemCount",
+          "npc.sendOk",
+          "npc.sendNext",
+          "npc.sendBackNext",
+          "npc.sendBackNext",
+          "npc.sendYesNo",
+          "plr.getPlayerCount",
+          "plr.getPlayerCount",
+          "plr.getPlayerCount",
+          "npc.sendOk",
+          "plr.warp",
+          "npc.sendOk",
+          "npc.sendBackNext"
+        ],
+        "messages": [
+          "Hello there. Do you want something from me?...",
+          "Hmmm...it is definitely the letter from #bAthena Pierce#k...so you came all the way here to take the test and make the 2nd job advancement as the Bowman. Alright, I'll explain the test to you. Don't sweat it too much, it's not that complicated.",
+          "I'll send you to a hidden map. You'll see monsters you don't normally see. They look the same like the regular ones, but with a totally different attitude. They neither boost your experience level nor provide you with item.",
+          "You'll be able to acquire a marble called #b#t4031013##k while knocking down those monsters. It is a special marble made out of their sinister, evil minds. Collect 30 of those, and then go talk to a colleague of mine in there. That's how you pass the test.",
+          "Once you go inside, you can't leave until you take care of your mission. If you die, your experience level will decrease..so you better really buckle up and get ready...well, do you want to go for it now?",
+          "I am sorry, but all test chambers are currently taken, you will have to wait until the people inside them finish their job advancement.",
+          "Defeat the monsters inside, collect 30 Dark Marbles, then strike up a conversation with a colleague of mine inside. He'll give you #bThe Proof of a Hero#k, the proof that you've passed the test. Best of luck to you.",
+          "Really? Have to give more thought to it, huh? Take your time, take your time. This is not something you should take lightly...come talk to me once you have made your decision."
+        ],
+        "course": {
+          "jobId": 300,
+          "letterItemId": 4031010,
+          "chamberMaps": [
+            108000100,
+            108000101,
+            108000102
+          ],
+          "returnMapId": 106010000
+        },
+        "minimumLevel": 30,
+        "entranceMarbleCondition": "less-than-30",
+        "proofItemId": 4031012,
+        "proofQuantity": null,
+        "marbleItemId": 4031013,
+        "completionMinimumMarbles": null,
+        "originalCompletionLetterId": null,
+        "originalMarbleRemovalQuantity": null,
+        "requiredItemIds": [
+          4031010,
+          4031013,
+          4031012
+        ],
+        "branches": [],
+        "originalMissing": [
+          "channel/script.go에 cm/npc/plr.getPlayerCount 및 instanceProperties wrapper 구현이 없다. SQL의 현재 live owner·채널·미완료 NPC 입장 예약 집계로 보완한다."
+        ],
+        "authored": [
+          "Q03 typed 유한 대화 상태 머신과 기존 NPC 영수증·자산·이동 같은 TX를 사용한다.",
+          "조건 실패·No·Cancel 및 만실 뒤 이동하지 않는다. 원문 return 누락의 fallthrough를 안전하게 차단한다.",
+          "원문 getPortal 숫자 index의 NX 좌표가 없어 목적지 spawn은 Q03 정규화 맵 데이터의 접근 가능한 포털을 사용한다."
+        ],
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1072003,
+      "status": "source-compiled",
+      "sourceSha256": "f17f759c260d7282859ae068f9973cb59bf391000c253ba6b3895979b8afc3e1",
+      "kind": "training",
+      "trainingEvidence": {
+        "status": "source-compiled",
+        "sourceSha256": "f17f759c260d7282859ae068f9973cb59bf391000c253ba6b3895979b8afc3e1",
+        "calls": [
+          "plr.job",
+          "plr.level",
+          "plr.itemCount",
+          "plr.itemCount",
+          "plr.itemCount",
+          "npc.sendNext",
+          "npc.sendBackNext",
+          "npc.sendBackNext",
+          "npc.sendYesNo",
+          "npc.getPlayerCount",
+          "plr.warp",
+          "npc.sendOk",
+          "npc.getPlayerCount",
+          "plr.warp",
+          "npc.sendOk",
+          "npc.getPlayerCount",
+          "plr.warp",
+          "npc.sendOk",
+          "npc.sendOk",
+          "npc.sendOk",
+          "npc.sendOk"
+        ],
+        "messages": [
+          "Hmmm...it is definitely the letter from #bDark Lord#k...so you came all the way here to take the test and make the 2nd job advancement as the Thief. Alright, I'll explain the test to you. Don't sweat it too much, it's not that complicated.",
+          "I'll send you to a hidden map. You'll see monsters you don't normally see. They look the same like the regular ones, but with a totally different attitude. They neither boost your experience level nor provide you with item.",
+          "You'll be able to acquire a marble called #b#t4031013##k while knocking down those monsters. It is a special marble made out of their sinister, evil minds. Collect 30 of those, and then go talk to a colleague of mine in there. That's how you pass the test.",
+          "Once you go inside, you can't leave until you take care of your mission. If you die, your experience level will decrease..so you better really buckle up and get ready...well, do you want to go for it now?",
+          "Defeat the monsters inside, collect 30 Dark Marbles, then strike up a conversation with a colleague of mine inside. He'll give you #bThe Proof of a Hero#k, the proof that you've passed the test. Best of luck to you.",
+          "Defeat the monsters inside, collect 30 Dark Marbles, then strike up a conversation with a colleague of mine inside. He'll give you #bThe Proof of a Hero#k, the proof that you've passed the test. Best of luck to you.",
+          "Defeat the monsters inside, collect 30 Dark Marbles, then strike up a conversation with a colleague of mine inside. He'll give you #bThe Proof of a Hero#k, the proof that you've passed the test. Best of luck to you.",
+          "I am sorry, but all test chambers are currently taken, you will have to wait until the people inside them finish their job advancement.",
+          "Really? Have to give more thought to it, huh? Take your time, take your time. This is not something you should take lightly...come talk to me once you have made your decision.",
+          "What?... Do you want something from me?..."
+        ],
+        "course": {
+          "jobId": 400,
+          "letterItemId": 4031011,
+          "chamberMaps": [
+            108000400,
+            108000401,
+            108000402
+          ],
+          "returnMapId": 102040000
+        },
+        "minimumLevel": 30,
+        "entranceMarbleCondition": "equal-zero",
+        "proofItemId": 4031012,
+        "proofQuantity": null,
+        "marbleItemId": 4031013,
+        "completionMinimumMarbles": null,
+        "originalCompletionLetterId": null,
+        "originalMarbleRemovalQuantity": null,
+        "requiredItemIds": [
+          4031011,
+          4031013,
+          4031012
+        ],
+        "branches": [],
+        "originalMissing": [
+          "channel/script.go에 cm/npc/plr.getPlayerCount 및 instanceProperties wrapper 구현이 없다. SQL의 현재 live owner·채널·미완료 NPC 입장 예약 집계로 보완한다."
+        ],
+        "authored": [
+          "Q03 typed 유한 대화 상태 머신과 기존 NPC 영수증·자산·이동 같은 TX를 사용한다.",
+          "조건 실패·No·Cancel 및 만실 뒤 이동하지 않는다. 원문 return 누락의 fallthrough를 안전하게 차단한다.",
+          "원문 getPortal 숫자 index의 NX 좌표가 없어 목적지 spawn은 Q03 정규화 맵 데이터의 접근 가능한 포털을 사용한다."
+        ],
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1072004,
+      "status": "source-compiled",
+      "sourceSha256": "3371e4ba29853c756cfd921d36277b918264301ef6686befb16f4125116ac284",
+      "kind": "training",
+      "trainingEvidence": {
+        "status": "source-compiled",
+        "sourceSha256": "3371e4ba29853c756cfd921d36277b918264301ef6686befb16f4125116ac284",
+        "calls": [
+          "npc.sendNext",
+          "plr.itemCount",
+          "npc.sendBackNext",
+          "plr.warp",
+          "plr.removeItemsByID",
+          "plr.takeItem",
+          "plr.giveItem"
+        ],
+        "messages": [
+          "You will have to collect me #b30 #t4031013##k. Good luck.",
+          "Ohhhhh.. you collected all 30 Dark Marbles!! It should have been difficult.. just incredible! Alright. You've passed the test and for that, I'll reward you #bThe Proof of a Hero#k. Take that and go back to Perion."
+        ],
+        "course": {
+          "jobId": 100,
+          "letterItemId": 4031008,
+          "chamberMaps": [
+            108000300,
+            108000301,
+            108000302
+          ],
+          "returnMapId": 102020300
+        },
+        "minimumLevel": null,
+        "entranceMarbleCondition": null,
+        "proofItemId": 4031012,
+        "proofQuantity": 1,
+        "marbleItemId": 4031013,
+        "completionMinimumMarbles": 30,
+        "originalCompletionLetterId": 4031008,
+        "originalMarbleRemovalQuantity": 30,
+        "requiredItemIds": [
+          4031008,
+          4031013,
+          4031012
+        ],
+        "branches": [],
+        "originalMissing": [],
+        "authored": [
+          "Q03 typed 유한 대화 상태 머신과 기존 NPC 영수증·자산·이동 같은 TX를 사용한다.",
+          "조건 실패·No·Cancel 및 만실 뒤 이동하지 않는다. 원문 return 누락의 fallthrough를 안전하게 차단한다.",
+          "원문 getPortal 숫자 index의 NX 좌표가 없어 목적지 spawn은 Q03 정규화 맵 데이터의 접근 가능한 포털을 사용한다.",
+          "Q03 완료 비용은 해당 직업 편지1개와 Dark Marble 최소30개다. 부족 비용이나 가방 실패는 proof1/이동과 함께 원자 거절한다.",
+          "원문 takeItem(4031008,slot0,1,inv1)은 ETC inv4/실제 slot과 다르다. ID 기준 현재 편지1개 소비로 보완한다."
+        ],
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1072005,
+      "status": "source-compiled",
+      "sourceSha256": "ed34db0b8ccfe85036c3351ac2cd42489555813b65064a593980ec2fbea88b28",
+      "kind": "training",
+      "trainingEvidence": {
+        "status": "source-compiled",
+        "sourceSha256": "ed34db0b8ccfe85036c3351ac2cd42489555813b65064a593980ec2fbea88b28",
+        "calls": [
+          "plr.itemCount",
+          "npc.sendNext",
+          "plr.warp",
+          "plr.removeItemsByID",
+          "plr.giveItem",
+          "plr.giveItem",
+          "npc.sendOk"
+        ],
+        "messages": [
+          "Ohhhhh.. you collected all 30 Dark Marbles!! It should have been difficult.. just incredible! Alright. You've passed the test and for that, I'll reward you #bThe Proof of a Hero#k. Take that and go back to Ellinia.",
+          "You will have to collect me #b30 #t4031013##k. Good luck."
+        ],
+        "course": {
+          "jobId": 200,
+          "letterItemId": 4031009,
+          "chamberMaps": [
+            108000200,
+            108000201,
+            108000202
+          ],
+          "returnMapId": 101020000
+        },
+        "minimumLevel": null,
+        "entranceMarbleCondition": null,
+        "proofItemId": 4031012,
+        "proofQuantity": 1,
+        "marbleItemId": 4031013,
+        "completionMinimumMarbles": 30,
+        "originalCompletionLetterId": 4031009,
+        "originalMarbleRemovalQuantity": 9999,
+        "requiredItemIds": [
+          4031009,
+          4031013,
+          4031012
+        ],
+        "branches": [],
+        "originalMissing": [],
+        "authored": [
+          "Q03 typed 유한 대화 상태 머신과 기존 NPC 영수증·자산·이동 같은 TX를 사용한다.",
+          "조건 실패·No·Cancel 및 만실 뒤 이동하지 않는다. 원문 return 누락의 fallthrough를 안전하게 차단한다.",
+          "원문 getPortal 숫자 index의 NX 좌표가 없어 목적지 spawn은 Q03 정규화 맵 데이터의 접근 가능한 포털을 사용한다.",
+          "Q03 완료 비용은 해당 직업 편지1개와 Dark Marble 최소30개다. 부족 비용이나 가방 실패는 proof1/이동과 함께 원자 거절한다.",
+          "원본 Go GiveItem(-1)은 생성 경로에서 amount<1을1로 보정하여 실제 편지1개를 지급한다. Q03에서는 비용 의도를 현재 직업 편지1개 소비로 안전 교정하며 원본 정상 소비 복원이라고 표시하지 않는다.",
+          "원문 removeItemsByID(4031013,9999)는 Go 구현에서 최대9999개를 먼저 제거하고 부족false를 무시한다. 현재 보유량과9999 중 작은 수를 소모한다."
+        ],
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1072006,
+      "status": "source-compiled",
+      "sourceSha256": "7ea09ebe3aa4b97a05debfdc81cdd97dab81dd27b6a15b108eb177cfbb3c4529",
+      "kind": "training",
+      "trainingEvidence": {
+        "status": "source-compiled",
+        "sourceSha256": "7ea09ebe3aa4b97a05debfdc81cdd97dab81dd27b6a15b108eb177cfbb3c4529",
+        "calls": [
+          "plr.itemCount",
+          "npc.sendNext",
+          "plr.warp",
+          "plr.removeItemsByID",
+          "plr.giveItem",
+          "plr.giveItem",
+          "npc.sendOk"
+        ],
+        "messages": [
+          "Ohhhhh.. you collected all 30 Dark Marbles!! It should have been difficult.. just incredible! Alright. You've passed the test and for that, I'll reward you #bThe Proof of a Hero#k. Take that and go back to Henesys.",
+          "You will have to collect me #b30 #t4031013##k. Good luck."
+        ],
+        "course": {
+          "jobId": 300,
+          "letterItemId": 4031010,
+          "chamberMaps": [
+            108000100,
+            108000101,
+            108000102
+          ],
+          "returnMapId": 106010000
+        },
+        "minimumLevel": null,
+        "entranceMarbleCondition": null,
+        "proofItemId": 4031012,
+        "proofQuantity": 1,
+        "marbleItemId": 4031013,
+        "completionMinimumMarbles": 30,
+        "originalCompletionLetterId": 4031009,
+        "originalMarbleRemovalQuantity": 30,
+        "requiredItemIds": [
+          4031010,
+          4031013,
+          4031012
+        ],
+        "branches": [],
+        "originalMissing": [],
+        "authored": [
+          "Q03 typed 유한 대화 상태 머신과 기존 NPC 영수증·자산·이동 같은 TX를 사용한다.",
+          "조건 실패·No·Cancel 및 만실 뒤 이동하지 않는다. 원문 return 누락의 fallthrough를 안전하게 차단한다.",
+          "원문 getPortal 숫자 index의 NX 좌표가 없어 목적지 spawn은 Q03 정규화 맵 데이터의 접근 가능한 포털을 사용한다.",
+          "Q03 완료 비용은 해당 직업 편지1개와 Dark Marble 최소30개다. 부족 비용이나 가방 실패는 proof1/이동과 함께 원자 거절한다.",
+          "원본 Go GiveItem(-1)은 생성 경로에서 amount<1을1로 보정하여 실제 편지1개를 지급한다. Q03에서는 비용 의도를 현재 직업 편지1개 소비로 안전 교정하며 원본 정상 소비 복원이라고 표시하지 않는다.",
+          "원문 잘못된4031009 소비를 입장 편지4031010 1개로 Q03 교정한다."
+        ],
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1072007,
+      "status": "source-compiled",
+      "sourceSha256": "678b5ffba7e75575c1304a200d400d7316bf20bf52ac09e7b8a99e0c134121d7",
+      "kind": "training",
+      "trainingEvidence": {
+        "status": "source-compiled",
+        "sourceSha256": "678b5ffba7e75575c1304a200d400d7316bf20bf52ac09e7b8a99e0c134121d7",
+        "calls": [
+          "plr.itemCount",
+          "npc.sendNext",
+          "plr.warp",
+          "plr.removeItemsByID",
+          "plr.giveItem",
+          "plr.giveItem",
+          "npc.sendOk"
+        ],
+        "messages": [
+          "Ohhhhh.. you collected all 30 Dark Marbles!! It should have been difficult.. just incredible! Alright. You've passed the test and for that, I'll reward you #bThe Proof of a Hero#k. Take that and go back to Kerning.",
+          "You will have to collect me #b30 #t4031013##k. Good luck."
+        ],
+        "course": {
+          "jobId": 400,
+          "letterItemId": 4031011,
+          "chamberMaps": [
+            108000400,
+            108000401,
+            108000402
+          ],
+          "returnMapId": 102040000
+        },
+        "minimumLevel": null,
+        "entranceMarbleCondition": null,
+        "proofItemId": 4031012,
+        "proofQuantity": 1,
+        "marbleItemId": 4031013,
+        "completionMinimumMarbles": 30,
+        "originalCompletionLetterId": 4031009,
+        "originalMarbleRemovalQuantity": 30,
+        "requiredItemIds": [
+          4031011,
+          4031013,
+          4031012
+        ],
+        "branches": [],
+        "originalMissing": [],
+        "authored": [
+          "Q03 typed 유한 대화 상태 머신과 기존 NPC 영수증·자산·이동 같은 TX를 사용한다.",
+          "조건 실패·No·Cancel 및 만실 뒤 이동하지 않는다. 원문 return 누락의 fallthrough를 안전하게 차단한다.",
+          "원문 getPortal 숫자 index의 NX 좌표가 없어 목적지 spawn은 Q03 정규화 맵 데이터의 접근 가능한 포털을 사용한다.",
+          "Q03 완료 비용은 해당 직업 편지1개와 Dark Marble 최소30개다. 부족 비용이나 가방 실패는 proof1/이동과 함께 원자 거절한다.",
+          "원본 Go GiveItem(-1)은 생성 경로에서 amount<1을1로 보정하여 실제 편지1개를 지급한다. Q03에서는 비용 의도를 현재 직업 편지1개 소비로 안전 교정하며 원본 정상 소비 복원이라고 표시하지 않는다.",
+          "원문 잘못된4031009 소비를 입장 편지4031011 1개로 Q03 교정한다."
+        ],
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1081001,
+      "status": "source-compiled",
+      "sourceSha256": "7b8a635c75fd13fecaf628d743a69d3422c15e1907729874aa95654de17af5fe",
+      "nodes": 4,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1081100,
+      "status": "source-compiled",
+      "sourceSha256": "1df8041f58e592590e55cc7e726b72b0fb3cfb4fbd8a9a7c2d673c104aad5972",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1081101,
+      "status": "source-compiled",
+      "sourceSha256": "ec45e8c66136a3c93cfa447a7193ec5d0fd430489d68000df1e50586e24066a1",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1081102,
+      "status": "source-compiled",
+      "sourceSha256": "ec45e8c66136a3c93cfa447a7193ec5d0fd430489d68000df1e50586e24066a1",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1092000,
+      "status": "source-compiled",
+      "sourceSha256": "c3ceb5771bd07cbc731f2921b9ace6d3b0879882a8b9adbf1dde9e42ebacc4e2",
+      "nodes": 3,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1092007,
+      "status": "source-compiled",
+      "sourceSha256": "6c394795b1c35501e3a833e263ceae3eeaa819a2656c6bab7d3c739f5f4c2eb0",
+      "nodes": 3,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1092008,
+      "status": "source-compiled",
+      "sourceSha256": "67bf2b0bef2e714366e24f9e82b36240e24ae9b68dacff6887b24f4d6d7d9e04",
+      "nodes": 5,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1092010,
+      "status": "source-compiled",
+      "sourceSha256": "687dbafe73fa3d102a1661a78693bb30fa42fab4b4017279ef1a1e06173d0713",
+      "nodes": 9,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1092016,
+      "status": "source-compiled",
+      "sourceSha256": "948f35eed480b2fe6972455a553b76cbbd76dd850f0125db98d39416bec2a479",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1102001,
+      "status": "source-compiled",
+      "sourceSha256": "1b55eb0cb76ae3070debe1a9559b4aab2b46a1a6c6ac5d2384c8ece583a84920",
+      "nodes": 3,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1102002,
+      "status": "source-compiled",
+      "sourceSha256": "3bd29ae4c82d04b2bc6ca9ee0848fe511dea7d656b9ebc6ca1a38233f8d89543",
+      "nodes": 6,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 1102003,
+      "status": "source-compiled",
+      "sourceSha256": "088f706bab592634cf35e78075b97e55f4e1c4c6ff0d895adf97289f169658ae",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 12100,
+      "status": "source-compiled",
+      "sourceSha256": "21b3e061267dfb168caf5a3ced2f927c2843ac303ac6c05adb89f8ae8246c153",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 12101,
+      "status": "source-compiled",
+      "sourceSha256": "e4f5c70ad0ec45ee47e4152cdd084d72380c463d1b42e8e89bc101d539c1da84",
+      "nodes": 3,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 20001,
+      "status": "source-compiled",
+      "sourceSha256": "52f0ad4ddc5e4e401a870724e92c1ab221f33b990279523b345c2dba3999d3c1",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2002,
+      "status": "source-compiled",
+      "sourceSha256": "bc60ed1c9c968bc1131eb9f60c1a1a52ec45dcd3b99f0fa4566b92a9474b781b",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2003,
+      "status": "source-compiled",
+      "sourceSha256": "8227fc240e111cd9d1d8c39a7499efca766d77075bf33643db96de3475926bcc",
+      "nodes": 19,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 20100,
+      "status": "source-compiled",
+      "sourceSha256": "2f84d5a415913592359255d37fa794ed23c48aa6009543b90e5939015f4e7d39",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2010001,
+      "status": "source-compiled",
+      "sourceSha256": "20bce6bc52e59ab6b9322f05b67abdf389d14853c25868ca02a09375ae9d59ae",
+      "nodes": 37,
+      "appearanceEvidence": {
+        "npcId": 2010001,
+        "path": "scripts/npc/2010001.js",
+        "sourceSha256": "20bce6bc52e59ab6b9322f05b67abdf389d14853c25868ca02a09375ae9d59ae",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            30030,
+            30020,
+            30000,
+            30490,
+            30230,
+            30260,
+            30280,
+            30240,
+            30290,
+            30270,
+            30340
+          ],
+          [
+            31040,
+            31000,
+            31670,
+            31250,
+            31220,
+            31260,
+            31240,
+            31110,
+            31270,
+            31030,
+            31230
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2010002,
+      "status": "source-compiled",
+      "sourceSha256": "d79a394fe090cf9325b801c7c476b399c2c8b2020242aaf147963833097f8267",
+      "nodes": 16,
+      "appearanceEvidence": {
+        "npcId": 2010002,
+        "path": "scripts/npc/2010002.js",
+        "sourceSha256": "d79a394fe090cf9325b801c7c476b399c2c8b2020242aaf147963833097f8267",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            20020,
+            20021,
+            20022,
+            20023,
+            20024
+          ],
+          [
+            21020,
+            21021,
+            21022,
+            21023,
+            21024
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2010003,
+      "status": "source-partial-original-api-missing",
+      "sourceSha256": "9cb5d356a6d0545a754747a09a8e4ea12a698dc3b954c7bbc7d7779410089f45",
+      "kind": "repair-missing",
+      "repair": {
+        "prompt": "I'll be on repair duty for a while. Do you have something to you need fixed?",
+        "declined": "Good items break easily. \r\nYou should repair them once in a while."
+      },
+      "repairEvidence": {
+        "calls": [
+          "npc.sendYesNo",
+          "npc.sendRepairWindow",
+          "npc.sendNext"
+        ],
+        "status": "source-partial-original-api-missing",
+        "originalMissing": [
+          "수리 창 API와 장비 내구도/수리 handler가 제공된 원본 서버에 없다."
+        ],
+        "authored": [],
+        "behavior": "No 대화와 중복 확인을 보존하고 Yes는 명시적 미지원 거절로 자산을 보존한다.",
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2010007,
+      "status": "source-compiled",
+      "sourceSha256": "6f65d2db7f68860ffd4aca2957306c9d316161ab251808077f48dc11a571c1eb",
+      "kind": "guild",
+      "guildEvidence": {
+        "sourceSha256": "6f65d2db7f68860ffd4aca2957306c9d316161ab251808077f48dc11a571c1eb",
+        "calls": [
+          "plr.inGuild",
+          "plr.guildRank",
+          "npc.sendSelection",
+          "npc.selection",
+          "npc.sendYesNo",
+          "npc.sendOk",
+          "plr.disbandGuild",
+          "npc.sendOk",
+          "npc.sendNext",
+          "npc.sendSelection",
+          "npc.selection",
+          "npc.sendBack",
+          "npc.sendBack",
+          "npc.sendYesNo",
+          "plr.inGuild",
+          "npc.sendOk",
+          "plr.inParty",
+          "npc.sendOk",
+          "plr.isPartyLeader",
+          "npc.sendOk",
+          "plr.partyMembersOnMapCount",
+          "npc.sendOk",
+          "plr.mesos",
+          "npc.sendOk",
+          "npc.sendGuildCreation",
+          "npc.sendOk",
+          "npc.sendOk"
+        ],
+        "messages": [
+          "What would you like to do:\r\n#b#L0#Increase guild capacity#l\r\n#L1#Disband guild#l",
+          "Are you sure that you wish to disband the guild?",
+          "The guild has been disbanded",
+          "Please come back when you wish to disband the guild.",
+          "Hey...are you interested in GUILDS by any chance?",
+          "#b#L0#What's a Guild#l\r\n#L1#What do I do to form a guild?#l\r\n#L2#I want to start a guild#l",
+          "A guild is....",
+          "In order to form a guild you need to be in a party of 5 people and the party leader and have at least 5,000,000 mesos.",
+          "Are you sure wish to form a guild?",
+          "You cannot create a guild whilst still being in one.",
+          "In order to form a guild you need to be in a party with at least 5 people and all be in this room.",
+          "You must be the party leader in order to form a guild.",
+          "You must have 4 other people in this room in order to form a guild.",
+          "You need at least 5,000,000 mesos to form a guild. Please come back once you have the required amount.",
+          "Come back when you have decided to form a guild.",
+          "Error in selection"
+        ],
+        "creationFee": 5000000,
+        "emblemFee": 1000000,
+        "creationCommit": "원래 계약의 같은 맵 파티원 서명 완료 후 비용과 전체 가입을 원자 확정한다.",
+        "originalMissing": [
+          "정원 확장 선택 분기는 원본 TODO이며 효과가 없다."
+        ],
+        "authored": [],
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2010008,
+      "status": "source-compiled",
+      "sourceSha256": "c81dd84a82935c3938b527c9b2a92b72dd1caeeef484a6f3c68c0038ed51d2f2",
+      "kind": "guild",
+      "guildEvidence": {
+        "sourceSha256": "c81dd84a82935c3938b527c9b2a92b72dd1caeeef484a6f3c68c0038ed51d2f2",
+        "calls": [
+          "plr.inGuild",
+          "plr.guildRank",
+          "npc.sendYesNo",
+          "plr.mesos",
+          "npc.sendOk",
+          "npc.sendGuildEmblemEditor",
+          "npc.sendOk",
+          "npc.sendOk"
+        ],
+        "messages": [
+          "Would you like to update your guild emblem? This will cost 1,000,000 mesos.",
+          "You do not have enough mesos to change your emblem. Please come back when you have the required amount.",
+          "Please come back when you wish to change your emblem.",
+          "Please come back to me when you are a guild leader"
+        ],
+        "creationFee": 5000000,
+        "emblemFee": 1000000,
+        "creationCommit": "원래 계약의 같은 맵 파티원 서명 완료 후 비용과 전체 가입을 원자 확정한다.",
+        "originalMissing": [],
+        "authored": [],
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2012006,
+      "status": "source-compiled",
+      "sourceSha256": "cc76b337489e5032b85d4e57af413ccb6d0382450fcfac0343e10cd574f330f8",
+      "nodes": 6,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2012007,
+      "status": "source-compiled",
+      "sourceSha256": "296869d49a81ee72972f370cea250ffb714746260295cd92b76d05a67d7ffd5a",
+      "nodes": 7,
+      "appearanceEvidence": {
+        "npcId": 2012007,
+        "path": "scripts/npc/2012007.js",
+        "sourceSha256": "296869d49a81ee72972f370cea250ffb714746260295cd92b76d05a67d7ffd5a",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            30000,
+            30020,
+            30030,
+            30230,
+            30240,
+            30260,
+            30270,
+            30280,
+            30290,
+            30340,
+            30610,
+            30440,
+            30400
+          ],
+          [
+            31000,
+            31030,
+            31040,
+            31110,
+            31220,
+            31230,
+            31240,
+            31250,
+            31260,
+            31270,
+            31320,
+            31700,
+            31620,
+            31610
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2012008,
+      "status": "source-compiled",
+      "sourceSha256": "c7ddc43c6b712be087175e351a0c604c8660407e1218d170ef9cbd2d8b1ed502",
+      "nodes": 13,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2012009,
+      "status": "source-compiled",
+      "sourceSha256": "9a26ff5c1dd97b496cb8838dbebdab69ea637142c9600a4040c61af1b22e4078",
+      "nodes": 6,
+      "appearanceEvidence": {
+        "npcId": 2012009,
+        "path": "scripts/npc/2012009.js",
+        "sourceSha256": "9a26ff5c1dd97b496cb8838dbebdab69ea637142c9600a4040c61af1b22e4078",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            20025,
+            20026,
+            20027,
+            20028,
+            20029
+          ],
+          [
+            21025,
+            21026,
+            21027,
+            21028,
+            21029
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2012012,
+      "status": "source-compiled",
+      "sourceSha256": "1b3dd7f5f2dc7aa74da9b756fd2e8f54e179ef21a4723d7f38d69052f6e90711",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2012014,
+      "status": "source-compiled",
+      "sourceSha256": "2b9b68eb5e3e191d4925cd6e90d8f6de4a68f38630c337e203c9e2894088815b",
+      "nodes": 14,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2012015,
+      "status": "source-compiled",
+      "sourceSha256": "5f5266892de6d6b3e8b7ddaaddb23ccc6a3bfd8558acc100b78e315516dbc4d6",
+      "nodes": 14,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2020000,
+      "status": "source-partial-original-api-missing",
+      "sourceSha256": "a56d1338d9d15e8315e33d648f2d0e103731542ea37f80229838fa817cea543c",
+      "kind": "repair-missing",
+      "repair": {
+        "prompt": "I'll be on repair duty for a while. Do you have something to you need fixed?",
+        "declined": "Good items break easily. \r\nYou should repair them once in a while."
+      },
+      "repairEvidence": {
+        "calls": [
+          "npc.sendYesNo",
+          "npc.sendRepairWindow",
+          "npc.sendOk"
+        ],
+        "status": "source-partial-original-api-missing",
+        "originalMissing": [
+          "수리 창 API와 장비 내구도/수리 handler가 제공된 원본 서버에 없다."
+        ],
+        "authored": [],
+        "behavior": "No 대화와 중복 확인을 보존하고 Yes는 명시적 미지원 거절로 자산을 보존한다.",
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2020002,
+      "status": "source-partial-original-api-missing",
+      "sourceSha256": "5ee2a42de5e55d9b0ce8bee93317710bb22dfd3fdc839fa17b6bd2b192839906",
+      "kind": "repair-missing",
+      "repair": {
+        "prompt": "I'll be on repair duty for a while. Do you have something you need fixed?",
+        "declined": "Good items break easily. \r\nYou should repair them once in a while."
+      },
+      "repairEvidence": {
+        "calls": [
+          "npc.sendYesNo",
+          "npc.selection",
+          "npc.sendRepair",
+          "npc.sendOk"
+        ],
+        "status": "source-partial-original-api-missing",
+        "originalMissing": [
+          "수리 창 API와 장비 내구도/수리 handler가 제공된 원본 서버에 없다."
+        ],
+        "authored": [],
+        "behavior": "No 대화와 중복 확인을 보존하고 Yes는 명시적 미지원 거절로 자산을 보존한다.",
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2020008,
+      "status": "source-compiled",
+      "sourceSha256": "5bd04cb4b1b4b99255828b4eb927e87986a55a86a861c94f1d2096f33c7db909",
+      "nodes": 7,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2020009,
+      "status": "source-compiled",
+      "sourceSha256": "5fc4ee843ebe5edba22dc00f9c27df364ae010175b0c60a22d4cb7b9adebbf4b",
+      "nodes": 7,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2020010,
+      "status": "source-compiled",
+      "sourceSha256": "a6aaea5f6364cfa94cee6f070ed8c49fe4f088373136ab55fbd48d63b8c1d9ce",
+      "nodes": 3,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2020011,
+      "status": "source-compiled",
+      "sourceSha256": "d03060316f27d09b20152b937ea13fa7c6bb6c14eeb23949b78ee67771d38cbf",
+      "nodes": 7,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2030000,
+      "status": "source-compiled",
+      "sourceSha256": "7e543386053a54782cd3791763581d8253236125d14d4df4222c26b66c835bbe",
+      "nodes": 7,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2030006,
+      "status": "source-compiled",
+      "sourceSha256": "f546018c82e01f004d78362cd7c36fce68a2508e744df27650c2cb10706230b0",
+      "nodes": 5,
+      "exchangeEvidence": {
+        "npcId": 2030006,
+        "path": "scripts/npc/2030006.js",
+        "sourceSha256": "f546018c82e01f004d78362cd7c36fce68a2508e744df27650c2cb10706230b0",
+        "corrections": [],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2030010,
+      "status": "source-compiled",
+      "sourceSha256": "56b490e0609ccfb463afc3ab1af9f4be3c38edcf9409a7277c82aeb28d4c4446",
+      "nodes": 2,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2030011,
+      "status": "source-compiled",
+      "sourceSha256": "f130e4664018f8f306cb9b07aa636e178e2db631f13f5719228a0c6c2fdace59",
+      "nodes": 2,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2032001,
+      "status": "source-compiled",
+      "sourceSha256": "eccada7eca0b988065585b51437008ee3cba6565fe63826bb822a37941360fbe",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2032004,
+      "status": "source-compiled",
+      "sourceSha256": "b1440282eca748db4e255af2933d04f7c8b0da90d462d9e63ca1fe258ec5ec1c",
+      "nodes": 0,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040014,
+      "status": "source-compiled",
+      "sourceSha256": "33ba566de40a854d053b4ef2f94071a00e2809788bfd7976d89a128e86b25ad1",
+      "nodes": 41,
+      "exchangeEvidence": {
+        "npcId": 2040014,
+        "path": "scripts/npc/2040014.js",
+        "sourceSha256": "33ba566de40a854d053b4ef2f94071a00e2809788bfd7976d89a128e86b25ad1",
+        "corrections": [
+          "Q03: 원본 TakeItem3인수·slot0 대신 정확한 재료ID와 수량을 원자 소모한다. 추가 확인 문구는 자체 UI이며 No/Cancel은 소비하지 않는다."
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040016,
+      "status": "source-partial-original-api-missing",
+      "sourceSha256": "b8f789f0fa305e9efaf9f60d6f244011cfb0615f61e745ec74bc694a4e90a4f0",
+      "kind": "repair-missing",
+      "repair": {
+        "prompt": "I'll be on repair duty for a while. Do you have something to you need fixed?",
+        "declined": "Good items break easily. \r\nYou should repair them once in a while."
+      },
+      "repairEvidence": {
+        "calls": [
+          "npc.sendYesNo",
+          "npc.sendRepairWindow",
+          "npc.sendNext"
+        ],
+        "status": "source-partial-original-api-missing",
+        "originalMissing": [
+          "수리 창 API와 장비 내구도/수리 handler가 제공된 원본 서버에 없다."
+        ],
+        "authored": [],
+        "behavior": "No 대화와 중복 확인을 보존하고 Yes는 명시적 미지원 거절로 자산을 보존한다.",
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040019,
+      "status": "source-compiled",
+      "sourceSha256": "4a46c51f40fcda2986c84f788d3539286153b0c98954f92709fb20efa535d864",
+      "nodes": 16,
+      "appearanceEvidence": {
+        "npcId": 2040019,
+        "path": "scripts/npc/2040019.js",
+        "sourceSha256": "4a46c51f40fcda2986c84f788d3539286153b0c98954f92709fb20efa535d864",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            20030,
+            20031,
+            20032,
+            20033,
+            20034
+          ],
+          [
+            21030,
+            21031,
+            21032,
+            21033,
+            21034
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040020,
+      "status": "source-partial-original-api-missing",
+      "sourceSha256": "c82055e72a43535785e79990207f42f1ddeb40028d08ae26923f3b7dbe3465a2",
+      "kind": "repair-missing",
+      "repair": {
+        "prompt": "I'll be on repair duty for a while. Do you have something to you need fixed?",
+        "declined": "Good items break easily. \r\nYou should repair them once in a while."
+      },
+      "repairEvidence": {
+        "calls": [
+          "npc.sendYesNo",
+          "npc.openRepairUI",
+          "npc.sendOk"
+        ],
+        "status": "source-partial-original-api-missing",
+        "originalMissing": [
+          "수리 창 API와 장비 내구도/수리 handler가 제공된 원본 서버에 없다."
+        ],
+        "authored": [],
+        "behavior": "No 대화와 중복 확인을 보존하고 Yes는 명시적 미지원 거절로 자산을 보존한다.",
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040021,
+      "status": "source-partial-original-api-missing",
+      "sourceSha256": "3ad2d109b1edc9a3f800b8760e41c22697615fa66cc9424ab7e10bd716ae2809",
+      "kind": "repair-missing",
+      "repair": {
+        "prompt": "I'll be on repair duty for a while. Do you have something to you need fixed?",
+        "declined": "Good items break easily. \r\nYou should repair them once in a while."
+      },
+      "repairEvidence": {
+        "calls": [
+          "npc.sendYesNo",
+          "npc.selection",
+          "npc.sendRepairWindow",
+          "npc.sendNext"
+        ],
+        "status": "source-partial-original-api-missing",
+        "originalMissing": [
+          "수리 창 API와 장비 내구도/수리 handler가 제공된 원본 서버에 없다."
+        ],
+        "authored": [],
+        "behavior": "No 대화와 중복 확인을 보존하고 Yes는 명시적 미지원 거절로 자산을 보존한다.",
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040022,
+      "status": "source-partial-original-api-missing",
+      "sourceSha256": "6a9e6f9f84fc42d0e36b2e0426deb641952562ab75916ca261ea7999ff5984bc",
+      "kind": "repair-missing",
+      "repair": {
+        "prompt": "I'll be on repair duty for a while. Do you have something to you need fixed?",
+        "declined": "Good items break easily. \r\nYou should repair them once in a while."
+      },
+      "repairEvidence": {
+        "calls": [
+          "npc.sendYesNo",
+          "npc.sendNext",
+          "npc.sendRepairWindow"
+        ],
+        "status": "source-partial-original-api-missing",
+        "originalMissing": [
+          "수리 창 API와 장비 내구도/수리 handler가 제공된 원본 서버에 없다."
+        ],
+        "authored": [
+          "원본은 No 대화 뒤에도 미존재 수리 API를 호출한다. No 이후에는 닫도록 안전 보완한다."
+        ],
+        "behavior": "No 대화와 중복 확인을 보존하고 Yes는 명시적 미지원 거절로 자산을 보존한다.",
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040024,
+      "status": "source-compiled",
+      "sourceSha256": "8d6b810f2dde768dddf04098121f75f10c4c9dc877b9fe6d55e5746d2f5d1152",
+      "nodes": 15,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040025,
+      "status": "source-compiled",
+      "sourceSha256": "081e99ed3cd41527931a9e4751ddf5dedb0e0b1908f5fcf90b02051f861d0b79",
+      "nodes": 15,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040026,
+      "status": "source-compiled",
+      "sourceSha256": "9636b77661b67073e585853b003c73d76e29e7f7f94e0c846ebfea26a414334f",
+      "nodes": 18,
+      "exchangeEvidence": {
+        "npcId": 2040026,
+        "path": "scripts/npc/2040026.js",
+        "sourceSha256": "9636b77661b67073e585853b003c73d76e29e7f7f94e0c846ebfea26a414334f",
+        "corrections": [
+          "Q03 선택 라벨/문구다. 원본 문구의 Eos Rock Scroll은 실행 분기에 없으므로 무료 scroll 경로를 추가하지 않는다."
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040027,
+      "status": "source-compiled",
+      "sourceSha256": "a99b8eb39fb7dd5632f7dec244f6ac4ecec29a99b2aacaef9861314fc19b947c",
+      "nodes": 15,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040028,
+      "status": "source-compiled",
+      "sourceSha256": "bd7f29338ffad4176ee7b89c0d111936543fd2e093d73536f02ded0b1525e281",
+      "nodes": 13,
+      "exchangeEvidence": {
+        "npcId": 2040028,
+        "path": "scripts/npc/2040028.js",
+        "sourceSha256": "bd7f29338ffad4176ee7b89c0d111936543fd2e093d73536f02ded0b1525e281",
+        "corrections": [
+          "원본 quest3230 완료·300000메소·173035EXP·Pendulum1 소모는 같은 TX다. EXP는 기존 권위 성장 계산을 사용한다. 포탈4의 정확 ID가 없으면 거절한다."
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040030,
+      "status": "source-compiled",
+      "sourceSha256": "73e9f9ad4891f4911ba5d54e6199156df61b264c36c932d1bc203b4d32df4325",
+      "nodes": 18,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040031,
+      "status": "source-compiled",
+      "sourceSha256": "e46654ca99b1d5e049a09dad39f0a4ca0de673300c33af16483e8806909f7a4a",
+      "nodes": 0,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040032,
+      "status": "source-compiled",
+      "sourceSha256": "91e1bcc82fed7f2ed6fe712fee2f28bfe2030297730457d20453545eaf03ed32",
+      "nodes": 6,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040033,
+      "status": "source-compiled",
+      "sourceSha256": "d8fa1366599a7104268a393b6b43b83be30e82a39271eb1cdb1348aa19babb1e",
+      "kind": "pet-training",
+      "petTrainingEvidence": {
+        "sourceSha256": "d8fa1366599a7104268a393b6b43b83be30e82a39271eb1cdb1348aa19babb1e",
+        "calls": [
+          "cm.haveItem",
+          "cm.sendOk",
+          "cm.sendNext",
+          "cm.haveItem",
+          "cm.getPlayer().getPet",
+          "cm.getPlayer",
+          "cm.gainItem",
+          "cm.gainClosenessAll",
+          "Math.floor",
+          "Math.random",
+          "cm.sendOk",
+          "cm.sendNextPrev"
+        ],
+        "messages": [
+          "My brother told me to take care of the pet obstacle course, but... since I'm so far away from him, I can't help but wanting to goof around ...hehe, since I don't see him in sight, might as well just chill for a few minutes.",
+          "Eh, that's my brother's letter! Probably scolding me for thinking I'm not working and stuff... Eh? Ahhh... you followed my brother's advice and trained your pet and got up here, huh? Nice!! Since you worked hard to get here, I'll boost your intimacy level with your pet.",
+          "What do you think? Don't you think you have gotten much closer with your pet? If you have time, train your pet again on this obstacle course... of course, with my brother's permission.",
+          "Hmmm... did you really get here with your pet? These obstacles are for pets. What are you here for without it?? Get outta here!"
+        ],
+        "letterItemId": 4031128,
+        "letterQuantity": 1,
+        "closenessChoices": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "requiresCurrentPetIndex": 0,
+        "notice": null,
+        "originalMissing": [
+          "script.go의 globals는 npc/plr/map이며 cm/getPlayer/gainClosenessAll wrapper 구현이 없다."
+        ],
+        "authored": [
+          "Q03 typed 펫 훈련 API와 계정 cash 잠금·장착 펫 snapshot·NPC 영수증 같은 TX를 제공한다.",
+          "원본 Go와 현재 서버의 single 장착 펫 집합 전체를 변경한다. 다중 펫 복원 완료로 보고하지 않는다.",
+          "편지 부족 안내 뒤에도 원문은 진행하지만 실제 친밀도 효과에는 편지1 원자 소비를 필수로 한다.",
+          "원본2040033 성공 뒤 마지막 안내를 표시한다. 후진으로 효과를 반복하지 않도록 효과 단계 뒤 history를 비운다."
+        ],
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040035,
+      "status": "source-compiled",
+      "sourceSha256": "8f3e1a63dcb62ea8746547869a1538ba29686ff0258e7b55698ded102db3f453",
+      "nodes": 4,
+      "exchangeEvidence": {
+        "npcId": 2040035,
+        "path": "scripts/npc/2040035.js",
+        "sourceSha256": "8f3e1a63dcb62ea8746547869a1538ba29686ff0258e7b55698ded102db3f453",
+        "corrections": [
+          "현재 원본 pass/key 수량 전체를 같은 이동 TX에서 정리한다. No/Cancel은 소모/이동0이다."
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040046,
+      "status": "source-compiled",
+      "sourceSha256": "fbe8b71ff80ecf53a6b7da44da84b842738f7722492e2a67beec8c464d4bd664",
+      "nodes": 9,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040047,
+      "status": "source-compiled",
+      "sourceSha256": "363753cbadb9c1e6e4ffa02039ad2cb7908394ecc8759d410d9f1493bb44e231",
+      "nodes": 6,
+      "exchangeEvidence": {
+        "npcId": 2040047,
+        "path": "scripts/npc/2040047.js",
+        "sourceSha256": "363753cbadb9c1e6e4ffa02039ad2cb7908394ecc8759d410d9f1493bb44e231",
+        "corrections": [
+          "현재 원본 pass/key 수량 전체를 같은 이동 TX에서 정리한다. No/Cancel은 소모/이동0이다."
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2040050,
+      "status": "source-compiled",
+      "sourceSha256": "d9050d89788044c86bfab5e4b114197fd005f3fb762df5a582e66936864f237f",
+      "nodes": 41,
+      "exchangeEvidence": {
+        "npcId": 2040050,
+        "path": "scripts/npc/2040050.js",
+        "sourceSha256": "d9050d89788044c86bfab5e4b114197fd005f3fb762df5a582e66936864f237f",
+        "corrections": [
+          "Q03: 재료·메소 선소모 뒤 지급 실패로 비용을 잃는 원본 경로를 같은 TX의 전체 원복으로 교정한다."
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2041007,
+      "status": "source-compiled",
+      "sourceSha256": "8b108687be2e916af0ac93e0c0a6d78362c4f78f5c226c41c7c999b1fd05fb52",
+      "nodes": 39,
+      "appearanceEvidence": {
+        "npcId": 2041007,
+        "path": "scripts/npc/2041007.js",
+        "sourceSha256": "8b108687be2e916af0ac93e0c0a6d78362c4f78f5c226c41c7c999b1fd05fb52",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            30030,
+            30020,
+            30000,
+            30660,
+            30250,
+            30190,
+            30150,
+            30050,
+            30280,
+            30240,
+            30300,
+            30160
+          ],
+          [
+            31040,
+            31000,
+            31550,
+            31150,
+            31280,
+            31160,
+            31120,
+            31290,
+            31270,
+            31030,
+            31230,
+            31010
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2041009,
+      "status": "source-compiled",
+      "sourceSha256": "ef71e5531e5e1564b223ad8000133bee44605f438bc65bd91683c4b37b68b191",
+      "nodes": 7,
+      "appearanceEvidence": {
+        "npcId": 2041009,
+        "path": "scripts/npc/2041009.js",
+        "sourceSha256": "ef71e5531e5e1564b223ad8000133bee44605f438bc65bd91683c4b37b68b191",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            30540,
+            30640,
+            30680,
+            30250,
+            30190,
+            30150,
+            30050,
+            30280,
+            30240,
+            30300,
+            30160,
+            30650
+          ],
+          [
+            31540,
+            31640,
+            31600,
+            31150,
+            31280,
+            31160,
+            31120,
+            31290,
+            31270,
+            31030,
+            31230,
+            31010,
+            31680
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2041010,
+      "status": "source-compiled",
+      "sourceSha256": "33dc5968f5aaece7d41e51ff3b4b08c81c2bbb707efad9a05a6d6ebbd14be158",
+      "nodes": 6,
+      "appearanceEvidence": {
+        "npcId": 2041010,
+        "path": "scripts/npc/2041010.js",
+        "sourceSha256": "33dc5968f5aaece7d41e51ff3b4b08c81c2bbb707efad9a05a6d6ebbd14be158",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            20035,
+            20036,
+            20037,
+            20038,
+            20039
+          ],
+          [
+            21035,
+            21036,
+            21037,
+            21038,
+            21039
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2041013,
+      "status": "source-compiled",
+      "sourceSha256": "fc914b8d917dc5acfe96ba5d8529d2a105004aa2e435dd19c538668359861246",
+      "nodes": 13,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2041025,
+      "status": "source-compiled",
+      "sourceSha256": "d0c07cb160e2ad1b9388ad8dcabf8e26d3b6ee74d3a2eecbd7e7881261f6dc5e",
+      "nodes": 3,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 2060009,
+      "status": "source-compiled",
+      "sourceSha256": "ce766ef69fdf8011893177eb2e4c153ffeef26b17b181d0b6f6fa25e04be9e63",
+      "nodes": 20,
+      "exchangeEvidence": {
+        "npcId": 2060009,
+        "path": "scripts/npc/2060009.js",
+        "sourceSha256": "ce766ef69fdf8011893177eb2e4c153ffeef26b17b181d0b6f6fa25e04be9e63",
+        "corrections": [],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 22000,
+      "status": "source-compiled",
+      "sourceSha256": "215ad9e2fbc485bfa2b70f5a26f89da398fe999f096452d37934486c986ef894",
+      "nodes": 14,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9000000,
+      "status": "source-compiled",
+      "sourceSha256": "d488e1dd9ad35b4a2131f910960c4a4a0c397681543e4b986f71c2b4046464c5",
+      "nodes": 11,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9000001,
+      "status": "source-partial-original-api-missing",
+      "sourceSha256": "12c866d1db6bc43707a88d152544109ae3492d043c79a232f59543d3f70a995a",
+      "originalMissing": [
+        "Text 설명 배열 7종"
+      ],
+      "authored": "원본 intro/menu0/menu2를 보존한다. menu1은 누락 배열의 게임명을 포함한 읽기 전용 안내다.",
+      "nodes": 13,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9000007,
+      "status": "source-compiled",
+      "sourceSha256": "e23c40b8585cd94e78fa2be3c3bf16192c28b5c50dd1af74560fbe5a23f04b0c",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9000008,
+      "status": "source-compiled",
+      "sourceSha256": "f895f2a0746e2b39c223cdc560ca27d771b153f497a1eecbbdd239fedae3b110",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9000009,
+      "status": "source-compiled",
+      "sourceSha256": "0df38a91e08753ac43e4e7a48d29795a47a2af9dec10dac924bba91948c3bebe",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9000014,
+      "status": "source-compiled",
+      "sourceSha256": "ba1ddf6d33e24bf986d072057613fb8436d8f7b3c37e9287ecbdd55fb1530196",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9010000,
+      "status": "source-compiled",
+      "sourceSha256": "5328849e48ccb96fde57bfbea752abd5de8f867f7046be767674f03b5c9be510",
+      "nodes": 2,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9010001,
+      "status": "source-compiled",
+      "sourceSha256": "40865da4cade11cc087050b4c5d4d319332ef7f91eb258e39f4f6cc62946998b",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9010002,
+      "status": "source-compiled",
+      "sourceSha256": "aecca0b37b5aae9028dca72eabb70f62cdbb0437cce20c275c59ad4e28a4c27f",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9010003,
+      "status": "source-compiled",
+      "sourceSha256": "1d7534b48016b3fb4463d9d131528b6c610026edd80e6fd5bd07466f36f330d5",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9020002,
+      "status": "source-compiled",
+      "sourceSha256": "028d5c5a1461823b029e54a3033d2270c55579b3e86719d610c55449a3f5164f",
+      "family": "kerning-exit",
+      "authored": "103000890은 WorldNpcAction.NellaTown 원자 이동, 활성 PQ는 EventUse.Leave의 membership/cleanup/ExitAck 영수증을 사용한다.",
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9040004,
+      "status": "source-compiled",
+      "sourceSha256": "b1e6653dcff2aa1f9ee0a6017ea0de33c807c40cb336aa366b786f5be73827c8",
+      "kind": "guild",
+      "guildEvidence": {
+        "sourceSha256": "b1e6653dcff2aa1f9ee0a6017ea0de33c807c40cb336aa366b786f5be73827c8",
+        "calls": [
+          "npc.sendGuildCreation"
+        ],
+        "messages": [],
+        "creationFee": 5000000,
+        "emblemFee": 1000000,
+        "creationCommit": "원래 계약의 같은 맵 파티원 서명 완료 후 비용과 전체 가입을 원자 확정한다.",
+        "originalMissing": [],
+        "authored": [],
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9040008,
+      "status": "source-compiled",
+      "sourceSha256": "fc633c5d10e67c7e2d4a67531c69a8870e0749498fdd7dc83721a20c333cba6e",
+      "kind": "guild",
+      "guildEvidence": {
+        "sourceSha256": "fc633c5d10e67c7e2d4a67531c69a8870e0749498fdd7dc83721a20c333cba6e",
+        "calls": [
+          "npc.sendGuildRanks"
+        ],
+        "messages": [],
+        "creationFee": 5000000,
+        "emblemFee": 1000000,
+        "creationCommit": "원래 계약의 같은 맵 파티원 서명 완료 후 비용과 전체 가입을 원자 확정한다.",
+        "originalMissing": [
+          "npc.sendGuildRanks API는 원본 script.go에 구현이 없다."
+        ],
+        "authored": [
+          "Q03 기존 SQL 길드 직급 이름 편집기로 보완한다. 원본 정상 기능 복원이라고 표시하지 않는다."
+        ],
+        "acceptanceVerified": false
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9040011,
+      "status": "source-compiled",
+      "sourceSha256": "9d8123770ae94769ee3664b83581f2c3830edd0002daccf980598406ca4e8797",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9100100,
+      "status": "source-compiled",
+      "sourceSha256": "31ac72bfa0700047b520e45e38f182d8b9a8eaea621dcf8deea20494db8174d5",
+      "nodes": 4,
+      "exchangeEvidence": {
+        "npcId": 9100100,
+        "path": "scripts/npc/9100100.js",
+        "sourceSha256": "31ac72bfa0700047b520e45e38f182d8b9a8eaea621dcf8deea20494db8174d5",
+        "corrections": [
+          "Q03: Yes에만 추첨한다. 티켓 부족은 RNG/자산 효과0이며 지급과 티켓1 소모를 동일 TX로 확정한다.",
+          "원본 배열 순서와 중복 가중치를 보존한다. source slot 오류·음수GiveItem 오용·실패/No fallthrough는 ID 기반 원자 교환으로 교정한다."
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9100101,
+      "status": "source-compiled",
+      "sourceSha256": "ee9b5d808a1e1734a02812c4ab5fc88d04e103fab7e4d0fee0ba22471104830b",
+      "nodes": 4,
+      "exchangeEvidence": {
+        "npcId": 9100101,
+        "path": "scripts/npc/9100101.js",
+        "sourceSha256": "ee9b5d808a1e1734a02812c4ab5fc88d04e103fab7e4d0fee0ba22471104830b",
+        "corrections": [
+          "Q03: Yes에만 추첨한다. 티켓 부족은 RNG/자산 효과0이며 지급과 티켓1 소모를 동일 TX로 확정한다.",
+          "원본 배열 순서와 중복 가중치를 보존한다. source slot 오류·음수GiveItem 오용·실패/No fallthrough는 ID 기반 원자 교환으로 교정한다."
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9100102,
+      "status": "source-compiled",
+      "sourceSha256": "bf3a70267da7b8d93270aad1a2016c20dd1bb56596ffee678cb1396250ff5998",
+      "nodes": 4,
+      "exchangeEvidence": {
+        "npcId": 9100102,
+        "path": "scripts/npc/9100102.js",
+        "sourceSha256": "bf3a70267da7b8d93270aad1a2016c20dd1bb56596ffee678cb1396250ff5998",
+        "corrections": [
+          "Q03: Yes에만 추첨한다. 티켓 부족은 RNG/자산 효과0이며 지급과 티켓1 소모를 동일 TX로 확정한다.",
+          "원본 배열 순서와 중복 가중치를 보존한다. source slot 오류·음수GiveItem 오용·실패/No fallthrough는 ID 기반 원자 교환으로 교정한다."
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9100103,
+      "status": "source-compiled",
+      "sourceSha256": "8609256bfe5cd9d031a55317534e8385c2aeea4b8ebb2cb3d17490cc1da12776",
+      "nodes": 4,
+      "exchangeEvidence": {
+        "npcId": 9100103,
+        "path": "scripts/npc/9100103.js",
+        "sourceSha256": "8609256bfe5cd9d031a55317534e8385c2aeea4b8ebb2cb3d17490cc1da12776",
+        "corrections": [
+          "Q03: Yes에만 추첨한다. 티켓 부족은 RNG/자산 효과0이며 지급과 티켓1 소모를 동일 TX로 확정한다.",
+          "원본 배열 순서와 중복 가중치를 보존한다. source slot 오류·음수GiveItem 오용·실패/No fallthrough는 ID 기반 원자 교환으로 교정한다."
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9100104,
+      "status": "source-compiled",
+      "sourceSha256": "d8852f4f29f0c2e50b748a7d273931a8d9742a1eb0f915c9073fac2e734f2c31",
+      "nodes": 4,
+      "exchangeEvidence": {
+        "npcId": 9100104,
+        "path": "scripts/npc/9100104.js",
+        "sourceSha256": "d8852f4f29f0c2e50b748a7d273931a8d9742a1eb0f915c9073fac2e734f2c31",
+        "corrections": [
+          "Q03: Yes에만 추첨한다. 티켓 부족은 RNG/자산 효과0이며 지급과 티켓1 소모를 동일 TX로 확정한다.",
+          "원본 배열 순서와 중복 가중치를 보존한다. source slot 오류·음수GiveItem 오용·실패/No fallthrough는 ID 기반 원자 교환으로 교정한다."
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9100105,
+      "status": "source-compiled",
+      "sourceSha256": "9168da87b1faa12697d4606d67dc6e05dafacbecd9986869236230e228d11584",
+      "nodes": 4,
+      "exchangeEvidence": {
+        "npcId": 9100105,
+        "path": "scripts/npc/9100105.js",
+        "sourceSha256": "9168da87b1faa12697d4606d67dc6e05dafacbecd9986869236230e228d11584",
+        "corrections": [
+          "Q03: Yes에만 추첨한다. 티켓 부족은 RNG/자산 효과0이며 지급과 티켓1 소모를 동일 TX로 확정한다.",
+          "원본 배열 순서와 중복 가중치를 보존한다. source slot 오류·음수GiveItem 오용·실패/No fallthrough는 ID 기반 원자 교환으로 교정한다."
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9100106,
+      "status": "source-compiled",
+      "sourceSha256": "8a4e3f8225261006b3803b6cfbfd243c57739ac43de2b04fd064eb66cb1e97e9",
+      "nodes": 4,
+      "exchangeEvidence": {
+        "npcId": 9100106,
+        "path": "scripts/npc/9100106.js",
+        "sourceSha256": "8a4e3f8225261006b3803b6cfbfd243c57739ac43de2b04fd064eb66cb1e97e9",
+        "corrections": [
+          "Q03: Yes에만 추첨한다. 티켓 부족은 RNG/자산 효과0이며 지급과 티켓1 소모를 동일 TX로 확정한다.",
+          "원본 배열 순서와 중복 가중치를 보존한다. source slot 오류·음수GiveItem 오용·실패/No fallthrough는 ID 기반 원자 교환으로 교정한다."
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9100107,
+      "status": "source-compiled",
+      "sourceSha256": "995284e6c52e5da183c6b445b2e8af65721d1b99d4f23d3c414a1957afe9037f",
+      "nodes": 4,
+      "exchangeEvidence": {
+        "npcId": 9100107,
+        "path": "scripts/npc/9100107.js",
+        "sourceSha256": "995284e6c52e5da183c6b445b2e8af65721d1b99d4f23d3c414a1957afe9037f",
+        "corrections": [
+          "Q03: Yes에만 추첨한다. 티켓 부족은 RNG/자산 효과0이며 지급과 티켓1 소모를 동일 TX로 확정한다.",
+          "원본 배열 순서와 중복 가중치를 보존한다. source slot 오류·음수GiveItem 오용·실패/No fallthrough는 ID 기반 원자 교환으로 교정한다."
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9103003,
+      "status": "source-compiled",
+      "sourceSha256": "2efbf104452021a2ae4661c0f47a7d539f727a509c2648c077370e45a1f77653",
+      "family": "ludibrium-prize",
+      "authored": "기존 WorldNpcAction.LudiPrize의 완료 membership/개인보상 영수증에 연결한다.",
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9120003,
+      "status": "source-compiled",
+      "sourceSha256": "b89e3e53c01656e22acad88795ee64e3178a2ab501cf26cc83d663027912fa1c",
+      "nodes": 8,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9120010,
+      "status": "source-compiled",
+      "sourceSha256": "910a68780f666bef2f33dab8854fb5ecb3d68b300763a75cea06dda27b13621a",
+      "nodes": 36,
+      "exchangeEvidence": {
+        "npcId": 9120010,
+        "path": "scripts/npc/9120010.js",
+        "sourceSha256": "910a68780f666bef2f33dab8854fb5ecb3d68b300763a75cea06dda27b13621a",
+        "corrections": [
+          "Q03: 첫 No는 종료한다. 재료100 미만·가방 실패는 보상/소모 전체0이며 같은 TX로 원자 교환한다."
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열·수량·map조건과 Q03 손상 분기 교정·임시 표시를 분리한다. Math.random은 권위 operation RNG로 대체하며 공개DTO를 추가하지 않는다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9120013,
+      "status": "source-compiled",
+      "sourceSha256": "8b8b7a0601b23df634f860aab7d570179bcbfa1d5648f5885fa16efffc96fdbd",
+      "nodes": 19,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9120015,
+      "status": "source-compiled",
+      "sourceSha256": "b2d88c044df6ea6ef7ab64c4889c47ac9decdc8fc3170d1f556d56ca6faf4b70",
+      "nodes": 5,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9120100,
+      "status": "source-compiled",
+      "sourceSha256": "a5666b74141a94d120d017f77ad90e59c83297eceffe045d10c27cfab33667fd",
+      "nodes": 34,
+      "appearanceEvidence": {
+        "npcId": 9120100,
+        "path": "scripts/npc/9120100.js",
+        "sourceSha256": "a5666b74141a94d120d017f77ad90e59c83297eceffe045d10c27cfab33667fd",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            30030,
+            33240,
+            30780,
+            30810,
+            30820,
+            30260,
+            30280,
+            30710,
+            30920,
+            30340
+          ],
+          [
+            31550,
+            31850,
+            31350,
+            31460,
+            31100,
+            31030,
+            31790,
+            31000,
+            31770,
+            34260
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9120101,
+      "status": "source-compiled",
+      "sourceSha256": "29f3d3d96b446a64405d9a538c01cc4005ace47af3d80710cadcd1ce404ba256",
+      "nodes": 9,
+      "appearanceEvidence": {
+        "npcId": 9120101,
+        "path": "scripts/npc/9120101.js",
+        "sourceSha256": "29f3d3d96b446a64405d9a538c01cc4005ace47af3d80710cadcd1ce404ba256",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            30000,
+            30120,
+            30140,
+            30190,
+            30210,
+            30360,
+            30220,
+            30370,
+            30400,
+            30440,
+            30790,
+            30800,
+            30810,
+            30770,
+            30760
+          ],
+          [
+            31030,
+            31050,
+            31000,
+            31070,
+            31100,
+            31120,
+            31130,
+            31250,
+            31340,
+            31680,
+            31350,
+            31400,
+            31650,
+            31550,
+            31800
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9120102,
+      "status": "source-compiled",
+      "sourceSha256": "272f9b2d8dbb6bea352e81ebdd7b05d305c3f5a42eb3ff7feafdc762ec575802",
+      "nodes": 26,
+      "appearanceEvidence": {
+        "npcId": 9120102,
+        "path": "scripts/npc/9120102.js",
+        "sourceSha256": "272f9b2d8dbb6bea352e81ebdd7b05d305c3f5a42eb3ff7feafdc762ec575802",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            20020,
+            20000,
+            20002,
+            20004,
+            20005,
+            20012
+          ],
+          [
+            21021,
+            21000,
+            21002,
+            21003,
+            21006,
+            21012
+          ],
+          [
+            100,
+            200,
+            300,
+            400,
+            500,
+            600,
+            700
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9120103,
+      "status": "source-compiled",
+      "sourceSha256": "a0046ba7bc03863dd48fa7778e45f1bbf1fdcddc4a9b6c31916da12e6ded3baa",
+      "nodes": 6,
+      "appearanceEvidence": {
+        "npcId": 9120103,
+        "path": "scripts/npc/9120103.js",
+        "sourceSha256": "a0046ba7bc03863dd48fa7778e45f1bbf1fdcddc4a9b6c31916da12e6ded3baa",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            20000,
+            20016,
+            20019,
+            20020,
+            20021,
+            20024,
+            20026
+          ],
+          [
+            21000,
+            21002,
+            21009,
+            21016,
+            21022,
+            21025,
+            21027
+          ],
+          [
+            100,
+            200,
+            300,
+            400,
+            500,
+            600,
+            700
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다.",
+        "conditionProof": "현재 허용 job>=0에서(job%1000)<1000은 항상 참이다. 원본 male proxy를 보존한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9200000,
+      "status": "source-compiled",
+      "sourceSha256": "037ff41f020e402d0f26b5f75cea0f7858edf096c91e0ed9808e2d7498c11632",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9200001,
+      "status": "source-compiled",
+      "sourceSha256": "c4bc05a86ff78393f104a6d124eee881caa3afb26b3b69e70768ec1366128401",
+      "nodes": 1,
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9200100,
+      "status": "source-compiled",
+      "sourceSha256": "893312a9f7663a38df2f100cd43245a061811ca38c1ddebc887bfbb482240917",
+      "nodes": 13,
+      "appearanceEvidence": {
+        "npcId": 9200100,
+        "path": "scripts/npc/9200100.js",
+        "sourceSha256": "893312a9f7663a38df2f100cd43245a061811ca38c1ddebc887bfbb482240917",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            100,
+            200,
+            300,
+            400,
+            500,
+            600,
+            700
+          ],
+          [
+            100,
+            200,
+            300,
+            400,
+            500,
+            600,
+            700
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9200101,
+      "status": "source-compiled",
+      "sourceSha256": "127b5d8814f0bb6c70152a617de3d5a8b560462aa65e5ba942f6b1629dd85646",
+      "nodes": 17,
+      "appearanceEvidence": {
+        "npcId": 9200101,
+        "path": "scripts/npc/9200101.js",
+        "sourceSha256": "127b5d8814f0bb6c70152a617de3d5a8b560462aa65e5ba942f6b1629dd85646",
+        "sourceAppliesAppearance": false,
+        "originalLists": [
+          [
+            100,
+            200,
+            300,
+            400,
+            500,
+            600,
+            700
+          ],
+          [
+            21100,
+            21200,
+            21300,
+            21400,
+            21500,
+            21600,
+            21700
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다.",
+        "q03": {
+          "missingSetter": "원본 setter 없음에 실제 setFace를 보완한다.",
+          "noFallthrough": "원본 No 이후 소비 결함을 교정하여 명시 Yes/선택 확정에서만 쿠폰을 소비한다.",
+          "allowedFaces": [
+            20000,
+            20001,
+            20002,
+            21000,
+            21001,
+            21002,
+            20100,
+            20401,
+            20402,
+            21700,
+            21201
+          ]
+        }
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 9200102,
+      "status": "source-compiled",
+      "sourceSha256": "133bcb44c4353e44859704514dd8cc0badd4df3358c0b147e4c23d8025c8f847",
+      "nodes": 13,
+      "appearanceEvidence": {
+        "npcId": 9200102,
+        "path": "scripts/npc/9200102.js",
+        "sourceSha256": "133bcb44c4353e44859704514dd8cc0badd4df3358c0b147e4c23d8025c8f847",
+        "sourceAppliesAppearance": true,
+        "originalLists": [
+          [
+            100,
+            200,
+            300,
+            400,
+            500,
+            600,
+            700
+          ],
+          [
+            100,
+            200,
+            300,
+            400,
+            500,
+            600,
+            700
+          ]
+        ],
+        "acceptanceVerified": false,
+        "policy": "원본 배열/쿠폰/분기와 typed modifier를 분리한다. 표시 문구·스타일ID 라벨은 Q03 임시 UI다. Math.random은 원래 operation seed의 권위 RNG로 대체한다."
+      },
+      "acceptanceVerified": false
+    },
+    {
+      "npcId": 0,
+      "status": "source-compiled",
+      "sourceSha256": "14ec4198e46ee3e5676a34eadbc938ff2fbf538eb759ed947dad39c8b583ebc5",
+      "nodes": 1,
+      "acceptanceVerified": false
+    }
+  ]
+}
