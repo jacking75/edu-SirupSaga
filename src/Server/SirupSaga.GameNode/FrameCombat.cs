@@ -265,7 +265,7 @@ public sealed partial class FrameRuntime
                 }
             }, completion => ApplyAsset(operation, completion))) { operation.Attempt = null; operation.RetryAt = Environment.TickCount64 + 100; }
         }
-        InstallCombatSections();
+        ProfiledInstallCombatSections();
     }
     private void PreparePartyReward(CombatMob mob)
     {

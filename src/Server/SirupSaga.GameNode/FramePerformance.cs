@@ -6,13 +6,22 @@ public sealed record FrameMeasurement(long Tick,int Sessions,int Maps,int Sectio
     double SpatialMs,double MigrateMs,double DeliverMs,double FrameMs,long ProcessAllocatedBytes,int Gen0,int Gen1,int Gen2,
     double SpatialWorkMs,double ReadyWaitMs,double CriticalPathMs,int PeakWorkers,double WorkerUtilization,
     int IoInFlight,long ThreadPoolPending,int WorkerThreads,long OutboundPackets,long OutboundBytes,long ActorDeltas,long CombatFulls,
-    double ProjectionWorkMs,double FeatureOutputWorkMs,double EncodeWorkMs,double QueueWorkMs);
+    double ProjectionWorkMs,double FeatureOutputWorkMs,double EncodeWorkMs,double QueueWorkMs,double CombatInstallMs,long CombatInstallBytes);
 public sealed record FramePerformanceSnapshot(bool Enabled,int ProcessorCount,string Runtime,FrameMeasurement[] Samples);
 
 // 프로파일은 선택 실행이다. 시간/할당만 관찰하며 게임 입력, RNG와 외부 효과를 바꾸지 않는다.
 public sealed partial class FrameRuntime
 {
     private bool _profile;
+    // 0에서 section별 전투 목록을 다시 만드는 비용. 틱 thread에서만 쓰므로 thread 할당 카운터가 정확하다.
+    private long _profileInstallTicks,_profileInstallBytes;
+    private void ProfiledInstallCombatSections()
+    {
+        if(!_profile){InstallCombatSections();return;}
+        long start=Stopwatch.GetTimestamp(),allocated=GC.GetAllocatedBytesForCurrentThread();
+        InstallCombatSections();
+        _profileInstallTicks+=Stopwatch.GetTimestamp()-start;_profileInstallBytes+=GC.GetAllocatedBytesForCurrentThread()-allocated;
+    }
     private long _profilePackets,_profileBytes,_profileDeltas,_profileCombatFulls;
     private long _profileProjectionTicks,_profileFeatureTicks,_profileEncodeTicks,_profileQueueTicks;
     private long DeliverStage(long start,ref long total)
@@ -73,7 +82,9 @@ public sealed partial class FrameRuntime
             spatialMs<=0?0:work/(spatialMs*Environment.ProcessorCount),_io.InFlight,ThreadPool.PendingWorkItemCount,ThreadPool.ThreadCount,
             Interlocked.Exchange(ref _profilePackets,0),Interlocked.Exchange(ref _profileBytes,0),Interlocked.Exchange(ref _profileDeltas,0),Interlocked.Exchange(ref _profileCombatFulls,0),
             ms(Interlocked.Exchange(ref _profileProjectionTicks,0)),ms(Interlocked.Exchange(ref _profileFeatureTicks,0)),
-            ms(Interlocked.Exchange(ref _profileEncodeTicks,0)),ms(Interlocked.Exchange(ref _profileQueueTicks,0)));
+            ms(Interlocked.Exchange(ref _profileEncodeTicks,0)),ms(Interlocked.Exchange(ref _profileQueueTicks,0)),
+            ms(_profileInstallTicks),_profileInstallBytes);
+        _profileInstallTicks=0;_profileInstallBytes=0;
         lock(_profileLock){if(_measurements.Count==600)_measurements.Dequeue();_measurements.Enqueue(sample);}
     }
 }
