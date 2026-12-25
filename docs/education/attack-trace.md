@@ -18,22 +18,46 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 
 ## 관찰 지점
 
-| 단계 | 코드 | 무엇이 바뀌는가 |
-|---|---|---|
-| C0 | 클라이언트 `commands.attackUse` → `GameSocket.send` | 송신 순번 부여 |
-| G1 | `GatewaySession.RunAsync`: header 확인 | 순번·상태·빈도 검사 |
-| G2 | `NodeRelay.Send` → `NodeLane.Send` | 노드 송신 큐(`ByteQueue`)에 넣음 |
-| G3 | `NodeLane.SendLoop`: `EnvelopeCodec.WriteBatchAsync` | TCP로 내보냄 |
-| N1 | `NodeListener`: `FrameRuntime.TryEnqueue` | 세션당 256개·256 KiB, 전체 8192개 한도 |
-| N2 | `FrameRuntime.Admin` | **0에서 그 시점까지 온 입력만** 꺼낸다 |
-| N3 | `FrameCombat.AcceptAttack` → `CombatFighter.QueueAttack` | fence(맵·baseline·세션 세대·epoch), 재전송, 순번, 저장 중 여부 |
-| N4 | `FrameCombat.StepCombat` → `CombatSystem.Attack` | B: 사거리·쿨다운·대상 판정, 피해, 처치 |
-| N5 | `FrameCombat.CollectCombatOutputs` | D: `AttackResult` 생성 |
-| N6 | `NodeListener.SendAsync` | TCP로 내보냄 |
-| G4·G5 | `GatewaySession.ReceiveBound`·`SendAsync` | binding 검사, 출력 순번 재부여 |
-| N7·N8 | `FrameCombat.AdminCombat`·`ApplyAsset` | 처치 보상 예약(0)과 DB 완료 적용(다음 0) |
+| 단계 | 페이즈 | 코드 | 무엇이 바뀌는가 |
+|---|---|---|---|
+| C0 | — | 클라이언트 `commands.attackUse` → `GameSocket.send` | 송신 순번 부여 |
+| G1 | — | `GatewaySession.RunAsync`: header 확인 | 순번·상태·빈도 검사 |
+| G2 | — | `NodeRelay.Send` → `NodeLane.Send` | 노드 송신 큐(`ByteQueue`)에 넣음 |
+| G3 | — | `NodeLane.SendLoop`: `EnvelopeCodec.WriteBatchAsync` | TCP로 내보냄 |
+| N1 | 틱 밖 | `NodeListener`: `FrameRuntime.TryEnqueue` | 세션당 256개·256 KiB, 전체 8192개 한도 |
+| N2 | 0 | `FrameRuntime.Admin` | **0에서 그 시점까지 온 입력만** 꺼낸다 |
+| N3 | 0 | `FrameCombat.AcceptAttack` → `CombatFighter.QueueAttack` | fence(맵·baseline·세션 세대·epoch), 재전송, 순번, 저장 중 여부 |
+| N4 | B | `FrameCombat.StepCombat` → `CombatSystem.Attack` | B: 사거리·쿨다운·대상 판정, 피해, 처치 |
+| N5 | D | `FrameCombat.CollectCombatOutputs` | D: `AttackResult` 생성 |
+| N6 | 틱 밖 | `NodeListener.SendAsync` | TCP로 내보냄 |
+| G4·G5 | — | `GatewaySession.ReceiveBound`·`SendAsync` | binding 검사, 출력 순번 재부여 |
+| N7·N8 | 0 | `FrameCombat.AdminCombat`·`ApplyAsset` | 처치 보상 예약(0)과 DB 완료 적용(다음 0) |
 
 `AttackResult`의 header `RequestId`는 0이다. 요청과 응답은 `AttackId`로 짝지어야 한다.
+
+## 코드에서 확인한 계약
+
+**브라우저(C0).** `ControlSystem.attack()`이 공격 간격을 스스로 지키고 대상을 고른 뒤 `CombatStore.attack()`이 `AttackId`(UUID)와 증가하는 `AttackSequence`를 붙인다. `commands.attackUse()`가 MemoryPack 본문을 만들고 `GameSocket`이 24바이트 헤더(패킷 ID, 순번, 요청 ID)를 붙여 보낸다. 클라이언트가 보내는 것은 **의도**(대상 handle, 방향, 종류)뿐이다. 피해량·사거리·쿨다운·대상의 생존은 서버가 판정한다. 화면은 누른 즉시 공격 자세만 예측 재생하고(`presenter.localAttack`), 피해 숫자와 거절 사유는 결과를 받은 `CombatStore.attackResult()` 이후에 나온다.
+
+**Gateway(G1·G2).** `GatewaySession.RunAsync`는 `EndOfMessage`까지 WebSocket 조각을 모으고 버퍼를 넘으면 끊는다. 헤더의 순번은 반드시 증가해야 하고, 연결 상태마다 허용하는 패킷 ID가 정해져 있으며, 1초에 100개를 넘으면 끊는다. `Hello`와 `Authenticate`는 Gateway가 직접 처리하고, 월드 안의 패킷은 본문을 해석하지 않고 현재 경로의 GameNode로 넘긴다. **공격마다 World나 API를 거치지 않는다.**
+
+**노드 전달(G3·N1).** 내부 봉투(`NodeEnvelope`)에 세션 ID·세션 세대·admission·소유권 버전이 붙는다. GameNode 입력은 세션당 256개·256 KiB, 전체 8192개로 제한한다. 한도를 넘으면 `NodeListener`가 예외를 던져 **그 Gateway와의 연결 전체**를 닫는다. 한 세션의 적체가 같은 연결의 다른 세션까지 끊는 구조이므로 남은 위험으로 적어 둔다(틱이 2.5초 이상 멈춰야 Gateway의 빈도 제한 안에서 도달한다).
+
+**입력 확정(N2·N3).** 0은 시작 시점의 대기 건수만큼만 꺼낸다. `AcceptAttack`은 맵·baseline·세션 세대·소유권 버전이 현재와 다르면 응답 없이 버린다(`FenceRejected`). `QueueAttack`의 분기는 다음과 같다.
+
+| 결과 | 조건 | 응답 |
+|---|---|---|
+| `Queued` | 새 공격 | B에서 판정한 결과 |
+| `Replay` | 같은 `AttackId`, 같은 내용 | 저장해 둔 이전 결과(64개까지) |
+| `AttackConflict` | 같은 `AttackId`, 다른 내용 | 거절 |
+| `AttackBusy` | 이번 틱에 이미 다른 공격이 있음 | 거절 |
+| `StaleAttack` | 순번이 뒤로 가거나 128 넘게 건너뜀 | 거절 |
+| `AssetBusy` | 저장 완료를 기다리는 중 | 거절 |
+| `InvalidAttack`·`StaleMap` | 값이 범위를 벗어남, 이전 맵의 ID | 거절 |
+
+**게시(N5).** 공격자에게는 `AttackResult`가 간다. 주변 플레이어에게는 결과 메시지가 아니라 복제 상태(몬스터 HP의 `ActorDelta`, 연출용 `ActorEffectBatch`)가 간다.
+
+**처치(N7·N8).** `AttackResult`의 `Killed`와 `KillRewardId`는 판정의 결과이지 DB 성공의 증거가 아니다. 경험치·재화가 확정됐는지는 이후의 자산 갱신 메시지로만 알 수 있다.
 
 ## 결과 1: 몬스터가 살아남는 공격
 
