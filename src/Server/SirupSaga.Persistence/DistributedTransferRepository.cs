@@ -18,6 +18,12 @@ public sealed partial class GameRepository
     {
         await using var s = await sessions.OpenAsync(ct); var rows = await ReadTransfer(s, null, transferId, ct); return rows.Count == 0 ? null : Transfer(rows[0]);
     }
+    // 인계 상태: Prepared → TargetReady → OwnerTransferred → Activated. Prepared·TargetReady만 Cancelled로 갈 수 있다.
+    // 각 단계는 한 트랜잭션이고 World 잠금 아래에서 coordinator·lease를 다시 확인한다.
+    //  - 이미 지난 단계를 다시 부르면 저장된 영수증을 그대로 돌려준다(쓰기 없음).
+    //  - 같은 TransferId의 다른 내용은 transfer_payload_conflict다.
+    //  - 소유권을 옮기는 것은 CommitTransferAsync 하나다. 그 뒤의 취소는 transfer_commit_irreversible이다.
+    // 응답을 잃은 호출자는 QueryTransferAsync로 상태를 읽은 뒤 그 다음 단계를 부른다.
     public Task<TransferReceipt> PrepareTransferAsync(TransferPrepareCommand command, CancellationToken ct = default)
     {
         command = command with { Source = Normalize(command.Source) };

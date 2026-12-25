@@ -142,6 +142,71 @@ public sealed partial class GameRepository
         Require(rows[0].Text("CharacterId")==characterId && rows[0].Text("RequestHash")==hash,"inventory_payload_conflict");
         return JsonSerializer.Deserialize<InventoryOperationReceipt>(rows[0].Text("ResultJson"))??throw new PersistenceException("inventory_receipt_invalid");
     }
+    // 의도 하나를 계획하고 쓴다. 호출자의 트랜잭션 안에서만 부른다.
+    // 규칙 거절(InventoryException, mesos 부족, 범위 초과)은 예외를 밖으로 내지 않고 code로 돌려준다.
+    // 거절하는 검사는 모두 쓰기보다 앞에 둔다. 예외를 여기서 삼키므로, 쓰기 뒤에 거절하면 앞의 쓰기가 거절 영수증과 함께 확정된다.
+    // WriteInventory의 snapshot 검증은 계획 결과를 다시 확인하는 것이라 정상 경로에서는 던지지 않는다.
+    private async Task<(bool Accepted,string Code,CombatDrop? Drop,SackSpawnReceipt? Sack)> ApplyInventoryIntentAsync(DbSession s,DbTransaction tx,InventoryOperationCommand command,
+        AssetCharacterSnapshot before,CharacterVitals captured,long now,bool sackIntent,string hash,ContentCatalog? sackContent,CancellationToken token)
+    {
+        string characterId=command.Owner.CharacterId;
+        bool accepted=false; string code; CombatDrop? drop=null; SackSpawnReceipt? sack=null;
+        if(command.Intent.ExpectedRevision!=before.Inventory.Revision || command.ExpectedStatsRevision!=before.BaseState.StatsRevision) code="inventory_revision_conflict";
+        else
+        {
+            try
+            {
+                var intent=command.Intent; var basis=BaseStats(before.BaseState);
+                var random=new StableInventoryRandom(command.RandomSeed,hash+":"+Items.Version);
+                bool actualSack=intent.Action==InventoryAction.Use && before.Inventory.Items.Any(item=>item.InstanceId==intent.InstanceId && Items.Definition(item.ItemId).SpawnMobs is{Length:>0});
+                Require(!actualSack||sackIntent,"sack_definition_changed");
+                if(actualSack)await ValidateSackFence(s,tx,await NowAsync(s,tx,token),command,token);
+                SackPlan? sackPlan=null;
+                var plan=intent.Action switch
+                {
+                    InventoryAction.Move=>Items.PlanMove(before.Inventory,intent.InstanceId,intent.TargetSlot,intent.Quantity,random.NewId,now),
+                    InventoryAction.Equip=>Items.PlanEquip(before.Inventory,intent.InstanceId,intent.TargetSlot,basis,now),
+                    InventoryAction.Unequip=>Items.PlanUnequip(before.Inventory,intent.InstanceId,intent.TargetSlot,now),
+                    InventoryAction.Use when actualSack=>(sackPlan=PrepareSackPlan(command,before,captured,now,random,sackContent)).Inventory,
+                    InventoryAction.Use=>Items.PlanUse(before.Inventory,intent.InstanceId,basis,captured,now,Effective(AbilityState(before,captured)),abilityRules?.PotionRecoveryPercent(AbilityState(before,captured))??100),
+                    InventoryAction.Scroll=>Items.PlanScroll(before.Inventory,intent.InstanceId,intent.TargetInstanceId,basis,captured,random.Next,now,
+                        Effective(AbilityState(before,captured)),(placement,current)=>ClampAbilityVitals(AbilityState(before,current) with{Inventory=placement})),
+                    InventoryAction.DropItem=>Items.PlanDrop(before.Inventory,intent.InstanceId,intent.Quantity,random.NewId,now),
+                    InventoryAction.DropMesos=>new InventoryPlan(before.Inventory with{Revision=checked(before.Inventory.Revision+1)},Outcome:"Dropped"),
+                    _=>throw new InventoryException("invalid_inventory_intent")
+                };
+                if(sackPlan is not null)
+                {
+                    long live=await ScalarAsync(s,"SELECT COUNT(*) FROM SackMobSeeds WHERE "+MapWhere+" AND Status='Alive'",MapArgs(command.Location),tx,token);
+                    live+=await ScalarAsync(s,"SELECT COUNT(*) FROM WorldAdminMobSeeds WHERE "+MapWhere+" AND Status='Alive'",MapArgs(command.Location),tx,token);
+                    if(Math.Max(live,command.SackLiveMobCount)+sackPlan.MobIds.Length>256)throw new InventoryException("sack_map_full");
+                    sack=SackReceipt(command,before.Inventory.Items.Single(item=>item.InstanceId==intent.InstanceId).ItemId,sackPlan);
+                }
+                if(intent.Action==InventoryAction.DropMesos)
+                    Require(before.BaseState.Mesos>=intent.MesosAmount,"mesos_insufficient");
+                var vitals=plan.Vitals??ClampAbilityVitals(AbilityState(before,captured) with{Inventory=plan.Snapshot});
+                _=Effective(AbilityState(before,vitals) with{Inventory=plan.Snapshot});
+                if(plan.DroppedItem is not null || intent.Action==InventoryAction.DropMesos)
+                    drop=await CreateInventoryDrop(s,tx,command,plan.DroppedItem,now,token);
+                await WriteInventory(s,tx,characterId,plan.Snapshot,token);
+                await WriteVitals(s,tx,characterId,vitals,token);
+                if(intent.Action==InventoryAction.DropMesos)
+                    await ExecuteAsync(s,"UPDATE Characters SET Mesos=Mesos-@amount WHERE CharacterId=@characterId",new{characterId,amount=intent.MesosAmount},tx,token);
+                accepted=true; code=plan.Outcome;
+            }
+            catch(InventoryException e){code=e.Code;}
+            catch(PersistenceException e) when(e.Code=="mesos_insufficient"){code=e.Code;}
+            catch(OverflowException){code="inventory_overflow";}
+        }
+        return (accepted,code,drop,sack);
+    }
+
+    // 인벤토리 변경 하나. 호출자가 구분해야 하는 결과는 네 가지다.
+    //  - 영수증 Accepted=true: 반영했다. Replayed=true면 이전에 같은 요청을 이미 처리한 것이고 다시 반영하지 않았다.
+    //  - 영수증 Accepted=false: 규칙이 거절했다. 거절도 영수증으로 남아 같은 OperationId는 같은 답을 받는다.
+    //  - PersistenceException: 요청을 받아들일 수 없다(payload 충돌, lease 상실 등). 영수증이 남지 않는다.
+    //  - 그 밖의 예외: 확정 여부를 모른다. QueryInventoryAsync로 확인한다.
+    // 트랜잭션 안의 순서: 영수증 확인 → 잠금과 소유권 → 영수증 재확인 → 만료 → 계획·쓰기 → 영수증 → 소유권 재확인.
     public async Task<InventoryOperationReceipt> ExecuteInventoryAsync(InventoryOperationCommand command,CancellationToken ct=default,ContentCatalog? sackContent=null)
     {
         CheckIntent(command.Intent); ValidateLocation(command.Location);
@@ -161,54 +226,7 @@ public sealed partial class GameRepository
                 now=await NowAsync(s,tx,token); await ValidateCombatOwner(s,tx,now,command.Owner,command.Location,token);
                 var captured=command.ExpectedStatsRevision==before.BaseState.StatsRevision?command.CurrentVitals:Vitals(before.BaseState);
                 (before,captured)=await ExpireAssets(s,tx,characterId,before,captured,now,token);
-                bool accepted=false; string code; CombatDrop? drop=null; SackSpawnReceipt? sack=null;
-                if(command.Intent.ExpectedRevision!=before.Inventory.Revision || command.ExpectedStatsRevision!=before.BaseState.StatsRevision) code="inventory_revision_conflict";
-                else
-                {
-                    try
-                    {
-                        var intent=command.Intent; var basis=BaseStats(before.BaseState);
-                        var random=new StableInventoryRandom(command.RandomSeed,hash+":"+Items.Version);
-                        bool actualSack=intent.Action==InventoryAction.Use && before.Inventory.Items.Any(item=>item.InstanceId==intent.InstanceId && Items.Definition(item.ItemId).SpawnMobs is{Length:>0});
-                        Require(!actualSack||sackIntent,"sack_definition_changed");
-                        if(actualSack)await ValidateSackFence(s,tx,await NowAsync(s,tx,token),command,token);
-                        SackPlan? sackPlan=null;
-                        var plan=intent.Action switch
-                        {
-                            InventoryAction.Move=>Items.PlanMove(before.Inventory,intent.InstanceId,intent.TargetSlot,intent.Quantity,random.NewId,now),
-                            InventoryAction.Equip=>Items.PlanEquip(before.Inventory,intent.InstanceId,intent.TargetSlot,basis,now),
-                            InventoryAction.Unequip=>Items.PlanUnequip(before.Inventory,intent.InstanceId,intent.TargetSlot,now),
-                            InventoryAction.Use when actualSack=>(sackPlan=PrepareSackPlan(command,before,captured,now,random,sackContent)).Inventory,
-                            InventoryAction.Use=>Items.PlanUse(before.Inventory,intent.InstanceId,basis,captured,now,Effective(AbilityState(before,captured)),abilityRules?.PotionRecoveryPercent(AbilityState(before,captured))??100),
-                            InventoryAction.Scroll=>Items.PlanScroll(before.Inventory,intent.InstanceId,intent.TargetInstanceId,basis,captured,random.Next,now,
-                                Effective(AbilityState(before,captured)),(placement,current)=>ClampAbilityVitals(AbilityState(before,current) with{Inventory=placement})),
-                            InventoryAction.DropItem=>Items.PlanDrop(before.Inventory,intent.InstanceId,intent.Quantity,random.NewId,now),
-                            InventoryAction.DropMesos=>new InventoryPlan(before.Inventory with{Revision=checked(before.Inventory.Revision+1)},Outcome:"Dropped"),
-                            _=>throw new InventoryException("invalid_inventory_intent")
-                        };
-                        if(sackPlan is not null)
-                        {
-                            long live=await ScalarAsync(s,"SELECT COUNT(*) FROM SackMobSeeds WHERE "+MapWhere+" AND Status='Alive'",MapArgs(command.Location),tx,token);
-                            live+=await ScalarAsync(s,"SELECT COUNT(*) FROM WorldAdminMobSeeds WHERE "+MapWhere+" AND Status='Alive'",MapArgs(command.Location),tx,token);
-                            if(Math.Max(live,command.SackLiveMobCount)+sackPlan.MobIds.Length>256)throw new InventoryException("sack_map_full");
-                            sack=SackReceipt(command,before.Inventory.Items.Single(item=>item.InstanceId==intent.InstanceId).ItemId,sackPlan);
-                        }
-                        if(intent.Action==InventoryAction.DropMesos)
-                            Require(before.BaseState.Mesos>=intent.MesosAmount,"mesos_insufficient");
-                        var vitals=plan.Vitals??ClampAbilityVitals(AbilityState(before,captured) with{Inventory=plan.Snapshot});
-                        _=Effective(AbilityState(before,vitals) with{Inventory=plan.Snapshot});
-                        if(plan.DroppedItem is not null || intent.Action==InventoryAction.DropMesos)
-                            drop=await CreateInventoryDrop(s,tx,command,plan.DroppedItem,now,token);
-                        await WriteInventory(s,tx,characterId,plan.Snapshot,token);
-                        await WriteVitals(s,tx,characterId,vitals,token);
-                        if(intent.Action==InventoryAction.DropMesos)
-                            await ExecuteAsync(s,"UPDATE Characters SET Mesos=Mesos-@amount WHERE CharacterId=@characterId",new{characterId,amount=intent.MesosAmount},tx,token);
-                        accepted=true; code=plan.Outcome;
-                    }
-                    catch(InventoryException e){code=e.Code;}
-                    catch(PersistenceException e) when(e.Code=="mesos_insufficient"){code=e.Code;}
-                    catch(OverflowException){code="inventory_overflow";}
-                }
+                var (accepted,code,drop,sack)=await ApplyInventoryIntentAsync(s,tx,command,before,captured,now,sackIntent,hash,sackContent,token);
                 if(!accepted)sack=null;
                 var result=new InventoryOperationReceipt(command.Intent.OperationId,command.Intent.Action,accepted,code,hash,await LoadAssets(s,tx,characterId,false,token),drop,sack);
                 await ExecuteAsync(s,"INSERT INTO InventoryOperations(OperationId,CharacterId,RequestHash,WorkHash,Accepted,ResultJson,CreatedAt) VALUES(@id,@characterId,@hash,@workHash,@accepted,@result,@now)",

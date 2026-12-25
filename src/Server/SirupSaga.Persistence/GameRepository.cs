@@ -17,6 +17,10 @@ public sealed partial class GameRepository(IDbSessionFactory sessions, ItemRules
 
     public Task<int> MigrateAsync(CancellationToken ct = default) => new GameSchemaMigrator(sessions).MigrateAsync(ct);
     private static readonly ConditionalWeakTable<IDbSessionFactory,SemaphoreSlim> SqliteWriters=new();
+    // 저장 작업 하나의 트랜잭션 경계. work 안의 읽기·쓰기는 모두 함께 확정되거나 함께 버려진다.
+    // 일시적 DB 오류(잠금 경합 등)면 DbRetry가 work 전체를 새 연결에서 다시 실행하므로 work는 DB 밖의 상태를 바꾸지 않는다.
+    // CommitAsync의 응답을 잃으면 호출자는 확정 여부를 알 수 없다. 그때는 같은 operation ID의 영수증을 조회한다.
+    // now는 DB 시각이다. 만료를 다시 따질 때는 work 안에서 NowAsync를 새로 읽는다.
     private async Task<T> TransactionAsync<T>(Func<DbSession, DbTransaction, long, CancellationToken, Task<T>> work, CancellationToken ct)
     {
         // Microsoft.Data.Sqlite의 busy 대기는 동기식이다. 같은 factory의 writer들은

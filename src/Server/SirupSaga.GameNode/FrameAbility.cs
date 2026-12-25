@@ -58,6 +58,8 @@ public sealed partial class FrameRuntime
         state.Replies.Add(new() { OperationId = intent.OperationId, Action = (int)intent.Action, Accepted = accepted, Code = code, Status = status });
         if (status is "Committed" or "Rejected" or "NotFound") { state.OperationId = intent.OperationId; state.NeedsFull = true; session.InventoryNeedsFull = true; }
     }
+    // 시전 접수(0). 순서: 소유권 확인 → 접수 거절 → ① 검증 → ② 투사체 계산 → ③ 저장 명령 구성 → ④ 저장 요청.
+    // 상태는 여기서 바꾸지 않는다. 비용·효과의 반영은 ④의 완료를 다음 0에서 적용할 때 일어난다.
     private void AcceptAbility(RuntimeSession session, AbilityInputIntent input, int map, long baseline, long generation, long epoch, bool query)
     {
         if(session.TransferFrozen)return;
@@ -86,29 +88,8 @@ public sealed partial class FrameRuntime
         {
             if (intent.Action == AbilityAction.Cast)
             {
-                var skill = _content.Abilities.Definition(intent.SkillId);
-                AbilityCombatRules.ValidateWeapon(skill, AbilityCombatRules.Weapon(fighter.Inventory!));
-                bool fresh = intent.ExpectedStatsRevision == fighter.StatsRevision && intent.ExpectedInventoryRevision == fighter.Inventory!.Revision &&
-                    intent.ExpectedSkillRevision == fighter.Abilities.SkillRevision && intent.ExpectedEffectRevision == fighter.Abilities.EffectRevision;
-                if (fresh && skill.Effect is AbilityEffect.Melee or AbilityEffect.Ranged or AbilityEffect.Magic or AbilityEffect.Debuff)
-                {
-                    int learned = fighter.Abilities.Skills.FirstOrDefault(s => s.SkillId == skill.SkillId)?.Level ?? 0;
-                    if (learned == 0 || learned > skill.Levels.Length) throw new AbilityException("ability_not_learned");
-                    var level = skill.Levels[learned - 1];
-                    if (intent.Targets.Length == 0) throw new AbilityException("ability_target_required");
-                    foreach (var target in intent.Targets)
-                    {
-                        var mob = _combatMaps[fighter.MapKey].Mobs.Select(p => p.Mob).FirstOrDefault(m => m.Handle == new ActorHandle(target.Slot, target.Generation));
-                        if (mob is null || mob.Hp == 0 || mob.Retired || mob.MapKey != fighter.MapKey) throw new AbilityException("ability_stale_target");
-                        if (!DirectRange(fighter, mob, level, intent.Direction)) throw new AbilityException("ability_target_out_of_range");
-                    }
-                }
-                long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-                var weaponKind = AbilityCombatRules.Weapon(fighter.Inventory!);
-                soul = weaponKind is AbilityWeapon.Bow or AbilityWeapon.Crossbow && fighter.Abilities.Buffs.Any(b => b.SoulArrow && b.ExpiresAt > now);
-                projectile = fighter.Inventory!.Items.Where(i => i.Category == 2 && i.Quantity > 0 && (i.ExpiresAt == 0 || i.ExpiresAt > now) &&
-                    (weaponKind == AbilityWeapon.Bow && i.ItemId / 1000 == 2060 || weaponKind == AbilityWeapon.Crossbow && i.ItemId / 1000 == 2061 || weaponKind == AbilityWeapon.Claw && i.ItemId / 10000 == 207))
-                    .OrderBy(i => i.Slot).FirstOrDefault()?.ItemId ?? 0;
+                ValidateCast(fighter, intent);
+                (projectile, soul) = SelectProjectile(fighter);
                 work = work with { ProjectileAttack = projectile == 0 ? 0 : _content.Items.Definition(projectile).Stats.WeaponAttack };
             }
         }
@@ -116,10 +97,50 @@ public sealed partial class FrameRuntime
         var weapon = fighter.Inventory!.Items.FirstOrDefault(i => i.Category == 1 && i.Slot == -11)?.InstanceId ?? Guid.Empty;
         var command = new AbilityOperationCommand(intent, Owner(session), Location(fighter.MapKey), baseline, generation,
             new(fighter.Stats.Hp, fighter.Stats.Mp), Guid.NewGuid(), _content.Hash, _content.Abilities.Version, weapon, projectile, soul);
+        if (!TryAddSkillTargets(session, intent, ref command, out var partySessions)) return;
+        _abilityWorks.Add(intent.OperationId, work);
+        ReserveCast(session, fighter.MapKey, command, lookup, partySessions);
+    }
+    // ① 검증: 0에서 보는 상태만으로 거절할 수 있는 것을 거른다. 상태를 바꾸지 않고 AbilityException을 던진다.
+    // 대상·사거리는 클라이언트가 본 revision이 지금과 같을 때만 검사한다. 다르면 저장 단계가 revision 충돌로 거절한다.
+    private void ValidateCast(CombatFighter fighter, AbilityIntent intent)
+    {
+        var skill = _content.Abilities.Definition(intent.SkillId);
+        AbilityCombatRules.ValidateWeapon(skill, AbilityCombatRules.Weapon(fighter.Inventory!));
+        bool fresh = intent.ExpectedStatsRevision == fighter.StatsRevision && intent.ExpectedInventoryRevision == fighter.Inventory!.Revision &&
+            intent.ExpectedSkillRevision == fighter.Abilities.SkillRevision && intent.ExpectedEffectRevision == fighter.Abilities.EffectRevision;
+        if (!fresh || skill.Effect is not (AbilityEffect.Melee or AbilityEffect.Ranged or AbilityEffect.Magic or AbilityEffect.Debuff)) return;
+        int learned = fighter.Abilities.Skills.FirstOrDefault(s => s.SkillId == skill.SkillId)?.Level ?? 0;
+        if (learned == 0 || learned > skill.Levels.Length) throw new AbilityException("ability_not_learned");
+        var level = skill.Levels[learned - 1];
+        if (intent.Targets.Length == 0) throw new AbilityException("ability_target_required");
+        foreach (var target in intent.Targets)
+        {
+            var mob = _combatMaps[fighter.MapKey].Mobs.Select(p => p.Mob).FirstOrDefault(m => m.Handle == new ActorHandle(target.Slot, target.Generation));
+            if (mob is null || mob.Hp == 0 || mob.Retired || mob.MapKey != fighter.MapKey) throw new AbilityException("ability_stale_target");
+            if (!DirectRange(fighter, mob, level, intent.Direction)) throw new AbilityException("ability_target_out_of_range");
+        }
+    }
+    // ② 계산: 무기에 맞는 첫 번째 탄과 Soul Arrow 여부를 고른다. 수량 차감은 저장 단계가 한다.
+    private static (int Projectile, bool Soul) SelectProjectile(CombatFighter fighter)
+    {
+        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var weaponKind = AbilityCombatRules.Weapon(fighter.Inventory!);
+        bool soul = weaponKind is AbilityWeapon.Bow or AbilityWeapon.Crossbow && fighter.Abilities.Buffs.Any(b => b.SoulArrow && b.ExpiresAt > now);
+        int projectile = fighter.Inventory!.Items.Where(i => i.Category == 2 && i.Quantity > 0 && (i.ExpiresAt == 0 || i.ExpiresAt > now) &&
+            (weaponKind == AbilityWeapon.Bow && i.ItemId / 1000 == 2060 || weaponKind == AbilityWeapon.Crossbow && i.ItemId / 1000 == 2061 || weaponKind == AbilityWeapon.Claw && i.ItemId / 10000 == 207))
+            .OrderBy(i => i.Slot).FirstOrDefault()?.ItemId ?? 0;
+        return (projectile, soul);
+    }
+    // ③ 명령 구성: 기술별로 더 필요한 대상(문 위치, 터뜨릴 메소, 파티원)을 붙인다. 거절했으면 false다.
+    private bool TryAddSkillTargets(RuntimeSession session, AbilityIntent intent, ref AbilityOperationCommand command, out RuntimeSession[] partySessions)
+    {
+        var fighter = session.Fighter!;
+        partySessions = [];
         if(intent.Action==AbilityAction.Cast&&intent.SkillId==2311002)
         {
             try{command=command with{Door=DoorPlacement(fighter)};}
-            catch(AbilityException error){AbilityReply(session,intent,false,error.Code,"Rejected");return;}
+            catch(AbilityException error){AbilityReply(session,intent,false,error.Code,"Rejected");return false;}
         }
         if(intent.Action==AbilityAction.Cast&&intent.SkillId==4211006)
         {
@@ -131,8 +152,8 @@ public sealed partial class FrameRuntime
                     Math.Abs((long)drop.X-fighter.X)<=level.RangeX&&Math.Abs((long)drop.Y-fighter.Y)<=level.RangeY)
                     .OrderBy(drop=>drop.DropId).Take(20).Select(drop=>drop.DropId).ToArray()};
         }
-        var partySessions = AbilityPartySessions(session, intent);
-        if(partySessions.Length>127){AbilityReply(session,intent,false,"ability_map_target_limit","Rejected");return;}
+        partySessions = AbilityPartySessions(session, intent);
+        if(partySessions.Length>127){AbilityReply(session,intent,false,"ability_map_target_limit","Rejected");return false;}
         if (partySessions.Length > 0)
         {
             command = command with { PartyTargets = partySessions.Select(target => new AbilityPartyTarget(Owner(target),
@@ -144,9 +165,13 @@ public sealed partial class FrameRuntime
                 command=command with{Party=new(projection.PartyId,projection.Revision,[session.Binding.CharacterId,..partySessions.Select(target=>target.Binding.CharacterId)])};
             }
         }
-        _abilityWorks.Add(intent.OperationId, work);
-        Reserve(new(intent.OperationId, "ability-use", [Participant(session),..partySessions.Select(Participant)], async () => await _repository.ExecuteAbilityAsync(command),
-            async () => (await _repository.QueryAbilityAsync(lookup)).Receipt) { Map = fighter.MapKey });
+        return true;
+    }
+    // ④ 외부 효과 요청: 시전자와 영향을 받는 파티원의 자산을 예약하고 worker에서 저장한다. 결과가 모호하면 조회로 확정한다.
+    private void ReserveCast(RuntimeSession session, MapInstanceKey map, AbilityOperationCommand command, AbilityOperationQuery lookup, RuntimeSession[] partySessions)
+    {
+        Reserve(new(command.Intent.OperationId, "ability-use", [Participant(session),..partySessions.Select(Participant)], async () => await _repository.ExecuteAbilityAsync(command),
+            async () => (await _repository.QueryAbilityAsync(lookup)).Receipt) { Map = map });
     }
     private RuntimeSession[] AbilityPartySessions(RuntimeSession source, AbilityIntent intent)
     {
