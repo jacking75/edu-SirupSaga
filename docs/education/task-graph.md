@@ -75,7 +75,7 @@ dotnet run -c Release --project tools/SirupSaga.PracticeClient -- graph --layout
 | hotspot | Graph | 3.77 / 9.34 ms | 0.98 / 5.08 ms | 5 |
 | hotspot | Single | 3.74 / 10.43 ms | 0.86 / 4.78 ms | 1 |
 
-실제 틱은 가짜 작업과 다르다. 96명 규모에서 B는 1 ms 안팎이라 worker를 깨우는 비용과 비슷하고, Graph는 전체 틱 시간을 줄이지 않았다. 병렬 실행기의 이득은 section 작업이 스케줄링 비용보다 충분히 클 때 나온다. 그 규모는 이 PC에서 측정하지 않았다.
+실제 틱은 가짜 작업과 다르다. 세 맵에 나뉜 `spread`에서는 Graph가 B의 p50을 0.96ms에서 0.44ms로 줄였다. 한곳에 모인 `hotspot`에서는 B 임계 경로가 작업 합과 같아 이득이 없었다. 조건과 3회 범위는 [성능 측정](performance.md) 2절에 있다.
 
 ## 5. 새 상태 변경 작업을 둘 때
 
