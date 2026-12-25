@@ -110,10 +110,12 @@ public sealed partial class FrameRuntime : BackgroundService
         var grid = new WavefrontGrid(8, 4);
         _spatial = new StaticGraph(grid.Count, grid.PredecessorsOf, ProfileSpatial);
     }
+    // 네트워크 수신 task에서 부른다. 게임 객체는 만지지 않고 입력 대기열에 넣기만 한다.
+    // false(세션당 256개·256 KiB 또는 전체 8192개 초과)의 처리는 호출자 NodeListener 책임이며, 연결을 닫는다.
     public bool TryEnqueue(NodeCommand value)
     {
         // Reserve per-session packet and byte capacity before adding to the
-        // multi-producer inbox. No actor objects are accessed on network threads.
+        // multi-producer inbox.
         var key = value.Envelope.SessionId;
         int length = value.Envelope.Packet.Length;
         while (true)
@@ -130,6 +132,8 @@ public sealed partial class FrameRuntime : BackgroundService
     private void Release(NodeCommand value) => _reservations.AddOrUpdate(value.Envelope.SessionId,
         (0, 0), (_, old) => (old.Count - 1, old.Bytes - value.Envelope.Packet.Length));
     public void PeerClosed(Guid peerId) => _closed.Enqueue(peerId);
+    // 틱 루프는 전용 thread 하나에서 돈다. 0·C는 이 thread만 상태를 쓰고, A·B·D는 여기서 worker에 나눠 준 뒤
+    // 모두 끝나기를 기다리고 다음 페이즈로 넘어간다.
     protected override Task ExecuteAsync(CancellationToken stoppingToken)
     {
         return Task.Factory.StartNew(() => Loop(stoppingToken), stoppingToken, TaskCreationOptions.LongRunning, TaskScheduler.Default);
@@ -141,22 +145,28 @@ public sealed partial class FrameRuntime : BackgroundService
             while (!token.IsCancellationRequested)
             {
                 long start = Stopwatch.GetTimestamp();
-                long allocated=_profile?GC.GetTotalAllocatedBytes(false):0;
-                int[] gc=_profile?[GC.CollectionCount(0),GC.CollectionCount(1),GC.CollectionCount(2)]:[];
+                long allocated = _profile ? GC.GetTotalAllocatedBytes(false) : 0;
+                int[] gc = _profile ? [GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2)] : [];
                 ++_tick;
+                // 0: 외부에서 온 것(DB 완료, 입력, 연결 종료)을 상태에 반영하는 유일한 지점이다.
                 CurrentPhase = LogicPhase.Admin;
                 Admin();
-                long admin=Stopwatch.GetTimestamp();
+                long admin = Stopwatch.GetTimestamp();
+                // A: 공간에 속하지 않는 작업. 같은 세션을 쓰는 작업끼리만 순서가 생긴다.
                 CurrentPhase = LogicPhase.NonSpatial;
                 _latch.Reset();
                 RunMapAbilities();
                 foreach (var work in _pings)
                     ExclusiveTask.Run(_ => ProcessPing(work.Session, work.Ping, work.Request), null, _latch, work.Session);
-                _latch.CloseAndWait(); _latch.ThrowIfFaulted();
-                long nonSpatial=Stopwatch.GetTimestamp();StartSpatialProfile();
+                _latch.CloseAndWait();
+                _latch.ThrowIfFaulted();
+                long nonSpatial = Stopwatch.GetTimestamp();
+                StartSpatialProfile();
+                // B: section 의존 그래프. Frame:Mode=Single은 이 단계만 순차로 바꾼다.
                 CurrentPhase = LogicPhase.Spatial;
                 if (_single) _spatial.RunFrameSingleThreaded(); else _spatial.RunFrame();
-                long spatial=Stopwatch.GetTimestamp();
+                long spatial = Stopwatch.GetTimestamp();
+                // C: B가 끝난 뒤 section을 넘는 변화(이동, 섹션 소속, 조회용 view)를 한 thread가 게시한다.
                 CurrentPhase = LogicPhase.Migrate;
                 PublishNpcWarps();
                 PublishMovement();
@@ -166,15 +176,17 @@ public sealed partial class FrameRuntime : BackgroundService
                 PublishNpcAppearance();
                 PublishPresentation();
                 _world.PublishViewSnapshot();
-                long migrate=Stopwatch.GetTimestamp();
+                long migrate = Stopwatch.GetTimestamp();
+                // D: 게시된 view는 읽기만 하고, 세션별 출력은 각자 만든다.
                 CurrentPhase = LogicPhase.Deliver;
                 Parallel.ForEach(_sessions.Values, Deliver);
-                long deliver=Stopwatch.GetTimestamp();MeasureFrame(start,admin,nonSpatial,spatial,migrate,deliver,allocated,gc);
+                long deliver = Stopwatch.GetTimestamp();
+                MeasureFrame(start, admin, nonSpatial, spatial, migrate, deliver, allocated, gc);
                 CurrentPhase = LogicPhase.Idle;
                 double elapsed = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
                 var old = Status;
                 Volatile.Write(ref _status, new(_tick, _sessions.Count, old.Mode, old.Frames + 1,
-                    old.Overruns + (elapsed > 50 ? 1 : 0), elapsed, null, _sourceHeartbeatDeferrals,_world.MapCount,_world.SectionCount));
+                    old.Overruns + (elapsed > 50 ? 1 : 0), elapsed, null, _sourceHeartbeatDeferrals, _world.MapCount, _world.SectionCount));
                 // No catch-up burst: one bounded tick per loop, even after overrun.
                 if (elapsed < 50) token.WaitHandle.WaitOne(TimeSpan.FromMilliseconds(50 - elapsed));
             }
@@ -188,14 +200,22 @@ public sealed partial class FrameRuntime : BackgroundService
         }
         finally
         {
+            // 종료: 새 입력은 받지 않고, 진행 중인 저장의 완료를 최대 8초 동안 적용한 뒤 세션을 정리한다.
             CurrentPhase = LogicPhase.Admin;
             foreach (var session in _sessions.Values) { session.Closing = true; session.LeaveRequested = false; }
             long deadline = Environment.TickCount64 + 8000;
             while (_sessions.Count > 0 && Environment.TickCount64 < deadline)
             {
-                _io.ApplyReady(); AdminInventory(); AdminAbility(); AdminCombat(); AdminNpc();
-                CurrentPhase = LogicPhase.Migrate; PublishNpcWarps();
-                CurrentPhase = LogicPhase.Admin; MaintainSessions(); Thread.Sleep(10);
+                _io.ApplyReady();
+                AdminInventory();
+                AdminAbility();
+                AdminCombat();
+                AdminNpc();
+                CurrentPhase = LogicPhase.Migrate;
+                PublishNpcWarps();
+                CurrentPhase = LogicPhase.Admin;
+                MaintainSessions();
+                Thread.Sleep(10);
             }
             if (_sessions.Count > 0) _log.LogWarning("Final save remains unresolved for {Count} sessions", _sessions.Count);
             CurrentPhase = LogicPhase.Idle;
@@ -203,12 +223,19 @@ public sealed partial class FrameRuntime : BackgroundService
     }
     private void Admin()
     {
+        // 지난 틱까지 끝난 DB 작업의 결과를 먼저 적용한다. 이 뒤의 입력은 갱신된 상태를 본다.
         _io.ApplyReady();
         ApplyDrain();
         ApplyInstanceRetirements();
-        if(_nodeMembership?.Enabled==true)
-            foreach(var active in _sessions.Values.Where(s=>s.Lease is not null && s.Fighter is not null))
-                if(_nodeMembership.Lease(Location(active.Fighter!.MapKey)) is null){active.LeaseFailed=true;active.Closing=true;CloseSocketSession(active);}
+        // 분산 구성에서는 맵 점유(lease)를 잃은 세션이 더 쓰지 못하게 먼저 닫는다.
+        if (_nodeMembership?.Enabled == true)
+            foreach (var active in _sessions.Values.Where(s => s.Lease is not null && s.Fighter is not null))
+                if (_nodeMembership.Lease(Location(active.Fighter!.MapKey)) is null)
+                {
+                    active.LeaseFailed = true;
+                    active.Closing = true;
+                    CloseSocketSession(active);
+                }
         _pings.Clear();
         while (_closed.TryDequeue(out Guid closed))
             foreach (var pair in _sessions.Where(p => p.Value.Peer.Id == closed).ToArray()) Remove(pair.Key);
@@ -234,7 +261,8 @@ public sealed partial class FrameRuntime : BackgroundService
             try
             {
                 var packet = PacketCodec.Decode(envelope.Packet);
-                if (AttackTrace.Enabled && packet.Body is AttackUse traced) AttackTrace.Write("N2.inbox-dequeued", envelope.SessionGeneration, traced.AttackId, _tick);
+                if (AttackTrace.Enabled && packet.Body is AttackUse traced)
+                    AttackTrace.Write("N2.inbox-dequeued", envelope.SessionGeneration, traced.AttackId, _tick);
                 if (!_sessions.TryGetValue(envelope.SessionId, out var session))
                 {
                     if (packet.Body is not Hello hello) throw new ProtocolViolationException("Hello required");
@@ -260,7 +288,8 @@ public sealed partial class FrameRuntime : BackgroundService
                         session.Binding.SessionGeneration != envelope.SessionGeneration) continue;
                     if (packet.Header.Sequence <= session.LastSequence) throw new ProtocolViolationException("Stale sequence");
                     session.LastSequence = packet.Header.Sequence;
-                    if(HasTransferPending(session) && packet.Body is not(TransferUse or TransferAttach or LeaveWorld or Ping))continue;
+                    // 인계 중에는 인계·종료·Ping 외의 조작을 버린다.
+                    if (HasTransferPending(session) && packet.Body is not (TransferUse or TransferAttach or LeaveWorld or Ping)) continue;
                     if (session.Closing) continue;
                     // Active leave must survive an in-flight heartbeat. Its
                     // completion is fenced and final save starts on the next 0.
