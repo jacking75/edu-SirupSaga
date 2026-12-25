@@ -149,7 +149,13 @@ internal static class Checks
         var nextId=Guid.NewGuid();var owner=a.Map.OwnerEpoch;
         await a.Send(PacketId.TransferUse,new TransferUse{TransferId=nextId,TargetChannelId=1,MapId=a.Map.MapId,BaselineId=a.Map.BaselineId,SessionGeneration=a.Auth.SessionGeneration,OwnerEpoch=owner});
         await services.RestartWorld();
-        var nextCoord=await services.Signed<CoordinatorFence>("/internal/coordinator/fence",new {worldId=1});
+        // 새 Coordinator는 죽은 프로세스의 lease가 만료된 뒤에야 소유자가 된다. health 응답만으로는 획득을 알 수 없다.
+        CoordinatorFence nextCoord;var acquireDeadline=Environment.TickCount64+30_000;
+        while(true)
+        {
+            try{nextCoord=await services.Signed<CoordinatorFence>("/internal/coordinator/fence",new {worldId=1});break;}
+            catch(PersistenceException error)when(error.Code=="signed_service_409"&&Environment.TickCount64<acquireDeadline){await Task.Delay(250);}
+        }
         Check(nextCoord.Owner.Incarnation!=coord.Owner.Incarnation&&nextCoord.OwnerEpoch>coord.OwnerEpoch,"coordinator_restart_fence_advanced");
         await Reject(()=>repo.RecoverTransfersAsync(coord),"coordinator_lease_lost","node_lease_lost");
         var next=await a.Wait<TransferResult>(r=>r.TransferId==nextId&&r.Accepted&&r.State=="Activated");
