@@ -5,6 +5,7 @@ import { resolve, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 import { findOriginalName } from './display-names.mjs';
 import { englishWords } from './npc-dialogue-ko.mjs';
+import { DISPLAY_KEYS } from './npc-display-keys.mjs';
 const root=resolve(process.argv[2]??'content');
 // 원본 Valhalla 트리는 저장소에 없다. 있으면 원본과 대조하고, 없으면 저장소 내부 정합성만 검사해 결과에 그 사실을 남긴다.
 const source=resolve(process.argv[3]??process.env.VALHALLA_ROOT??'C:/WorkingDev/Valhalla-master');
@@ -163,7 +164,7 @@ const displayed=[...preview.maps.map(map=>['map',map.mapId,map.name]),...eventMa
   ...[...preview.actors,...eventMaps.actors].map(actor=>['actor',actor.contentId,actor.name]),...combat.mobs.map(mob=>['mob',mob.mobId,mob.name]),
   ...items.items.map(item=>['item',item.itemId,item.name]),...events.reactorActions.flatMap(action=>action.actions.map(a=>['reactor',action.name,a.message??'']))];
 (function dialog(node,id){if(Array.isArray(node))return node.forEach(value=>dialog(value,id));if(!node||typeof node!=='object')return;
-  for(const [key,value] of Object.entries(node))if(typeof value==='string'){if(['text','label','title','message'].includes(key))displayed.push(['npc',id,value]);}
+  for(const [key,value] of Object.entries(node))if(typeof value==='string'){if(DISPLAY_KEYS.has(key))displayed.push(['npc',id,value]);}
   else dialog(value,node.npcId??id);})(npcs.scripts,0);
 const originalNames=displayed.map(([kind,id,text])=>({kind,id,pattern:findOriginalName(text)})).filter(hit=>hit.pattern);
 assert.equal(originalNames.length,0,`표시 문자열에 원작 이름이 있다: ${JSON.stringify(originalNames.slice(0,5).map(hit=>({...hit,pattern:String(hit.pattern)})))}`);
@@ -172,4 +173,15 @@ const english=displayed.filter(([kind])=>kind==='npc'||kind==='reactor').map(([k
 assert.equal(english.length,0,`NPC 대화·리액터 안내에 영문 문장이 남았다: ${JSON.stringify(english.slice(0,5))}`);
 for(const script of npcs.scripts)for(const node of script.dialogue?.nodes??[])for(const choice of node.choices??[])
   if(node.text.includes(`#L${choice.id}#`))assert(node.text.includes(`#L${choice.id}#${choice.label}`),`선택지 label이 본문과 다르다: npc ${script.npcId} ${node.key} #${choice.id}`);
+// E04: 원작 영문 문장은 표시 필드뿐 아니라 evidence·compilation에도 두지 않는다. 배포본(content 전체)에 다시 들어오면 실패한다.
+const englishSentence=/[A-Za-z][A-Za-z']*(?:[,.!?;:]*[ \r\n]+(?:#[a-z])?[A-Za-z][A-Za-z']*){4,}/;
+const sourceSentences=[];
+for(const file of (await readdir(root,{recursive:true})).filter(name=>name.endsWith('.json'))){
+  (function scan(node,key){
+    if(key==='sellPolicy')return; // 자체 영문 설명
+    if(typeof node==='string'){if(englishSentence.test(node))sourceSentences.push(`${file}: ${node.slice(0,40)}`);return;}
+    if(node&&typeof node==='object')for(const [name,value] of Object.entries(node))scan(value,name);
+  })(await read(file),'');
+}
+assert.equal(sourceSentences.length,0,`content에 영문 문장이 있다(원작 원문은 저장소에 두지 않는다): ${JSON.stringify(sourceSentences.slice(0,5))}`);
 console.log(JSON.stringify({result:'PASS',sourceComparison:sourceAvailable?'checked':'NOT_CHECKED(원본 폴더 없음)',sourceFiles:actual.length,scriptCards:cards.cards.length,handlers:index.handlers.length,maps:preview.maps.length,actors:preview.actors.length,contentHash:preview.contentHash}));

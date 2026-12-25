@@ -9,6 +9,7 @@
 import { openContent, writeCandidate } from './content-candidate.mjs';
 import { eventMapName, gmDisplayAlias, ITEM_NAMES, localizeText } from './display-names.mjs';
 import { loadDialogueTable } from './npc-dialogue-ko.mjs';
+import { DISPLAY_KEYS } from './npc-display-keys.mjs';
 
 const content = await openContent(process.argv.slice(2), '.runtime/display-names-candidate');
 const [maps, eventMaps, actors, combat, items, npcs, events, preview] = await Promise.all(['rules/maps.json', 'rules/event-maps.json',
@@ -25,8 +26,7 @@ const mapName = map => {
   return gm ? `GM ${gmDisplayAlias(gm[1])} Q03 테스트 맵` : localizeText(map.name);
 };
 const actorName = name => { const gm = /^GM (\S+)$/.exec(name); return gm ? `GM ${gmDisplayAlias(gm[1])}` : localizeText(name); };
-// NPC 규칙은 표시 문자열 키(text·label·title·message)만 바꾼다. portalName·script·sourcePath 같은 식별자는 그대로 둔다.
-const DISPLAY_KEYS = new Set(['text', 'label', 'title', 'message']);
+// NPC 규칙은 표시 문자열 키만 바꾼다. portalName·script·sourcePath 같은 식별자는 그대로 둔다.
 const localizeDisplay = node => {
   if (Array.isArray(node)) { node.forEach(localizeDisplay); return; }
   if (!node || typeof node !== 'object') return;

@@ -9558,7 +9558,7 @@
             4031801
           ],
           "conditions": [
-            "npc.sendYesNo(\"Take this ship and you'll head off to a bigger continent. For #e150 mesos#n, I'll take you to #bVictoria Island#k. The thing is, once you leave this place, you will never be able to return. So, choice is yours. Do you want to go to Victoria Island?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:ed94a99b39d286e1]\")",
             "plr.itemCount(4031801) > 0"
           ],
           "resultUse": "ignored"
@@ -9572,7 +9572,7 @@
           "possibleItemIds": [],
           "conditions": [
             "plr.mesos() < 150",
-            "npc.sendYesNo(\"You can go to a wider continent by getting on this ship. I will take you to #bVictoria Island#k for #e150 mesos#n. However, once you leave this place, you cannot come back. What do you think? Would you like to go to Victoria Island?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:e64f2f780bb73a73]\")",
             "plr.itemCount(4031801) > 0"
           ],
           "resultUse": "ignored"
@@ -9586,12 +9586,12 @@
         },
         {
           "line": 4,
-          "condition": "npc.sendYesNo(\"Take this ship and you'll head off to a bigger continent. For #e150 mesos#n, I'll take you to #bVictoria Island#k. The thing is, once you leave this place, you will never be able to return. So, choice is yours. Do you want to go to Victoria Island?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:ed94a99b39d286e1]\")",
           "hasElse": true
         },
         {
           "line": 14,
-          "condition": "npc.sendYesNo(\"You can go to a wider continent by getting on this ship. I will take you to #bVictoria Island#k for #e150 mesos#n. However, once you leave this place, you cannot come back. What do you think? Would you like to go to Victoria Island?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:e64f2f780bb73a73]\")",
           "hasElse": true
         },
         {
@@ -9623,7 +9623,7 @@
           "possibleItemIds": [],
           "conditions": [
             "plr.mesos() < 2000",
-            "npc.sendYesNo(\"You want to pay #b2000 Mesos#k to go to #m120030000#? Sure, but don't forget that there are monsters there, too. I'll prepare to set sail. Okay. You ready to head for #m120030000# right now?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:ab34cc109d966757]\")",
             "sel == 0",
             "sel == 0"
           ],
@@ -9640,7 +9640,7 @@
           ],
           "conditions": [
             "plr.itemCount(4031134) < 1",
-            "npc.sendYesNo(\"So you have a #bVIP Ticket to Florina Beach#k? You can always head over to Florina Beach with that. Alright then, but just be aware that you may be running into some monsters there too. Okay, would you like to head over to Florina Beach right now?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:44891942b33f9732]\")",
             "sel == 1",
             "sel == 0",
             "sel == 0"
@@ -9660,7 +9660,7 @@
           "conditions": [
             "!plr.removeItemsByID(4031134, 1)",
             "plr.itemCount(4031134) < 1",
-            "npc.sendYesNo(\"So you have a #bVIP Ticket to Florina Beach#k? You can always head over to Florina Beach with that. Alright then, but just be aware that you may be running into some monsters there too. Okay, would you like to head over to Florina Beach right now?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:44891942b33f9732]\")",
             "sel == 1",
             "sel == 0",
             "sel == 0"
@@ -9681,7 +9681,7 @@
         },
         {
           "line": 14,
-          "condition": "npc.sendYesNo(\"You want to pay #b2000 Mesos#k to go to #m120030000#? Sure, but don't forget that there are monsters there, too. I'll prepare to set sail. Okay. You ready to head for #m120030000# right now?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:ab34cc109d966757]\")",
           "hasElse": true
         },
         {
@@ -9696,7 +9696,7 @@
         },
         {
           "line": 25,
-          "condition": "npc.sendYesNo(\"So you have a #bVIP Ticket to Florina Beach#k? You can always head over to Florina Beach with that. Alright then, but just be aware that you may be running into some monsters there too. Okay, would you like to head over to Florina Beach right now?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:44891942b33f9732]\")",
           "hasElse": true
         },
         {
@@ -9744,7 +9744,7 @@
           "conditions": [
             "plr.mesos() >= 250000 && plr.giveItem(4160011, 1)",
             "plr.mesos() >= 250000 && plr.giveItem(4160011, 1)",
-            "npc.sendYesNo(\"250,000 mesos will be deducted. Do you really want to buy?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:927ffb64a56ef288]\")",
             "menuSel === 3",
             "menuSel === 2",
             "menuSel === 1",
@@ -9761,7 +9761,7 @@
           "possibleItemIds": [],
           "conditions": [
             "plr.mesos() >= 250000 && plr.giveItem(4160011, 1)",
-            "npc.sendYesNo(\"250,000 mesos will be deducted. Do you really want to buy?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:927ffb64a56ef288]\")",
             "menuSel === 3",
             "menuSel === 2",
             "menuSel === 1",
@@ -9793,7 +9793,7 @@
         },
         {
           "line": 26,
-          "condition": "npc.sendYesNo(\"250,000 mesos will be deducted. Do you really want to buy?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:927ffb64a56ef288]\")",
           "hasElse": false
         },
         {
@@ -9842,7 +9842,7 @@
           ],
           "conditions": [
             "plr.etcFreeSpace() < 1",
-            "npc.sendYesNo(\"This is the road where you can go take a walk with your pet. You can just walk around with it, or you can train your pet to go through the obstacles here. If you aren't too close with your pet yet, that may present a problem and he will not follow your command as much ... so, what do you think? Wanna train your pet?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:3c6593e823ad7d90]\")",
             "plr.itemCount(4031035) > 0"
           ],
           "resultUse": "ignored"
@@ -9861,7 +9861,7 @@
         },
         {
           "line": 15,
-          "condition": "npc.sendYesNo(\"This is the road where you can go take a walk with your pet. You can just walk around with it, or you can train your pet to go through the obstacles here. If you aren't too close with your pet yet, that may present a problem and he will not follow your command as much ... so, what do you think? Wanna train your pet?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:3c6593e823ad7d90]\")",
           "hasElse": true
         },
         {
@@ -9955,7 +9955,7 @@
           ],
           "conditions": [
             "etc.getNumFreeSlot() < 1",
-            "npc.sendYesNo(\"Wait right there and I'll get to work.\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:6fd3f2defe9db5a0]\")",
             "plr.itemCount(omok1[omokSel]) < 1 || plr.itemCount(omok2[omokSel]) < 1 || plr.itemCount(4030009) < 1",
             "gameType === 6",
             "mainSelect === 0"
@@ -9976,7 +9976,7 @@
           ],
           "conditions": [
             "etc.getNumFreeSlot() < 1",
-            "npc.sendYesNo(\"Wait right there and I'll get to work.\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:6fd3f2defe9db5a0]\")",
             "plr.itemCount(omok1[omokSel]) < 1 || plr.itemCount(omok2[omokSel]) < 1 || plr.itemCount(4030009) < 1",
             "gameType === 6",
             "mainSelect === 0"
@@ -9995,7 +9995,7 @@
           ],
           "conditions": [
             "etc.getNumFreeSlot() < 1",
-            "npc.sendYesNo(\"Wait right there and I'll get to work.\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:6fd3f2defe9db5a0]\")",
             "plr.itemCount(omok1[omokSel]) < 1 || plr.itemCount(omok2[omokSel]) < 1 || plr.itemCount(4030009) < 1",
             "gameType === 6",
             "mainSelect === 0"
@@ -10019,7 +10019,7 @@
           ],
           "conditions": [
             "etc.getNumFreeSlot() < 1",
-            "npc.sendYesNo(\"Wait right there and I'll get to work.\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:6fd3f2defe9db5a0]\")",
             "plr.itemCount(omok1[omokSel]) < 1 || plr.itemCount(omok2[omokSel]) < 1 || plr.itemCount(4030009) < 1",
             "gameType === 6",
             "mainSelect === 0"
@@ -10055,7 +10055,7 @@
           ],
           "conditions": [
             "etc.getNumFreeSlot() < 1",
-            "npc.sendYesNo(\"All right! Time to show off my skills. Wait a moment and I'll make you #rA set of Memory Cards#k.\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:b899799f11420e46]\")",
             "plr.itemCount(4030012) < 15",
             "gameType === 7",
             "gameType === 6",
@@ -10075,7 +10075,7 @@
           ],
           "conditions": [
             "etc.getNumFreeSlot() < 1",
-            "npc.sendYesNo(\"All right! Time to show off my skills. Wait a moment and I'll make you #rA set of Memory Cards#k.\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:b899799f11420e46]\")",
             "plr.itemCount(4030012) < 15",
             "gameType === 7",
             "gameType === 6",
@@ -10102,7 +10102,7 @@
         },
         {
           "line": 60,
-          "condition": "npc.sendYesNo(\"Wait right there and I'll get to work.\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:6fd3f2defe9db5a0]\")",
           "hasElse": false
         },
         {
@@ -10122,7 +10122,7 @@
         },
         {
           "line": 84,
-          "condition": "npc.sendYesNo(\"All right! Time to show off my skills. Wait a moment and I'll make you #rA set of Memory Cards#k.\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:b899799f11420e46]\")",
           "hasElse": false
         },
         {
@@ -10182,7 +10182,7 @@
             1000000
           ],
           "conditions": [
-            "npc.sendYesNo(\"I'll be on repair duty for a while. Do you have something to you need fixed?\")"
+            "npc.sendYesNo(\"[원문 제외 sha256:b7d75ecbeb23477d]\")"
           ],
           "resultUse": "ignored"
         }
@@ -10190,7 +10190,7 @@
       "branches": [
         {
           "line": 1,
-          "condition": "npc.sendYesNo(\"I'll be on repair duty for a while. Do you have something to you need fixed?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:b7d75ecbeb23477d]\")",
           "hasElse": true
         }
       ],
@@ -10225,7 +10225,7 @@
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005)",
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005) &&\n            plr.itemCount(4011006)",
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005) &&\n            plr.itemCount(4011006) && plr.mesos() >= 10000",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4011007##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined plate:\\r\\n\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"Throw in #b10,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:73ded8c795700bb3]\" +\n        \"[원문 제외 sha256:148faf968f6d3adb]\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"[원문 제외 sha256:b6980f1372ffa870]\"\n    )",
             "sel === 0"
           ],
           "resultUse": "conditional-or-value"
@@ -10247,7 +10247,7 @@
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005)",
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005) &&\n            plr.itemCount(4011006)",
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005) &&\n            plr.itemCount(4011006) && plr.mesos() >= 10000",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4011007##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined plate:\\r\\n\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"Throw in #b10,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:73ded8c795700bb3]\" +\n        \"[원문 제외 sha256:148faf968f6d3adb]\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"[원문 제외 sha256:b6980f1372ffa870]\"\n    )",
             "sel === 0"
           ],
           "resultUse": "conditional-or-value"
@@ -10268,7 +10268,7 @@
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005)",
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005) &&\n            plr.itemCount(4011006)",
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005) &&\n            plr.itemCount(4011006) && plr.mesos() >= 10000",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4011007##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined plate:\\r\\n\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"Throw in #b10,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:73ded8c795700bb3]\" +\n        \"[원문 제외 sha256:148faf968f6d3adb]\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"[원문 제외 sha256:b6980f1372ffa870]\"\n    )",
             "sel === 0"
           ],
           "resultUse": "conditional-or-value"
@@ -10288,7 +10288,7 @@
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005)",
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005) &&\n            plr.itemCount(4011006)",
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005) &&\n            plr.itemCount(4011006) && plr.mesos() >= 10000",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4011007##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined plate:\\r\\n\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"Throw in #b10,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:73ded8c795700bb3]\" +\n        \"[원문 제외 sha256:148faf968f6d3adb]\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"[원문 제외 sha256:b6980f1372ffa870]\"\n    )",
             "sel === 0"
           ],
           "resultUse": "conditional-or-value"
@@ -10307,7 +10307,7 @@
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005)",
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005) &&\n            plr.itemCount(4011006)",
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005) &&\n            plr.itemCount(4011006) && plr.mesos() >= 10000",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4011007##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined plate:\\r\\n\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"Throw in #b10,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:73ded8c795700bb3]\" +\n        \"[원문 제외 sha256:148faf968f6d3adb]\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"[원문 제외 sha256:b6980f1372ffa870]\"\n    )",
             "sel === 0"
           ],
           "resultUse": "conditional-or-value"
@@ -10325,7 +10325,7 @@
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005)",
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005) &&\n            plr.itemCount(4011006)",
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005) &&\n            plr.itemCount(4011006) && plr.mesos() >= 10000",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4011007##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined plate:\\r\\n\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"Throw in #b10,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:73ded8c795700bb3]\" +\n        \"[원문 제외 sha256:148faf968f6d3adb]\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"[원문 제외 sha256:b6980f1372ffa870]\"\n    )",
             "sel === 0"
           ],
           "resultUse": "conditional-or-value"
@@ -10342,7 +10342,7 @@
           "conditions": [
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005) &&\n            plr.itemCount(4011006)",
             "plr.itemCount(4011000) && plr.itemCount(4011001) && plr.itemCount(4011002) &&\n            plr.itemCount(4011003) && plr.itemCount(4011004) && plr.itemCount(4011005) &&\n            plr.itemCount(4011006) && plr.mesos() >= 10000",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4011007##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined plate:\\r\\n\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"Throw in #b10,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:73ded8c795700bb3]\" +\n        \"[원문 제외 sha256:148faf968f6d3adb]\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"[원문 제외 sha256:b6980f1372ffa870]\"\n    )",
             "sel === 0"
           ],
           "resultUse": "conditional-or-value"
@@ -10359,7 +10359,7 @@
           ],
           "conditions": [
             "ok",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4011007##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined plate:\\r\\n\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"Throw in #b10,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:73ded8c795700bb3]\" +\n        \"[원문 제외 sha256:148faf968f6d3adb]\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"[원문 제외 sha256:b6980f1372ffa870]\"\n    )",
             "sel === 0"
           ],
           "resultUse": "ignored"
@@ -10376,7 +10376,7 @@
           ],
           "conditions": [
             "ok",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4011007##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined plate:\\r\\n\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"Throw in #b10,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:73ded8c795700bb3]\" +\n        \"[원문 제외 sha256:148faf968f6d3adb]\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"[원문 제외 sha256:b6980f1372ffa870]\"\n    )",
             "sel === 0"
           ],
           "resultUse": "ignored"
@@ -10393,7 +10393,7 @@
           ],
           "conditions": [
             "ok",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4011007##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined plate:\\r\\n\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"Throw in #b10,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:73ded8c795700bb3]\" +\n        \"[원문 제외 sha256:148faf968f6d3adb]\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"[원문 제외 sha256:b6980f1372ffa870]\"\n    )",
             "sel === 0"
           ],
           "resultUse": "ignored"
@@ -10410,7 +10410,7 @@
           ],
           "conditions": [
             "ok",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4011007##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined plate:\\r\\n\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"Throw in #b10,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:73ded8c795700bb3]\" +\n        \"[원문 제외 sha256:148faf968f6d3adb]\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"[원문 제외 sha256:b6980f1372ffa870]\"\n    )",
             "sel === 0"
           ],
           "resultUse": "ignored"
@@ -10427,7 +10427,7 @@
           ],
           "conditions": [
             "ok",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4011007##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined plate:\\r\\n\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"Throw in #b10,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:73ded8c795700bb3]\" +\n        \"[원문 제외 sha256:148faf968f6d3adb]\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"[원문 제외 sha256:b6980f1372ffa870]\"\n    )",
             "sel === 0"
           ],
           "resultUse": "ignored"
@@ -10444,7 +10444,7 @@
           ],
           "conditions": [
             "ok",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4011007##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined plate:\\r\\n\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"Throw in #b10,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:73ded8c795700bb3]\" +\n        \"[원문 제외 sha256:148faf968f6d3adb]\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"[원문 제외 sha256:b6980f1372ffa870]\"\n    )",
             "sel === 0"
           ],
           "resultUse": "ignored"
@@ -10461,7 +10461,7 @@
           ],
           "conditions": [
             "ok",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4011007##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined plate:\\r\\n\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"Throw in #b10,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:73ded8c795700bb3]\" +\n        \"[원문 제외 sha256:148faf968f6d3adb]\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"[원문 제외 sha256:b6980f1372ffa870]\"\n    )",
             "sel === 0"
           ],
           "resultUse": "ignored"
@@ -10475,7 +10475,7 @@
           "possibleItemIds": [],
           "conditions": [
             "ok",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4011007##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined plate:\\r\\n\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"Throw in #b10,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:73ded8c795700bb3]\" +\n        \"[원문 제외 sha256:148faf968f6d3adb]\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"[원문 제외 sha256:b6980f1372ffa870]\"\n    )",
             "sel === 0"
           ],
           "resultUse": "ignored"
@@ -10493,7 +10493,7 @@
           "conditions": [
             "plr.giveItem(4011007, 1)",
             "ok",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4011007##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined plate:\\r\\n\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"Throw in #b10,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:73ded8c795700bb3]\" +\n        \"[원문 제외 sha256:148faf968f6d3adb]\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"[원문 제외 sha256:b6980f1372ffa870]\"\n    )",
             "sel === 0"
           ],
           "resultUse": "conditional-or-value"
@@ -10509,7 +10509,7 @@
           ],
           "conditions": [
             "!plr.itemCount(g)",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4021009##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined gemstone:\\r\\n\" +\n        \"#t4021000#, #t4021001#, #t4021002#, #t4021003#, #t4021004#, #t4021005#, #t4021006#, #t4021007#, #t4021008#.\\r\\n\" +\n        \"Throw in #b15,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:3042d89ebad6595c]\" +\n        \"[원문 제외 sha256:b67551e77c227357]\" +\n        \"#t4021000#, #t4021001#, #t4021002#, #t4021003#, #t4021004#, #t4021005#, #t4021006#, #t4021007#, #t4021008#.\\r\\n\" +\n        \"[원문 제외 sha256:6dee7d15436df0c7]\"\n    )",
             "sel === 1",
             "sel === 0"
           ],
@@ -10527,7 +10527,7 @@
           ],
           "conditions": [
             "ok2",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4021009##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined gemstone:\\r\\n\" +\n        \"#t4021000#, #t4021001#, #t4021002#, #t4021003#, #t4021004#, #t4021005#, #t4021006#, #t4021007#, #t4021008#.\\r\\n\" +\n        \"Throw in #b15,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:3042d89ebad6595c]\" +\n        \"[원문 제외 sha256:b67551e77c227357]\" +\n        \"#t4021000#, #t4021001#, #t4021002#, #t4021003#, #t4021004#, #t4021005#, #t4021006#, #t4021007#, #t4021008#.\\r\\n\" +\n        \"[원문 제외 sha256:6dee7d15436df0c7]\"\n    )",
             "sel === 1",
             "sel === 0"
           ],
@@ -10542,7 +10542,7 @@
           "possibleItemIds": [],
           "conditions": [
             "ok2",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4021009##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined gemstone:\\r\\n\" +\n        \"#t4021000#, #t4021001#, #t4021002#, #t4021003#, #t4021004#, #t4021005#, #t4021006#, #t4021007#, #t4021008#.\\r\\n\" +\n        \"Throw in #b15,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:3042d89ebad6595c]\" +\n        \"[원문 제외 sha256:b67551e77c227357]\" +\n        \"#t4021000#, #t4021001#, #t4021002#, #t4021003#, #t4021004#, #t4021005#, #t4021006#, #t4021007#, #t4021008#.\\r\\n\" +\n        \"[원문 제외 sha256:6dee7d15436df0c7]\"\n    )",
             "sel === 1",
             "sel === 0"
           ],
@@ -10561,7 +10561,7 @@
           "conditions": [
             "plr.giveItem(4021009, 1)",
             "ok2",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4021009##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined gemstone:\\r\\n\" +\n        \"#t4021000#, #t4021001#, #t4021002#, #t4021003#, #t4021004#, #t4021005#, #t4021006#, #t4021007#, #t4021008#.\\r\\n\" +\n        \"Throw in #b15,000 mesos#k and I'll make it for you.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:3042d89ebad6595c]\" +\n        \"[원문 제외 sha256:b67551e77c227357]\" +\n        \"#t4021000#, #t4021001#, #t4021002#, #t4021003#, #t4021004#, #t4021005#, #t4021006#, #t4021007#, #t4021008#.\\r\\n\" +\n        \"[원문 제외 sha256:6dee7d15436df0c7]\"\n    )",
             "sel === 1",
             "sel === 0"
           ],
@@ -10580,7 +10580,7 @@
             "plr.itemCount(4001006) &&\n            plr.itemCount(4011007)",
             "plr.itemCount(4001006) &&\n            plr.itemCount(4011007) &&\n            plr.itemCount(4021008)",
             "plr.itemCount(4001006) &&\n            plr.itemCount(4011007) &&\n            plr.itemCount(4021008) &&\n            plr.mesos() >= 30000",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4031042##k?\\r\\n\" +\n        \"To do that you need #b1 #t4001006#, 1 #t4011007#, and 1 #t4021008##k.\\r\\n\" +\n        \"Throw in #b30,000 mesos#k and I'll make it for you.\\r\\n\\r\\n\" +\n        \"Note: This feather is special; dropping it may make it disappear, and it cannot be traded.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:36a4f63454473e29]\" +\n        \"[원문 제외 sha256:f591245c6362ffa0]\" +\n        \"[원문 제외 sha256:2e428bfd784e4e94]\" +\n        \"[원문 제외 sha256:d94ff2df34844886]\"\n    )",
             "sel === 2",
             "sel === 1",
             "sel === 0"
@@ -10600,7 +10600,7 @@
             "plr.itemCount(4001006) &&\n            plr.itemCount(4011007)",
             "plr.itemCount(4001006) &&\n            plr.itemCount(4011007) &&\n            plr.itemCount(4021008)",
             "plr.itemCount(4001006) &&\n            plr.itemCount(4011007) &&\n            plr.itemCount(4021008) &&\n            plr.mesos() >= 30000",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4031042##k?\\r\\n\" +\n        \"To do that you need #b1 #t4001006#, 1 #t4011007#, and 1 #t4021008##k.\\r\\n\" +\n        \"Throw in #b30,000 mesos#k and I'll make it for you.\\r\\n\\r\\n\" +\n        \"Note: This feather is special; dropping it may make it disappear, and it cannot be traded.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:36a4f63454473e29]\" +\n        \"[원문 제외 sha256:f591245c6362ffa0]\" +\n        \"[원문 제외 sha256:2e428bfd784e4e94]\" +\n        \"[원문 제외 sha256:d94ff2df34844886]\"\n    )",
             "sel === 2",
             "sel === 1",
             "sel === 0"
@@ -10619,7 +10619,7 @@
           "conditions": [
             "plr.itemCount(4001006) &&\n            plr.itemCount(4011007) &&\n            plr.itemCount(4021008)",
             "plr.itemCount(4001006) &&\n            plr.itemCount(4011007) &&\n            plr.itemCount(4021008) &&\n            plr.mesos() >= 30000",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4031042##k?\\r\\n\" +\n        \"To do that you need #b1 #t4001006#, 1 #t4011007#, and 1 #t4021008##k.\\r\\n\" +\n        \"Throw in #b30,000 mesos#k and I'll make it for you.\\r\\n\\r\\n\" +\n        \"Note: This feather is special; dropping it may make it disappear, and it cannot be traded.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:36a4f63454473e29]\" +\n        \"[원문 제외 sha256:f591245c6362ffa0]\" +\n        \"[원문 제외 sha256:2e428bfd784e4e94]\" +\n        \"[원문 제외 sha256:d94ff2df34844886]\"\n    )",
             "sel === 2",
             "sel === 1",
             "sel === 0"
@@ -10638,7 +10638,7 @@
           ],
           "conditions": [
             "ok3",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4031042##k?\\r\\n\" +\n        \"To do that you need #b1 #t4001006#, 1 #t4011007#, and 1 #t4021008##k.\\r\\n\" +\n        \"Throw in #b30,000 mesos#k and I'll make it for you.\\r\\n\\r\\n\" +\n        \"Note: This feather is special; dropping it may make it disappear, and it cannot be traded.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:36a4f63454473e29]\" +\n        \"[원문 제외 sha256:f591245c6362ffa0]\" +\n        \"[원문 제외 sha256:2e428bfd784e4e94]\" +\n        \"[원문 제외 sha256:d94ff2df34844886]\"\n    )",
             "sel === 2",
             "sel === 1",
             "sel === 0"
@@ -10657,7 +10657,7 @@
           ],
           "conditions": [
             "ok3",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4031042##k?\\r\\n\" +\n        \"To do that you need #b1 #t4001006#, 1 #t4011007#, and 1 #t4021008##k.\\r\\n\" +\n        \"Throw in #b30,000 mesos#k and I'll make it for you.\\r\\n\\r\\n\" +\n        \"Note: This feather is special; dropping it may make it disappear, and it cannot be traded.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:36a4f63454473e29]\" +\n        \"[원문 제외 sha256:f591245c6362ffa0]\" +\n        \"[원문 제외 sha256:2e428bfd784e4e94]\" +\n        \"[원문 제외 sha256:d94ff2df34844886]\"\n    )",
             "sel === 2",
             "sel === 1",
             "sel === 0"
@@ -10676,7 +10676,7 @@
           ],
           "conditions": [
             "ok3",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4031042##k?\\r\\n\" +\n        \"To do that you need #b1 #t4001006#, 1 #t4011007#, and 1 #t4021008##k.\\r\\n\" +\n        \"Throw in #b30,000 mesos#k and I'll make it for you.\\r\\n\\r\\n\" +\n        \"Note: This feather is special; dropping it may make it disappear, and it cannot be traded.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:36a4f63454473e29]\" +\n        \"[원문 제외 sha256:f591245c6362ffa0]\" +\n        \"[원문 제외 sha256:2e428bfd784e4e94]\" +\n        \"[원문 제외 sha256:d94ff2df34844886]\"\n    )",
             "sel === 2",
             "sel === 1",
             "sel === 0"
@@ -10692,7 +10692,7 @@
           "possibleItemIds": [],
           "conditions": [
             "ok3",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4031042##k?\\r\\n\" +\n        \"To do that you need #b1 #t4001006#, 1 #t4011007#, and 1 #t4021008##k.\\r\\n\" +\n        \"Throw in #b30,000 mesos#k and I'll make it for you.\\r\\n\\r\\n\" +\n        \"Note: This feather is special; dropping it may make it disappear, and it cannot be traded.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:36a4f63454473e29]\" +\n        \"[원문 제외 sha256:f591245c6362ffa0]\" +\n        \"[원문 제외 sha256:2e428bfd784e4e94]\" +\n        \"[원문 제외 sha256:d94ff2df34844886]\"\n    )",
             "sel === 2",
             "sel === 1",
             "sel === 0"
@@ -10712,7 +10712,7 @@
           "conditions": [
             "plr.giveItem(4031042, 1)",
             "ok3",
-            "npc.sendYesNo(\n        \"So you want to make #b#t4031042##k?\\r\\n\" +\n        \"To do that you need #b1 #t4001006#, 1 #t4011007#, and 1 #t4021008##k.\\r\\n\" +\n        \"Throw in #b30,000 mesos#k and I'll make it for you.\\r\\n\\r\\n\" +\n        \"Note: This feather is special; dropping it may make it disappear, and it cannot be traded.\"\n    )",
+            "npc.sendYesNo(\n        \"[원문 제외 sha256:36a4f63454473e29]\" +\n        \"[원문 제외 sha256:f591245c6362ffa0]\" +\n        \"[원문 제외 sha256:2e428bfd784e4e94]\" +\n        \"[원문 제외 sha256:d94ff2df34844886]\"\n    )",
             "sel === 2",
             "sel === 1",
             "sel === 0"
@@ -10728,7 +10728,7 @@
         },
         {
           "line": 18,
-          "condition": "npc.sendYesNo(\n        \"So you want to make #b#t4011007##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined plate:\\r\\n\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"Throw in #b10,000 mesos#k and I'll make it for you.\"\n    )",
+          "condition": "npc.sendYesNo(\n        \"[원문 제외 sha256:73ded8c795700bb3]\" +\n        \"[원문 제외 sha256:148faf968f6d3adb]\" +\n        \"#t4011000#, #t4011001#, #t4011002#, #t4011003#, #t4011004#, #t4011005#, #t4011006#.\\r\\n\" +\n        \"[원문 제외 sha256:b6980f1372ffa870]\"\n    )",
           "hasElse": false
         },
         {
@@ -10748,7 +10748,7 @@
         },
         {
           "line": 48,
-          "condition": "npc.sendYesNo(\n        \"So you want to make #b#t4021009##k?\\r\\n\" +\n        \"To do that you need #b1 of each#k refined gemstone:\\r\\n\" +\n        \"#t4021000#, #t4021001#, #t4021002#, #t4021003#, #t4021004#, #t4021005#, #t4021006#, #t4021007#, #t4021008#.\\r\\n\" +\n        \"Throw in #b15,000 mesos#k and I'll make it for you.\"\n    )",
+          "condition": "npc.sendYesNo(\n        \"[원문 제외 sha256:3042d89ebad6595c]\" +\n        \"[원문 제외 sha256:b67551e77c227357]\" +\n        \"#t4021000#, #t4021001#, #t4021002#, #t4021003#, #t4021004#, #t4021005#, #t4021006#, #t4021007#, #t4021008#.\\r\\n\" +\n        \"[원문 제외 sha256:6dee7d15436df0c7]\"\n    )",
           "hasElse": false
         },
         {
@@ -10773,7 +10773,7 @@
         },
         {
           "line": 75,
-          "condition": "npc.sendYesNo(\n        \"So you want to make #b#t4031042##k?\\r\\n\" +\n        \"To do that you need #b1 #t4001006#, 1 #t4011007#, and 1 #t4021008##k.\\r\\n\" +\n        \"Throw in #b30,000 mesos#k and I'll make it for you.\\r\\n\\r\\n\" +\n        \"Note: This feather is special; dropping it may make it disappear, and it cannot be traded.\"\n    )",
+          "condition": "npc.sendYesNo(\n        \"[원문 제외 sha256:36a4f63454473e29]\" +\n        \"[원문 제외 sha256:f591245c6362ffa0]\" +\n        \"[원문 제외 sha256:2e428bfd784e4e94]\" +\n        \"[원문 제외 sha256:d94ff2df34844886]\"\n    )",
           "hasElse": false
         },
         {
@@ -10840,7 +10840,7 @@
           ],
           "conditions": [
             "plr.giveItem(4031020, 1)",
-            "npc.sendYesNo(\"Are you sure you want to take #b#t4031020##k with you?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:777c4201a0b1c86e]\")",
             "plr.itemCount(4031020) >= 1",
             "!pos || pos.y > -3322"
           ],
@@ -10860,7 +10860,7 @@
         },
         {
           "line": 7,
-          "condition": "npc.sendYesNo(\"Are you sure you want to take #b#t4031020##k with you?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:777c4201a0b1c86e]\")",
           "hasElse": false
         },
         {
@@ -10910,7 +10910,7 @@
           ],
           "conditions": [
             "plr.giveItem(4031032, 1)",
-            "npc.sendYesNo(\"Are you sure you want to take #b#t4031032##k with you?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:a53d54e5233630d0]\")",
             "plr.itemCount(4031032) >= 1",
             "!pos || pos.y > -2962"
           ],
@@ -10930,7 +10930,7 @@
         },
         {
           "line": 10,
-          "condition": "npc.sendYesNo(\"Are you sure you want to take #b#t4031032##k with you?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:a53d54e5233630d0]\")",
           "hasElse": false
         },
         {
@@ -10968,7 +10968,7 @@
           "conditions": [
             "plr.mesos() < costMap[sel] || !plr.giveItem(itemMap[sel], 1)",
             "plr.mesos() < costMap[sel] || !plr.giveItem(itemMap[sel], 1)",
-            "npc.sendYesNo(\"Will you purchase the Ticket to #bConstruction Site B\" + (sel + 1) + \"#k? It'll cost you \" + costMap[sel] + \" Mesos. Before making the purchase, please make sure you have an empty slot on your ETC inventory.\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:27ea0e4fc2c3afa6]\" + (sel + 1) + \"#k? It'll cost you \" + costMap[sel] + \"[원문 제외 sha256:2425b01c61ac6167]\")",
             "plr.getLevel() < 20"
           ],
           "resultUse": "conditional-or-value"
@@ -10982,7 +10982,7 @@
           "possibleItemIds": [],
           "conditions": [
             "plr.mesos() < costMap[sel] || !plr.giveItem(itemMap[sel], 1)",
-            "npc.sendYesNo(\"Will you purchase the Ticket to #bConstruction Site B\" + (sel + 1) + \"#k? It'll cost you \" + costMap[sel] + \" Mesos. Before making the purchase, please make sure you have an empty slot on your ETC inventory.\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:27ea0e4fc2c3afa6]\" + (sel + 1) + \"#k? It'll cost you \" + costMap[sel] + \"[원문 제외 sha256:2425b01c61ac6167]\")",
             "plr.getLevel() < 20"
           ],
           "resultUse": "ignored"
@@ -11001,7 +11001,7 @@
         },
         {
           "line": 13,
-          "condition": "npc.sendYesNo(\"Will you purchase the Ticket to #bConstruction Site B\" + (sel + 1) + \"#k? It'll cost you \" + costMap[sel] + \" Mesos. Before making the purchase, please make sure you have an empty slot on your ETC inventory.\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:27ea0e4fc2c3afa6]\" + (sel + 1) + \"#k? It'll cost you \" + costMap[sel] + \"[원문 제외 sha256:2425b01c61ac6167]\")",
           "hasElse": true
         },
         {
@@ -11191,7 +11191,7 @@
         },
         {
           "line": 76,
-          "condition": "npc.sendYesNo(\n                  \"It looks like there's plenty of room for this ride. \"\n                  + \"Please have your ticket ready so I can let you in. \"\n                  + \"The ride will be long, but you'll get to your destination just fine. \"\n                  + \"What do you think? Do you want to get on this ride?\")",
+          "condition": "npc.sendYesNo(\n                  \"[원문 제외 sha256:2ddc90f5bfec5e90]\"\n                  + \"[원문 제외 sha256:8110c8f4b341635a]\"\n                  + \"[원문 제외 sha256:46258dfde8bda47b]\"\n                  + \"[원문 제외 sha256:62269c3c808cbe33]\")",
           "hasElse": false
         }
       ],
@@ -11285,7 +11285,7 @@
         },
         {
           "line": 11,
-          "condition": "npc.sendNext(\"Looking carefully into Treasure Box, there seems to be a shiny object inside but since your etc. inventory is full, that item is unattainable.\")",
+          "condition": "npc.sendNext(\"[원문 제외 sha256:eac0cc036984d2d7]\")",
           "hasElse": false
         },
         {
@@ -11295,7 +11295,7 @@
         },
         {
           "line": 17,
-          "condition": "npc.sendNext(\"Looking carefully into Treasure Box, there seems to be a stack of papers in there. I reached out my hand and voila, a huge stack of money.\")",
+          "condition": "npc.sendNext(\"[원문 제외 sha256:e1d08e3883c3d3a6]\")",
           "hasElse": false
         }
       ],
@@ -11719,7 +11719,7 @@
         },
         {
           "line": 9,
-          "condition": "npc.sendYesNo(\"Once you go inside, you can't leave until you take care of your mission. If you die, your experience level will decrease..so you better really buckle up and get ready...well, do you want to go for it now?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:a8f1bd2d7c1356da]\")",
           "hasElse": true
         },
         {
@@ -11801,7 +11801,7 @@
         },
         {
           "line": 19,
-          "condition": "npc.sendYesNo(\"Once you go inside, you can't leave until you take care of your mission. If you die, your experience level will decrease..so you better really buckle up and get ready...well, do you want to go for it now?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:a8f1bd2d7c1356da]\")",
           "hasElse": true
         },
         {
@@ -11893,7 +11893,7 @@
         },
         {
           "line": 15,
-          "condition": "npc.sendYesNo(\"Once you go inside, you can't leave until you take care of your mission. If you die, your experience level will decrease..so you better really buckle up and get ready...well, do you want to go for it now?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:a8f1bd2d7c1356da]\")",
           "hasElse": true
         },
         {
@@ -12379,7 +12379,7 @@
         },
         {
           "line": 12,
-          "condition": "npc.sendYesNo(\"#b(A mysterious energy surrounds this stone. The elder definetly told me to touch it... Should I really touch this thing?)\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:db2b0a1ea328985d]\")",
           "hasElse": false
         }
       ],
@@ -12677,7 +12677,7 @@
           "possibleItemIds": [],
           "conditions": [
             "plr.mesos() < 15000",
-            "npc.sendYesNo(\"Would you like to move to #b#m\" + maps[sel] + \"##k? The price is #b15000 mesos#k.\")"
+            "npc.sendYesNo(\"[원문 제외 sha256:cac4417b0e4af926]\" + maps[sel] + \"##k? The price is #b15000 mesos#k.\")"
           ],
           "resultUse": "ignored"
         }
@@ -12685,7 +12685,7 @@
       "branches": [
         {
           "line": 13,
-          "condition": "npc.sendYesNo(\"Would you like to move to #b#m\" + maps[sel] + \"##k? The price is #b15000 mesos#k.\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:cac4417b0e4af926]\" + maps[sel] + \"##k? The price is #b15000 mesos#k.\")",
           "hasElse": false
         },
         {
@@ -12773,7 +12773,7 @@
         },
         {
           "line": 30,
-          "condition": "npc.sendYesNo(\"Are you sure you want to give up now? Alright then... but please remember that the next time you visit this place, the dollhouses will switch places, and you'll have to look through each and every one of them carefully again. What do you think? Would you still like to leave this place?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:707d41684de69b24]\")",
           "hasElse": true
         }
       ],
@@ -12804,7 +12804,7 @@
           "conditions": [
             "plr.mesos() < 250000 || !plr.giveItem(4160011, 1)",
             "plr.mesos() < 250000 || !plr.giveItem(4160011, 1)",
-            "npc.sendYesNo(\"250,000 mesos will be deducted. Do you really want to buy?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:927ffb64a56ef288]\")",
             "sel === 4",
             "sel === 3",
             "sel === 2",
@@ -12822,7 +12822,7 @@
           "possibleItemIds": [],
           "conditions": [
             "plr.mesos() < 250000 || !plr.giveItem(4160011, 1)",
-            "npc.sendYesNo(\"250,000 mesos will be deducted. Do you really want to buy?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:927ffb64a56ef288]\")",
             "sel === 4",
             "sel === 3",
             "sel === 2",
@@ -12860,7 +12860,7 @@
         },
         {
           "line": 27,
-          "condition": "npc.sendYesNo(\"250,000 mesos will be deducted. Do you really want to buy?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:927ffb64a56ef288]\")",
           "hasElse": false
         },
         {
@@ -12908,7 +12908,7 @@
             4031128
           ],
           "conditions": [
-            "npc.sendYesNo(\"This is the road where you can go take a walk with your pet. You can just walk around with it, or you can train your pet to go through the obstacles here. If you aren't too close with your pet yet, that may present a problem and he will not follow your command as much... so, what do you think? Wanna train your pet?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:909db3cb507ec9c6]\")",
             "plr.itemCount(4031128) > 0"
           ],
           "resultUse": "ignored"
@@ -12922,7 +12922,7 @@
         },
         {
           "line": 5,
-          "condition": "npc.sendYesNo(\"This is the road where you can go take a walk with your pet. You can just walk around with it, or you can train your pet to go through the obstacles here. If you aren't too close with your pet yet, that may present a problem and he will not follow your command as much... so, what do you think? Wanna train your pet?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:909db3cb507ec9c6]\")",
           "hasElse": true
         }
       ],
@@ -12951,7 +12951,7 @@
           ],
           "conditions": [
             "plr.itemCount(pass) > 0",
-            "npc.sendYesNo(\"Did you have a fun time in the bonus map? Let's get you back to the starting area.\")"
+            "npc.sendYesNo(\"[원문 제외 sha256:796ce54d025fabe3]\")"
           ],
           "resultUse": "conditional-or-value"
         },
@@ -12967,7 +12967,7 @@
           ],
           "conditions": [
             "plr.itemCount(pass) > 0",
-            "npc.sendYesNo(\"Did you have a fun time in the bonus map? Let's get you back to the starting area.\")"
+            "npc.sendYesNo(\"[원문 제외 sha256:796ce54d025fabe3]\")"
           ],
           "resultUse": "ignored"
         },
@@ -12982,7 +12982,7 @@
           ],
           "conditions": [
             "plr.itemCount(pass) > 0",
-            "npc.sendYesNo(\"Did you have a fun time in the bonus map? Let's get you back to the starting area.\")"
+            "npc.sendYesNo(\"[원문 제외 sha256:796ce54d025fabe3]\")"
           ],
           "resultUse": "conditional-or-value"
         },
@@ -12997,7 +12997,7 @@
           ],
           "conditions": [
             "plr.itemCount(key) > 0",
-            "npc.sendYesNo(\"Did you have a fun time in the bonus map? Let's get you back to the starting area.\")"
+            "npc.sendYesNo(\"[원문 제외 sha256:796ce54d025fabe3]\")"
           ],
           "resultUse": "conditional-or-value"
         },
@@ -13013,7 +13013,7 @@
           ],
           "conditions": [
             "plr.itemCount(key) > 0",
-            "npc.sendYesNo(\"Did you have a fun time in the bonus map? Let's get you back to the starting area.\")"
+            "npc.sendYesNo(\"[원문 제외 sha256:796ce54d025fabe3]\")"
           ],
           "resultUse": "ignored"
         },
@@ -13028,7 +13028,7 @@
           ],
           "conditions": [
             "plr.itemCount(key) > 0",
-            "npc.sendYesNo(\"Did you have a fun time in the bonus map? Let's get you back to the starting area.\")"
+            "npc.sendYesNo(\"[원문 제외 sha256:796ce54d025fabe3]\")"
           ],
           "resultUse": "conditional-or-value"
         }
@@ -13036,7 +13036,7 @@
       "branches": [
         {
           "line": 5,
-          "condition": "npc.sendYesNo(\"Did you have a fun time in the bonus map? Let's get you back to the starting area.\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:796ce54d025fabe3]\")",
           "hasElse": false
         },
         {
@@ -13442,7 +13442,7 @@
           "possibleItemIds": [],
           "conditions": [
             "plr.mesos() < 10000",
-            "npc.askYesNo(\"Oceans are all connected to each other. Places you can't reach by foot can be easily reached oversea. How about taking #bDolphin Taxi#k with us today? \\r\\n\\r\\nThe fare is 10000 mesos. Shall we go to Acuariurm?\")",
+            "npc.askYesNo(\"[원문 제외 sha256:705dc972861bebb1]\")",
             "plr.getMapId() === 251000100",
             "plr.getMapId() === 230000000"
           ],
@@ -13492,7 +13492,7 @@
         },
         {
           "line": 32,
-          "condition": "npc.askYesNo(\"Oceans are all connected to each other. Places you can't reach by foot can be easily reached oversea. How about taking #bDolphin Taxi#k with us today? \\r\\n\\r\\nThe fare is 10000 mesos. Shall we go to Acuariurm?\")",
+          "condition": "npc.askYesNo(\"[원문 제외 sha256:705dc972861bebb1]\")",
           "hasElse": true
         },
         {
@@ -13762,7 +13762,7 @@
           ],
           "conditions": [
             "plr.itemCount(5220000) && npc.getMapId() == 101000000",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "conditional-or-value"
@@ -13780,7 +13780,7 @@
           "conditions": [
             "plr.itemCount(ticketId) > 0 && plr.giveItem(rewardId, 1)",
             "plr.itemCount(ticketId) > 0 && plr.giveItem(rewardId, 1)",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "conditional-or-value"
@@ -13830,7 +13830,7 @@
           "conditions": [
             "plr.itemCount(ticketId) > 0 && plr.giveItem(rewardId, 1)",
             "plr.itemCount(ticketId) > 0 && plr.giveItem(rewardId, 1)",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "conditional-or-value"
@@ -13848,7 +13848,7 @@
           ],
           "conditions": [
             "plr.itemCount(ticketId) > 0 && plr.giveItem(rewardId, 1)",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "ignored"
@@ -13862,7 +13862,7 @@
         },
         {
           "line": 4,
-          "condition": "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
           "hasElse": false
         },
         {
@@ -14078,7 +14078,7 @@
           ],
           "conditions": [
             "plr.giveItem(reward, 1)",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "conditional-or-value"
@@ -14094,7 +14094,7 @@
           ],
           "conditions": [
             "plr.giveItem(reward, 1)",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "conditional-or-value"
@@ -14114,7 +14114,7 @@
           ],
           "conditions": [
             "plr.giveItem(reward, 1)",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "argumentContract": "원본 wrapper는(id,slot,amount,invID)4개다. 인수2개를 ID/수량으로 해석하지 않는다.",
@@ -14130,7 +14130,7 @@
         },
         {
           "line": 5,
-          "condition": "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
           "hasElse": false
         },
         {
@@ -14389,7 +14389,7 @@
         },
         {
           "line": 11,
-          "condition": "!npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+          "condition": "!npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
           "hasElse": false
         },
         {
@@ -14496,7 +14496,7 @@
           ],
           "conditions": [
             "plr.itemCount(5220000) && plr.getMapId() === 105000000",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "conditional-or-value"
@@ -14654,7 +14654,7 @@
           ],
           "conditions": [
             "plr.giveItem(reward, 1)",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "conditional-or-value"
@@ -14674,7 +14674,7 @@
           ],
           "conditions": [
             "plr.giveItem(reward, 1)",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "argumentContract": "원본 wrapper는(id,slot,amount,invID)4개다. 인수2개를 ID/수량으로 해석하지 않는다.",
@@ -14690,7 +14690,7 @@
         },
         {
           "line": 10,
-          "condition": "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
           "hasElse": false
         },
         {
@@ -15127,7 +15127,7 @@
           ],
           "conditions": [
             "plr.giveItem(selected, 1)",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "conditional-or-value"
@@ -15144,7 +15144,7 @@
           "conditions": [
             "plr.itemCount(5220000) > 0",
             "plr.giveItem(selected, 1)",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "conditional-or-value"
@@ -15162,7 +15162,7 @@
           "conditions": [
             "plr.itemCount(5220000) > 0",
             "plr.giveItem(selected, 1)",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "ignored"
@@ -15180,7 +15180,7 @@
           "conditions": [
             "plr.itemCount(5220000) > 0",
             "plr.giveItem(selected, 1)",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "ignored"
@@ -15194,7 +15194,7 @@
         },
         {
           "line": 5,
-          "condition": "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
           "hasElse": false
         },
         {
@@ -15550,7 +15550,7 @@
           ],
           "conditions": [
             "plr.giveItem(roll, 1)",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "conditional-or-value"
@@ -15566,7 +15566,7 @@
           ],
           "conditions": [
             "plr.giveItem(roll, 1)",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "conditional-or-value"
@@ -15584,7 +15584,7 @@
           ],
           "conditions": [
             "plr.giveItem(roll, 1)",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "ignored"
@@ -15598,7 +15598,7 @@
         },
         {
           "line": 8,
-          "condition": "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
           "hasElse": false
         },
         {
@@ -15725,7 +15725,7 @@
             5220000
           ],
           "conditions": [
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "conditional-or-value"
@@ -15799,7 +15799,7 @@
           ],
           "conditions": [
             "plr.giveItem(wonId, 1)",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "conditional-or-value"
@@ -15817,7 +15817,7 @@
           ],
           "conditions": [
             "plr.giveItem(wonId, 1)",
-            "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+            "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
             "plr.itemCount(5220000) < 1 && plr.itemCount(5451000) < 1"
           ],
           "resultUse": "ignored"
@@ -15831,7 +15831,7 @@
         },
         {
           "line": 4,
-          "condition": "npc.sendYesNo(\"You have some #bGachapon Tickets#k there. \\r\\nWould you like to try your luck?\")",
+          "condition": "npc.sendYesNo(\"[원문 제외 sha256:c0f870e270ef8bd9]\")",
           "hasElse": false
         },
         {
@@ -16470,7 +16470,7 @@
       "branches": [
         {
           "line": 15,
-          "condition": "!npc.sendYesNo(\"If you're looking for someone who can pinpoint the characteristics of various items, you're looking at him now. Would you like to hear my story?\")",
+          "condition": "!npc.sendYesNo(\"[원문 제외 sha256:2614a8b50789e286]\")",
           "hasElse": false
         },
         {
