@@ -70,6 +70,25 @@ GameNode에서 진행 중인 저장 작업 수(`ioInFlight`, 상한 1024)는 다
 
 이 표보다 먼저 잰 12회는 버렸다. 봇이 도중에 죽어 이동 입력이 거절됐는데 수락 여부를 확인하지 않았다. 부하 도구는 이제 수락 수와 틱 진행을 함께 남긴다.
 
+## 2.1 종합 과제의 반복 부하 (파티 의뢰)
+
+`load --quest`는 반납 과제를 반복한다. 봇 48개가 둘씩 파티를 맺어 사냥하고, 6개가 제작 NPC에게 껍질을 계속 반납한다. 콘텐츠는 `collect-handin.mjs` 후보다. 준비 5초, 측정 20초, **조합마다 1회**(2026-12-26)이므로 편차를 알 수 없다.
+
+| 실행기 | 분포 | frame p50 / p99 | B p50 / p99 | 처치(준비 포함) | 반납 성공 / 실패 |
+|---|---|---|---|---:|---|
+| Graph | spread | 1.62 / 6.22 | 0.36 / 3.38 | 26 | 306 / 0 |
+| Single | spread | 1.75 / 7.14 | 0.51 / 3.37 | 28 | 306 / 0 |
+| Graph | hotspot | 1.77 / 7.50 | 0.66 / 5.13 | 5 | 306 / 0 |
+| Single | hotspot | 1.69 / 6.30 | 0.49 / 3.19 | 5 | 306 / 0 |
+
+네 실행 모두 이동 입력 24,000개가 전부 수락됐고 초당 20.0틱, 50ms 초과 틱은 0이었다. `spread`에서는 Graph의 B p50이 0.51ms에서 0.36ms로, 틱 p50이 1.75ms에서 1.62ms로 낮았다. `hotspot`에서는 B 임계 경로가 작업 합과 같아 병렬화할 것이 없고, 이번 실행의 Graph는 더 느렸다. 1회 값이므로 이 차이를 실행기의 효과라고 말하지 않는다. 실행 방법:
+
+```powershell
+node tools/exercises/collect-handin.mjs --out .runtime/exercise/collect
+tools/start-local.ps1 -Configuration Release -FrameMode Graph -ContentRoot .runtime/exercise/collect
+dotnet run -c Release --project tools/SirupSaga.PracticeClient -- load --layout spread --bots 48 --warmup 5 --seconds 20 --seed 1 --label quest --quest
+```
+
 ## 3. 후보별 확인
 
 ### 3.1 틱 주기: 목표 50ms, 실제 63.5ms (결함, 수정)

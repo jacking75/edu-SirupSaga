@@ -129,6 +129,7 @@ internal static class LoadScenario
         Task<long> Revision() => lab.SqlAsync("SELECT COALESCE((SELECT Revision FROM SocialWorldState WHERE WorldId=1),0)", true);
         static async Task Use(Player player, SocialIntent intent)
         {
+            await Task.Delay(150); // 사교 명령은 세션마다 100ms에 한 번이다.
             await player.Send(PacketId.SocialUse, player.Use(intent));
             var result = await player.Wait<SocialResult>(r => r.OperationId == intent.OperationId && r.Code != "Pending");
             if (!result.Accepted) throw new InvalidOperationException("파티 구성 실패: " + result.Code);
