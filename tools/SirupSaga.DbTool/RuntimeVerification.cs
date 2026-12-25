@@ -57,7 +57,7 @@ internal static class RuntimeVerification
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
         if(isolatedPorts){runtimeEnvironment["Api__BaseUrl"]=$"http://127.0.0.1:{apiPort}";runtimeEnvironment["Api__Origins"]=$"http://127.0.0.1:{vitePort}";runtimeEnvironment["Gateway__Origins"]=$"http://127.0.0.1:{vitePort}";runtimeEnvironment["Node__Port"]=transportPort.ToString();runtimeEnvironment["SIRUP_VITE_API"]=$"http://127.0.0.1:{apiPort}";runtimeEnvironment["SIRUP_VITE_GATEWAY"]=$"ws://127.0.0.1:{gatewayPort}";}
         var statusPath = Path.Combine(root, ".runtime", "db-runtime-verification-" + provider.ToLowerInvariant() + (sacks ? "-sacks" : community ? "-community" : abilityExtended ? "-ability-extended" : cashPet ? "-cashpet" : fieldEvent ? "-event" : transferOutage ? "-transfer-outage" : transferInstance ? "-transfer-instance" : transferRecovery ? "-transfer-recovery" : transferMap ? "-transfer-map" : transfer ? "-transfer" : economy ? "-economy" : social ? "-social" : ability ? "-ability" : npc ? "-npc" : inventory ? "-inventory" : combat ? "-combat" : "") + ".json");
-        async Task Status(string stage) => await File.WriteAllTextAsync(statusPath, JsonSerializer.Serialize(new { provider, stage, browserMode = "msedge-headed", timestamp = DateTimeOffset.UtcNow.ToString("O") }));
+        async Task Status(string stage) => await File.WriteAllTextAsync(statusPath, JsonSerializer.Serialize(new { provider, stage, browserMode = Environment.GetEnvironmentVariable("SIRUP_BROWSER_HEADLESS") == "1" ? "msedge-headless" : "msedge-headed", timestamp = DateTimeOffset.UtcNow.ToString("O") }));
         var ports = transfer ? new[] { apiPort, gatewayPort, transportPort, nodePort, nodeBTransport, nodeBPort, worldPort, vitePort } : new[] { apiPort, gatewayPort, transportPort, nodePort, vitePort };
         if (System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(listener => ports.Contains(listener.Port)))
             throw new PersistenceException("runtime_ports_occupied");
@@ -79,7 +79,9 @@ internal static class RuntimeVerification
             await Ready($"http://127.0.0.1:{vitePort}/", vite, false);
             await Status("opening-browser");
             Console.WriteLine($"{provider} 격리 API/Gateway/{(transfer ? "World/GameNode 2개" : "GameNode")}/Vite가 준비되었다. 실제 브라우저 검증을 시작한다.");
-            await Browser("open", $"http://127.0.0.1:{vitePort}/dev/", "--browser=msedge", "--headed"); // CL28: 기존 검사 도구는 /dev/, 정식 클라이언트는 /
+            var openArguments = new List<string> { "open", $"http://127.0.0.1:{vitePort}/dev/", "--browser=msedge" };
+            if (Environment.GetEnvironmentVariable("SIRUP_BROWSER_HEADLESS") != "1") openArguments.Add("--headed");
+            await Browser([.. openArguments]); // CL28: 기존 검사 도구는 /dev/, 정식 클라이언트는 /
             if(gameJourney)
             {
                 await Status("browser-game-journey");
@@ -504,7 +506,7 @@ internal static class RuntimeVerification
             if(abilityExtended&&phase=="browser")foreach(var detail in abilityWorldEffects?new[]{"doom","resurrection"}:new[]{"ailments"})File.Copy(Path.Combine(root,".runtime","P08-"+detail+".png"),Path.Combine(evidenceRoot,detail+".png"),true);
             await File.WriteAllTextAsync(Path.Combine(evidenceRoot, phase + ".json"), JsonSerializer.Serialize(new
             {
-                provider, phase, browserMode = "msedge-headed", timestamp = DateTimeOffset.UtcNow.ToString("O"),
+                provider, phase, browserMode = Environment.GetEnvironmentVariable("SIRUP_BROWSER_HEADLESS") == "1" ? "msedge-headless" : "msedge-headed", timestamp = DateTimeOffset.UtcNow.ToString("O"),
                 result = result.RootElement
             }, new JsonSerializerOptions { WriteIndented = true }));
             var fullImage=phase=="restart"?"event-restart":phase=="entry"?"event-entry":phase.StartsWith("coupon-farm-",StringComparison.Ordinal)?"full-coupon":phase=="trade-stage"?"full-trade-stage":phase.StartsWith("puzzle-",StringComparison.Ordinal)?phase:"full-final";
@@ -649,7 +651,9 @@ internal static class RuntimeVerification
                     }
             // playwright-cli의 npm PowerShell shim을 거치지 않고 node로 직접 실행한다. 창 없는 powershell.exe에 http 주소 인자를 넘기면
             // 이 PC의 보안 소프트웨어가 프로세스를 시작 직후 멈춰 둔다(2026-10-06 CL30 재현: CPU 0·스레드 1로 node를 띄우지 못함).
-            var cli = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "npm", "node_modules", "@playwright", "cli", "playwright-cli.js");
+            // 전역 설치 없이도 재현할 수 있게 SIRUP_PLAYWRIGHT_CLI로 playwright-cli.js 경로를 지정할 수 있다.
+            var cli = Environment.GetEnvironmentVariable("SIRUP_PLAYWRIGHT_CLI") is { Length: > 0 } configured ? configured
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "npm", "node_modules", "@playwright", "cli", "playwright-cli.js");
             if (!File.Exists(cli)) throw new PersistenceException("playwright_cli_missing");
             if (arguments[0] == "open")
             {
