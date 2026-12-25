@@ -1,0 +1,27 @@
+sequenceDiagram
+  participant C as 브라우저
+  participant G as Gateway
+  participant Q as GameNode 입력 대기열
+  participant F as GameNode 틱 (0 → B → D)
+  participant D as DB
+
+  C->>G: AttackUse (WebSocket)
+  G->>Q: NodeEnvelope (송신 큐 → TCP)
+  Note over Q: 다음 틱의 0까지 기다린다
+  Q->>F: 0에서 입력 마감, QueueAttack
+  alt 정상
+    F->>F: B에서 사거리·상태 판정, 피해 적용
+    F-->>C: D → AttackResult (Accepted)
+  else 거절
+    F->>F: B에서 OutOfRange
+    F-->>C: D → AttackResult (OutOfRange)
+  else 처치와 지연
+    F->>F: B에서 처치, KillRewardId 생성
+    F-->>C: D → AttackResult (hp=0, KillRewardId)
+    F->>D: 다음 0에서 보상 예약, worker가 저장
+    C->>G: 다음 AttackUse
+    G->>Q: NodeEnvelope
+    Q->>F: 0에서 AssetBusy
+    F-->>C: AttackResult (AssetBusy)
+    D-->>F: 저장 완료는 다음 0에서 적용
+  end

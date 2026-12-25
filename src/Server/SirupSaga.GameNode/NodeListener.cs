@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Collections.Concurrent;
+using SirupSaga.Protocol;
 using SirupSaga.Transport;
 
 namespace SirupSaga.GameNode;
@@ -52,6 +53,7 @@ public sealed class NodeListener(FrameRuntime runtime, IConfiguration config, IH
                 {
                     var envelope = await EnvelopeCodec.ReadAsync(stream, stop.Token);
                     if (!runtime.TryEnqueue(new(peer, envelope))) throw new InvalidDataException("Input queue saturated");
+                    TraceAttack("N1.inbox-enqueued",envelope);
                 }
             }
             catch (Exception ex) when (ex is IOException or OperationCanceledException or InvalidDataException or SocketException or System.Security.Authentication.AuthenticationException)
@@ -66,6 +68,18 @@ public sealed class NodeListener(FrameRuntime runtime, IConfiguration config, IH
             }
         }
     }
+    // 추적이 켜진 실습 실행에서만 AttackId를 얻으려고 본문을 다시 읽는다. 검증 전 입력이므로 해석 실패는 무시한다.
+    private static void TraceAttack(string stage, NodeEnvelope envelope)
+    {
+        if (!AttackTrace.Enabled || envelope.Packet.Length < 6) return;
+        var id = (PacketId)System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(envelope.Packet.AsSpan(4, 2));
+        if (id is not (PacketId.AttackUse or PacketId.AttackResult)) return;
+        object body;
+        try { body = PacketCodec.Decode(envelope.Packet).Body; }
+        catch (Exception error) when (error is SirupSaga.Protocol.ProtocolViolationException or InvalidDataException) { return; }
+        if (body is AttackUse use) AttackTrace.Write(stage, envelope.SessionGeneration, use.AttackId);
+        else if (body is AttackResult result) AttackTrace.Write(stage, envelope.SessionGeneration, result.AttackId, result.ServerTick, "code=" + result.Code);
+    }
     private async Task SendAsync(Stream stream, NodePeer peer)
     {
         try
@@ -75,6 +89,7 @@ public sealed class NodeListener(FrameRuntime runtime, IConfiguration config, IH
                 using var deadline = CancellationTokenSource.CreateLinkedTokenSource(peer.Stop.Token);
                 deadline.CancelAfter(TimeSpan.FromSeconds(5));
                 await EnvelopeCodec.WriteBatchAsync(stream, batch, deadline.Token);
+                if (AttackTrace.Enabled) foreach (var envelope in batch) TraceAttack("N6.tcp-sent", envelope);
             }
         }
         catch(Exception error)when(error is IOException or OperationCanceledException or SocketException or InvalidDataException)

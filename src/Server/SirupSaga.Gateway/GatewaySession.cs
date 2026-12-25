@@ -35,6 +35,7 @@ public sealed class GatewaySession(WebSocket socket, NodeRelay relay, Cancellati
         try
         {
             var header = PacketCodec.ReadHeader(packet);
+            TraceAttack("G4.node-recv",Generation,packet);
             if(Volatile.Read(ref _active)==5 && header.PacketId is not(PacketId.TransferResult or PacketId.ProtocolError) && !(header.PacketId==PacketId.AuthResult && _resumeAuthentication))return;
             if (header.PacketId == PacketId.HelloResult)
             {
@@ -119,6 +120,7 @@ public sealed class GatewaySession(WebSocket socket, NodeRelay relay, Cancellati
                 if (header.Sequence == 0 || header.Sequence <= _sequence) throw new InvalidDataException("Sequence must increase");
                 _sequence = header.Sequence;
                 if(header.PacketId==PacketId.Hello)_hello=buffer.AsSpan(0,length).ToArray();
+                TraceAttack("G1.ws-recv",Generation,buffer.AsSpan(0,length));
                 if (!helloSent && header.PacketId != PacketId.Hello) throw new InvalidDataException("Hello required");
                 int state = Volatile.Read(ref _active);
                 if (helloSent && state!=5 && !((state is 1 or 3 && header.PacketId == PacketId.Ping) ||
@@ -155,6 +157,7 @@ public sealed class GatewaySession(WebSocket socket, NodeRelay relay, Cancellati
                 else if (header.PacketId == PacketId.LeaveWorld) Volatile.Write(ref _active, 4);
                 else if(header.PacketId==PacketId.TransferUse)_transfer=(TransferUse)PacketCodec.Decode(buffer.AsSpan(0,length)).Body;
                 if (!relay.Send(this, buffer.AsSpan(0, length).ToArray())) throw new InvalidDataException("Node queue saturated");
+                TraceAttack("G2.lane-enqueued",Generation,buffer.AsSpan(0,length));
                 helloSent = true;
             }
         }
@@ -199,6 +202,16 @@ public sealed class GatewaySession(WebSocket socket, NodeRelay relay, Cancellati
             Abort();
         }
     }
+    // 추적이 켜진 실습 실행에서만 AttackId를 얻으려고 본문을 다시 읽는다.
+    internal static void TraceAttack(string stage,long session,ReadOnlySpan<byte> packet)
+    {
+        if(!AttackTrace.Enabled||packet.Length<ProtocolContract.HeaderSize)return;
+        var id=PacketCodec.ReadHeader(packet).PacketId;
+        if(id is not(PacketId.AttackUse or PacketId.AttackResult))return;
+        var body=PacketCodec.Decode(packet).Body;
+        if(body is AttackUse use)AttackTrace.Write(stage,session,use.AttackId);
+        else if(body is AttackResult result)AttackTrace.Write(stage,session,result.AttackId,result.ServerTick,"code="+result.Code);
+    }
     private async Task SendAsync()
     {
         try
@@ -208,6 +221,7 @@ public sealed class GatewaySession(WebSocket socket, NodeRelay relay, Cancellati
                 using var deadline = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
                 deadline.CancelAfter(TimeSpan.FromSeconds(5));
                 await socket.SendAsync(packet, WebSocketMessageType.Binary, true, deadline.Token);
+                TraceAttack("G5.ws-sent",Generation,packet);
             }
         }
         finally { Abort(); }

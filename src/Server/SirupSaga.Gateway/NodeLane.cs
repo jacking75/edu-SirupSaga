@@ -29,7 +29,8 @@ internal sealed class NodeLane(RelayEndpoint endpoint,bool development,Action<No
                 try{while(!connection.IsCancellationRequested)receive(this,await EnvelopeCodec.ReadAsync(stream,connection.Token));}
                 finally{connection.Cancel();try{await send;}catch(OperationCanceledException){}catch(IOException){}}
             }
-            catch(Exception error)when(error is IOException or SocketException or InvalidDataException or OperationCanceledException or System.Security.Authentication.AuthenticationException)
+            // 해석할 수 없는 내부 packet 하나로 lane task가 끝나면 다시 연결하지 않는다. 연결을 버리고 새로 맺는다.
+            catch(Exception error)when(error is IOException or SocketException or InvalidDataException or OperationCanceledException or System.Security.Authentication.AuthenticationException or SirupSaga.Protocol.ProtocolViolationException)
             {if(!token.IsCancellationRequested)log.LogWarning("Node {Node} connection ended: {Reason}",endpoint.NodeId,error.GetType().Name);}
             finally{Volatile.Write(ref _connected,0);disconnected(this);_outbound.Complete();}
             try{await Task.Delay(1000,token);}catch(OperationCanceledException){}
@@ -43,6 +44,7 @@ internal sealed class NodeLane(RelayEndpoint endpoint,bool development,Action<No
             {
                 using var deadline=CancellationTokenSource.CreateLinkedTokenSource(stop.Token);deadline.CancelAfter(TimeSpan.FromSeconds(5));
                 await EnvelopeCodec.WriteBatchAsync(stream,batch,deadline.Token);
+                if(AttackTrace.Enabled)foreach(var envelope in batch)GatewaySession.TraceAttack("G3.tcp-sent",envelope.SessionGeneration,envelope.Packet);
             }
         }
         catch(Exception error)when(error is IOException or OperationCanceledException or SocketException or InvalidDataException)

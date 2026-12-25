@@ -7,7 +7,7 @@ using SirupSaga.Persistence;
 
 internal sealed class Services(DbOptions database, bool trace = false,bool databaseOutage=false) : IAsyncDisposable
 {
-    public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString };
+    public static readonly JsonSerializerOptions Json = Player.Json;
     public readonly byte[] Secret = RandomNumberGenerator.GetBytes(32);
     readonly List<(string Name, Process Process, Task<string> Stdout, Task<string> Stderr)> _processes = [];
     readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(3) };

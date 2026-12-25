@@ -234,6 +234,7 @@ public sealed partial class FrameRuntime : BackgroundService
             try
             {
                 var packet = PacketCodec.Decode(envelope.Packet);
+                if (AttackTrace.Enabled && packet.Body is AttackUse traced) AttackTrace.Write("N2.inbox-dequeued", envelope.SessionGeneration, traced.AttackId, _tick);
                 if (!_sessions.TryGetValue(envelope.SessionId, out var session))
                 {
                     if (packet.Body is not Hello hello) throw new ProtocolViolationException("Hello required");

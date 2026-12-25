@@ -2,6 +2,7 @@ using SirupSaga.Content;
 using SirupSaga.Persistence;
 using SirupSaga.Physics;
 using SirupSaga.Protocol;
+using SirupSaga.Transport;
 
 namespace SirupSaga.GameNode;
 
@@ -99,11 +100,13 @@ public sealed partial class FrameRuntime
         session.Projection.Key.MapId == mapId && session.WorldBaseline == baseline && session.Binding.SessionGeneration == generation && session.Lease.OwnerEpoch == epoch;
     private void AcceptAttack(RuntimeSession session, AttackUse request)
     {
-        if (!CombatFence(session, request.MapId, request.BaselineId, request.SessionGeneration, request.OwnerEpoch)) return;
+        if (!CombatFence(session, request.MapId, request.BaselineId, request.SessionGeneration, request.OwnerEpoch))
+        { AttackTrace.Write("N3.accept", session.Binding.SessionGeneration, request.AttackId, _tick, "result=FenceRejected"); return; }
         var fighter = session.Fighter!;
         if (fighter.Attacks.Count >= 8) return;
         var intent = new BasicAttackIntent(request.AttackId, request.AttackSequence, new(request.TargetSlot, request.TargetGeneration), request.Direction, request.Kind);
         string result = fighter.QueueAttack(intent);
+        AttackTrace.Write("N3.accept", session.Binding.SessionGeneration, request.AttackId, _tick, "result=" + result);
         if (result == "Queued") RegisterSyrupAttack(session, request);
         if (result is not ("Queued" or "Replay") && fighter.Attacks.Count < 8)
             fighter.Attacks.Add(new(request.AttackId, intent.Target, false, result, 0, 0, _tick, request.Kind, request.Direction));
@@ -228,6 +231,7 @@ public sealed partial class FrameRuntime
                 if (reserved == RewardReservation.Empty) { CombatSystem.DiscardReward(mob, _tick, mob.Kill.RewardId); continue; }
                 if (reserved != RewardReservation.Reserved) continue;
                 var kill = mob.Kill;
+                AttackTrace.Write("N7.reward-reserved", 0, kill.AttackId, _tick, "reward=" + kill.RewardId.ToString("N"));
                 var participants = kill.Contributors.Select(c => Participant(_combatSessions[c.Fighter])).ToArray();
                 var grants = CreateDropGrants(kill,worldRates.DropPermille/1000.0);
                 var command = new KillRewardCommand(kill.RewardId, kill.AttackId, Location(mob.MapKey), mob.Rule.MobId,
@@ -415,6 +419,7 @@ public sealed partial class FrameRuntime
             foreach (var drop in reward.Drops)
                 if (_combatMaps[operation.Map].Drops.TryAdd(drop.DropId, drop))
                     RecordDropEvent(operation.Map, drop, DropEventPhase.Spawn, operation.Mob!.X, operation.Mob.Y);
+            if (operation.Mob!.Kill is { } committed) AttackTrace.Write("N8.reward-applied", 0, committed.AttackId, _tick, "reward=" + operation.Id.ToString("N"));
             CombatSystem.CommitReward(operation.Mob!, _tick, operation.Id);
         }
         else if (result.Receipt is DeathCombatReceipt death)
@@ -513,8 +518,22 @@ public sealed partial class FrameRuntime
     {
         if (section >= _combatSections.Length) return;
         var owned = _combatSections[section];
-        foreach (var fighter in owned.Fighters) CombatSystem.Attack(fighter, owned.NeighborMobs, _tick, _content.Combat.Policy);
+        foreach (var fighter in owned.Fighters)
+        {
+            var traced = AttackTrace.Enabled ? fighter.Attack : null;
+            CombatSystem.Attack(fighter, owned.NeighborMobs, _tick, _content.Combat.Policy);
+            if (traced is not null) TraceSpatial(fighter, traced, section, owned.NeighborMobs);
+        }
         foreach (var mob in owned.Mobs) CombatSystem.StepMob(mob, owned.Neighbors, _tick);
+    }
+    // B의 병렬 섹션에서 읽기만 한다. 처치가 났으면 보상 ID까지 남긴다.
+    private void TraceSpatial(CombatFighter fighter, BasicAttackIntent intent, int section, CombatMob[] mobs)
+    {
+        var outcome = fighter.Attacks.LastOrDefault(a => a.AttackId == intent.AttackId);
+        if (outcome is null || !_combatSessions.TryGetValue(fighter, out var session)) return;
+        var kill = mobs.FirstOrDefault(m => m.MapKey == fighter.MapKey && m.Handle == intent.Target)?.Kill;
+        AttackTrace.Write("N4.spatial", session.Binding.SessionGeneration, intent.AttackId, _tick,
+            $"section={section} code={outcome.Code} damage={outcome.Damage} hp={outcome.RemainingHp}" + (kill is null ? "" : $" reward={kill.RewardId:N}"));
     }
     private void PublishCombat()
     {
@@ -554,6 +573,8 @@ public sealed partial class FrameRuntime
     {
         if (session.Closing || session.Lease is null || session.Projection is not { } projection || session.Fighter is not { } fighter) return;
         var key = projection.Key;
+        if (AttackTrace.Enabled)
+            foreach (var attack in fighter.Attacks) AttackTrace.Write("N5.deliver", session.Binding.SessionGeneration, attack.AttackId, _tick, "code=" + attack.Code);
         foreach (var attack in fighter.Attacks)
             session.Results.Add((PacketId.AttackResult, 0, new AttackResult { AttackId = attack.AttackId, Kind = attack.Kind, Direction = attack.Direction,
                 Accepted = attack.Accepted, Code = attack.Code, WorldId = key.WorldId, ChannelId = key.ChannelId, MapId = key.MapId, InstanceId = key.InstanceId,

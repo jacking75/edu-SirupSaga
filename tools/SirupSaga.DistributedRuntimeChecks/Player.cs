@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Net.WebSockets;
 using System.Threading.Channels;
 using System.Collections.Concurrent;
@@ -9,6 +11,11 @@ using SirupSaga.Protocol;
 
 internal sealed class Player : IAsyncDisposable
 {
+    public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { NumberHandling = JsonNumberHandling.AllowReadingFromString };
+    readonly Uri _wsUri;
+    readonly string _origin;
+    // false면 받은 메시지를 보관하지 않는다. 오래 도는 부하 실행용이다.
+    public bool Record = true;
     public CharacterView Character = null!;
     readonly HttpClient _api;
     ClientWebSocket _socket = new();
@@ -22,12 +29,13 @@ internal sealed class Player : IAsyncDisposable
     public InventoryFull Inventory = null!;
     public AbilityFull Ability = null!;
     public SocialFull Social = null!;
-    public Player(CancellationToken cancellation=default)
+    public Player(CancellationToken cancellation=default, string api="http://127.0.0.1:6500", string ws="ws://127.0.0.1:6502/game", string origin="http://127.0.0.1:6500", double lifetimeSeconds=240)
     {
         _deadline=CancellationTokenSource.CreateLinkedTokenSource(cancellation);
-        _deadline.CancelAfter(TimeSpan.FromSeconds(240));
-        _api = new(new HttpClientHandler { CookieContainer = new CookieContainer() }) { BaseAddress = new("http://127.0.0.1:6500"), Timeout = TimeSpan.FromSeconds(5) };
-        _api.DefaultRequestHeaders.Add("Origin", "http://127.0.0.1:6500"); _socket.Options.SetRequestHeader("Origin", "http://127.0.0.1:6500");
+        _wsUri=new(ws);_origin=origin;
+        _deadline.CancelAfter(TimeSpan.FromSeconds(lifetimeSeconds));
+        _api = new(new HttpClientHandler { CookieContainer = new CookieContainer() }) { BaseAddress = new(api), Timeout = TimeSpan.FromSeconds(5) };
+        _api.DefaultRequestHeaders.Add("Origin", origin); _socket.Options.SetRequestHeader("Origin", origin);
     }
     public async Task Create(string prefix)
     {
@@ -41,7 +49,7 @@ internal sealed class Player : IAsyncDisposable
     {
         using var response = await _api.PostAsJsonAsync(path, payload,_deadline.Token);
         if (!response.IsSuccessStatusCode) throw new PersistenceException("ordinary_api_" + path.Split('/').Last() + "_" + (int)response.StatusCode);
-        return await response.Content.ReadFromJsonAsync<T>(Services.Json,_deadline.Token) ?? throw new PersistenceException("ordinary_api_missing_result");
+        return await response.Content.ReadFromJsonAsync<T>(Json,_deadline.Token) ?? throw new PersistenceException("ordinary_api_missing_result");
     }
     public async Task Join(ContentCatalog content, int channel)
     {
@@ -62,13 +70,13 @@ internal sealed class Player : IAsyncDisposable
     }
     public void ResetSocket()
     {
-        _socket.Abort();_socket.Dispose();_socket=new();_socket.Options.SetRequestHeader("Origin","http://127.0.0.1:6500");
+        _socket.Abort();_socket.Dispose();_socket=new();_socket.Options.SetRequestHeader("Origin",_origin);
         _pending.Clear();Seen.Clear();_sequence=0;
         _messages=Channel.CreateUnbounded<object>(new(){SingleReader=true,SingleWriter=true});
     }
     public async Task Authenticate(ContentCatalog content,string ticket)
     {
-        await _socket.ConnectAsync(new("ws://127.0.0.1:6502/game"), _deadline.Token);
+        await _socket.ConnectAsync(_wsUri, _deadline.Token);
         StartReceive();
         await Send(PacketId.Hello, new Hello { ProtocolHash = ProtocolContract.Hash, ContentHash = content.Hash });
         if (!(await Wait<HelloResult>()).Accepted) throw new PersistenceException("hello_rejected");
@@ -78,7 +86,7 @@ internal sealed class Player : IAsyncDisposable
     }
     public async Task RejectTicket(ContentCatalog content,string ticket)
     {
-        await _socket.ConnectAsync(new("ws://127.0.0.1:6502/game"),_deadline.Token);
+        await _socket.ConnectAsync(_wsUri,_deadline.Token);
         StartReceive();
         await Send(PacketId.Hello,new Hello{ProtocolHash=ProtocolContract.Hash,ContentHash=content.Hash});
         if(!(await Wait<HelloResult>()).Accepted)throw new PersistenceException("replay_hello_rejected");
@@ -117,7 +125,7 @@ internal sealed class Player : IAsyncDisposable
             var decoded = PacketCodec.Decode(buffer.AsSpan(0, length));
             if (decoded.Body is ProtocolError error) throw new PersistenceException("wire_" + error.Code);
             if (decoded.Header.Sequence <= previous) throw new PersistenceException("gateway_out_sequence_not_monotonic");previous=decoded.Header.Sequence;
-            seen.Enqueue(decoded.Body);messages.Writer.TryWrite(decoded.Body);
+            if(Record){seen.Enqueue(decoded.Body);messages.Writer.TryWrite(decoded.Body);}
             }}
             catch(Exception error)when(error is WebSocketException or OperationCanceledException or PersistenceException or ObjectDisposedException){messages.Writer.TryComplete(error);}
         }
@@ -131,6 +139,8 @@ internal sealed class Player : IAsyncDisposable
         await Send(PacketId.AbilityRequest, new AbilityRequest { MapId = Map.MapId, BaselineId = Map.BaselineId, SessionGeneration = Auth.SessionGeneration, OwnerEpoch = Map.OwnerEpoch });
         Ability = await Wait<AbilityFull>(v => v.BaselineId == Map.BaselineId && v.OwnerEpoch == Map.OwnerEpoch);
     }
+    // 보관한 메시지를 버린다. 연결은 유지한다.
+    public void Discard(){while(_messages.Reader.TryRead(out _)){}_pending.Clear();Seen.Clear();}
     public async ValueTask DisposeAsync()
     {
         try { if (_socket.State == WebSocketState.Open) await _socket.CloseAsync(WebSocketCloseStatus.NormalClosure, "checks_end", CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(2)); }
