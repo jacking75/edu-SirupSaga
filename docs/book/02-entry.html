@@ -55,6 +55,12 @@
 }</code></pre></figure>
 <p>채널이 없으면 <code>channel_required</code>로 거절한다. 기본 채널을 대신 골라 주지 않는다. 고른 채널은 입장권과 admission에 저장되고, 뒤의 경로와 저장이 모두 그 값을 쓴다.</p>
 
+<h3 id="channel-mismatch">채널이 어긋나면</h3>
+<pre tabindex="0"><code># 의사 코드: 실행할 수 없다
+정상:   입장권(채널 1) → 경로 조회 → 채널 1의 맵을 가진 GameNode A → A가 활성화 → 입장
+불일치: 입장권(채널 1) → 그 경로가 아닌 GameNode B가 활성화 시도      → admission_route_mismatch</code></pre>
+<p>브라우저는 노드를 고를 수 없으므로 화면에서는 이 거절을 만들 수 없다. 저장 계층이 마지막에 한 번 더 확인하며, <code>tools/SirupSaga.DistributedDbChecks</code>가 노드 두 개로 이 경우를 만들어 확인한다. 인계 중 재접속(8장)의 재개 입장권도 다른 채널로 쓰면 <code>transfer_resume_expired_or_channel_mismatch</code>로 거절한다. 이 코드는 만료와 채널 불일치를 함께 나타낸다.</p>
+
 <h3 id="consume">Gateway는 입장권을 스스로 믿지 않는다</h3>
 <figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Gateway/AdmissionApi.cs">src/Server/SirupSaga.Gateway/AdmissionApi.cs</a> 42–45행 · 기준 <code>9c90c372</code></figcaption><pre tabindex="0"><code><span class="k">public</span> <span class="k">async</span> Task&lt;AdmissionIdentity?&gt; ConsumeAsync(<span class="k">string</span> ticket, Guid gatewayId, Guid sessionId, <span class="k">long</span> sessionGeneration, CancellationToken token)
 {
