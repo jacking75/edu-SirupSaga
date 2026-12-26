@@ -18,7 +18,7 @@ const excerpted = new Set();
 const escape = text => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const keywords = {
-  cs: "abstract as async await base bool break byte case catch checked class const continue decimal default do double else enum event false finally fixed float for foreach goto if in int interface internal is lock long namespace new null object out override params private protected public readonly record ref return sealed short static string struct switch this throw true try typeof uint ulong unchecked using var virtual void volatile when while yield",
+  cs: "abstract as async await base bool break byte case catch checked class const continue decimal default do double else enum event false finally fixed float for foreach goto if in int interface internal is lock long namespace new not null object out override partial params private protected public readonly record ref return sealed short static string struct switch this throw true try typeof uint ulong unchecked using var virtual void volatile when while with yield",
   ts: "abstract as async await boolean break case catch class const continue default do else enum export extends false finally for from function if implements import in instanceof interface let new null number of private protected public readonly return static string super switch this throw true try type typeof undefined var void while yield",
   ps: "foreach if else function param try catch finally return"
 };
@@ -54,7 +54,7 @@ function excerpt(attributes, page) {
   const selected = lines.slice(start, start + count);
   const indent = Math.min(...selected.filter(l => l.trim()).map(l => l.length - l.trimStart().length));
   const code = selected.map(l => l.slice(indent)).join("\n");
-  const language = src.endsWith(".cs") ? "cs" : src.endsWith(".ts") ? "ts" : src.endsWith(".ps1") ? "ps" : "text";
+  const language = src.endsWith(".cs") ? "cs" : /\.(ts|mjs)$/.test(src) ? "ts" : src.endsWith(".ps1") ? "ps" : "text";
   const omit = get("omit") ? ` · 생략: ${escape(get("omit"))}` : "";
   return `<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../${src}">${src}</a> ${selected.length === 1 ? start + 1 : `${start + 1}–${start + selected.length}`}행 · 기준 <code>${meta.baseCommit}</code>${omit}</figcaption><pre tabindex="0"><code>${highlight(code, language)}</code></pre></figure>`;
 }
@@ -77,7 +77,13 @@ function render(page, position) {
   });
   // 화면 낭독기가 제목 칸의 방향을 알도록, 값 칸이 없는 줄은 열 제목, 있는 줄은 행 제목으로 표시한다.
   body = body.replace(/<tr>([\s\S]*?)<\/tr>/g, (_, cells) => `<tr>${cells.replace(/<th>/g, `<th scope="${/<td[\s>]/.test(cells) ? "row" : "col"}">`)}</tr>`);
-  body = body.replace(/<table>/g, '<div class="table-wrap" tabindex="0"><table>').replace(/<\/table>/g, "</table></div>");
+  // 좁은 화면에서 가로로 넘치는 표는 키보드로 스크롤한다. 화면 낭독기가 구분하도록 영역에 표 제목이나 순번을 붙인다.
+  let table = 0;
+  body = body.replace(/<table>[\s\S]*?<\/table>/g, markup => {
+    const caption = /<caption>([\s\S]*?)<\/caption>/.exec(markup)?.[1].replace(/<[^>]+>/g, "").replace(/"/g, "&quot;");
+    table += 1;
+    return `<div class="table-wrap" role="region" tabindex="0" aria-label="${caption ?? `표 ${table}`}">${markup}</div>`;
+  });
 
   const order = pages.indexOf(page);
   const previous = chapters[chapters.indexOf(page) - 1] ?? (page.chapter === 1 ? pages[0] : undefined);
@@ -99,7 +105,7 @@ function render(page, position) {
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header>
 <a href="index.html">${escape(meta.title)}</a>
-<nav aria-label="장 목록"><ol>${chapters.map(c => `<li><a href="${c.file}"${c === page ? ' aria-current="page"' : ""} title="${escape(c.title)}">${c.chapter}</a></li>`).join("")}</ol></nav>
+<nav aria-label="장 목록"><ol>${chapters.map(c => `<li><a href="${c.file}"${c === page ? ' aria-current="page"' : ""} title="${escape(c.title)}" aria-label="${c.chapter}장 ${escape(c.title)}">${c.chapter}</a></li>`).join("")}</ol></nav>
 </header>
 <main id="main">
 <h1>${escape(heading)}</h1>
@@ -128,8 +134,10 @@ if (indexPage) {
   outputs.set(indexPage.file, template.replace("<!--index-->", `<ul>${items.join("")}</ul>`));
 }
 
-// 발췌 파일이 기준 커밋과 같아야 줄 번호와 "기준 커밋" 표시가 참이다. git 정보가 없는 배포 묶음에서는 건너뛴다.
-if (existsSync(join(root, ".git")) && excerpted.size) {
+// 발췌 파일이 기준 커밋과 같아야 줄 번호와 "기준 커밋" 표시가 참이다. git 정보가 없는 배포 묶음에서는 건너뛰고 결과에 적는다.
+let skipped = "";
+if (!existsSync(join(root, ".git"))) skipped = ` (git 정보가 없어 발췌 파일과 기준 커밋 ${meta.baseCommit}의 대조는 건너뛰었다)`;
+else if (excerpted.size) {
   try {
     const changed = execFileSync("git", ["diff", "--name-only", meta.baseCommit, "--", ...excerpted], { cwd: root, encoding: "utf8" }).trim();
     if (changed) problems.push(`기준 커밋 ${meta.baseCommit} 뒤에 바뀐 발췌 파일: ${changed.split("\n").join(", ")}`);
@@ -158,4 +166,4 @@ for (const [file, html] of outputs) {
   } else writeFileSync(path, html);
 }
 if (problems.length) { console.error(problems.join("\n")); process.exit(1); }
-console.log(`book ${check ? "check" : "build"} PASS: ${outputs.size}쪽`);
+console.log(`book ${check ? "check" : "build"} PASS: ${outputs.size}쪽${skipped}`);

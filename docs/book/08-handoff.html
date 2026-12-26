@@ -10,7 +10,7 @@
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header>
 <a href="index.html">한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</a>
-<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답">7</a></li><li><a href="08-handoff.html" aria-current="page" title="주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서">9</a></li></ol></nav>
+<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다" aria-label="1장 두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권" aria-label="2장 캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행" aria-label="3장 패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권" aria-label="4장 한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계" aria-label="5장 보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격" aria-label="6장 마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답" aria-label="7장 사라진 응답">7</a></li><li><a href="08-handoff.html" aria-current="page" title="주인이 바뀌는 맵" aria-label="8장 주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서" aria-label="9장 느린 틱을 찾아서">9</a></li></ol></nav>
 </header>
 <main id="main">
 <h1>8장. 주인이 바뀌는 맵</h1>
@@ -21,12 +21,12 @@
 <h2 id="goal">사건과 학습 목표</h2>
 <ul>
 <li>캐릭터의 주인을 한 곳으로 유지하는 <dfn id="term-1">lease</dfn>(기한이 있는 소유권)와 <dfn id="term-2">epoch</dfn>(소유권이 바뀔 때마다 커지는 번호)의 역할을 설명한다.</li>
-<li>인계의 네 상태와, 어느 시점까지 취소할 수 있는지 말한다.</li>
+<li><dfn id="term-3">인계</dfn>(캐릭터의 주인 서버를 바꾸는 절차)의 네 상태와, 어느 시점까지 취소할 수 있는지 말한다.</li>
 <li>단계마다 장애를 넣고 "누가 쓸 수 있는가"를 표로 확인한다.</li>
 </ul>
 
 <h2 id="setup">선행 개념과 실행 상태</h2>
-<p>2장의 ticket·route와 7장의 트랜잭션·영수증을 안다고 가정한다. 분산 구성은 API, Gateway, World(coordinator), GameNode 두 개로 돈다.</p>
+<p>2장의 입장권·경로와 7장의 트랜잭션·영수증을 안다고 가정한다. 분산 구성은 API, Gateway, World(coordinator), GameNode 두 개로 돈다.</p>
 <pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/reset-practice-db.ps1
@@ -43,7 +43,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-distributed.ps1<
 <h3 id="states">네 상태</h3>
 <figure>
 <img src="../education/diagrams/edu-05-transfer.png" alt="원본 GameNode가 Prepare를 요청하고, 대상이 Ready로 답하면 원본이 TargetReady를 기록하고 Commit으로 소유권을 옮긴 뒤 대상이 Activate하는 순서도. 소유권은 Commit 한 번으로 옮겨진다.">
-<figcaption><span class="tag">그림 8-1</span> 채널 이동 순서</figcaption>
+<figcaption><span class="tag">그림 8-1</span> 채널 이동 순서 <a class="full" href="../education/diagrams/edu-05-transfer.png">원본 크기로 보기</a></figcaption>
 </figure>
 <figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/DistributedTransferRepository.cs">src/Server/SirupSaga.Persistence/DistributedTransferRepository.cs</a> 21–26행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="c">// 인계 상태: Prepared → TargetReady → OwnerTransferred → Activated. Prepared·TargetReady만 Cancelled로 갈 수 있다.</span>
 <span class="c">// 각 단계는 한 트랜잭션이고 World 잠금 아래에서 coordinator·lease를 다시 확인한다.</span>
@@ -58,14 +58,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-distributed.ps1<
 
 <h3 id="stop">어디서 멈추면 누가 쓸 수 있는가</h3>
 <figure>
-<img src="../education/diagrams/edu-10-handoff-stop.png" alt="인계는 Prepared, TargetReady, OwnerTransferred, Activated 순서다. lease 주인은 Commit 트랜잭션에서 원본(epoch n)에서 대상(epoch n+1)으로 바뀐다. Commit 전에 원본이 죽으면 10초 뒤 Cancelled가 되고, Commit 응답이 유실되면 같은 TransferId를 조회하며, Activated 뒤에 대상이 죽으면 lease 만료 뒤 재개 ticket으로 복귀한다.">
-<figcaption><span class="tag">그림 8-2</span> 중단 지점별 시간선. 점선은 장애가 났을 때의 경로다.</figcaption>
+<img src="../education/diagrams/edu-10-handoff-stop.png" alt="인계는 Prepared, TargetReady, OwnerTransferred, Activated 순서다. lease 주인은 Commit 트랜잭션에서 원본(epoch n)에서 대상(epoch n+1)으로 바뀐다. Commit 전에 원본이 죽으면 10초 뒤 Cancelled가 되고, Commit 응답이 유실되면 같은 TransferId를 조회하며, Activated 뒤에 대상이 죽으면 lease 만료 뒤 재개 입장권으로 복귀한다.">
+<figcaption><span class="tag">그림 8-2</span> 중단 지점별 시간선. 점선은 장애가 났을 때의 경로다. <a class="full" href="../education/diagrams/edu-10-handoff-stop.png">원본 크기로 보기</a></figcaption>
 </figure>
-<div class="table-wrap" tabindex="0"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 1"><table>
 <tr><th scope="col">중단 지점</th><th scope="col">쓸 수 있는 주체</th><th scope="col">다시 시도하는 것</th><th scope="col">클라이언트가 보는 것</th></tr>
 <tr><td>Prepare 직후 원본 종료</td><td>아무도 없다(원본은 없고 대상은 커밋 전)</td><td>coordinator가 만료(10초)된 기록을 <code>Cancelled</code>로 바꾼다</td><td>연결이 끊긴다. 원본 채널로 다시 입장한다</td></tr>
 <tr><td>커밋 응답 유실</td><td>대상(epoch + 1)</td><td>원본이 같은 <code>TransferId</code>를 조회해 <code>OwnerTransferred</code>를 확인한다</td><td><code>Pending</code> 뒤에 성공. 같은 WebSocket</td></tr>
-<tr><td><code>Activated</code> 뒤 대상 종료</td><td>대상 lease가 만료될 때까지 아무도 없다</td><td>클라이언트가 재개 ticket을 받아 다시 붙는다</td><td>연결 종료, 채널 선택 뒤 같은 자산으로 복귀</td></tr>
+<tr><td><code>Activated</code> 뒤 대상 종료</td><td>대상 lease가 만료될 때까지 아무도 없다</td><td>클라이언트가 재개 입장권을 받아 다시 붙는다</td><td>연결 종료, 채널 선택 뒤 같은 자산으로 복귀</td></tr>
 <tr><td>coordinator 일시 무응답</td><td>이미 입장한 세션의 서버(lease 갱신은 DB에 직접)</td><td>인계·route 조회만 실패하고 재시도한다</td><td>채널 이동·새 입장 실패</td></tr>
 </table></div>
 
@@ -75,10 +75,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-distributed.ps1<
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 dotnet build SirupSaga.slnx --artifacts-path .runtime/p11-process
 dotnet run --no-build --artifacts-path .runtime/p11-process --project tools/SirupSaga.DistributedRuntimeChecks -- --routes --crashes</code></pre>
-<p>옵션은 <code>--crashes</code>, <code>--routes</code>, <code>--commit-response-hold</code>, <code>--supersession</code>, <code>--instances</code>이고 <code>mysql</code>을 앞에 주면 MySQL을 쓴다. 이 저장소를 정리한 환경의 실행 결과와 실행하지 못한 조합은 저장소의 <a href="../education/verification.md">검증 기록</a>에 있다.</p>
+<p>옵션은 <code>--crashes</code>, <code>--routes</code>, <code>--commit-response-hold</code>, <code>--supersession</code>, <code>--instances</code>, <code>--database-outage</code>이고 <code>mysql</code>을 앞에 주면 MySQL을 쓴다. 이 저장소를 정리한 환경의 실행 결과와 실행하지 못한 조합은 저장소의 <a href="../education/verification.md">검증 기록</a>에 있다.</p>
 
 <h2 id="fix">수정과 대안 비교</h2>
-<div class="table-wrap" tabindex="0"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 2"><table>
 <tr><th scope="col">대안</th><th scope="col">얻는 것</th><th scope="col">잃는 것</th></tr>
 <tr><td>World가 "너는 더 이상 주인이 아니다"라고 알려 주기만 한다</td><td>DB 조건이 단순해진다</td><td>메시지가 늦거나 유실되면 주인이 둘이 된다</td></tr>
 <tr><td>모든 쓰기에 epoch 조건(지금)</td><td>통신이 끊긴 옛 서버도 쓸 수 없다</td><td>모든 저장 SQL이 조건을 빠뜨리지 않아야 한다</td></tr>

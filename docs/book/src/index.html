@@ -15,7 +15,7 @@
 <p><a href="glossary.html">용어집</a> · <a href="keyword-index.html">찾아보기</a> · <a href="errata.html">정오표</a> · <a href="notices.html">고지</a></p>
 
 <h2 id="authorship">이 책은 어떻게 만들었나</h2>
-<p><strong>원고의 초안은 AI 코딩 도구(Claude Code)가 작성했고, 게임의 그림과 음원 일부는 생성형 AI로 만들었다.</strong> 사람의 기술 감수와 독자 시험은 거치지 않았다. 확인은 코드 실행, 자동 검사, 별도의 AI 검토로 했다. 실행하지 않고 코드로만 판단한 내용은 본문에 따로 적었다. 게시 책임은 저작권자에게 있다.</p>
+<p><strong>원고의 초안은 AI 코딩 도구(Claude Code)가 작성했고, 게임의 그림 일부는 생성형 AI로 만들었고, 배경음과 효과음은 저장소의 코드(<code>tools/assets/build-audio.mjs</code>)로 합성했다.</strong> 사람의 기술 감수와 독자 시험은 거치지 않았다. 확인은 코드 실행, 자동 검사, 별도의 AI 검토로 했다. 실행하지 않고 코드로만 판단한 내용은 본문에 따로 적었다. 게시 책임은 저작권자에게 있다.</p>
 
 <h2 id="readers">누구를 위한 책인가</h2>
 <table>
@@ -28,9 +28,9 @@
 <h2 id="env">실습 환경</h2>
 <ul>
 <li>Windows 11, PowerShell.</li>
-<li>.NET 10 SDK(저장소의 <code>global.json</code>), Node.js 26(검증한 버전. Vite가 요구하는 하한인 20.19·22.12 이상은 실행해 확인하지 않았다), Edge 또는 Chrome.</li>
+<li>.NET 10 SDK(저장소의 <code>global.json</code>), Node.js 26(검증한 버전. Vite의 최소 요구 버전인 20.19·22.12에서는 실행해 확인하지 않았다), Edge 또는 Chrome.</li>
 <li>DB는 SQLite다. 별도 DB 서버, 유료 API 키, 외부 원본 자료가 필요 없다.</li>
-<li>MySQL은 7장의 두 DB 대조와 8장의 다중 노드 심화에서 쓰는 선택 사항이다.</li>
+<li>MySQL은 7장의 저장 검사·두 DB 대조와 8장의 분산 검사에서 고를 수 있는 선택 사항이다.</li>
 </ul>
 <h3 id="first-run">처음 한 번</h3>
 <pre tabindex="0"><code># 실행: PowerShell, 저장소를 받은 폴더의 루트

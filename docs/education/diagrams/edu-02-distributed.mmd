@@ -1,4 +1,5 @@
-flowchart LR
+%%{init: {'flowchart': {'rankSpacing': 30, 'nodeSpacing': 30, 'wrappingWidth': 330}, 'fontFamily': 'Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, Arial, sans-serif', 'themeVariables': {'fontFamily': 'Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, Arial, sans-serif'}}}%%
+flowchart TB
   client["브라우저"]
   api["Api :25042<br/>(프로세스)"]
   gw["Gateway :25043<br/>(프로세스)"]
@@ -13,7 +14,7 @@ flowchart LR
   gw -- "HTTP /internal/routes/*<br/>/internal/transfers/query" --> world
   gw -. "TCP NodeEnvelope 큐" .-> a
   gw -. "TCP NodeEnvelope 큐" .-> b
-  api -- "HTTP /internal/transfers/recover-for-account<br/>(재개 ticket 발급 때만)" --> world
+  api -- "HTTP /internal/transfers/recover-for-account<br/>(재개 입장권 발급 때만)" --> world
   a -- "HTTP /internal/coordinator/fence<br/>/internal/transfers/commit" --> world
   a -- "HTTP /internal/transfers/ready<br/>(원본 → 대상)" --> b
   api -- "SqlKata" --> db
@@ -26,3 +27,5 @@ flowchart LR
   linkStyle 1,4,5 stroke:#c2410c,stroke-width:3px
   note["직접 실행: tools/start-distributed.ps1<br/>장애 주입 검증: tools/SirupSaga.DistributedRuntimeChecks<br/>L4 로드밸런서는 실행 대상이 아니다."]
   style note fill:#fff,stroke:#999,stroke-dasharray:4 4
+  db ~~~ legend
+  legend ~~~ note

@@ -10,7 +10,7 @@
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header>
 <a href="index.html">한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</a>
-<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격">6</a></li><li><a href="07-persistence.html" aria-current="page" title="사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서">9</a></li></ol></nav>
+<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다" aria-label="1장 두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권" aria-label="2장 캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행" aria-label="3장 패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권" aria-label="4장 한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계" aria-label="5장 보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격" aria-label="6장 마지막 일격">6</a></li><li><a href="07-persistence.html" aria-current="page" title="사라진 응답" aria-label="7장 사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵" aria-label="8장 주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서" aria-label="9장 느린 틱을 찾아서">9</a></li></ol></nav>
 </header>
 <main id="main">
 <h1>7장. 사라진 응답</h1>
@@ -27,7 +27,7 @@
 
 <h2 id="setup">선행 개념과 실행 상태</h2>
 <p>2장의 세션과 6장의 드롭 획득을 안다고 가정한다. 이 장의 실습은 규칙 데이터만 바꾼 콘텐츠 후보로 서버를 띄운다. 운영 <code>content/</code>는 바꾸지 않는다.</p>
-<pre tabindex="0"><code># 실행: PowerShell, 저장소 루트. 후보가 이미 있으면 첫 줄은 건너뛴다.
+<pre tabindex="0"><code># 실행: PowerShell, 저장소 루트. 후보가 이미 있으면 첫 명령(node …)은 건너뛴다.
 node tools/exercises/collect-handin.mjs --out .runtime/exercise/collect
 node tools/content/verify-content.mjs .runtime/exercise/collect
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
@@ -53,7 +53,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -Conte
     <span class="c">// Microsoft.Data.Sqlite의 busy 대기는 동기식이다. 같은 factory의 writer들은</span>
     <span class="c">// SQL 잠금을 기다리며 ThreadPool을 점유하지 않고 비동기 입장 대기를 한다.</span>
     <span class="k">var</span> writer=sessions.Provider.Name==<span class="s">&quot;sqlite&quot;</span>?SqliteWriters.GetValue(sessions,_=&gt;<span class="k">new</span>(1,1)):<span class="k">null</span>;
-    <span class="k">if</span>(writer <span class="k">is</span> not <span class="k">null</span>)<span class="k">await</span> writer.WaitAsync(ct);
+    <span class="k">if</span>(writer <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)<span class="k">await</span> writer.WaitAsync(ct);
     <span class="k">try</span>{<span class="k">return</span> <span class="k">await</span> DbRetry.RunAsync(sessions, <span class="k">async</span> (session, token) =&gt;
     {
         <span class="k">var</span> isolation = sessions.Provider.Name == <span class="s">&quot;mysql&quot;</span> ? System.Data.IsolationLevel.ReadCommitted : System.Data.IsolationLevel.Serializable;
@@ -69,31 +69,39 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -Conte
 <p>SQL은 SqlKata로 만들거나 직접 쓴다. EF처럼 객체의 변화를 모아 저장하는 계층이 없으므로 <strong>무엇이 한 트랜잭션인지가 코드의 이 경계에 그대로 보인다.</strong></p>
 
 <h3 id="receipt">영수증을 두 번 읽는다</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/InventoryRepository.cs">src/Server/SirupSaga.Persistence/InventoryRepository.cs</a> 221–225행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="k">var</span> receipt=<span class="k">await</span> InventoryReceipt(s,tx,id,characterId,hash,token); <span class="k">if</span>(receipt <span class="k">is</span> not <span class="k">null</span>) <span class="k">return</span> receipt with{Replayed=<span class="k">true</span>};
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/InventoryRepository.cs">src/Server/SirupSaga.Persistence/InventoryRepository.cs</a> 221–225행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="k">var</span> receipt=<span class="k">await</span> InventoryReceipt(s,tx,id,characterId,hash,token); <span class="k">if</span>(receipt <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>) <span class="k">return</span> receipt <span class="k">with</span>{Replayed=<span class="k">true</span>};
 <span class="k">bool</span> sackIntent=<span class="k">await</span> IsSackIntent(s,tx,command,token);
 <span class="k">if</span>(sackIntent)<span class="k">await</span> LockSocialWorld(s,tx,command.Location.WorldId,token);
 <span class="k">await</span> LockCombatOwner(s,tx,now,command.Owner,command.Location,token);
-receipt=<span class="k">await</span> InventoryReceipt(s,tx,id,characterId,hash,token); <span class="k">if</span>(receipt <span class="k">is</span> not <span class="k">null</span>) <span class="k">return</span> receipt with{Replayed=<span class="k">true</span>};</code></pre></figure>
+receipt=<span class="k">await</span> InventoryReceipt(s,tx,id,characterId,hash,token); <span class="k">if</span>(receipt <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>) <span class="k">return</span> receipt <span class="k">with</span>{Replayed=<span class="k">true</span>};</code></pre></figure>
 <p>영수증을 잠금 전에 한 번, 소유권 잠금 뒤에 다시 한 번 읽는다. 두 요청이 거의 동시에 첫 확인을 지나도 잠금 뒤의 확인에서 늦은 쪽이 걸러진다. 그래도 겹치면 <code>OperationId</code>의 유일 제약이 마지막 방어선이고, 위반을 잡아 저장된 영수증을 돌려준다. NPC 대화의 저장(<code>NpcOperations</code>)도 같은 모양이다.</p>
 
 <h3 id="close">끊긴 세션은 저장이 끝날 때까지 기다린다</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/SessionLifecycle.cs">src/Server/SirupSaga.GameNode/SessionLifecycle.cs</a> 82–98행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> MaintainSessions()
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/SessionLifecycle.cs">src/Server/SirupSaga.GameNode/SessionLifecycle.cs</a> 82–106행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> MaintainSessions()
 {
     <span class="k">long</span> now = Environment.TickCount64;
     <span class="k">foreach</span> (<span class="k">var</span> session <span class="k">in</span> _sessions.Values.ToArray())
     {
         <span class="k">if</span> (session.Peer.Stop.IsCancellationRequested) session.Closing = <span class="k">true</span>;
         <span class="k">if</span>(session.LeaseFailed &amp;&amp; !SourceHandoffPending(session))session.Closing=<span class="k">true</span>;
-        <span class="k">if</span> (session.Lease <span class="k">is</span> not <span class="k">null</span> &amp;&amp; now &gt;= session.LeaseDeadline) { session.Closing = <span class="k">true</span>; session.LeaseFailed = <span class="k">true</span>; }
+        <span class="k">if</span> (session.Lease <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> &amp;&amp; now &gt;= session.LeaseDeadline) { session.Closing = <span class="k">true</span>; session.LeaseFailed = <span class="k">true</span>; }
         <span class="k">if</span> (session.Closing) UnregisterWorld(session);
-        <span class="k">if</span> (session.PendingIo <span class="k">is</span> not <span class="k">null</span>) <span class="k">continue</span>;
+        <span class="k">if</span> (session.PendingIo <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>) <span class="k">continue</span>;
         <span class="k">if</span>(TransferCommitted(session)){<span class="k">if</span>(session.Closing)DeleteSession(session.Binding.SessionId);<span class="k">continue</span>;}
-        <span class="k">if</span>(HasTransferPending(session)) {<span class="k">if</span>(!session.LeaseFailed &amp;&amp; session.Lease <span class="k">is</span> not <span class="k">null</span> &amp;&amp; now&gt;=session.NextHeartbeat)BeginHeartbeat(session);<span class="k">continue</span>;}
-        <span class="k">if</span> (session.AssetOperation <span class="k">is</span> not <span class="k">null</span> || HasSocialPending(session) || HasRoomPending(session) || HasCommunityPending(session) || HasNpcClose(session) || NpcTransitionPending(session) || session.Fighter <span class="k">is</span> { } fighter &amp;&amp; (HasUnresolvedKill(fighter) || fighter.AbilityContact <span class="k">is</span> not <span class="k">null</span> || fighter.AbilityHitRecovery <span class="k">is</span> not <span class="k">null</span> || fighter.AbilityComboHit <span class="k">is</span> not <span class="k">null</span> || fighter.AbilityDropHit <span class="k">is</span> not <span class="k">null</span>))
+        <span class="k">if</span>(HasTransferPending(session)) {<span class="k">if</span>(!session.LeaseFailed &amp;&amp; session.Lease <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> &amp;&amp; now&gt;=session.NextHeartbeat)BeginHeartbeat(session);<span class="k">continue</span>;}
+        <span class="k">if</span> (session.AssetOperation <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> || HasSocialPending(session) || HasRoomPending(session) || HasCommunityPending(session) || HasNpcClose(session) || NpcTransitionPending(session) || session.Fighter <span class="k">is</span> { } fighter &amp;&amp; (HasUnresolvedKill(fighter) || fighter.AbilityContact <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> || fighter.AbilityHitRecovery <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> || fighter.AbilityComboHit <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> || fighter.AbilityDropHit <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>))
         {
-            <span class="k">if</span> (session.Lease <span class="k">is</span> not <span class="k">null</span> &amp;&amp; now &gt;= session.NextHeartbeat) BeginHeartbeat(session);
+            <span class="k">if</span> (session.Lease <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> &amp;&amp; now &gt;= session.NextHeartbeat) BeginHeartbeat(session);
             <span class="k">continue</span>;
-        }</code></pre></figure>
+        }
+        <span class="k">if</span> (session.Closing)
+        {
+            <span class="k">if</span> (session.Lease <span class="k">is</span> <span class="k">null</span> || session.Character <span class="k">is</span> <span class="k">null</span>) { DeleteSession(session.Binding.SessionId); <span class="k">continue</span>; }
+            <span class="k">if</span> (now &gt;= session.NextSaveRetry &amp;&amp; EnsureRoomLeave(session) &amp;&amp; EnsureEventLeave(session) &amp;&amp; EnsureEconomyLeave(session)) BeginFinalSave(session);
+        }
+        <span class="k">else</span> <span class="k">if</span> (session.Lease <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> &amp;&amp; now &gt;= session.NextHeartbeat) BeginHeartbeat(session);
+    }
+}</code></pre></figure>
 <p>연결이 끊기면 <code>Closing</code>이 되지만 진행 중인 저장(<code>AssetOperation</code>)이 있으면 세션을 지우지 않는다. 완료를 다음 0에서 적용한 뒤 final save를 하고 지운다. 그래서 다시 접속하려는 클라이언트는 잠시 <code>account_active_or_session_invalid</code>를 받을 수 있다(2장).</p>
 
 <h3 id="points">어디서 끊기면 무엇이 남는가</h3>
@@ -121,7 +129,7 @@ receipt=<span class="k">await</span> InventoryReceipt(s,tx,id,characterId,hash,t
 <ul><li>DB: 껍질 0, 포션 1, 영수증 1.</li><li>다시 접속한 화면: 같다. 클라이언트는 다시 보낼 이유가 없다.</li></ul>
 </section>
 </div>
-<figcaption><span class="tag">그림 7-1</span> 끊긴 시점별 DB와 클라이언트 상태. 클라이언트는 1과 3을 구분하지 못하므로 "결과를 모른다"로 취급해야 한다.</figcaption>
+<figcaption><span class="tag">그림 7-1</span> 끊긴 시점별 DB와 클라이언트 상태. 클라이언트는 "확인이 서버에 닿기 전"과 "커밋 뒤, 응답 전"을 구분하지 못하므로 "결과를 모른다"로 취급해야 한다.</figcaption>
 </figure>
 
 <h2 id="fail">실패 재현</h2>
@@ -129,7 +137,7 @@ receipt=<span class="k">await</span> InventoryReceipt(s,tx,id,characterId,hash,t
 <pre tabindex="0"><code># 실행: 위의 후보 콘텐츠 서버에서
 dotnet run --project tools/SirupSaga.PracticeClient -- handin   # --cut-ms 500이면 500ms 뒤에 끊는다</code></pre>
 <p>도구는 두 캐릭터로 파티를 만들어 껍질을 모은 뒤 반납 확인을 보내고 30ms(<code>--cut-ms</code>의 기본값) 뒤에 연결을 끊는다. 채널 2로 다시 들어가 소지품과 영수증을 비교하고, 같은 <code>OperationId</code>를 한 번 더 보낸 뒤 <code>NpcQuery</code>로 결과를 묻는다.</p>
-<div class="table-wrap" tabindex="0"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="2026-12-25 SQLite 실행 한 번의 관찰값"><table>
 <caption>2026-12-25 SQLite 실행 한 번의 관찰값</caption>
 <thead><tr><th scope="col">단계</th><th scope="col">관찰</th></tr></thead>
 <tbody>
@@ -141,37 +149,37 @@ dotnet run --project tools/SirupSaga.PracticeClient -- handin   # --cut-ms 500�
 <tr><th scope="row"><code>NpcQuery</code></th><td><code>Committed (Applied)</code></td></tr>
 </tbody>
 </table></div>
-<p>다른 실행에서는 끊은 뒤 영수증 0, 껍질 2, 포션 0이었다. 30ms는 커밋 앞일 수도 뒤일 수도 있다. 어느 쪽이든 셋이 함께 움직였다는 것이 확인할 내용이다. 경험치는 파티원에게 균등하게 나누고 나머지 1은 <code>CharacterId</code>가 앞선 쪽이 받는다. 3을 둘이 나누면 늘 같은 사람이 2를 받는 이유다.</p>
+<p>다른 실행에서는 끊은 뒤 영수증 0, 껍질 2, 포션 0이었다. 30ms는 커밋 앞일 수도 뒤일 수도 있다. 어느 쪽이든 셋이 함께 움직였다는 것이 확인할 내용이다. 경험치는 파티원에게 균등하게 나누고 나머지 1은 <code>CharacterId</code>가 앞선 쪽이 받는다. 그래서 같은 두 캐릭터라면 3을 나눌 때 늘 같은 쪽이 2를 받는다.</p>
 
 <h3 id="busy">거절도 결과다</h3>
-<p>재료가 모자라거나 가방이 가득 차면 <code>npc_material_missing</code>, <code>inventory_full</code>이 영수증으로 남는다. 껍질은 그대로다. 잔액이 모자란 상점 구매는 <code>insufficient_mesos</code>이며 mesos와 가방이 그대로다.</p>
+<p>재료가 모자라거나 가방이 가득 차면 <code>npc_material_missing</code>, <code>inventory_full</code>이 영수증으로 남는다. 껍질은 그대로다. 잔액이 모자란 상점 구매는 <code>insufficient_mesos</code>이며 메소와 가방이 그대로다.</p>
 
 <h3 id="shop">구매가 실패할 때와 두 번 보낼 때</h3>
-<p>상점 구매 한 건으로 실패 전후의 자산을 대조한다. 도구는 캐릭터를 잡화상 옆에 놓고 첫 번째 상품(검, 50 mesos)을 산다. 잔액과 위치는 접속 전에 실습 DB에 넣는다. 이 실습은 기본 콘텐츠로 하므로 앞 절의 후보 서버를 끄고 다시 띄운다.</p>
+<p>상점 구매 한 건으로 실패 전후의 자산을 대조한다. 도구는 캐릭터를 잡화상 옆에 놓고 첫 번째 상품(검, 50메소)을 산다. 잔액과 위치는 접속 전에 실습 DB에 넣는다. 이 실습은 기본 콘텐츠로 하므로 앞 절의 후보 서버를 끄고 다시 띄운다.</p>
 <pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1
 dotnet run --project tools/SirupSaga.PracticeClient -- shop</code></pre>
-<div class="table-wrap" tabindex="0"><table>
-<tr><th scope="col">한 일</th><th scope="col">결과</th><th scope="col">mesos</th><th scope="col">검</th></tr>
-<tr><td>mesos 0으로 구매</td><td><code>insufficient_mesos</code></td><td>0 → 0</td><td>1 → 1</td></tr>
-<tr><td>mesos 100으로 구매</td><td><code>Applied</code></td><td>100 → 50</td><td>1 → 2</td></tr>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 2"><table>
+<tr><th scope="col">한 일</th><th scope="col">결과</th><th scope="col">메소</th><th scope="col">검</th></tr>
+<tr><td>메소 0으로 구매</td><td><code>insufficient_mesos</code></td><td>0 → 0</td><td>1 → 1</td></tr>
+<tr><td>메소 100으로 구매</td><td><code>Applied</code></td><td>100 → 50</td><td>1 → 2</td></tr>
 <tr><td>같은 요청을 다시 전송</td><td>저장된 <code>Applied</code></td><td>50</td><td>2</td></tr>
 </table></div>
 <p>검 1개는 새 캐릭터가 처음부터 가진 것이다. 세 번째 줄에서 결과는 다시 오지만 차감과 지급은 다시 일어나지 않는다.</p>
 
 <h3 id="two-db">SQLite와 MySQL</h3>
-<p>개발은 SQLite, 분산 검증은 MySQL을 설정으로 고른다. SQLite는 쓰기가 한 번에 하나라 <code>TransactionAsync</code>가 비동기 대기를 하나 두고, MySQL은 행 잠금과 <code>ReadCommitted</code>를 쓴다. 저장 검사는 <code>-- mysql</code> 인자를 주면 같은 시나리오를 MySQL에서 돈다. 2026-12-26에 MySQL 8.4에서 단일 DB 검사 18개, 8장의 분산 검사 두 묶음, 브라우저 여정(headless Edge)이 통과했다. 아래는 앞의 두 실습을 두 DB에서 실행해 구매 실패와 중복 요청 전후의 자산을 대조한 것이다.</p>
-<div class="table-wrap" tabindex="0"><table>
+<p>개발은 SQLite, 분산 검증은 MySQL을 설정으로 고른다. SQLite는 쓰기가 한 번에 하나라 <code>TransactionAsync</code>가 비동기 대기를 하나 두고, MySQL은 행 잠금과 <code>ReadCommitted</code>를 쓴다. 저장 검사에 <code>-- mysql</code> 인자를 주면 같은 시나리오가 MySQL에서 돈다. 2026-12-26에 MySQL 8.4에서 단일 DB 검사 18개, 8장의 분산 검사 두 묶음, 브라우저 여정(headless Edge)이 통과했다. 아래는 앞의 두 실습을 두 DB에서 실행해 구매 실패와 중복 요청 전후의 자산을 대조한 것이다.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="2026-12-26, 같은 PC의 단일 구성에서 실행한 shop"><table>
 <caption>2026-12-26, 같은 PC의 단일 구성에서 실행한 <code>shop</code></caption>
 <thead><tr><th scope="col">한 일</th><th scope="col">SQLite</th><th scope="col">MySQL</th></tr></thead>
 <tbody>
-<tr><th scope="row">mesos 0으로 구매</th><td><code>insufficient_mesos</code>, mesos 0 → 0, 검 1 → 1</td><td><code>insufficient_mesos</code>, mesos 0 → 0, 검 1 → 1</td></tr>
-<tr><th scope="row">mesos 100으로 구매</th><td><code>Applied</code>, mesos 100 → 50, 검 1 → 2</td><td><code>Applied</code>, mesos 100 → 50, 검 1 → 2</td></tr>
-<tr><th scope="row">같은 구매 요청 재전송</th><td><code>Applied</code>, mesos 50, 검 2</td><td><code>Applied</code>, mesos 50, 검 2</td></tr>
+<tr><th scope="row">메소 0으로 구매</th><td><code>insufficient_mesos</code>, 메소 0 → 0, 검 1 → 1</td><td><code>insufficient_mesos</code>, 메소 0 → 0, 검 1 → 1</td></tr>
+<tr><th scope="row">메소 100으로 구매</th><td><code>Applied</code>, 메소 100 → 50, 검 1 → 2</td><td><code>Applied</code>, 메소 100 → 50, 검 1 → 2</td></tr>
+<tr><th scope="row">같은 구매 요청 재전송</th><td><code>Applied</code>, 메소 50, 검 2</td><td><code>Applied</code>, 메소 50, 검 2</td></tr>
 </tbody>
 </table></div>
-<div class="table-wrap" tabindex="0"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="2026-12-26, 같은 PC의 단일 구성에서 실행한 handin. 값은 영수증·껍질·포션이며 반납 전에는 0·2·0이다"><table>
 <caption>2026-12-26, 같은 PC의 단일 구성에서 실행한 <code>handin</code>. 값은 영수증·껍질·포션이며 반납 전에는 0·2·0이다</caption>
 <thead><tr><th scope="col">DB와 끊은 시점</th><th scope="col">재접속 직후</th><th scope="col">같은 <code>OperationId</code> 재전송 뒤</th><th scope="col"><code>NpcQuery</code></th></tr></thead>
 <tbody>
@@ -200,7 +208,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- handin
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1</code></pre>
 
 <h2 id="fix">수정과 대안 비교</h2>
-<div class="table-wrap" tabindex="0"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 5"><table>
 <tr><th scope="col">대안</th><th scope="col">얻는 것</th><th scope="col">잃는 것</th></tr>
 <tr><td>껍질 차감과 포션 지급을 따로 저장</td><td>코드가 나뉘어 읽기 쉽다</td><td>중간에 죽으면 하나만 반영된다</td></tr>
 <tr><td>영수증 없이 revision만 확인</td><td>테이블 하나가 줄어든다</td><td>재전송한 클라이언트가 성공인지 실패인지 알 수 없다</td></tr>
@@ -219,7 +227,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1</code><
 <summary>해설</summary>
 <ol>
 <li>대화의 단계 번호(<code>ExpectedStepId</code>)와 인벤토리 revision이다. 이미 지난 단계의 확인은 <code>npc_step_conflict</code>가 된다.</li>
-<li>없다. 퀘스트를 진행 중으로 만드는 규칙이 코드에 있는 퀘스트뿐이고 목표도 처치 수뿐이다. <code>NpcRules</code>에 규칙을 더하고, 새 메시지가 필요하면 C# DTO, TypeScript 생성물, 서버 분기, 브라우저 표시를 함께 바꾼다. 데이터만으로 되는 것은 이 장의 반복 반납이다.</li>
+<li>없다. 진행 중 상태로 만들 수 있는 것은 코드에 규칙이 있는 퀘스트뿐이고 목표도 처치 수뿐이다. <code>NpcRules</code>에 규칙을 더하고, 새 메시지가 필요하면 C# DTO, TypeScript 생성물, 서버 분기, 브라우저 표시를 함께 바꾼다. 데이터만으로 되는 것은 이 장의 반복 반납이다.</li>
 <li>한 세션의 자산 작업은 한 번에 하나(<code>AssetOperation</code>)라 뒤의 것은 <code>AssetBusy</code>가 된다. 저장까지 가더라도 기대 revision이 달라 한쪽이 거절된다.</li>
 </ol>
 </details>

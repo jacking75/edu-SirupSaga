@@ -10,7 +10,7 @@
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header>
 <a href="index.html">한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</a>
-<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다">1</a></li><li><a href="02-entry.html" aria-current="page" title="캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서">9</a></li></ol></nav>
+<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다" aria-label="1장 두 창에서 만나다">1</a></li><li><a href="02-entry.html" aria-current="page" title="캐릭터의 입장권" aria-label="2장 캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행" aria-label="3장 패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권" aria-label="4장 한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계" aria-label="5장 보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격" aria-label="6장 마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답" aria-label="7장 사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵" aria-label="8장 주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서" aria-label="9장 느린 틱을 찾아서">9</a></li></ol></nav>
 </header>
 <main id="main">
 <h1>2장. 캐릭터의 입장권</h1>
@@ -44,7 +44,7 @@
 <h2 id="flow">정상 입장</h2>
 <figure>
 <img src="../education/diagrams/edu-04-join.png" alt="브라우저가 API에서 로그인하고 채널을 골라 입장권을 받은 뒤, Gateway에 WebSocket으로 접속해 Hello와 Authenticate를 보낸다. Gateway는 API에서 입장권을 한 번 소비하고 GameNode로 중계하며, GameNode가 캐릭터를 불러와 맵 입장을 알린다.">
-<figcaption><span class="tag">그림 2-1</span> 입장 순서</figcaption>
+<figcaption><span class="tag">그림 2-1</span> 입장 순서 <a class="full" href="../education/diagrams/edu-04-join.png">원본 크기로 보기</a></figcaption>
 </figure>
 
 <h3 id="ticket">입장권은 채널에 묶인다</h3>
@@ -53,7 +53,7 @@
     <span class="k">if</span> (request.CharacterId <span class="k">is</span> <span class="k">null</span>) <span class="k">throw</span> <span class="k">new</span> PersistenceException(<span class="s">&quot;invalid_id&quot;</span>);
     <span class="k">return</span> <span class="k">await</span> repository.IssueTicketAsync(AccountId(context), request.WorldId, request.CharacterId, request.ChannelId, cancellation);
 }</code></pre></figure>
-<p>채널이 없으면 저장 계층(<code>IssueTicketAsync</code>)이 <code>channel_required</code>로 거절한다. 기본 채널을 대신 골라 주지 않는다. 고른 채널은 입장권과 admission에 저장되고, 뒤의 경로와 저장이 모두 그 값을 쓴다.</p>
+<p>채널이 없으면 저장 계층(<code>IssueTicketAsync</code>)이 <code>channel_required</code>로 거절한다. 기본 채널을 대신 골라 주지 않는다. 고른 채널은 입장권과 입장 예약(admission)에 저장되고, 뒤의 경로와 저장이 모두 그 값을 쓴다.</p>
 
 <h3 id="channel-mismatch">채널이 어긋나면</h3>
 <pre tabindex="0"><code># 의사 코드: 실행할 수 없다
@@ -62,16 +62,19 @@
 <p>브라우저는 노드를 고를 수 없으므로 화면에서는 이 거절을 만들 수 없다. 저장 계층이 마지막에 한 번 더 확인하며, <code>tools/SirupSaga.DistributedDbChecks</code>가 노드 두 개로 이 경우를 만들어 확인한다. 인계 중 재접속(8장)의 재개 입장권도 다른 채널로 쓰면 <code>transfer_resume_expired_or_channel_mismatch</code>로 거절한다. 이 코드는 만료와 채널 불일치를 함께 나타낸다.</p>
 
 <h3 id="consume">Gateway는 입장권을 스스로 믿지 않는다</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Gateway/AdmissionApi.cs">src/Server/SirupSaga.Gateway/AdmissionApi.cs</a> 42–45행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="k">public</span> <span class="k">async</span> Task&lt;AdmissionIdentity?&gt; ConsumeAsync(<span class="k">string</span> ticket, Guid gatewayId, Guid sessionId, <span class="k">long</span> sessionGeneration, CancellationToken token)
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Gateway/AdmissionApi.cs">src/Server/SirupSaga.Gateway/AdmissionApi.cs</a> 42–48행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="k">public</span> <span class="k">async</span> Task&lt;AdmissionIdentity?&gt; ConsumeAsync(<span class="k">string</span> ticket, Guid gatewayId, Guid sessionId, <span class="k">long</span> sessionGeneration, CancellationToken token)
 {
     <span class="k">using</span> <span class="k">var</span> response = <span class="k">await</span> PostAsync(<span class="s">&quot;/internal/tickets/consume&quot;</span>, JsonSerializer.SerializeToUtf8Bytes(<span class="k">new</span> { ticket, gatewayId, sessionId, sessionGeneration }), token);
-    <span class="k">if</span> (!response.IsSuccessStatusCode) <span class="k">return</span> <span class="k">null</span>;</code></pre></figure>
+    <span class="k">if</span> (!response.IsSuccessStatusCode) <span class="k">return</span> <span class="k">null</span>;
+    <span class="k">return</span> <span class="k">await</span> response.Content.ReadFromJsonAsync&lt;AdmissionIdentity&gt;(_json, token)
+        ?? <span class="k">throw</span> <span class="k">new</span> InvalidDataException(<span class="s">&quot;Null consumed admission&quot;</span>);
+}</code></pre></figure>
 <p>Gateway는 API에 한 번만 소비해 달라고 요청하고, 돌아온 신원을 내부 봉투에 붙인다. 브라우저가 보낸 캐릭터 ID를 그대로 믿는 곳은 없다.</p>
 
 <h3 id="node">GameNode: 불러오기는 틱 밖에서</h3>
 <figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/SessionLifecycle.cs">src/Server/SirupSaga.GameNode/SessionLifecycle.cs</a> 9–31행 · 기준 <code>d8ed92f1</code> · 생략: 활성화가 실패했을 때의 취소 처리</figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> AuthenticateSession(RuntimeSession session, NodeEnvelope envelope, <span class="k">ulong</span> request)
 {
-    <span class="k">if</span> (session.Lease <span class="k">is</span> not <span class="k">null</span> || envelope.AdmissionId == Guid.Empty || envelope.CharacterId == Guid.Empty ||
+    <span class="k">if</span> (session.Lease <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> || envelope.AdmissionId == Guid.Empty || envelope.CharacterId == Guid.Empty ||
         envelope.WorldId &lt;= 0 || envelope.ChannelId &lt;= 0)
     {
         session.Results.Add((PacketId.AuthResult, request, Rejected(session, <span class="s">&quot;ticket_rejected&quot;</span>))); <span class="k">return</span>;
@@ -92,20 +95,20 @@
             <span class="k">return</span> <span class="k">await</span> _repository.ActivateDistributedAndLoadAsync(admissionId.ToString(<span class="s">&quot;D&quot;</span>),_nodeMembership.Identity,route.Fence);
         }
         <span class="k">try</span> { <span class="k">return</span> <span class="k">await</span> Activate(); }</code></pre></figure>
-<p>신원이 없는 <code>Authenticate</code>는 <code>ticket_rejected</code>가 된다. 신원이 있으면 DB에서 admission을 활성화하고 캐릭터를 불러오는 일을 worker에 맡긴다. 그동안 틱은 멈추지 않는다.</p>
+<p>신원이 없는 <code>Authenticate</code>는 <code>ticket_rejected</code>가 된다. 신원이 있으면 DB에서 입장 예약을 활성화하고 캐릭터를 불러오는 일을 worker에 맡긴다. 그동안 틱은 멈추지 않는다.</p>
 
 <h2 id="fail">실패 재현: 거절되는 입장</h2>
 <figure>
-<figcaption><span class="tag">그림 2-2</span> 정상 입장과 거절의 갈림길(의사 코드)</figcaption>
 <pre tabindex="0"><code># 의사 코드: 실행할 수 없다
 POST /api/game-tickets {worldId, characterId}                → 400 channel_required
 POST /api/game-tickets {worldId, characterId, channelId: 3}  → 400 channel_closed (점검 중)
-Authenticate {이미 쓴 ticket}                          → AuthResult(accepted: false)</code></pre>
+Authenticate {이미 쓴 입장권}                          → AuthResult(accepted: false)</code></pre>
+<figcaption><span class="tag">그림 2-2</span> 거절되는 입력 세 가지(의사 코드)</figcaption>
 </figure>
 <p>실습 클라이언트로 실제 서버에서 확인한다.</p>
 <pre tabindex="0"><code># 실행
 dotnet run --project tools/SirupSaga.PracticeClient -- admission</code></pre>
-<div class="table-wrap" tabindex="0"><div class="table-wrap" tabindex="0"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="실행 결과(2026-12-26, SQLite 단일 구성, 1회)"><table>
 <caption>실행 결과(2026-12-26, SQLite 단일 구성, 1회)</caption>
 <tr><th scope="col">입력</th><th scope="col">관찰</th></tr>
 <tr><td>채널 없이 입장권 요청</td><td>400 <code>channel_required</code></td></tr>
@@ -115,19 +118,19 @@ dotnet run --project tools/SirupSaga.PracticeClient -- admission</code></pre>
 <tr><td>접속 중에 같은 로그인으로 채널 2 입장권 요청</td><td>400 <code>account_active_or_session_invalid</code></td></tr>
 <tr><td>같은 계정으로 다시 로그인</td><td>1184ms 뒤 첫 접속이 끊김</td></tr>
 <tr><td>끊긴 뒤 새 로그인으로 다시 요청</td><td>224ms 뒤 발급, 채널 2 입장</td></tr>
-</table></div></div>
+</table></div>
 <p>접속 중 재요청이 캐릭터 코드(<code>character_active</code>)가 아니라 계정 코드로 거절되는 것은 입장 예약이 계정마다 하나이기 때문이다. 첫 접속을 닫은 직후에는 마지막 저장이 끝나기 전이라 같은 코드가 잠시 온다. 클라이언트는 이 코드를 받으면 기다렸다가 다시 요청해야 한다. 몇 번 기다려도 같으면 로그인이 만료됐을 수 있으므로 다시 로그인한다. 이 코드는 두 경우를 함께 나타낸다.</p>
 
 <h3 id="relogin">다른 곳에서 로그인하면 첫 창이 끊긴다</h3>
 <p>로그인은 계정의 인증 번호를 올리고 이전 로그인 세션을 지운다. 게임 중이던 창은 다음 lease 갱신(약 2초 간격)에서 조건이 맞지 않아 <code>lease_lost</code>로 닫힌다. 반면 같은 브라우저의 새 탭은 로그인을 그대로 쓰므로 입장권 요청만 거절되고 첫 창은 이어진다. 새 입장은 소유권 번호(epoch)를 올리므로 이전 연결의 저장과 입력은 받아들여지지 않는다.</p>
 
 <h2 id="alternative">대안 비교</h2>
-<div class="table-wrap" tabindex="0"><div class="table-wrap" tabindex="0"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 2"><table>
 <tr><th scope="col">대안</th><th scope="col">얻는 것</th><th scope="col">잃는 것</th></tr>
 <tr><td>로그인 쿠키만으로 WebSocket 입장</td><td>요청 하나가 준다</td><td>Gateway가 계정 인증을 알아야 하고, 채널과 캐릭터를 연결 뒤에 검증해야 한다</td></tr>
 <tr><td>여러 번 쓸 수 있는 입장권</td><td>재접속이 간단하다</td><td>값이 새면 다른 연결이 같은 캐릭터를 움직일 수 있다</td></tr>
 <tr><td>채널 자동 배정</td><td>화면 하나가 준다</td><td>사용자가 고른 적 없는 채널에 상태가 생기고, 친구와 다른 채널에 들어간다</td></tr>
-</table></div></div>
+</table></div>
 
 <h2 id="task">독립 과제와 해설</h2>
 <ol>

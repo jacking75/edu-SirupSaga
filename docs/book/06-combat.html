@@ -10,7 +10,7 @@
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header>
 <a href="index.html">한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</a>
-<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계">5</a></li><li><a href="06-combat.html" aria-current="page" title="마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서">9</a></li></ol></nav>
+<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다" aria-label="1장 두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권" aria-label="2장 캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행" aria-label="3장 패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권" aria-label="4장 한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계" aria-label="5장 보이는 세계의 경계">5</a></li><li><a href="06-combat.html" aria-current="page" title="마지막 일격" aria-label="6장 마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답" aria-label="7장 사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵" aria-label="8장 주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서" aria-label="9장 느린 틱을 찾아서">9</a></li></ol></nav>
 </header>
 <main id="main">
 <h1>6장. 마지막 일격</h1>
@@ -53,8 +53,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1</code>
     <span class="k">int</span>? targetX=puppet?.X??target?.X;
     <span class="k">if</span> (targetX <span class="k">is</span>{} x &amp;&amp; Math.Abs((<span class="k">long</span>)x - mob.X) &gt; 24) mob.Direction = Math.Sign(x - mob.X);
     <span class="k">if</span> (!mob.Immobilized) StepWalk(mob);
-    <span class="k">else</span> mob.Position = mob.Position with { Vx = 0, Action = <span class="s">&quot;hit&quot;</span> };
-    <span class="k">if</span>(puppet <span class="k">is</span> not <span class="k">null</span>)</code></pre></figure>
+    <span class="k">else</span> mob.Position = mob.Position <span class="k">with</span> { Vx = 0, Action = <span class="s">&quot;hit&quot;</span> };
+    <span class="k">if</span>(puppet <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)</code></pre></figure>
 <p>높이 차가 64 이하인 살아 있는 플레이어 가운데 가로로 가장 가까운 사람을 쫓는다. 따로 원거리 공격이 있는 것이 아니라 가로 30, 세로 48 안에 닿으면 접촉 피해를 준다(발췌 뒤의 코드). 저장이 끝나지 않은 자산을 가진 플레이어(<code>AssetPending</code>)는 잠시 대상에서 빠진다.</p>
 
 <h3 id="kill">처치: 기여한 사람마다 경험치가 정해진다</h3>
@@ -68,15 +68,15 @@ target.Kill = <span class="k">new</span>(Guid.NewGuid(), intent.AttackId, target
 <p>피해 비율대로 나누지 않는다. 최대 HP의 60%를 <strong>넘게</strong> 때렸으면 전액, 아니면 4분의 1(최소 1)이다. HP 8, 경험치 3인 달팽이를 두 사람이 4씩 때리면 둘 다 1이다. 이 시점은 B이고 아직 아무것도 저장되지 않았다.</p>
 
 <h3 id="party">파티 분배: 다음 0에서 정해진다</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameCombat.cs">src/Server/SirupSaga.GameNode/FrameCombat.cs</a> 270–292행 · 기준 <code>d8ed92f1</code> · 생략: 긴 조건의 일부는 화면 밖</figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> PreparePartyReward(CombatMob mob)
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameCombat.cs">src/Server/SirupSaga.GameNode/FrameCombat.cs</a> 270–292행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> PreparePartyReward(CombatMob mob)
 {
     <span class="k">var</span> kill = mob.Kill!;
     <span class="k">if</span> (_partyRewards.TryGetValue(mob, <span class="k">out</span> <span class="k">var</span> known) &amp;&amp; known.RewardId == kill.RewardId) <span class="k">return</span>;
     <span class="k">var</span> original = kill.Contributors;
     _partyRewards[mob] = <span class="k">new</span>(kill.RewardId, original, <span class="k">null</span>);
-    <span class="k">if</span> (!_combatSessions.TryGetValue(kill.Killer, <span class="k">out</span> <span class="k">var</span> source) || !_social.TryGetValue(source, <span class="k">out</span> <span class="k">var</span> social) || social.Projection <span class="k">is</span> not { PartyId: <span class="k">var</span> partyId } party || partyId == Guid.Empty) <span class="k">return</span>;
+    <span class="k">if</span> (!_combatSessions.TryGetValue(kill.Killer, <span class="k">out</span> <span class="k">var</span> source) || !_social.TryGetValue(source, <span class="k">out</span> <span class="k">var</span> social) || social.Projection <span class="k">is</span> <span class="k">not</span> { PartyId: <span class="k">var</span> partyId } party || partyId == Guid.Empty) <span class="k">return</span>;
     <span class="k">var</span> memberIds = party.PartyMembers.Select(v =&gt; v.CharacterId).ToHashSet();
-    <span class="k">var</span> live = _combatSessions.Where(p =&gt; memberIds.Contains(p.Value.Binding.CharacterId) &amp;&amp; p.Value.Lease <span class="k">is</span> not <span class="k">null</span> &amp;&amp; !p.Value.Closing &amp;&amp; !p.Value.LeaseFailed &amp;&amp;
+    <span class="k">var</span> live = _combatSessions.Where(p =&gt; memberIds.Contains(p.Value.Binding.CharacterId) &amp;&amp; p.Value.Lease <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> &amp;&amp; !p.Value.Closing &amp;&amp; !p.Value.LeaseFailed &amp;&amp;
         p.Key.Active &amp;&amp; !p.Key.Dead &amp;&amp; p.Key.MapKey == mob.MapKey).ToArray();
     <span class="k">if</span> (live.Length &lt; 2 || !live.Any(p =&gt; ReferenceEquals(p.Key, kill.Killer))) <span class="k">return</span>;
     <span class="k">var</span> pool = original.Where(c =&gt; _combatSessions.TryGetValue(c.Fighter, <span class="k">out</span> <span class="k">var</span> s) &amp;&amp; memberIds.Contains(s.Binding.CharacterId)).ToArray();
@@ -88,7 +88,7 @@ target.Kill = <span class="k">new</span>(Guid.NewGuid(), intent.AttackId, target
     <span class="k">if</span> (outside.Length + shares.Count &gt; 32) <span class="k">return</span>;
     <span class="k">var</span> distributed = live.Where(p =&gt; shares.ContainsKey(p.Value.Binding.CharacterId)).Select(p =&gt; <span class="k">new</span> CombatContribution(p.Key,
         pool.FirstOrDefault(c =&gt; ReferenceEquals(c.Fighter, p.Key))?.Damage ?? 0, shares[p.Value.Binding.CharacterId])).ToArray();
-    mob.Kill = kill with { Contributors = [..outside, ..distributed] };
+    mob.Kill = kill <span class="k">with</span> { Contributors = [..outside, ..distributed] };
     _partyRewards[mob] = <span class="k">new</span>(kill.RewardId, original, <span class="k">new</span>(partyId, party.Revision, shares.Keys.Order().ToArray()));
 }</code></pre></figure>
 <p>처치를 판정한 틱이 아니라 <strong>보상 저장을 예약하는 다음 0</strong>의 파티 상태로 나눈다. 처치자(마지막 타격)가 파티원이고, 같은 채널·맵·인스턴스에 처치자를 포함해 살아 있는 파티원이 2명 이상일 때만 나눈다. 이들이 대상이고, 파티원들의 기여분을 합쳐 균등하게 나눈다. 나머지는 <code>CharacterId</code> 순서의 앞사람이 받는다. 보상 ID마다 한 번만 계산한다.</p>
@@ -100,7 +100,7 @@ target.Kill = <span class="k">new</span>(Guid.NewGuid(), intent.AttackId, target
     AbilityCombatRules.ValidateWeapon(skill, AbilityCombatRules.Weapon(fighter.Inventory!));
     <span class="k">bool</span> fresh = intent.ExpectedStatsRevision == fighter.StatsRevision &amp;&amp; intent.ExpectedInventoryRevision == fighter.Inventory!.Revision &amp;&amp;
         intent.ExpectedSkillRevision == fighter.Abilities.SkillRevision &amp;&amp; intent.ExpectedEffectRevision == fighter.Abilities.EffectRevision;
-    <span class="k">if</span> (!fresh || skill.Effect <span class="k">is</span> not (AbilityEffect.Melee or AbilityEffect.Ranged or AbilityEffect.Magic or AbilityEffect.Debuff)) <span class="k">return</span>;
+    <span class="k">if</span> (!fresh || skill.Effect <span class="k">is</span> <span class="k">not</span> (AbilityEffect.Melee or AbilityEffect.Ranged or AbilityEffect.Magic or AbilityEffect.Debuff)) <span class="k">return</span>;
     <span class="k">int</span> learned = fighter.Abilities.Skills.FirstOrDefault(s =&gt; s.SkillId == skill.SkillId)?.Level ?? 0;
     <span class="k">if</span> (learned == 0 || learned &gt; skill.Levels.Length) <span class="k">throw</span> <span class="k">new</span> AbilityException(<span class="s">&quot;ability_not_learned&quot;</span>);
     <span class="k">var</span> level = skill.Levels[learned - 1];
@@ -112,25 +112,26 @@ target.Kill = <span class="k">new</span>(Guid.NewGuid(), intent.AttackId, target
         <span class="k">if</span> (!DirectRange(fighter, mob, level, intent.Direction)) <span class="k">throw</span> <span class="k">new</span> AbilityException(<span class="s">&quot;ability_target_out_of_range&quot;</span>);
     }
 }</code></pre></figure>
-<p>기본 공격은 B에서 바로 판정하지만, MP·아이템·쿨다운이 드는 스킬은 0에서 검증한 뒤 저장을 요청하고, 완료를 적용하는 틱에 효과가 난다. 비용과 쿨다운, 영수증이 한 트랜잭션이라 "MP는 줄었는데 스킬은 안 나간" 상태가 남지 않는다. <code>ValidateCast</code>의 검사는 클라이언트가 본 revision이 지금과 같을 때만 의미가 있고, 다르면 저장 단계가 revision 충돌로 거절한다.</p>
+<p>기본 공격은 B에서 바로 판정하지만, MP·아이템이 들거나 재사용 대기가 있는 스킬은 0에서 검증한 뒤 저장을 요청하고, 완료를 적용하는 틱에 효과가 난다. 비용과 재사용 대기, 영수증이 한 트랜잭션이라 "MP는 줄었는데 스킬은 안 나간" 상태가 남지 않는다. <code>ValidateCast</code>의 검사는 클라이언트가 본 revision이 지금과 같을 때만 의미가 있고, 다르면 저장 단계가 revision 충돌로 거절한다.</p>
 
 <h3 id="drop">드롭: 조건부 갱신이 주인을 정한다</h3>
-<p>드롭은 처치한 사람 소유로 30초, 120초 뒤 사라진다. 줍기는 저장 트랜잭션 안에서 "아직 아무도 줍지 않았을 때만" 주인을 적고, 같은 트랜잭션에서 가방에 넣고 영수증을 남긴다. 두 요청이 겹치면 DB가 한쪽만 통과시킨다. 게임 thread에 잠금을 두지 않아도 되는 이유다.</p>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/CombatRepository.cs">src/Server/SirupSaga.Persistence/CombatRepository.cs</a> 155행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code>Require(<span class="k">await</span> ExecuteAsync(session, $<span class="s">&quot;UPDATE {dropTable} SET PickedBy=@characterId,PickupOperationId=@operationId WHERE DropId=@dropId AND PickedBy IS NULL AND ExpiresAt&gt;@now AND (OwnerCharacterId=@characterId OR OwnerUntil&lt;=@now)&quot;</span>,</code></pre></figure>
+<p>드롭은 처음 30초 동안 처치한 사람만 주울 수 있고, 생긴 지 120초 뒤에 사라진다. 줍기는 저장 트랜잭션 안에서 "아직 아무도 줍지 않았을 때만" 주인을 적고, 같은 트랜잭션에서 가방에 넣고 영수증을 남긴다. 두 요청이 겹치면 DB가 한쪽만 통과시킨다. 게임 thread에 잠금을 두지 않아도 되는 이유다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/CombatRepository.cs">src/Server/SirupSaga.Persistence/CombatRepository.cs</a> 155–156행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code>Require(<span class="k">await</span> ExecuteAsync(session, $<span class="s">&quot;UPDATE {dropTable} SET PickedBy=@characterId,PickupOperationId=@operationId WHERE DropId=@dropId AND PickedBy IS NULL AND ExpiresAt&gt;@now AND (OwnerCharacterId=@characterId OR OwnerUntil&lt;=@now)&quot;</span>,
+    <span class="k">new</span> { characterId = command.Owner.CharacterId, operationId, dropId, now }, tx, token) == 1, <span class="s">&quot;drop_unavailable&quot;</span>);</code></pre></figure>
 
 <figure>
 <img src="../education/diagrams/edu-09-reward.png" alt="몬스터 HP가 0이 되면 B에서 처치와 경험치가 정해지고, 다음 0에서 저장을 예약한다. 커밋되면 드롭이 생겨 처치자만 30초 동안 주울 수 있고 그 뒤에는 누구나 주울 수 있으며, 생성 후 120초가 지나면 만료된다. 저장 전에 프로세스가 죽으면 보상은 없다. 획득은 PickedBy가 빈 행만 바꾸는 갱신과 가방, 영수증이 한 트랜잭션에서 확정된다.">
-<figcaption><span class="tag">그림 6-1</span> 처치에서 획득까지. 화면에 보이는 시점과 저장이 확정되는 시점이 다르다.</figcaption>
+<figcaption><span class="tag">그림 6-1</span> 처치에서 획득까지. 화면에 보이는 시점과 저장이 확정되는 시점이 다르다. <a class="full" href="../education/diagrams/edu-09-reward.png">원본 크기로 보기</a></figcaption>
 </figure>
 
 <h2 id="fail">실패 재현</h2>
 <h3 id="same-target">동시에 때리기</h3>
 <p>두 창으로 같은 달팽이를 때려 본다. 한쪽이 처치한 직후의 공격은 <code>TargetDead</code>가 된다. 경험치 표시가 예상과 맞는지 위의 60% 규칙으로 계산해 본다.</p>
 <h3 id="pickup-race">같은 드롭과 가득 찬 가방</h3>
-<p>드롭은 30초 동안 주인만 주울 수 있고, 그 뒤 120초에 사라질 때까지는 누구나 주울 수 있다. 도구는 A의 기타 탭 24칸을 채운 채 접속시키고, A가 잡아 떨어진 아이템과 메소로 다음을 확인한다. 드롭이 나올 때까지 사냥하므로 1~2분 걸린다.</p>
+<p>드롭은 처음 30초 동안 주인만 주울 수 있고, 그 뒤로는 생긴 지 120초가 되어 사라질 때까지 누구나 주울 수 있다. 도구는 A의 기타 탭 24칸을 채운 채 접속시키고, A가 잡아 떨어진 아이템과 메소로 다음을 확인한다. 드롭이 나올 때까지 사냥하므로 1~2분 걸린다.</p>
 <pre tabindex="0"><code># 실행: 저장소 루트, start-local.ps1로 띄운 상태
 dotnet run --project tools/SirupSaga.PracticeClient -- pickup</code></pre>
-<div class="table-wrap" tabindex="0"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 1"><table>
 <thead><tr><th scope="col">한 일</th><th scope="col">결과</th><th scope="col">그대로여야 하는 값</th></tr></thead>
 <tbody>
 <tr><td>가방이 가득 찬 주인 A가 줍기</td><td><code>inventory_full</code></td><td>A의 수량, 바닥의 드롭</td></tr>
@@ -146,7 +147,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- pickup</code></pre>
 <p>분배 대상은 처치 다음 0에서 그 시점의 파티와 같은 맵의 접속자로 정한다. 탈퇴하거나 다른 맵에 있던 사람에게 가지 않는지 확인한다.</p>
 <pre tabindex="0"><code># 실행: 저장소 루트, start-local.ps1로 띄운 상태
 dotnet run --project tools/SirupSaga.PracticeClient -- party</code></pre>
-<div class="table-wrap" tabindex="0"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 2"><table>
 <thead><tr><th scope="col">처치 때의 상태</th><th scope="col">A의 경험치</th><th scope="col">B의 경험치</th></tr></thead>
 <tbody>
 <tr><td>파티, 둘 다 같은 맵. A만 공격</td><td>1 또는 2</td><td>2 또는 1</td></tr>
@@ -155,7 +156,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- party</code></pre>
 <tr><td>B가 같은 맵으로 다시 접속</td><td>1 또는 2</td><td>2 또는 1</td></tr>
 </tbody>
 </table></div>
-<p>3을 둘로 나눈 나머지 1은 캐릭터 ID가 작은 쪽이 받으므로 실행마다 바뀐다. 예약과 커밋 사이에 구성원이 바뀌는 좁은 구간은 저장 트랜잭션이 파티 revision으로 거절하고(<code>SocialDbChecks</code>), 서버는 원래 기여분에서 새 구성으로 다시 계산해 저장한다. 실행 서버에서 그 타이밍을 만들어 보지는 않았다.</p>
+<p>3을 둘로 나눈 나머지 1은 캐릭터 ID가 작은 쪽이 받는다. 도구는 실행할 때마다 캐릭터를 새로 만들므로 어느 쪽인지는 실행마다 바뀔 수 있다. 예약과 커밋 사이에 구성원이 바뀌는 좁은 구간은 저장 트랜잭션이 파티 revision으로 거절하고(<code>SocialDbChecks</code>), 서버는 원래 기여분에서 새 구성으로 다시 계산해 저장한다. 실행 서버에서 그 타이밍을 만들어 보지는 않았다.</p>
 
 <h3 id="replay">같은 공격을 다시 보내기</h3>
 <pre tabindex="0"><code># 실행
@@ -186,7 +187,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- skill</code></pre>
   origin: <span class="s">'exercise'</span>, missing: [<span class="s">'6장 실습용 자체 스킬이다.'</span>],
 });</code></pre></figure>
 <p>같은 후보 경로가 이미 있으면 스크립트는 덮어쓰지 않는다. <code>--out</code>에 새 경로를 주거나 <code>.runtime/exercise/skill</code>을 지운다. 관찰할 결과는 다음과 같다.</p>
-<div class="table-wrap" tabindex="0"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 3"><table>
 <thead><tr><th scope="col">한 일</th><th scope="col">결과</th><th scope="col">이유</th></tr></thead>
 <tbody>
 <tr><td>A와 B가 HP 8 달팽이에게 동시에 시전</td><td>둘 다 <code>Committed</code>, 처치는 한 번</td><td>시전마다 비용을 저장하고, 피해는 저장 완료를 적용하는 순서대로 들어간다</td></tr>
@@ -201,7 +202,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- skill</code></pre>
 <p>A와 B 가운데 누가 먼저 반영되는지는 실행마다 다를 수 있다. 브라우저의 스킬 창에서 배우고 쓰는 경로는 이 실습에 넣지 않았다. 확인 도구는 접속 전에 실습 DB에 배운 상태를 직접 넣는다.</p>
 
 <h2 id="fix">수정과 대안 비교</h2>
-<div class="table-wrap" tabindex="0"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 4"><table>
 <tr><th scope="col">선택</th><th scope="col">지금</th><th scope="col">대안과 차이</th></tr>
 <tr><td>경험치 배분</td><td>60% 기준의 전액/4분의 1</td><td>피해 비율: 직관적이지만 1 미만 경험치의 반올림 규칙이 필요하다</td></tr>
 <tr><td>파티 분배 시점</td><td>보상 예약 때</td><td>타격 시점: 정확해 보이지만 타격마다 파티 상태를 저장해야 한다</td></tr>
@@ -219,7 +220,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- skill</code></pre>
 <summary>해설</summary>
 <ol>
 <li>파티가 아니면 A는 5 &gt; 4.8(60%)이므로 3, B는 max(1, 3/4) = 1이다. 파티라면 기여분 합 4를 둘이 나눠 2씩이다.</li>
-<li>실습 후보는 <code>origin: 'exercise'</code>라서 운영 content에서는 검사에 실패한다. 정식 추가라면 <code>tools/content/build-ability-rules.mjs</code>의 보충 블록, <code>content/rules/abilities.json</code>, 보충 ID를 검사하는 <code>verify-content.mjs</code>, pack hash. 확인할 것은 사거리 밖(비용 없음), 같은 operation 재전송(한 번만), 버프 만료, 그리고 규칙 버전이 바뀌어도 기존 캐릭터가 입장할 수 있는지다.</li>
+<li>실습 후보는 <code>origin: 'exercise'</code>라서 운영 content에서는 검사에 실패한다. 정식으로 추가하려면 <code>tools/content/build-ability-rules.mjs</code>의 보충 블록, <code>content/rules/abilities.json</code>, <code>verify-content.mjs</code>의 보충 ID 검사, pack hash를 함께 바꿔야 한다. 확인할 것은 사거리 밖(비용 없음), 같은 operation 재전송(한 번만), 버프 만료, 그리고 규칙 버전이 바뀌어도 기존 캐릭터가 입장할 수 있는지다.</li>
 <li>저장되지 않았으므로 지급되지 않는다. 판정 결과를 이미 받은 클라이언트에는 처치로 보였더라도 재접속하면 경험치가 없다. 이 서버는 이 손실을 허용하고, 중복 지급은 허용하지 않는다.</li>
 </ol>
 </details>

@@ -1,19 +1,10 @@
-flowchart LR
-  subgraph browser["브라우저"]
-    client["게임 클라이언트<br/>three.js · preact"]
-  end
-  subgraph vite["Vite 개발 서버 :25041 (프로세스)"]
-    proxy["/api · /ws 프록시"]
-  end
-  subgraph api["SirupSaga.Api :25042 (프로세스)"]
-    apihttp["계정 · 채널 · ticket"]
-  end
-  subgraph gateway["SirupSaga.Gateway :25043 (프로세스)"]
-    gws["WebSocket 세션 · 중계"]
-  end
-  subgraph node["SirupSaga.GameNode HTTP :25045 · TCP :25044 (프로세스)"]
-    frame["틱 계산"]
-  end
+%%{init: {'flowchart': {'rankSpacing': 30, 'nodeSpacing': 30, 'wrappingWidth': 420}, 'fontFamily': 'Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, Arial, sans-serif', 'themeVariables': {'fontFamily': 'Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, Arial, sans-serif'}}}%%
+flowchart TB
+  client["브라우저<br/>게임 클라이언트 · three.js · preact"]
+  proxy["Vite 개발 서버 :25041<br/>/api · /ws 프록시"]
+  apihttp["SirupSaga.Api :25042<br/>계정 · 채널 · 입장권"]
+  gws["SirupSaga.Gateway :25043<br/>WebSocket 세션 · 중계"]
+  frame["SirupSaga.GameNode<br/>HTTP :25045 · TCP :25044<br/>틱 계산"]
   db[("SQLite 파일<br/>.runtime/sirupsaga-p02.sqlite")]
 
   client -- "① HTTP /api<br/>요청·응답" --> proxy
@@ -25,5 +16,5 @@ flowchart LR
   apihttp -- "② SqlKata 트랜잭션" --> db
   frame -. "⑥ SqlKata · worker 작업<br/>결과는 다음 틱 0에서 적용" .-> db
 
-  legend["실선: 호출하고 결과를 기다린다<br/>점선: 큐·메시지로 넘기고 계속 진행한다<br/>원통: 저장소 · 사각 묶음: 프로세스"]
+  legend["실선: 호출하고 결과를 기다린다<br/>점선: 큐·메시지로 넘기고 계속 진행한다<br/>원통: 저장소 · 네모: 프로세스"]
   style legend fill:#fff,stroke:#999,stroke-dasharray:4 4

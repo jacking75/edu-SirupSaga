@@ -13,7 +13,7 @@ body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.75;
        font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
 header, main, footer { max-width: 48rem; margin: 0 auto; padding: 0 1rem; }
 header { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; align-items: center; padding-top: .75rem; font-size: .9rem; }
-header ol { display: flex; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+header ol { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; padding: 0; list-style: none; }
 header li a { display: inline-block; min-width: 2rem; text-align: center; padding: .15rem .4rem; border: 1px solid var(--line); border-radius: .3rem; }
 header li a[aria-current="page"] { font-weight: 700; border-width: 3px; }
 a { color: var(--link); }
@@ -35,7 +35,8 @@ pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 
 .c { color: var(--comment); font-style: italic; } .s { color: var(--string); } .k { color: var(--keyword); font-weight: 700; }
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; }
-th, td { border: 1px solid var(--line); padding: .35rem .55rem; text-align: left; vertical-align: top; }
+/* 표의 숫자와 식별자는 중간에서 끊지 않는다. 좁으면 .table-wrap이 가로로 스크롤한다. */
+th, td { border: 1px solid var(--line); padding: .35rem .55rem; text-align: left; vertical-align: top; overflow-wrap: break-word; }
 th { background: var(--panel); }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
 aside, details { border: 1px solid var(--line); border-radius: .5rem; padding: .25rem 1rem; margin: 1.25rem 0; }
@@ -69,6 +70,10 @@ footer nav { display: flex; justify-content: space-between; gap: 1rem; padding-t
   .chooser > section { display: block !important; }
   details::details-content { content-visibility: visible; display: block; }
   pre { white-space: pre-wrap; overflow: visible; }
+  /* 긴 코드 줄과 세로로 긴 그림 때문에 지면 전체가 축소되지 않게 한다. */
+  pre, pre code { overflow-wrap: anywhere; }
+  figure img { max-height: 25cm; width: auto; }
+  figcaption a.full { display: none; }
   .table-wrap { overflow: visible; }
   figure, table, pre, aside { break-inside: avoid; }
   h2, h3 { break-after: avoid; }

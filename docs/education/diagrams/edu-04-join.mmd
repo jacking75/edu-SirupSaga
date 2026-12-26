@@ -1,3 +1,4 @@
+%%{init: {'sequence': {'wrap': true, 'width': 145, 'actorMargin': 16, 'messageMargin': 14, 'boxMargin': 6, 'noteMargin': 8, 'height': 44, 'diagramMarginX': 8, 'mirrorActors': false, 'messageFontSize': 15, 'noteFontSize': 14, 'actorFontSize': 15}, 'fontFamily': 'Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, Arial, sans-serif', 'themeVariables': {'fontFamily': 'Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, Arial, sans-serif'}}}%%
 sequenceDiagram
   autonumber
   participant B as 브라우저
@@ -11,18 +12,18 @@ sequenceDiagram
   B->>A: GET /api/worlds/1/channels
   Note over B: 채널을 직접 고른다. 자동 입장은 없다.
   B->>A: POST /api/game-tickets {worldId, characterId, channelId}
-  A->>D: 채널 정원 Pending+1, 일회용 ticket 해시 저장
-  A-->>B: ticket
+  A->>D: 채널 정원 Pending+1, 일회용 입장권 해시 저장
+  A-->>B: 입장권
   B->>G: WebSocket /game, Hello {protocolHash, contentHash}
   G->>N: NodeEnvelope(Hello) (송신 큐)
   N-->>G: HelloResult
   G-->>B: HelloResult (Gateway가 출력 순번을 다시 매긴다)
   B->>G: Authenticate {ticket}
-  G->>A: POST /internal/tickets/consume (HMAC 서명)
-  A->>D: ticket을 한 번만 소비
-  A-->>G: 신원·channelId·admissionId (실패하면 세션 거절)
+  G->>A: POST /internal/<br/>tickets/consume<br/>(HMAC 서명)
+  A->>D: 입장권을 한 번만 소비
+  A-->>G: 신원·channelId·<br/>admissionId<br/>(실패하면 세션 거절)
   opt Coordinator를 설정한 분산 구성
-    G->>W: POST /internal/routes/admission
+    G->>W: POST /internal/<br/>routes/admission
     W-->>G: 담당 GameNode 주소
     G->>N: 대상 노드 연결에서 Hello 다시 보냄
   end

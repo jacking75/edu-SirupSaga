@@ -10,7 +10,7 @@
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header>
 <a href="index.html">한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</a>
-<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" aria-current="page" title="느린 틱을 찾아서">9</a></li></ol></nav>
+<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다" aria-label="1장 두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권" aria-label="2장 캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행" aria-label="3장 패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권" aria-label="4장 한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계" aria-label="5장 보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격" aria-label="6장 마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답" aria-label="7장 사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵" aria-label="8장 주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" aria-current="page" title="느린 틱을 찾아서" aria-label="9장 느린 틱을 찾아서">9</a></li></ol></nav>
 </header>
 <main id="main">
 <h1>9장. 느린 틱을 찾아서</h1>
@@ -56,15 +56,33 @@ dotnet run -c Release --no-build --project tools/SirupSaga.PracticeClient -- loa
 }</code></pre></figure>
 
 <h3 id="cost">매 틱 다시 만드는 것</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameCombat.cs">src/Server/SirupSaga.GameNode/FrameCombat.cs</a> 495–498행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> InstallCombatSections()
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameCombat.cs">src/Server/SirupSaga.GameNode/FrameCombat.cs</a> 495–516행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> InstallCombatSections()
 {
     <span class="k">var</span> fighters = Enumerable.Range(0, _world.SectionCount).Select(_ =&gt; <span class="k">new</span> List&lt;CombatFighter&gt;()).ToArray();
-    <span class="k">var</span> mobs = Enumerable.Range(0, _world.SectionCount).Select(_ =&gt; <span class="k">new</span> List&lt;CombatMob&gt;()).ToArray();</code></pre></figure>
+    <span class="k">var</span> mobs = Enumerable.Range(0, _world.SectionCount).Select(_ =&gt; <span class="k">new</span> List&lt;CombatMob&gt;()).ToArray();
+    <span class="k">foreach</span> (<span class="k">var</span> (fighter, session) <span class="k">in</span> _combatSessions)
+    {
+        fighter.Active = !session.Closing &amp;&amp; !session.TransferFrozen &amp;&amp; session.Projection <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>;
+        <span class="k">if</span> (!fighter.Active) <span class="k">continue</span>;
+        <span class="k">var</span> projection = session.Projection!; <span class="k">var</span> state = session.Character!;
+        <span class="k">if</span> (fighter.MapKey != projection.Key || fighter.Handle != projection.Handle) fighter.ResetMap(projection.Handle, state.X, state.Y);
+        fighter.MapKey = projection.Key; fighter.X = state.X; fighter.Y = state.Y;
+        fighters[_world.SectionAt(fighter.MapKey, fighter.X, fighter.Y)].Add(fighter);
+    }
+    <span class="k">foreach</span> (<span class="k">var</span> map <span class="k">in</span> _combatMaps.Values)
+        <span class="k">foreach</span> (<span class="k">var</span> (_, mob) <span class="k">in</span> map.Mobs)
+            <span class="k">if</span> (!mob.Retired) mobs[_world.SectionAt(mob.MapKey, mob.X, mob.Y)].Add(mob);
+    _combatSections = Enumerable.Range(0, _world.SectionCount).Select(section =&gt;
+    {
+        <span class="k">var</span> neighbors = _world.OwnedNeighborSections(section);
+        <span class="k">return</span> <span class="k">new</span> CombatSection([.. fighters[section]], [.. mobs[section]], neighbors.SelectMany(s =&gt; fighters[s]).ToArray(), neighbors.SelectMany(s =&gt; mobs[s]).ToArray());
+    }).ToArray();
+}</code></pre></figure>
 <p>section마다 플레이어와 몬스터 목록, 3×3 이웃 배열을 매 틱 새로 만든다. 상태가 낡을 걱정이 없는 대신 할당이 는다. 이것이 실제로 문제인지는 읽어서 정하지 않고 측정으로 정한다.</p>
 
 <h2 id="fail">실패 재현: 배치에 따른 틱 시간 비교</h2>
 <p>부하 도구의 두 배치를 비교한다. <code>spread</code>는 봇을 세 맵에 나누고 <code>hotspot</code>은 한 맵의 좁은 구간에 모은다. 봇은 50ms마다 이동 입력을 보내고 주기적으로 가까운 몬스터를 공격한다.</p>
-<div class="table-wrap" tabindex="0"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="봇 96개, Release, SQLite, 준비 10초 뒤 30초, 3회의 중앙값 (2026-12-25, 개발 PC 한 대)"><table>
 <caption>봇 96개, Release, SQLite, 준비 10초 뒤 30초, 3회의 중앙값 (2026-12-25, 개발 PC 한 대)</caption>
 <thead><tr><th scope="col">배치 · 실행기</th><th scope="col">틱 p50 (ms)</th><th scope="col">틱 p99 (ms)</th><th scope="col">D p50 (ms)</th><th scope="col">송신 KiB/틱</th><th scope="col">actor 변화분/틱</th></tr></thead>
 <tbody>
@@ -86,7 +104,7 @@ due += period;
 <span class="k">long</span> now = Stopwatch.GetTimestamp();
 <span class="k">if</span> (now - due &gt; period) due = now;
 <span class="k">else</span> <span class="k">if</span> (due &gt; now) token.WaitHandle.WaitOne(Stopwatch.GetElapsedTime(now, due));</code></pre></figure>
-<div class="table-wrap" tabindex="0"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="접속 없는 서버에서 10초 동안 잰 틱 (Debug, SQLite)"><table>
 <caption>접속 없는 서버에서 10초 동안 잰 틱 (Debug, SQLite)</caption>
 <thead><tr><th scope="col">&nbsp;</th><th scope="col">초당 틱</th><th scope="col">평균 주기</th></tr></thead>
 <tbody>
@@ -96,7 +114,7 @@ due += period;
 </table></div>
 
 <h3 id="poll">한 번에 하나만 바꾸기: 조회의 위상</h3>
-<p>SQL 수와 잠금 대기를 임시 계측으로 남겼다. writer가 일하는 시간은 17~24%인데 트랜잭션 대부분이 줄을 섰다. 잠금을 넘겨받는 지연은 p99 0.18ms였고, 도착이 50ms 구간당 평균 16건, p95 85건으로 몰려 있었다. 1초 주기 조회의 다음 시각을 세션별 위상에 맞추는 것만 바꾸고 번갈아 3회씩 쟀다.</p>
+<p>SQL 수와 잠금 대기를 임시 계측으로 남겼다. writer가 일하는 시간은 17~24%인데 트랜잭션 대부분이 줄을 섰다. 잠금을 넘겨받는 지연은 p99 0.18ms였다. 도착은 50ms 구간당 평균 16건인데 사전 계측의 p95는 85건으로 몰려 있었다. 1초 주기 조회의 다음 시각을 세션별 위상에 맞추는 것만 바꾸고 번갈아 3회씩 쟀다.</p>
 <figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 133–139행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="c">// 주기 조회를 세션마다 다른 위상에 둔다. now + period로 정하면 한 번 밀려 같은 틱에 시작한 조회들이 계속 함께 돌아</span>
 <span class="c">// SQLite의 단일 writer 앞에 몰린다. 반환값은 now + period/2 이상 now + period*3/2 미만이다.</span>
 <span class="k">private</span> <span class="k">static</span> <span class="k">long</span> NextPollAt(Guid sessionId, <span class="k">long</span> now, <span class="k">long</span> period)
@@ -104,7 +122,7 @@ due += period;
     <span class="k">long</span> phase = (<span class="k">uint</span>)sessionId.GetHashCode() % period;
     <span class="k">return</span> (now + period / 2 - phase + period - 1) / period * period + phase;
 }</code></pre></figure>
-<div class="table-wrap" tabindex="0"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="봇 96개 spread, Release, 정상 상태 약 42초 (3회 범위)"><table>
 <caption>봇 96개 spread, Release, 정상 상태 약 42초 (3회 범위)</caption>
 <thead><tr><th scope="col">값</th><th scope="col">수정 전</th><th scope="col">수정 후</th></tr></thead>
 <tbody>
@@ -118,31 +136,34 @@ due += period;
 <p>트랜잭션 수가 같으므로 일을 줄인 것이 아니라 몰림을 편 것이다. MySQL 구성은 writer 잠금을 두지 않으며 재지 않았다.</p>
 
 <h3 id="keep">바꾸지 않은 것</h3>
-<div class="table-wrap" tabindex="0"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 4"><table>
 <thead><tr><th scope="col">후보</th><th scope="col">바꾸면 얻는 것</th><th scope="col">지금 바꾸지 않은 이유</th></tr></thead>
 <tbody>
-<tr><td>section 목록 재사용</td><td>틱당 19~45KiB의 할당</td><td>0.04~0.08ms로 틱 작업 시간의 3% 이하</td></tr>
-<tr><td>조회 주기를 늘리거나 합치기</td><td>초당 SQL 수천 문</td><td>파티·교환 화면이 늦게 갱신된다</td></tr>
-<tr><td>차분 batch의 공통 필드 올리기</td><td>actor 하나당 전송 바이트</td><td>protocol과 클라이언트를 함께 바꿔야 하고 loopback에서는 네트워크 비용을 잴 수 없다</td></tr>
+<tr><td>section 목록 재사용</td><td>틱당 19~45KiB의 할당 감소</td><td>목록을 만드는 시간이 0.04~0.08ms로 틱 작업 시간의 3% 이하</td></tr>
+<tr><td>조회 주기를 늘리거나 합치기</td><td>초당 SQL 수천 문 감소</td><td>파티·교환 화면이 늦게 갱신된다</td></tr>
+<tr><td>변화분 묶음의 공통 필드 올리기</td><td>actor 하나당 전송 바이트 감소</td><td>프로토콜과 클라이언트를 함께 바꿔야 하고 loopback에서는 네트워크 비용을 잴 수 없다</td></tr>
 </tbody>
 </table></div>
 
 <h2 id="quest">종합 과제를 반복 부하로</h2>
-<p>7장의 반납 과제를 부하로 바꾼다. 봇이 둘씩 파티를 맺어 사냥하고, 다른 봇들은 제작 NPC에게 껍질을 계속 반납한다. 이동만 보내는 부하와 달리 처치 보상과 반납 트랜잭션이 함께 돈다.</p>
-<pre tabindex="0"><code># 실행. 7장에서 만든 후보가 있으면 첫 줄은 건너뛴다.
+<p>7장의 반납 과제를 부하로 바꾼다. 봇이 둘씩 파티를 맺어 사냥하고, 다른 봇들은 제작 NPC에게 껍질을 계속 반납한다. 앞의 부하와 달리 처치 보상과 반납 트랜잭션이 함께 돈다.</p>
+<pre tabindex="0"><code># 실행: PowerShell, 저장소 루트. 7장에서 만든 후보가 있으면 첫 명령(node …)은 건너뛴다.
 node tools/exercises/collect-handin.mjs --out .runtime/exercise/collect
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
+# 새 창에서 시작해도 되도록 측정용 환경 변수를 다시 준다.
+$env:Frame__Profile = 'true'; $env:Frame__VerificationSeed = '1'
+$env:Api__AuthRequestsPerMinute = '100000'; $env:Api__TicketRequestsPerMinute = '100000'
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -Configuration Release -FrameMode Graph -ContentRoot .runtime/exercise/collect
 dotnet run -c Release --project tools/SirupSaga.PracticeClient -- load --layout spread --bots 48 --warmup 5 --seconds 20 --seed 1 --label quest --quest</code></pre>
 <p><code>-FrameMode Single</code>과 <code>--layout hotspot</code>으로 바꿔 네 조합을 비교한다.</p>
-<div class="table-wrap" tabindex="0"><div class="table-wrap" tabindex="0"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="파티 의뢰 부하(2026-12-26, 봇 48 + 반납 6, 측정 20초, 조합마다 1회). 시간 단위 ms"><table>
 <caption>파티 의뢰 부하(2026-12-26, 봇 48 + 반납 6, 측정 20초, 조합마다 1회). 시간 단위 ms</caption>
-<tr><th scope="col">실행기</th><th scope="col">분포</th><th scope="col">frame p50 / p99</th><th scope="col">B p50 / p99</th><th scope="col">처치</th><th scope="col">반납 성공 / 실패</th></tr>
+<tr><th scope="col">실행기</th><th scope="col">배치</th><th scope="col">틱 p50 / p99</th><th scope="col">B p50 / p99</th><th scope="col">처치</th><th scope="col">반납 성공 / 실패</th></tr>
 <tr><td>Graph</td><td>spread</td><td>1.62 / 6.22</td><td>0.36 / 3.38</td><td>26</td><td>306 / 0</td></tr>
 <tr><td>Single</td><td>spread</td><td>1.75 / 7.14</td><td>0.51 / 3.37</td><td>28</td><td>306 / 0</td></tr>
 <tr><td>Graph</td><td>hotspot</td><td>1.77 / 7.50</td><td>0.66 / 5.13</td><td>5</td><td>306 / 0</td></tr>
 <tr><td>Single</td><td>hotspot</td><td>1.69 / 6.30</td><td>0.49 / 3.19</td><td>5</td><td>306 / 0</td></tr>
-</table></div></div>
+</table></div>
 <p><code>spread</code>에서는 Graph의 B p50이 0.51ms에서 0.36ms로 줄었지만 틱 p50은 1.75ms에서 1.62ms로 조금만 줄었다. B가 틱에서 차지하는 몫이 작기 때문이다. <code>hotspot</code>에서는 B 임계 경로가 작업 합과 같아 병렬화할 것이 없다. 1회 측정이므로 이 정도 차이는 실행마다의 흔들림과 구분할 수 없다. 차이를 주장하려면 여러 번 재어 범위가 겹치지 않는지 본다. 모자란 반복을 직접 채워 보는 것이 이 장의 과제다.</p>
 
 <h2 id="task">독립 과제와 해설</h2>
