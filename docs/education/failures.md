@@ -14,7 +14,8 @@
 | 점검 중인 채널 3 선택 | 400 `channel_closed` |
 | 같은 입장권을 다시 사용 | `ticket_rejected` |
 | 접속 중 같은 계정으로 채널 2 요청 | 400 `account_active_or_session_invalid` |
-| 첫 접속 종료 뒤 다시 요청 | 210 ms 뒤 발급, 채널 2 입장 |
+| 같은 계정으로 다시 로그인 | 461 ms 뒤 첫 접속이 끊김 |
+| 끊긴 뒤 새 로그인으로 다시 요청 | 288 ms 뒤 발급, 채널 2 입장 |
 
 - **결론:** 결함이 아니다. 다만 접속 중 재요청의 코드는 `character_active`(409)가 아니라 계정 단위 예약에서 걸리는 `account_active_or_session_invalid`(400)다. 입장 예약은 계정마다 하나이기 때문이며, 이 코드를 기대하는 기존 검사(`DistributedDbChecks`, `DistributedRuntimeChecks`)가 있어 바꾸지 않았다. 클라이언트에는 두 코드의 안내 문구가 모두 있다.
 - **선택과 다른 경로:** 입장권에 묶인 경로는 클라이언트가 바꿀 수 없다. 저장 계층에서 입장권의 경로가 아닌 GameNode가 활성화하려 하면 `admission_route_mismatch`로 거절한다(`DistributedDbChecks`, PASS).

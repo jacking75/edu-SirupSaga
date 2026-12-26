@@ -68,8 +68,8 @@ B에서 캐릭터가 section 경계를 넘었을 때 그 자리에서 `_sections
 ### 4.1 실행 순서 (서버 없음)
 
 ```powershell
-dotnet run -c Release --project tools/SirupSaga.PracticeClient -- graph --layout spread
-dotnet run -c Release --project tools/SirupSaga.PracticeClient -- graph --layout hotspot
+dotnet run --project tools/SirupSaga.PracticeClient -- graph --layout spread
+dotnet run --project tools/SirupSaga.PracticeClient -- graph --layout hotspot
 ```
 
 `graph`는 6×3 `WavefrontGrid`와 `StaticGraph`에 총 36ms의 가짜 작업을 올리고 section별 thread와 시작·끝 시각을 낸다. thread 번호와 순서는 실행마다 달라지므로 정답으로 고정하지 않는다. 확인하는 것은 **선행 위반 0, 3×3이 겹치는 section의 동시 실행 0**이다.

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2장. 캐릭터의 입장권 · 한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</title>
 <link rel="stylesheet" href="book.css">
+<script src="book.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -15,7 +16,7 @@
 <main id="main">
 <h1>2장. 캐릭터의 입장권</h1>
 <p class="meta">예상 시간 60분(추정, 사람의 소요 시간은 재지 않았다) · 기준 커밋 <code>866ec080</code></p>
-<nav class="toc" aria-label="이 장의 차례"><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#flow">정상 입장</a></li><li><a href="#fail">실패 재현: 거절되는 입장</a></li><li><a href="#alternative">대안 비교</a></li><li><a href="#task">독립 과제와 해설</a></li></ol></nav>
+<nav class="toc" aria-label="이 장의 차례"><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#map">한눈에 보는 입장</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#flow">정상 입장</a></li><li><a href="#states">입장권이 지나는 상태</a></li><li><a href="#generation">세션 세대와 소유권 번호: 늦은 응답 거르기</a></li><li><a href="#fail">실패 재현: 거절되는 입장</a></li><li><a href="#alternative">대안 비교</a></li><li><a href="#mistakes">흔한 실수와 설계 이유</a></li><li><a href="#apply">내 게임에 옮기기</a></li><li><a href="#check">스스로 확인</a></li><li><a href="#task">독립 과제와 해설</a></li></ol></nav>
 <p class="lead">로그인에 성공했는데 맵에 들어갈 수 없다. 버그일까, 설계일까?</p>
 
 <h2 id="goal">사건과 학습 목표</h2>
@@ -26,13 +27,68 @@
 <li>재접속했을 때 이전 연결이 왜 캐릭터를 더 움직일 수 없는지 설명한다.</li>
 </ul>
 
+<h2 id="map">한눈에 보는 입장</h2>
+<p>맵에 들어가기까지 증표 네 가지를 차례로 거친다. 앞의 증표로 다음 증표를 얻고, 뒤로 갈수록 "캐릭터를 움직일 권한"에 가까워진다.</p>
+<figure>
+<figcaption><span class="tag">그림 2-1</span> 로그인에서 캐릭터 조작까지 바뀌는 증표</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 720 150" style="min-width:576px;max-width:720px" role="img" aria-labelledby="fig-entry-map"><title id="fig-entry-map">로그인 세션 쿠키로 입장권을 받고, 입장권으로 Gateway 접속을 확인받고, GameNode가 캐릭터의 임대를 얻는 순서.</title>
+<rect class="box" x="8" y="20" width="154" height="100" rx="8"/>
+<text x="85" y="48" text-anchor="middle">① 로그인 세션</text>
+<text x="85" y="76" text-anchor="middle">누구인가</text>
+<text class="small" x="85" y="102" text-anchor="middle">쿠키 · 하루 이내</text>
+<path class="arrow" d="M164 70 H185"/><path class="tip" d="M192 70 l-9 -5 v10 z"/>
+<rect class="hot" x="192" y="20" width="154" height="100" rx="8"/>
+<text x="269" y="48" text-anchor="middle">② 입장권</text>
+<text x="269" y="76" text-anchor="middle">어디로 가는가</text>
+<text class="small" x="269" y="102" text-anchor="middle">한 번 · 30초</text>
+<path class="arrow" d="M348 70 H369"/><path class="tip" d="M376 70 l-9 -5 v10 z"/>
+<rect class="box" x="376" y="20" width="154" height="100" rx="8"/>
+<text x="453" y="48" text-anchor="middle">③ 접속 세션</text>
+<text x="453" y="76" text-anchor="middle">어느 연결인가</text>
+<text class="small" x="453" y="102" text-anchor="middle">세션 세대 · 연결 동안</text>
+<path class="arrow" d="M532 70 H553"/><path class="tip" d="M560 70 l-9 -5 v10 z"/>
+<rect class="good" x="560" y="20" width="154" height="100" rx="8"/>
+<text x="637" y="48" text-anchor="middle">④ 캐릭터 임대</text>
+<text x="637" y="76" text-anchor="middle">누가 움직이는가</text>
+<text class="small" x="637" y="102" text-anchor="middle">epoch · 10초씩 갱신</text>
+<text class="small" x="85" y="142" text-anchor="middle">API가 발급</text>
+<text class="small" x="269" y="142" text-anchor="middle">API가 발급·소비</text>
+<text class="small" x="453" y="142" text-anchor="middle">Gateway가 소유</text>
+<text class="small" x="637" y="142" text-anchor="middle">GameNode가 소유</text>
+</svg>
+</div>
+</figure>
+
+<h3 id="auth">인증과 입장은 다른 질문이다</h3>
+<aside class="easy">
+<p>놀이공원을 생각해 본다. 회원증(<strong>인증</strong>)은 "당신이 누구인지"를 증명한다. 그런데 놀이기구를 타려면 매표소에서 "오늘 이 기구, 이 줄, 한 번"이라고 적힌 표(<strong>입장</strong>)를 따로 받는다. 회원증을 보여 줄 때마다 타게 해 주면, 한 사람이 두 기구에 동시에 앉아 있을 수 있다.</p>
+</aside>
+<p>온라인 게임에서 "두 기구에 동시에 앉기"는 같은 캐릭터를 두 창이 동시에 움직여 아이템을 두 번 쓰는 사고다. 그래서 이 저장소는 질문마다 다른 값을 둔다.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="입장 과정의 식별자"><table>
+<caption>입장 과정의 식별자</caption>
+<tr><th scope="col">값</th><th scope="col">답하는 질문</th><th scope="col">누가 만드나</th><th scope="col">언제 무효가 되나</th></tr>
+<tr><td>로그인 세션(쿠키)</td><td>누가 요청하는가</td><td>API, 로그인 때</td><td>로그아웃, 다시 로그인, 만료(서버 24시간, 쿠키 12시간)</td></tr>
+<tr><td>입장권</td><td>어느 캐릭터가 어느 채널로 가는가</td><td>API, 채널을 고른 뒤</td><td>한 번 소비하거나 30초가 지나면</td></tr>
+<tr><td>입장 예약(admission)</td><td>이 계정의 자리가 잡혀 있는가</td><td>API, 입장권과 함께</td><td>마지막 저장 뒤, 취소, 만료</td></tr>
+<tr><td>세션 세대</td><td>이 응답은 지금 연결의 것인가</td><td>Gateway, 접속을 받을 때</td><td>새 접속은 더 큰 번호를 받는다</td></tr>
+<tr><td>소유권 번호(epoch)</td><td>이 캐릭터를 저장할 권리가 누구에게 있는가</td><td>DB, 임대를 새로 얻을 때</td><td>누군가 새로 임대를 얻으면 1 증가</td></tr>
+</table></div>
+<p>표의 뒤 두 줄은 낯설어도 괜찮다. <a href="#generation">뒤에서</a> 다시 보고, 임대(lease)와 epoch의 자세한 이야기는 <a href="08-handoff.html">8장</a>에서 한다.</p>
+<p>하나가 더 있다. <dfn id="term-1">경로</dfn>(route)는 "이 접속의 패킷을 어느 GameNode로 보낼 것인가"를 적은 것이다. Gateway가 메모리에 가진다. 1장의 실습 구성은 GameNode가 하나라 늘 같은 곳이고, 분산 구성에서는 World에 물어 정한다(<a href="08-handoff.html">8장</a>).</p>
+
 <h2 id="setup">선행 개념과 실행 상태</h2>
 <p>1장의 서버를 띄운 상태에서 시작한다. 처음 상태로 돌아가는 명령은 1장과 같다.</p>
 <ul>
-<li><dfn id="term-1">입장권</dfn>(game ticket): 로그인한 계정이 캐릭터와 채널을 지정해 받는 일회용 값이다.</li>
-<li><dfn id="term-2">세션 세대</dfn>(session generation): Gateway가 접속을 받을 때마다 올리는 번호다. 캐릭터별 번호가 아니며 Gateway를 다시 띄우면 1부터 센다. 이전 연결의 응답을 거르는 데 쓴다.</li>
-<li><dfn id="term-3">CSRF 토큰</dfn>: 다른 사이트가 로그인 쿠키를 이용해 요청을 대신 보내지 못하게 하는 값이다.</li>
+<li><dfn id="term-2">입장권</dfn>(game ticket): 로그인한 계정이 캐릭터와 채널을 지정해 받는 일회용 값이다.</li>
+<li><dfn id="term-3">세션 세대</dfn>(session generation): Gateway가 접속을 받을 때마다 올리는 번호다. 캐릭터별 번호가 아니며 Gateway를 다시 띄우면 1부터 센다. 이전 연결의 응답을 거르는 데 쓴다.</li>
+<li><dfn id="term-4">CSRF 토큰</dfn>: 다른 사이트가 로그인 쿠키를 이용해 요청을 대신 보내지 못하게 하는 값이다.</li>
+<li><dfn id="term-5">트랜잭션</dfn>: DB의 변경 여러 개를 전부 반영하거나 전부 없던 일로 하는 묶음이다. <a href="07-persistence.html">7장</a>에서 자세히 본다.</li>
+<li><dfn id="term-6">해시</dfn>: 값의 "지문"이다. 지문만 보관해도 다시 온 사람이 같은 값을 가졌는지는 확인할 수 있지만, 지문으로 원래 값을 만들 수는 없다.</li>
 </ul>
+<aside class="easy">
+<p>이 장의 코드에는 SQL이 나온다. DB의 표는 엑셀 시트처럼 행과 열로 되어 있고, <code>UPDATE 표 SET 값 WHERE 조건</code>은 <strong>조건에 맞는 행만</strong> 바꾼 뒤 몇 행을 바꿨는지 알려 준다. 조건에 "아직 아무도 안 썼다"를 넣으면, 두 사람이 동시에 요청해도 먼저 처리된 쪽만 1행을 바꾸고 나중 쪽은 0행이 된다. 이 장의 "한 사람만 통과"는 거의 모두 이 방법이다.</p>
+</aside>
 
 <h2 id="predict">예상해 보기</h2>
 <ol>
@@ -40,20 +96,75 @@
 <li>채널 1의 입장권을 가지고 채널 2의 경로로 가면?</li>
 <li>게임 중인 창을 두고 다른 창에서 같은 캐릭터로 입장하면?</li>
 </ol>
+<details>
+<summary>답 (먼저 스스로 적어 본 뒤 펼친다)</summary>
+<ol>
+<li>두 번째는 거절된다. 입장권을 쓰는 <code>UPDATE</code>가 "아직 안 썼다"를 조건으로 하므로 한 번만 통과한다. 실습에서는 <code>ticket_rejected</code>였다(<a href="#consume">입장권 소비</a>, <a href="#fail">실패 재현</a>).</li>
+<li>GameNode의 활성화에서 <code>admission_route_mismatch</code>로 거절된다. 브라우저는 노드를 고를 수 없어 화면에서는 만들 수 없는 상황이다(<a href="#channel-mismatch">채널이 어긋나면</a>).</li>
+<li>어떻게 들어가느냐에 따라 다르다. 같은 로그인을 쓰는 새 탭은 입장권 요청이 거절되고 첫 창은 이어진다. 새로 로그인하면 첫 창이 끊기고, 정리된 뒤에 새 창이 들어간다(<a href="#relogin">다른 곳에서 로그인하면</a>).</li>
+</ol>
+</details>
 
 <h2 id="flow">정상 입장</h2>
+<p>먼저 한 줄씩 따라가고, 그다음 각 단계의 코드를 연다. 프로세스는 API(HTTP), Gateway(WebSocket), GameNode(게임 계산) 셋이고 API와 GameNode가 DB를 읽고 쓴다.</p>
+<figure class="stepper"><figcaption><span class="tag">그림 2-2</span> 로그인부터 맵 입장까지</figcaption><div class="diagram-wrap" tabindex="0"><svg class="diagram" viewBox="0 0 760 588" style="min-width:608px;max-width:760px" role="img" aria-labelledby="seq-4"><title id="seq-4">로그인부터 맵 입장까지. 순서는 아래 목록과 같다.</title><rect class="box" x="12" y="6" width="166" height="32" rx="6"/><text x="95" y="27" text-anchor="middle">브라우저</text><line class="life" x1="95" y1="38" x2="95" y2="582"/><rect class="box" x="202" y="6" width="166" height="32" rx="6"/><text x="285" y="27" text-anchor="middle">API</text><line class="life" x1="285" y1="38" x2="285" y2="582"/><rect class="box" x="392" y="6" width="166" height="32" rx="6"/><text x="475" y="27" text-anchor="middle">Gateway</text><line class="life" x1="475" y1="38" x2="475" y2="582"/><rect class="box" x="582" y="6" width="166" height="32" rx="6"/><text x="665" y="27" text-anchor="middle">GameNode</text><line class="life" x1="665" y1="38" x2="665" y2="582"/><g data-step="1"><path class="arrow" d="M95 86 H279"/><path class="tip" d="M285 86 l-10 -5 v10 z"/><text class="label" x="190" y="78" text-anchor="middle">1. 로그인 요청</text></g><g data-step="2"><path class="arrow reply" d="M285 138 H101"/><path class="tip" d="M95 138 l10 -5 v10 z"/><text class="label" x="190" y="130" text-anchor="middle">2. 세션 쿠키</text></g><g data-step="3"><path class="arrow" d="M95 190 H279"/><path class="tip" d="M285 190 l-10 -5 v10 z"/><text class="label" x="190" y="182" text-anchor="middle">3. 캐릭터·채널 선택</text></g><g data-step="4"><path class="arrow" d="M285 228 h36 v18 h-30"/><path class="tip" d="M285 246 l10 -5 v10 z"/><text class="label" x="331" y="239" text-anchor="start">4. 예약·입장권 저장</text></g><g data-step="5"><path class="arrow reply" d="M285 294 H101"/><path class="tip" d="M95 294 l10 -5 v10 z"/><text class="label" x="190" y="286" text-anchor="middle">5. 입장권 전달</text></g><g data-step="6"><path class="arrow" d="M95 346 H469"/><path class="tip" d="M475 346 l-10 -5 v10 z"/><text class="label" x="285" y="338" text-anchor="middle">6. Authenticate</text></g><g data-step="7"><path class="arrow" d="M475 398 H291"/><path class="tip" d="M285 398 l10 -5 v10 z"/><text class="label" x="380" y="390" text-anchor="middle">7. 입장권 소비</text></g><g data-step="8"><path class="arrow" d="M475 450 H659"/><path class="tip" d="M665 450 l-10 -5 v10 z"/><text class="label" x="570" y="442" text-anchor="middle">8. 신원 붙여 중계</text></g><g data-step="9"><path class="arrow" d="M665 488 h-36 v18 h30"/><path class="tip" d="M665 506 l-10 -5 v10 z"/><text class="label" x="619" y="499" text-anchor="end">9. DB에서 활성화</text></g><g data-step="10"><path class="arrow reply" d="M665 554 H101"/><path class="tip" d="M95 554 l10 -5 v10 z"/><text class="label" x="380" y="546" text-anchor="middle">10. AuthResult</text></g></svg></div><ol><li><strong>브라우저 → API: 로그인 요청.</strong> API가 비밀번호 해시를 비교하고 로그인 세션을 DB에 만든다.</li><li><strong>API → 브라우저: 세션 쿠키.</strong> 이후 요청은 이 쿠키로 "누구인가"를 증명한다.</li><li><strong>브라우저 → API: 캐릭터·채널 선택.</strong> 입장권을 요청한다. 계정은 본문이 아니라 쿠키에서 읽는다.</li><li><strong>API: 예약·입장권 저장.</strong> DB에서 채널 자리를 잡고, 입장권은 해시만 저장한다.</li><li><strong>API → 브라우저: 입장권 전달.</strong> 30초 안에 한 번만 쓸 수 있다.</li><li><strong>브라우저 → Gateway: Authenticate.</strong> WebSocket을 열고 Hello를 보낸 뒤 입장권을 보낸다.</li><li><strong>Gateway → API: 입장권 소비.</strong> Gateway는 API에 확인하고 캐릭터·채널 같은 신원을 돌려받는다.</li><li><strong>Gateway → GameNode: 신원 붙여 중계.</strong> 브라우저가 보낸 값이 아니라 API가 알려 준 신원이 봉투에 붙는다.</li><li><strong>GameNode: DB에서 활성화.</strong> 자리 예약을 "대기"에서 "게임 중"으로 바꾸고, 캐릭터의 임대를 얻어 읽는다. 틱 밖의 작업이다.</li><li><strong>GameNode → 브라우저: AuthResult.</strong> Gateway를 거쳐 돌아온다. 뒤이어 맵 입장과 주변 상태가 온다.</li></ol></figure>
+<details class="full-diagram">
+<summary>자세한 전체 구조도 펼치기: 전체 그림: 입장 순서</summary>
 <figure>
 <img src="../education/diagrams/edu-04-join.png" alt="브라우저가 API에서 로그인하고 채널을 골라 입장권을 받은 뒤, Gateway에 WebSocket으로 접속해 Hello와 Authenticate를 보낸다. Gateway는 API에서 입장권을 한 번 소비하고 GameNode로 중계하며, GameNode가 캐릭터를 불러와 맵 입장을 알린다.">
-<figcaption><span class="tag">그림 2-1</span> 입장 순서 <a class="full" href="../education/diagrams/edu-04-join.png">원본 크기로 보기</a></figcaption>
+<figcaption><span class="tag">그림 2-3</span> 전체 그림: 입장 순서 <a class="full" href="../education/diagrams/edu-04-join.png">원본 크기로 보기</a></figcaption>
 </figure>
+</details>
+
+<h3 id="login">로그인: 비밀번호가 아니라 세션을 건넨다</h3>
+<p>비밀번호는 저장하지 않는다. <code>PasswordHasher</code>는 계정마다 다른 무작위 값(salt)을 섞고, 일부러 느린 해시 계산(PBKDF2, SHA-256을 210,000회)을 한 결과만 남긴다. DB가 새어도 비밀번호를 하나씩 대입해 보는 데 오래 걸리게 하려는 것이다. 없는 계정에도 같은 계산을 한 번 해서, 걸린 시간으로 계정이 있는지 알아내기 어렵게 한다. 다섯 번 틀리면 30초 동안 잠근다. 맞으면 다음 트랜잭션이 돈다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/AuthRepository.cs">src/Server/SirupSaga.Persistence/AuthRepository.cs</a> 54–62행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="54"><span class="k">await</span> TransactionAsync(<span class="k">async</span> (db, tx, _, token) =&gt;</span>
+<span class="line" data-ln="55">{</span>
+<span class="line" data-ln="56">    <span class="k">await</span> ExecuteAsync(db,<span class="s">&quot;UPDATE Accounts SET AuthRevision=AuthRevision WHERE AccountId=@id&quot;</span>,<span class="k">new</span>{id=account.Text(<span class="s">&quot;AccountId&quot;</span>)},tx,token);</span>
+<span class="line" data-ln="57">    <span class="k">await</span> AssertNotBanned(db,tx,account.Text(<span class="s">&quot;AccountId&quot;</span>),<span class="k">await</span> NowAsync(db,tx,token),token);</span>
+<span class="line noted" data-n1 data-ln="❶ 58">    <span class="k">await</span> ExecuteAsync(db, <span class="s">&quot;UPDATE Accounts SET FailedLogins=0,LockedUntil=0,AuthRevision=AuthRevision+1 WHERE AccountId=@id&quot;</span>, <span class="k">new</span> { id = account.Text(<span class="s">&quot;AccountId&quot;</span>) }, tx, token);</span>
+<span class="line noted" data-n2 data-ln="❷ 59">    <span class="k">await</span> ExecuteAsync(db, <span class="s">&quot;DELETE FROM AuthSessions WHERE AccountId=@id&quot;</span>, <span class="k">new</span> { id = account.Text(<span class="s">&quot;AccountId&quot;</span>) }, tx, token);</span>
+<span class="line noted" data-n3 data-ln="❸ 60">    <span class="k">await</span> ExecuteAsync(db, <span class="s">&quot;INSERT INTO AuthSessions(TokenHash,AccountId,AuthRevision,ExpiresAt) SELECT @tokenHash,AccountId,AuthRevision,@expiresAt FROM Accounts WHERE AccountId=@accountId&quot;</span>, <span class="k">new</span> { tokenHash, accountId = account.Text(<span class="s">&quot;AccountId&quot;</span>), expiresAt }, tx, token);</span>
+<span class="line" data-ln="61">    <span class="k">return</span> <span class="k">true</span>;</span>
+<span class="line" data-ln="62">}, ct);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 계정의 <strong>인증 번호</strong>를 올린다. 이전에 발급한 로그인 세션과 입장 예약은 옛 번호를 갖고 있으므로 한꺼번에 무효가 된다. "다른 곳에서 로그인하면 끊긴다"의 시작점이다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 한 계정의 로그인 세션은 하나만 남긴다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 토큰 원문이 아니라 해시를 저장한다. DB가 새어도 그 값으로는 쿠키를 만들 수 없다.</li></ol></figure>
+<p>쿠키는 브라우저가 자동으로 붙이기 때문에, 다른 사이트가 몰래 요청을 보내면 쿠키도 함께 갈 수 있다. 막는 장치는 세 겹이다.</p>
+<ul>
+<li>쿠키를 <code>HttpOnly</code>(페이지의 스크립트가 읽지 못한다)와 <code>SameSite=Strict</code>(다른 사이트에서 시작한 요청에는 붙지 않는다)로 발급한다.</li>
+<li>상태를 바꾸는 요청은 <code>Origin</code>(어느 사이트의 페이지가 보냈는지 브라우저가 붙이는 값)을 확인한다.</li>
+<li>같은 요청에서 CSRF 토큰도 확인한다.</li>
+</ul>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Api/RequestSecurity.cs">src/Server/SirupSaga.Api/RequestSecurity.cs</a> 20–29행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="20"><span class="k">public</span> <span class="k">static</span> <span class="k">bool</span> CheckCsrf(HttpContext context, IConfiguration configuration)</span>
+<span class="line" data-ln="21">{</span>
+<span class="line" data-ln="22">    <span class="k">var</span> origin = context.Request.Headers.Origin.ToString();</span>
+<span class="line" data-ln="23">    <span class="k">var</span> expected = context.Request.Scheme + <span class="s">&quot;://&quot;</span> + context.Request.Host;</span>
+<span class="line noted" data-n1 data-ln="❶ 24">    <span class="k">var</span> allowed = (configuration[<span class="s">&quot;Api:Origins&quot;</span>] ?? <span class="s">&quot;http://localhost:25041,http://127.0.0.1:25041&quot;</span>).Split(<span class="s">','</span>);</span>
+<span class="line" data-ln="25">    <span class="k">if</span> (origin != expected &amp;&amp; !allowed.Contains(origin, StringComparer.Ordinal)) <span class="k">return</span> <span class="k">false</span>;</span>
+<span class="line" data-ln="26">    <span class="k">var</span> cookie = context.Request.Cookies[CsrfCookie] ?? <span class="s">&quot;&quot;</span>;</span>
+<span class="line" data-ln="27">    <span class="k">var</span> header = context.Request.Headers[<span class="s">&quot;X-CSRF-Token&quot;</span>].ToString();</span>
+<span class="line noted" data-n2 data-ln="❷ 28">    <span class="k">return</span> cookie.Length == 64 &amp;&amp; header.Length == 64 &amp;&amp; CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(cookie), Encoding.UTF8.GetBytes(header));</span>
+<span class="line" data-ln="29">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 요청을 보낸 페이지의 <code>Origin</code>이 API 자신이거나 허용 목록에 있어야 한다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 쿠키의 토큰과 헤더의 토큰이 같아야 한다. 다른 사이트의 스크립트는 우리 쿠키를 읽지 못해 헤더를 채울 수 없다. 비교는 걸린 시간이 새지 않는 함수를 쓴다.</li></ol></figure>
 
 <h3 id="ticket">입장권은 채널에 묶인다</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Api/Program.cs">src/Server/SirupSaga.Api/Program.cs</a> 199–203행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="k">async</span> Task&lt;TicketResult&gt; IssueTicket(AdmissionRequest request, HttpContext context, GameRepository repository, CancellationToken cancellation)
-{
-    <span class="k">if</span> (request.CharacterId <span class="k">is</span> <span class="k">null</span>) <span class="k">throw</span> <span class="k">new</span> PersistenceException(<span class="s">&quot;invalid_id&quot;</span>);
-    <span class="k">return</span> <span class="k">await</span> repository.IssueTicketAsync(AccountId(context), request.WorldId, request.CharacterId, request.ChannelId, cancellation);
-}</code></pre></figure>
-<p>채널이 없으면 저장 계층(<code>IssueTicketAsync</code>)이 <code>channel_required</code>로 거절한다. 기본 채널을 대신 골라 주지 않는다. 고른 채널은 입장권과 입장 예약(admission)에 저장되고, 뒤의 경로와 저장이 모두 그 값을 쓴다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Api/Program.cs">src/Server/SirupSaga.Api/Program.cs</a> 199–203행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="199"><span class="k">async</span> Task&lt;TicketResult&gt; IssueTicket(AdmissionRequest request, HttpContext context, GameRepository repository, CancellationToken cancellation)</span>
+<span class="line" data-ln="200">{</span>
+<span class="line" data-ln="201">    <span class="k">if</span> (request.CharacterId <span class="k">is</span> <span class="k">null</span>) <span class="k">throw</span> <span class="k">new</span> PersistenceException(<span class="s">&quot;invalid_id&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 202">    <span class="k">return</span> <span class="k">await</span> repository.IssueTicketAsync(AccountId(context), request.WorldId, request.CharacterId, request.ChannelId, cancellation);</span>
+<span class="line" data-ln="203">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 계정 ID는 요청 본문에서 받지 않는다. 앞의 필터가 쿠키로 확인해 둔 계정을 쓴다. 본문에서 받으면 남의 계정 ID를 적어 넣을 수 있다.</li></ol></figure>
+<p>채널이 없으면 저장 계층(<code>IssueTicketAsync</code>)이 <code>channel_required</code>로 거절한다. 기본 채널을 대신 골라 주지 않는다. 고른 채널은 입장권과 입장 예약(admission)에 저장되고, 뒤의 경로와 저장이 모두 그 값을 쓴다. 발급 트랜잭션은 먼저 "로그인이 유효하고 이 계정에 대기 중이거나 활성인 예약이 없는가"를 확인한 뒤 다음을 한다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/AdmissionsRepository.cs">src/Server/SirupSaga.Persistence/AdmissionsRepository.cs</a> 30–43행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line noted" data-n1 data-ln="❶ 30">Require(<span class="k">await</span> ExecuteAsync(session, <span class="s">&quot;UPDATE Characters SET AdmissionId=@admissionId WHERE CharacterId=@characterId AND AccountId=@accountId AND WorldId=@worldId AND AdmissionId IS NULL&quot;</span>, <span class="k">new</span> { admissionId, characterId, accountId, worldId }, tx, token) == 1, <span class="s">&quot;character_active&quot;</span>);</span>
+<span class="line" data-ln="31"><span class="k">var</span> channelReserved = <span class="k">await</span> ExecuteAsync(session,</span>
+<span class="line noted" data-n2 data-ln="❷ 32">    <span class="s">&quot;UPDATE Channels SET Pending=Pending+1,Revision=Revision+1,UpdatedAt=@now WHERE WorldId=@worldId AND ChannelId=@channelId AND State='open' AND Pending+Active&lt;Capacity AND EXISTS(SELECT 1 FROM Worlds WHERE WorldId=@worldId AND State='open')&quot;</span>,</span>
+<span class="line" data-ln="33">    <span class="k">new</span> { worldId, channelId = selectedChannel, now }, tx, token);</span>
+<span class="line" data-ln="34"><span class="k">if</span> (channelReserved != 1)</span>
+<span class="line" data-ln="35">{</span>
+<span class="line" data-ln="36">    <span class="k">var</span> channels = <span class="k">await</span> SelectAsync(session, <span class="k">new</span> Query(<span class="s">&quot;Channels&quot;</span>).Where(<span class="s">&quot;WorldId&quot;</span>, worldId).Where(<span class="s">&quot;ChannelId&quot;</span>, selectedChannel), tx, token);</span>
+<span class="line" data-ln="37">    <span class="k">throw</span> <span class="k">new</span> PersistenceException(channels.Count &gt; 0 &amp;&amp; channels[0].Text(<span class="s">&quot;State&quot;</span>) == <span class="s">&quot;open&quot;</span> ? <span class="s">&quot;channel_full&quot;</span> : <span class="s">&quot;channel_closed&quot;</span>);</span>
+<span class="line" data-ln="38">}</span>
+<span class="line noted" data-n3 data-ln="❸ 39"><span class="k">var</span> expiresAt = now + 30_000;</span>
+<span class="line" data-ln="40"><span class="k">await</span> ExecuteAsync(session, <span class="s">&quot;INSERT INTO ChannelAdmissions(AdmissionId,AccountId,CharacterId,WorldId,ChannelId,AuthRevision,State,ExpiresAt) VALUES(@admissionId,@accountId,@characterId,@worldId,@channelId,@authRevision,'pending',@expiresAt)&quot;</span>,</span>
+<span class="line" data-ln="41">    <span class="k">new</span> { admissionId, accountId, characterId, worldId, channelId = selectedChannel, authRevision = account.Long(<span class="s">&quot;AuthRevision&quot;</span>), expiresAt }, tx, token);</span>
+<span class="line noted" data-n4 data-ln="❹ 42"><span class="k">await</span> ExecuteAsync(session, <span class="s">&quot;INSERT INTO GameTickets(TicketHash,AdmissionId,ExpiresAt) VALUES(@ticketHash,@admissionId,@expiresAt)&quot;</span>, <span class="k">new</span> { ticketHash, admissionId, expiresAt }, tx, token);</span>
+<span class="line" data-ln="43"><span class="k">return</span> <span class="k">new</span> TicketResult(ticket, PublicId(admissionId), worldId, selectedChannel, PublicId(characterId), expiresAt);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 캐릭터에 예약 번호를 적는다. 이미 적혀 있으면(<code>AdmissionId IS NULL</code>이 아니면) 한 줄도 바뀌지 않아 <code>character_active</code>다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 정원 확인과 자리 잡기를 <strong>UPDATE 한 문장</strong>으로 한다. "읽어 보고 비었으면 쓰기"로 나누면 두 요청이 마지막 한 자리를 함께 가져간다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 30초짜리다. 시각은 API 서버의 시계가 아니라 트랜잭션에서 읽은 DB 시각이다.</li><li data-n="4"><b class="mark" aria-hidden="true">❹</b> 저장하는 것은 <code>ticketHash</code>다. 원문은 이 응답에 한 번 실려 나가고 서버에 남지 않는다.</li></ol></figure>
 
 <h3 id="channel-mismatch">채널이 어긋나면</h3>
 <pre tabindex="0"><code># 의사 코드: 실행할 수 없다
@@ -62,40 +173,107 @@
 <p>브라우저는 노드를 고를 수 없으므로 화면에서는 이 거절을 만들 수 없다. 저장 계층이 마지막에 한 번 더 확인하며, <code>tools/SirupSaga.DistributedDbChecks</code>가 노드 두 개로 이 경우를 만들어 확인한다. 인계 중 재접속(8장)의 재개 입장권도 다른 채널로 쓰면 <code>transfer_resume_expired_or_channel_mismatch</code>로 거절한다. 이 코드는 만료와 채널 불일치를 함께 나타낸다.</p>
 
 <h3 id="consume">Gateway는 입장권을 스스로 믿지 않는다</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Gateway/AdmissionApi.cs">src/Server/SirupSaga.Gateway/AdmissionApi.cs</a> 42–48행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="k">public</span> <span class="k">async</span> Task&lt;AdmissionIdentity?&gt; ConsumeAsync(<span class="k">string</span> ticket, Guid gatewayId, Guid sessionId, <span class="k">long</span> sessionGeneration, CancellationToken token)
-{
-    <span class="k">using</span> <span class="k">var</span> response = <span class="k">await</span> PostAsync(<span class="s">&quot;/internal/tickets/consume&quot;</span>, JsonSerializer.SerializeToUtf8Bytes(<span class="k">new</span> { ticket, gatewayId, sessionId, sessionGeneration }), token);
-    <span class="k">if</span> (!response.IsSuccessStatusCode) <span class="k">return</span> <span class="k">null</span>;
-    <span class="k">return</span> <span class="k">await</span> response.Content.ReadFromJsonAsync&lt;AdmissionIdentity&gt;(_json, token)
-        ?? <span class="k">throw</span> <span class="k">new</span> InvalidDataException(<span class="s">&quot;Null consumed admission&quot;</span>);
-}</code></pre></figure>
-<p>Gateway는 API에 한 번만 소비해 달라고 요청하고, 돌아온 신원을 내부 봉투에 붙인다. 브라우저가 보낸 캐릭터 ID를 그대로 믿는 곳은 없다.</p>
+<p>브라우저는 WebSocket을 열고 <code>Hello</code>로 프로토콜 버전을 맞춘 뒤 <code>Authenticate</code>에 입장권을 담아 보낸다. Gateway는 DB를 갖고 있지 않으므로 입장권이 진짜인지 모른다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Gateway/GatewaySession.cs">src/Server/SirupSaga.Gateway/GatewaySession.cs</a> 134–139행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="134"><span class="k">if</span> (header.PacketId == PacketId.Authenticate)</span>
+<span class="line" data-ln="135">{</span>
+<span class="line" data-ln="136">    <span class="k">var</span> authentication = (Authenticate)PacketCodec.Decode(buffer.AsSpan(0, length)).Body;</span>
+<span class="line noted" data-n1 data-ln="❶ 137">    Volatile.Write(<span class="k">ref</span> _active, 2);</span>
+<span class="line" data-ln="138">    _admissionPhase=<span class="s">&quot;Consume&quot;</span>;</span>
+<span class="line noted" data-n2 data-ln="❷ 139">    Identity = <span class="k">await</span> relay.Admissions.ConsumeAsync(authentication.Ticket, relay.GatewayId, Id, Generation, _stop.Token);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> "확인 중" 상태로 바꾼다. 확인이 끝나기 전에 도착한 다른 패킷은 거절된다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 입장권과 함께 Gateway ID, 접속 ID, 세션 세대를 보낸다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Gateway/AdmissionApi.cs">src/Server/SirupSaga.Gateway/AdmissionApi.cs</a> 42–48행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="42"><span class="k">public</span> <span class="k">async</span> Task&lt;AdmissionIdentity?&gt; ConsumeAsync(<span class="k">string</span> ticket, Guid gatewayId, Guid sessionId, <span class="k">long</span> sessionGeneration, CancellationToken token)</span>
+<span class="line" data-ln="43">{</span>
+<span class="line noted" data-n1 data-ln="❶ 44">    <span class="k">using</span> <span class="k">var</span> response = <span class="k">await</span> PostAsync(<span class="s">&quot;/internal/tickets/consume&quot;</span>, JsonSerializer.SerializeToUtf8Bytes(<span class="k">new</span> { ticket, gatewayId, sessionId, sessionGeneration }), token);</span>
+<span class="line noted" data-n2 data-ln="❷ 45">    <span class="k">if</span> (!response.IsSuccessStatusCode) <span class="k">return</span> <span class="k">null</span>;</span>
+<span class="line" data-ln="46">    <span class="k">return</span> <span class="k">await</span> response.Content.ReadFromJsonAsync&lt;AdmissionIdentity&gt;(_json, token)</span>
+<span class="line" data-ln="47">        ?? <span class="k">throw</span> <span class="k">new</span> InvalidDataException(<span class="s">&quot;Null consumed admission&quot;</span>);</span>
+<span class="line" data-ln="48">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 브라우저가 부를 수 없는 내부 API다. <code>PostAsync</code>는 서비스 키로 시각·일회값·본문 해시에 서명(HMAC)하고, API는 서명과 시각을 확인한 뒤에만 처리한다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 거절되면 신원이 없다. Gateway는 신원을 지어내지 않는다.</li></ol></figure>
+<p>API 쪽에서 "한 번만"을 보장하는 것은 다음 한 문장이다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/AdmissionsRepository.cs">src/Server/SirupSaga.Persistence/AdmissionsRepository.cs</a> 47–56행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="47"><span class="k">public</span> Task&lt;ConsumedTicket&gt; ConsumeTicketAsync(<span class="k">string</span> ticket, <span class="k">int</span>? expectedChannelId = <span class="k">null</span>, CancellationToken ct = <span class="k">default</span>)</span>
+<span class="line" data-ln="48">{</span>
+<span class="line noted" data-n1 data-ln="❶ 49">    <span class="k">var</span> ticketHash = SecretHash(ticket);</span>
+<span class="line" data-ln="50">    <span class="k">return</span> TransactionAsync(<span class="k">async</span> (session, tx, now, token) =&gt;</span>
+<span class="line" data-ln="51">    {</span>
+<span class="line noted" data-n2 data-ln="❷ 52">        Require(<span class="k">await</span> ExecuteAsync(session, <span class="s">&quot;UPDATE GameTickets SET ConsumedAt=@now WHERE TicketHash=@ticketHash AND ConsumedAt IS NULL AND ExpiresAt&gt;@now AND AdmissionId IN (SELECT a.AdmissionId FROM ChannelAdmissions a JOIN Accounts account ON account.AccountId=a.AccountId WHERE a.State='pending' AND a.ExpiresAt&gt;@now AND a.AuthRevision=account.AuthRevision AND (@channelId IS NULL OR a.ChannelId=@channelId))&quot;</span>,</span>
+<span class="line" data-ln="53">            <span class="k">new</span> { now, ticketHash, channelId = expectedChannelId }, tx, token) == 1, <span class="s">&quot;ticket_invalid_or_consumed&quot;</span>);</span>
+<span class="line" data-ln="54">        <span class="k">var</span> row = (<span class="k">await</span> ReadAsync(session, <span class="s">&quot;SELECT a.* FROM GameTickets t JOIN ChannelAdmissions a ON a.AdmissionId=t.AdmissionId WHERE t.TicketHash=@ticketHash&quot;</span>, <span class="k">new</span> { ticketHash }, tx, token)).Single();</span>
+<span class="line" data-ln="55">        <span class="k">return</span> <span class="k">new</span> ConsumedTicket(PublicId(row.Text(<span class="s">&quot;AdmissionId&quot;</span>)), PublicId(row.Text(<span class="s">&quot;AccountId&quot;</span>)), row.Int(<span class="s">&quot;WorldId&quot;</span>), row.Int(<span class="s">&quot;ChannelId&quot;</span>), PublicId(row.Text(<span class="s">&quot;CharacterId&quot;</span>)), row.Long(<span class="s">&quot;ExpiresAt&quot;</span>));</span>
+<span class="line" data-ln="56">    }, ct);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 받은 값을 해시해서 찾는다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> "아직 안 썼고(<code>ConsumedAt IS NULL</code>) 만료 전이며 예약이 유효하면 썼다고 표시한다"를 한 문장으로 한다. 두 요청이 동시에 와도 바뀌는 행은 하나뿐이고, 진 쪽은 <code>ticket_invalid_or_consumed</code>다.</li></ol></figure>
+<p>Gateway는 API에 한 번만 소비해 달라고 요청하고, 돌아온 신원을 내부 <dfn id="term-7">봉투</dfn>에 붙인다. 봉투는 Gateway가 GameNode로 패킷을 보낼 때 덧씌우는 겉포장으로, 어느 접속의 것이고 어느 캐릭터인지를 적는다. 브라우저는 이 부분을 쓸 수 없다. 브라우저가 보낸 캐릭터 ID를 그대로 믿는 곳은 없다.</p>
 
 <h3 id="node">GameNode: 불러오기는 틱 밖에서</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/SessionLifecycle.cs">src/Server/SirupSaga.GameNode/SessionLifecycle.cs</a> 9–31행 · 기준 <code>866ec080</code> · 생략: 활성화가 실패했을 때의 취소 처리</figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> AuthenticateSession(RuntimeSession session, NodeEnvelope envelope, <span class="k">ulong</span> request)
-{
-    <span class="k">if</span> (session.Lease <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> || envelope.AdmissionId == Guid.Empty || envelope.CharacterId == Guid.Empty ||
-        envelope.WorldId &lt;= 0 || envelope.ChannelId &lt;= 0)
-    {
-        session.Results.Add((PacketId.AuthResult, request, Rejected(session, <span class="s">&quot;ticket_rejected&quot;</span>))); <span class="k">return</span>;
-    }
-    Guid admissionId = envelope.AdmissionId;
-    Guid characterId = envelope.CharacterId;
-    <span class="k">int</span> worldId = envelope.WorldId, channelId = envelope.ChannelId;
-    <span class="k">long</span> start = Environment.TickCount64;
-    <span class="k">var</span> context = <span class="k">new</span> IoContext(session.Binding.SessionId, session.Binding.SessionGeneration, 0, Guid.NewGuid());
-    session.PendingIo = context.RequestToken;
-    <span class="k">if</span> (!_io.Begin(context, <span class="k">async</span> () =&gt;
-    {
-        <span class="k">async</span> Task&lt;AdmissionActivation&gt; Activate()
-        {
-            <span class="k">if</span>(_nodeMembership?.Enabled!=<span class="k">true</span>)<span class="k">return</span> <span class="k">await</span> _repository.ActivateAndLoadAsync(admissionId.ToString(<span class="s">&quot;D&quot;</span>),_nodeId);
-            <span class="k">var</span> route=<span class="k">await</span> _repository.ResolveAdmissionRouteAsync(admissionId.ToString(<span class="s">&quot;D&quot;</span>));
-            _nodeMembership.Track(route);
-            <span class="k">return</span> <span class="k">await</span> _repository.ActivateDistributedAndLoadAsync(admissionId.ToString(<span class="s">&quot;D&quot;</span>),_nodeMembership.Identity,route.Fence);
-        }
-        <span class="k">try</span> { <span class="k">return</span> <span class="k">await</span> Activate(); }</code></pre></figure>
-<p>신원이 없는 <code>Authenticate</code>는 <code>ticket_rejected</code>가 된다. 신원이 있으면 DB에서 입장 예약을 활성화하고 캐릭터를 불러오는 일을 worker에 맡긴다. 그동안 틱은 멈추지 않는다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/SessionLifecycle.cs">src/Server/SirupSaga.GameNode/SessionLifecycle.cs</a> 9–31행 · 기준 <code>866ec080</code> · 생략: 활성화가 실패했을 때의 취소 처리</figcaption><pre tabindex="0"><code><span class="line" data-ln="9"><span class="k">private</span> <span class="k">void</span> AuthenticateSession(RuntimeSession session, NodeEnvelope envelope, <span class="k">ulong</span> request)</span>
+<span class="line" data-ln="10">{</span>
+<span class="line noted" data-n1 data-ln="❶ 11">    <span class="k">if</span> (session.Lease <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> || envelope.AdmissionId == Guid.Empty || envelope.CharacterId == Guid.Empty ||</span>
+<span class="line" data-ln="12">        envelope.WorldId &lt;= 0 || envelope.ChannelId &lt;= 0)</span>
+<span class="line" data-ln="13">    {</span>
+<span class="line" data-ln="14">        session.Results.Add((PacketId.AuthResult, request, Rejected(session, <span class="s">&quot;ticket_rejected&quot;</span>))); <span class="k">return</span>;</span>
+<span class="line" data-ln="15">    }</span>
+<span class="line" data-ln="16">    Guid admissionId = envelope.AdmissionId;</span>
+<span class="line" data-ln="17">    Guid characterId = envelope.CharacterId;</span>
+<span class="line" data-ln="18">    <span class="k">int</span> worldId = envelope.WorldId, channelId = envelope.ChannelId;</span>
+<span class="line" data-ln="19">    <span class="k">long</span> start = Environment.TickCount64;</span>
+<span class="line" data-ln="20">    <span class="k">var</span> context = <span class="k">new</span> IoContext(session.Binding.SessionId, session.Binding.SessionGeneration, 0, Guid.NewGuid());</span>
+<span class="line noted" data-n2 data-ln="❷ 21">    session.PendingIo = context.RequestToken;</span>
+<span class="line noted" data-n3 data-ln="❸ 22">    <span class="k">if</span> (!_io.Begin(context, <span class="k">async</span> () =&gt;</span>
+<span class="line" data-ln="23">    {</span>
+<span class="line" data-ln="24">        <span class="k">async</span> Task&lt;AdmissionActivation&gt; Activate()</span>
+<span class="line" data-ln="25">        {</span>
+<span class="line noted" data-n4 data-ln="❹ 26">            <span class="k">if</span>(_nodeMembership?.Enabled!=<span class="k">true</span>)<span class="k">return</span> <span class="k">await</span> _repository.ActivateAndLoadAsync(admissionId.ToString(<span class="s">&quot;D&quot;</span>),_nodeId);</span>
+<span class="line" data-ln="27">            <span class="k">var</span> route=<span class="k">await</span> _repository.ResolveAdmissionRouteAsync(admissionId.ToString(<span class="s">&quot;D&quot;</span>));</span>
+<span class="line" data-ln="28">            _nodeMembership.Track(route);</span>
+<span class="line" data-ln="29">            <span class="k">return</span> <span class="k">await</span> _repository.ActivateDistributedAndLoadAsync(admissionId.ToString(<span class="s">&quot;D&quot;</span>),_nodeMembership.Identity,route.Fence);</span>
+<span class="line" data-ln="30">        }</span>
+<span class="line" data-ln="31">        <span class="k">try</span> { <span class="k">return</span> <span class="k">await</span> Activate(); }</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 봉투에 신원이 없으면(입장권 소비가 거절된 경우) 여기서 <code>ticket_rejected</code>다. 이미 입장한 세션의 두 번째 <code>Authenticate</code>도 막는다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 지금 기다리는 작업의 번호를 적어 둔다. 결과가 돌아오면 이 번호가 맞는지 본다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> DB 일은 worker에 맡기고 함수는 바로 돌아간다. 틱 thread가 DB를 기다리면 같은 노드의 모든 플레이어가 함께 멈춘다.</li><li data-n="4"><b class="mark" aria-hidden="true">❹</b> 예약을 활성화하고 캐릭터를 읽는다. 분산 구성에서는 맵 경로도 함께 확인한다.</li></ol></figure>
+<p>신원이 없는 <code>Authenticate</code>는 <code>ticket_rejected</code>가 된다. 신원이 있으면 DB에서 입장 예약을 활성화하고 캐릭터를 불러오는 일을 worker(게임 계산을 하는 thread가 아닌 다른 일꾼 thread)에 맡긴다. 그동안 틱은 멈추지 않는다. 활성화 트랜잭션의 핵심은 <strong>임대(lease)</strong>를 얻는 것이다. <a href="08-handoff.html">임대</a>는 "이 캐릭터는 지금 이 노드가 맡는다"는 기한 있는 표시다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/AdmissionsRepository.cs">src/Server/SirupSaga.Persistence/AdmissionsRepository.cs</a> 112–117행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line noted" data-n1 data-ln="❶ 112"><span class="k">var</span> leaseUntil = now + 10_000;</span>
+<span class="line noted" data-n2 data-ln="❷ 113">Require(<span class="k">await</span> ExecuteAsync(session, <span class="s">&quot;UPDATE CharacterLeases SET OwnerNodeId=@nodeId,OwnerEpoch=OwnerEpoch+1,LeaseUntil=@leaseUntil,Revision=Revision+1 WHERE CharacterId=@characterId AND LeaseUntil&lt;=@now AND EXISTS(SELECT 1 FROM Characters WHERE CharacterId=@characterId AND AdmissionId=@admissionId)&quot;</span>,</span>
+<span class="line" data-ln="114">    <span class="k">new</span> { nodeId, leaseUntil, characterId, now, admissionId }, tx, token) == 1, <span class="s">&quot;character_active&quot;</span>);</span>
+<span class="line noted" data-n3 data-ln="❸ 115">Require(<span class="k">await</span> ExecuteAsync(session, <span class="s">&quot;UPDATE Channels SET Pending=Pending-1,Active=Active+1,Revision=Revision+1,UpdatedAt=@now WHERE WorldId=@worldId AND ChannelId=@channelId AND State='open' AND Pending&gt;0&quot;</span>,</span>
+<span class="line" data-ln="116">    <span class="k">new</span> { now, worldId = row.Int(<span class="s">&quot;WorldId&quot;</span>), channelId = row.Int(<span class="s">&quot;ChannelId&quot;</span>) }, tx, token) == 1, <span class="s">&quot;channel_closed&quot;</span>);</span>
+<span class="line noted" data-n4 data-ln="❹ 117">Require(<span class="k">await</span> ExecuteAsync(session, <span class="s">&quot;UPDATE ChannelAdmissions SET State='active',ExpiresAt=@leaseUntil WHERE AdmissionId=@admissionId AND State='pending' AND ExpiresAt&gt;@now&quot;</span>, <span class="k">new</span> { leaseUntil, admissionId, now }, tx, token) == 1, <span class="s">&quot;admission_expired&quot;</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 10초짜리다. 노드가 죽으면 갱신이 끊겨 10초 뒤 다른 곳이 가져갈 수 있다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 이전 임대가 <strong>끝났을 때만</strong>(<code>LeaseUntil&lt;=@now</code>) 가져오고 <code>OwnerEpoch</code>를 1 올린다. 아직 살아 있으면 <code>character_active</code>다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 채널의 "대기 중" 한 자리를 "접속 중"으로 옮긴다.</li><li data-n="4"><b class="mark" aria-hidden="true">❹</b> 예약을 <code>pending</code>에서 <code>active</code>로 바꾼다.</li></ol></figure>
+
+<h2 id="states">입장권이 지나는 상태</h2>
+<p>입장권(한 번 쓰는 값)과 입장 예약(계정과 채널의 자리)은 함께 만들어지지만 수명이 다르다. 입장권은 쓰면 끝이고, 예약은 게임을 하는 동안 남는다.</p>
+<figure class="stepper">
+<figcaption><span class="tag">그림 2-4</span> 입장 예약과 입장권의 상태</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 720 260" style="min-width:576px;max-width:720px" role="img" aria-labelledby="fig-entry-states"><title id="fig-entry-states">입장 예약은 pending에서 active를 거쳐 released가 된다. pending은 만료나 취소로 바로 released가 될 수 있다. 입장권은 발급됨에서 소비됨으로 한 번만 바뀐다.</title>
+<text class="small" x="12" y="18">입장 예약(ChannelAdmissions.State)</text>
+<g data-step="1 2 3 4"><rect class="box" x="12" y="50" width="130" height="50" rx="8"/><text x="77" y="72" text-anchor="middle">pending</text><text class="small" x="77" y="90" text-anchor="middle">자리만 잡음</text></g>
+<g data-step="2 3 4"><path class="arrow" d="M144 75 H289"/><path class="tip" d="M296 75 l-10 -5 v10 z"/><text x="220" y="65" text-anchor="middle">활성화 성공</text><rect class="hot" x="296" y="50" width="130" height="50" rx="8"/><text x="361" y="72" text-anchor="middle">active</text><text class="small" x="361" y="90" text-anchor="middle">게임 중</text></g>
+<g data-step="3 4"><path class="arrow" d="M428 75 H571"/><path class="tip" d="M578 75 l-10 -5 v10 z"/><text x="502" y="65" text-anchor="middle">마지막 저장</text><text class="small" x="502" y="92" text-anchor="middle">또는 lease 만료</text><rect class="good" x="578" y="50" width="130" height="50" rx="8"/><text x="643" y="72" text-anchor="middle">released</text><text class="small" x="643" y="90" text-anchor="middle">다시 입장 가능</text></g>
+<g data-step="4"><path class="arrow" d="M77 102 V140 H643 V108"/><path class="tip" d="M643 101 l-5 10 h10 z"/><text x="361" y="132" text-anchor="middle">입장 전: 30초 만료 · 접속 끊김 · 다시 로그인</text></g>
+<text class="small" x="12" y="184">입장권(GameTickets)</text>
+<g data-step="1 2"><rect class="box" x="12" y="198" width="200" height="50" rx="8"/><text x="112" y="220" text-anchor="middle">발급됨</text><text class="small" x="112" y="238" text-anchor="middle">ConsumedAt 없음</text></g>
+<g data-step="2"><path class="arrow" d="M214 223 H359"/><path class="tip" d="M366 223 l-10 -5 v10 z"/><text x="290" y="213" text-anchor="middle">Gateway가 소비</text><rect class="good" x="366" y="198" width="200" height="50" rx="8"/><text x="466" y="220" text-anchor="middle">소비됨</text><text class="small" x="466" y="238" text-anchor="middle">두 번째 소비는 거절</text></g>
+</svg>
+</div>
+<ol>
+<li>입장권을 발급하면 예약은 <code>pending</code>, 입장권은 "발급됨"이다.</li>
+<li>Gateway가 입장권을 소비하고 GameNode의 활성화가 성공하면 예약은 <code>active</code>가 된다. 활성화는 소비된 입장권이 있어야 통과한다.</li>
+<li>게임을 마치면 GameNode가 마지막 저장과 함께 예약을 <code>released</code>로 바꾼다. 노드가 사라지면 임대가 끝난 뒤 정리 작업이 푼다.</li>
+<li>활성화까지 가지 못한 예약은 만료, 접속 끊김(Gateway의 취소), 다시 로그인으로 풀린다.</li>
+</ol>
+</figure>
+<aside class="why">
+<p>Gateway는 접속이 끊기면 취소를 요청하지만, 저장 계층은 <code>pending</code> 예약만 풀고 <code>active</code>는 거절한다(<code>character_active</code>). 게임 중이던 예약을 끊기자마자 풀면, 마지막 저장이 끝나기 전에 새 접속이 캐릭터를 읽어 옛 상태로 시작할 수 있다. <code>active</code>를 푸는 것은 마지막 저장을 하는 GameNode의 몫이다.</p>
+</aside>
+
+<h2 id="generation">세션 세대와 소유권 번호: 늦은 응답 거르기</h2>
+<p>서버에는 "아까 시킨 일의 대답"이 늦게 도착한다. 그 사이 접속이 바뀌었을 수 있다. 번호를 함께 보내고 받을 때 비교하면, 옛 대답을 조용히 버릴 수 있다. 여기서는 비교하는 곳 두 군데를 본다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Gateway/NodeRelay.cs">src/Server/SirupSaga.Gateway/NodeRelay.cs</a> 102–107행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="102"><span class="k">private</span> <span class="k">void</span> Receive(NodeLane lane, NodeEnvelope envelope)</span>
+<span class="line" data-ln="103">{</span>
+<span class="line noted" data-n1 data-ln="❶ 104">    <span class="k">if</span> (envelope.GatewayId != GatewayId) <span class="k">throw</span> <span class="k">new</span> InvalidDataException(<span class="s">&quot;Gateway binding mismatch&quot;</span>);</span>
+<span class="line" data-ln="105">    <span class="c">// 이전 route나 이전 연결 세대의 늦은 응답은 조용히 버린다.</span></span>
+<span class="line" data-ln="106">    <span class="k">if</span> (!_routes.TryGetValue(envelope.SessionId, <span class="k">out</span> <span class="k">var</span> current) || current != lane</span>
+<span class="line noted" data-n2 data-ln="❷ 107">        || !_sessions.TryGetValue(envelope.SessionId, <span class="k">out</span> <span class="k">var</span> session) || envelope.SessionGeneration != session.Generation) <span class="k">return</span>;</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 다른 Gateway(또는 다시 띄우기 전의 Gateway) 앞으로 온 것은 받지 않는다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 이 연결의 것이 아니거나, 지금 가야 할 노드가 아닌 곳에서 온 응답은 버린다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/SessionLifecycle.cs">src/Server/SirupSaga.GameNode/SessionLifecycle.cs</a> 167–170행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="167"><span class="k">private</span> <span class="k">bool</span> Current(RuntimeSession session, IoCompletion completion) =&gt;</span>
+<span class="line noted" data-n1 data-ln="❶ 168">    _sessions.TryGetValue(completion.Context.SessionId, <span class="k">out</span> <span class="k">var</span> current) &amp;&amp; ReferenceEquals(current, session) &amp;&amp;</span>
+<span class="line" data-ln="169">    session.Binding.SessionGeneration == completion.Context.Generation &amp;&amp; session.PendingIo == completion.Context.RequestToken &amp;&amp;</span>
+<span class="line noted" data-n2 data-ln="❷ 170">    (completion.Context.OwnerEpoch == 0 || session.Lease?.OwnerEpoch == completion.Context.OwnerEpoch);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> DB 작업이 끝났을 때 그 세션이 아직 같은 객체이고, 기다리던 바로 그 작업이어야 한다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 임대를 가진 작업은 epoch까지 같아야 한다.</li></ol></figure>
+<aside class="pitfall">
+<p><code>await</code> 뒤에 "아까의 플레이어"에게 결과를 그대로 적용하면 안 된다. 기다리는 동안 그 사람이 나갔거나, 다시 들어왔거나, 다른 맵에 있을 수 있다. 비동기 결과를 적용하는 코드의 첫 줄은 "아직 그 상황이 맞는가"여야 한다.</p>
+</aside>
 
 <h2 id="fail">실패 재현: 거절되는 입장</h2>
 <figure>
@@ -103,7 +281,7 @@
 POST /api/game-tickets {worldId, characterId}                → 400 channel_required
 POST /api/game-tickets {worldId, characterId, channelId: 3}  → 400 channel_closed (점검 중)
 Authenticate {이미 쓴 입장권}                          → AuthResult(accepted: false)</code></pre>
-<figcaption><span class="tag">그림 2-2</span> 거절되는 입력 세 가지(의사 코드)</figcaption>
+<figcaption><span class="tag">그림 2-5</span> 거절되는 입력 세 가지(의사 코드)</figcaption>
 </figure>
 <p>실습 클라이언트로 실제 서버에서 확인한다.</p>
 <pre tabindex="0"><code># 실행
@@ -122,15 +300,85 @@ dotnet run --project tools/SirupSaga.PracticeClient -- admission</code></pre>
 <p>접속 중 재요청이 캐릭터 코드(<code>character_active</code>)가 아니라 계정 코드로 거절되는 것은 입장 예약이 계정마다 하나이기 때문이다. 첫 접속을 닫은 직후에는 마지막 저장이 끝나기 전이라 같은 코드가 잠시 온다. 클라이언트는 이 코드를 받으면 기다렸다가 다시 요청해야 한다. 몇 번 기다려도 같으면 로그인이 만료됐을 수 있으므로 다시 로그인한다. 이 코드는 두 경우를 함께 나타낸다.</p>
 
 <h3 id="relogin">다른 곳에서 로그인하면 첫 창이 끊긴다</h3>
-<p>로그인은 계정의 인증 번호를 올리고 이전 로그인 세션을 지운다. 게임 중이던 창은 다음 lease 갱신(약 2초 간격)에서 조건이 맞지 않아 <code>lease_lost</code>로 닫힌다. 닫힌 창은 채널 선택으로 돌아가며, 거기서 보낸 요청이 다시 거절되면 "로그인 정보가 만료되었습니다" 안내와 함께 로그인 화면으로 간다. 채널 선택이나 월드 선택에 있던 창도 요청이 거절되는 때에 같은 화면으로 간다. 반면 같은 브라우저의 새 탭은 로그인을 그대로 쓰므로 입장권 요청만 거절되고 첫 창은 이어진다. 새 입장은 소유권 번호(epoch)를 올리므로 이전 연결의 저장과 입력은 받아들여지지 않는다.</p>
+<p>로그인은 계정의 인증 번호를 올리고 이전 로그인 세션을 지운다. 창의 처지에 따라 결과가 다르다.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="다른 곳에서 같은 계정으로 로그인하면, 또는 같은 브라우저의 새 탭에서 입장하면"><table>
+<caption>다른 곳에서 같은 계정으로 로그인하면, 또는 같은 브라우저의 새 탭에서 입장하면</caption>
+<tr><th scope="col">상황</th><th scope="col">첫 창에 일어나는 일</th></tr>
+<tr><td>첫 창이 게임 중</td><td>다음 임대(lease) 갱신(약 2초 간격)에서 조건이 맞지 않아 <code>lease_lost</code>로 닫히고 채널 선택으로 돌아간다. 거기서 보낸 요청이 다시 거절되면 "로그인 정보가 만료되었습니다" 안내와 함께 로그인 화면으로 간다</td></tr>
+<tr><td>첫 창이 월드·채널 선택 화면</td><td>요청이 거절되는 때에 같은 안내와 함께 로그인 화면으로 간다</td></tr>
+<tr><td>같은 브라우저의 새 탭(로그인을 새로 하지 않음)</td><td>로그인을 그대로 쓰므로 새 탭의 입장권 요청만 거절되고 첫 창은 이어진다</td></tr>
+</table></div>
+<p>새로 입장하면 소유권 번호(epoch)가 오르므로, 이전 연결이 뒤늦게 보내는 저장과 입력은 받아들여지지 않는다.</p>
+<p>그림의 가운데 칸 <code>API·DB</code>는 API와 DB를 한데 묶은 것이다. GameNode는 API를 거치지 않고 DB를 직접 읽고 쓴다.</p>
+<figure class="stepper"><figcaption><span class="tag">그림 2-6</span> 중복 로그인: 둘째 창이 로그인하면</figcaption><div class="diagram-wrap" tabindex="0"><svg class="diagram" viewBox="0 0 760 484" style="min-width:608px;max-width:760px" role="img" aria-labelledby="seq-5"><title id="seq-5">중복 로그인: 둘째 창이 로그인하면. 순서는 아래 목록과 같다.</title><rect class="box" x="12" y="6" width="166" height="32" rx="6"/><text x="95" y="27" text-anchor="middle">첫 창</text><line class="life" x1="95" y1="38" x2="95" y2="478"/><rect class="box" x="202" y="6" width="166" height="32" rx="6"/><text x="285" y="27" text-anchor="middle">API·DB</text><line class="life" x1="285" y1="38" x2="285" y2="478"/><rect class="box" x="392" y="6" width="166" height="32" rx="6"/><text x="475" y="27" text-anchor="middle">GameNode</text><line class="life" x1="475" y1="38" x2="475" y2="478"/><rect class="box" x="582" y="6" width="166" height="32" rx="6"/><text x="665" y="27" text-anchor="middle">둘째 창</text><line class="life" x1="665" y1="38" x2="665" y2="478"/><g data-step="1"><path class="arrow" d="M665 86 H291"/><path class="tip" d="M285 86 l10 -5 v10 z"/><text class="label" x="475" y="78" text-anchor="middle">1. 같은 계정 로그인</text></g><g data-step="2"><path class="arrow reply" d="M285 138 H659"/><path class="tip" d="M665 138 l-10 -5 v10 z"/><text class="label" x="475" y="130" text-anchor="middle">2. 새 쿠키</text></g><g data-step="3"><path class="arrow" d="M475 190 H291"/><path class="tip" d="M285 190 l10 -5 v10 z"/><text class="label" x="380" y="182" text-anchor="middle">3. lease 갱신</text></g><g data-step="4"><path class="arrow reply" d="M285 242 H469"/><path class="tip" d="M475 242 l-10 -5 v10 z"/><text class="label" x="380" y="234" text-anchor="middle">4. lease_lost</text></g><g data-step="5"><path class="arrow reply" d="M475 294 H101"/><path class="tip" d="M95 294 l10 -5 v10 z"/><text class="label" x="285" y="286" text-anchor="middle">5. 접속 종료</text></g><g data-step="6"><path class="arrow" d="M475 346 H291"/><path class="tip" d="M285 346 l10 -5 v10 z"/><text class="label" x="380" y="338" text-anchor="middle">6. 마지막 저장·해제</text></g><g data-step="7"><path class="arrow" d="M665 398 H291"/><path class="tip" d="M285 398 l10 -5 v10 z"/><text class="label" x="475" y="390" text-anchor="middle">7. 입장권 요청</text></g><g data-step="8"><path class="arrow" d="M665 450 H481"/><path class="tip" d="M475 450 l10 -5 v10 z"/><text class="label" x="570" y="442" text-anchor="middle">8. 새 입장</text></g></svg></div><ol><li><strong>둘째 창 → API·DB: 같은 계정 로그인.</strong> 인증 번호가 올라가고 첫 창의 로그인 세션이 지워진다.</li><li><strong>API·DB → 둘째 창: 새 쿠키.</strong> 둘째 창만 유효한 로그인 세션을 가진다.</li><li><strong>GameNode → API·DB: lease 갱신.</strong> GameNode가 첫 창의 임대를 늘리려 한다(약 2초 간격).</li><li><strong>API·DB → GameNode: lease_lost.</strong> 예약의 인증 번호가 옛 것이라 조건이 맞지 않는다.</li><li><strong>GameNode → 첫 창: 접속 종료.</strong> GameNode가 빈 패킷을 보내고 Gateway가 그 WebSocket을 닫는다.</li><li><strong>GameNode → API·DB: 마지막 저장·해제.</strong> 저장이 끝나면 예약이 풀린다.</li><li><strong>둘째 창 → API·DB: 입장권 요청.</strong> 아직 안 풀렸으면 거절되고, 풀렸으면 발급된다.</li><li><strong>둘째 창 → GameNode: 새 입장.</strong> 입장권으로 Gateway에 접속해 들어온다(그림은 Gateway를 뺐다). 임대를 새로 얻으며 epoch가 1 오른다.</li></ol></figure>
+<p>갱신 코드를 보면 "로그인이 아직 유효한가"가 갱신 조건 안에 들어 있다. 로그인 쪽이 게임 노드에 따로 알리지 않아도, 다음 갱신이 스스로 실패한다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/LeaseRepository.cs">src/Server/SirupSaga.Persistence/LeaseRepository.cs</a> 11–23행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="11"><span class="k">public</span> Task&lt;<span class="k">long</span>&gt; RenewLeaseAsync(<span class="k">string</span> characterId, <span class="k">string</span> nodeId, <span class="k">long</span> ownerEpoch, CancellationToken ct = <span class="k">default</span>)</span>
+<span class="line" data-ln="12">{</span>
+<span class="line" data-ln="13">    characterId = Id(characterId);</span>
+<span class="line" data-ln="14">    <span class="k">return</span> TransactionAsync(<span class="k">async</span> (session, tx, now, token) =&gt;</span>
+<span class="line" data-ln="15">    {</span>
+<span class="line" data-ln="16">        <span class="k">await</span> ValidateDistributedCharacter(session, tx, now, characterId, nodeId, <span class="k">null</span>, token);</span>
+<span class="line noted" data-n1 data-ln="❶ 17">        <span class="k">var</span> leaseUntil = now + 10_000;</span>
+<span class="line noted" data-n2 data-ln="❷ 18">        Require(<span class="k">await</span> ExecuteAsync(session, <span class="s">&quot;UPDATE CharacterLeases SET LeaseUntil=@leaseUntil,Revision=Revision+1 WHERE CharacterId=@characterId AND OwnerNodeId=@nodeId AND OwnerEpoch=@ownerEpoch AND LeaseUntil&gt;@now AND EXISTS(SELECT 1 FROM ChannelAdmissions a JOIN Accounts account ON account.AccountId=a.AccountId JOIN AuthSessions s ON s.AccountId=a.AccountId WHERE a.CharacterId=@characterId AND a.State='active' AND a.AuthRevision=account.AuthRevision AND s.AuthRevision=account.AuthRevision AND s.ExpiresAt&gt;@now)&quot;</span>,</span>
+<span class="line" data-ln="19">            <span class="k">new</span> { leaseUntil, characterId, nodeId, ownerEpoch, now }, tx, token) == 1, <span class="s">&quot;lease_lost&quot;</span>);</span>
+<span class="line noted" data-n3 data-ln="❸ 20">        Require(<span class="k">await</span> ExecuteAsync(session, <span class="s">&quot;UPDATE ChannelAdmissions SET ExpiresAt=@leaseUntil WHERE CharacterId=@characterId AND State='active' AND AdmissionId IN(SELECT AdmissionId FROM Characters WHERE CharacterId=@characterId)&quot;</span>, <span class="k">new</span> { leaseUntil, characterId }, tx, token) == 1, <span class="s">&quot;admission_missing&quot;</span>);</span>
+<span class="line" data-ln="21">        <span class="k">return</span> leaseUntil;</span>
+<span class="line" data-ln="22">    }, ct);</span>
+<span class="line" data-ln="23">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 성공하면 다시 10초를 얻는다. GameNode는 여유를 두어, 갱신을 <strong>요청한 시각</strong>부터 9초가 지나면 임대가 끝난 것으로 친다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 노드, epoch, 만료 전, 그리고 로그인 세션의 인증 번호가 모두 맞아야 한 줄이 바뀐다. 하나라도 어긋나면 <code>lease_lost</code>다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 예약의 만료 시각도 임대와 같은 값으로 함께 늘린다. 두 번째 줄이 한 행을 바꾸지 못하면 트랜잭션 전체가 실패한다.</li></ol></figure>
 
 <h2 id="alternative">대안 비교</h2>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 2"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 4"><table>
 <tr><th scope="col">대안</th><th scope="col">얻는 것</th><th scope="col">잃는 것</th></tr>
 <tr><td>로그인 쿠키만으로 WebSocket 입장</td><td>요청 하나가 준다</td><td>Gateway가 계정 인증을 알아야 하고, 채널과 캐릭터를 연결 뒤에 검증해야 한다</td></tr>
 <tr><td>여러 번 쓸 수 있는 입장권</td><td>재접속이 간단하다</td><td>값이 새면 다른 연결이 같은 캐릭터를 움직일 수 있다</td></tr>
 <tr><td>채널 자동 배정</td><td>화면 하나가 준다</td><td>사용자가 고른 적 없는 채널에 상태가 생기고, 친구와 다른 채널에 들어간다</td></tr>
 </table></div>
+
+<h2 id="mistakes">흔한 실수와 설계 이유</h2>
+<aside class="pitfall">
+<ul>
+<li>브라우저가 보낸 <code>characterId</code>나 <code>accountId</code>로 캐릭터를 연다. 값을 바꿔 보내면 남의 캐릭터가 열린다. 신원은 서버가 확인한 값에서만 가져온다.</li>
+<li>입장권이나 세션 토큰 원문을 DB나 로그에 남긴다. 로그를 본 사람이 그대로 쓸 수 있다.</li>
+<li>"정원 확인 → 다음 문장에서 자리 늘리기"로 나눈다. 동시에 들어온 두 요청이 모두 통과한다. 조건을 <code>UPDATE</code>의 <code>WHERE</code>에 넣고 바뀐 행 수를 본다.</li>
+<li>접속이 끊기면 곧바로 캐릭터를 풀어 준다. 마지막 저장보다 먼저 새 접속이 읽으면 진행이 사라진다.</li>
+<li>재접속을 "같은 사람이니 이어 붙이기"로 처리한다. 옛 연결의 늦은 패킷이 새 상태를 덮는다.</li>
+</ul>
+</aside>
+<aside class="why">
+<p>증표가 여럿인 것은 귀찮아 보이지만 각자 수명이 다르기 때문이다. 로그인은 오래 가야 편하고, 입장권은 짧아야 안전하고, 접속 번호는 연결마다 달라야 하고, 임대는 노드가 죽어도 저절로 풀려야 한다. 하나로 합치면 이 요구 중 하나를 포기해야 한다.</p>
+</aside>
+
+<h2 id="apply">내 게임에 옮기기</h2>
+<aside class="apply">
+<p><strong>가져갈 원칙</strong></p>
+<ul>
+<li>"누구인가"(인증)와 "어디에 어떤 캐릭터로"(입장)를 다른 단계로 둔다.</li>
+<li>입장 증표는 짧게, 한 번만, 서버에는 해시로 둔다.</li>
+<li>자리 잡기와 소비는 조건 있는 <code>UPDATE</code> 한 문장으로 하고 바뀐 행 수로 성패를 정한다.</li>
+<li>비동기 결과를 적용하기 전에 번호(세대, epoch)를 비교한다.</li>
+<li>캐릭터의 소유권은 기한이 있게 두고 갱신한다. 서버가 죽었을 때 사람이 손대지 않아도 풀려야 한다.</li>
+</ul>
+<p><strong>먼저 볼 파일</strong>: <code>SirupSaga.Persistence/AdmissionsRepository.cs</code> → <code>SirupSaga.Gateway/GatewaySession.cs</code> → <code>SirupSaga.GameNode/SessionLifecycle.cs</code></p>
+<p><strong>작은 게임이면</strong>: 서버가 프로세스 하나라면 Gateway와 API 사이의 서명, 여러 노드 가운데 누가 맵을 맡는지 정하는 맵 임대는 없어도 된다. 그래도 <strong>캐릭터의 owner epoch 조건</strong>, 접속마다 올리는 번호, "계정당 접속 하나", 끊긴 뒤 저장이 끝나야 다시 들어오게 하는 순서는 처음부터 둔다. 끊긴 옛 접속의 저장이 늦게 도착해 새 값을 덮는 일은 서버가 하나여도 생긴다.</p>
+</aside>
+
+<h2 id="check">스스로 확인</h2>
+<details>
+<summary>로그인 쿠키가 있는데 입장권이 왜 또 필요한가?</summary>
+<p>쿠키는 "누구인가"만 말한다. 입장권은 캐릭터와 채널을 정하고 자리를 먼저 잡으며, 한 번 쓰면 끝난다. Gateway는 계정 인증을 몰라도 입장권 소비 한 번으로 신원을 얻는다.</p>
+</details>
+<details>
+<summary>같은 입장권 두 개가 동시에 도착하면 무엇이 하나만 통과시키는가?</summary>
+<p><code>ConsumeTicketAsync</code>의 <code>UPDATE GameTickets … WHERE ConsumedAt IS NULL</code>이다. 바뀐 행이 1이 아니면 거절한다. C#의 <code>if</code>나 <code>lock</code>이 아니라 DB가 순서를 정하므로 API 프로세스가 여럿이어도 성립한다.</p>
+</details>
+<details>
+<summary>세션 세대와 epoch는 무엇이 다른가?</summary>
+<p>세션 세대는 Gateway의 <strong>연결</strong> 번호라서 Gateway를 다시 띄우면 1부터 센다. epoch는 DB에 저장된 캐릭터 <strong>소유권</strong> 번호라서 임대를 새로 얻을 때마다 커진다. 앞의 것은 늦은 응답을, 뒤의 것은 늦은 저장과 입력을 거른다.</p>
+</details>
+<details>
+<summary>GameNode가 DB의 10초보다 짧은 9초를 임대 기한으로 보는 이유는?</summary>
+<p>노드는 DB가 정확히 언제 시간을 셌는지 모른다. 요청을 보내기 전 시각에서 9초로 잡으면, DB에서 임대가 끝나기 전에 노드가 먼저 조작을 멈춘다. 반대라면 두 노드가 잠깐 함께 주인이 될 수 있다.</p>
+</details>
 
 <h2 id="task">독립 과제와 해설</h2>
 <ol>
@@ -148,7 +396,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- admission</code></pre>
 </main>
 <footer>
 <nav aria-label="이전·다음"><a rel="prev" href="01-first-session.html">이전: 두 창에서 만나다</a><a rel="next" href="03-gateway.html">다음: 패킷 한 개의 여행</a></nav>
-<p><a href="index.html">목차</a> · <a href="glossary.html">용어집</a> · <a href="keyword-index.html">찾아보기</a> · <a href="errata.html">정오표</a> · <a href="notices.html">고지</a></p>
+<p><a href="index.html">목차</a> · <a href="design-guide.html">설계 참고서</a> · <a href="glossary.html">용어집</a> · <a href="keyword-index.html">찾아보기</a> · <a href="errata.html">정오표</a> · <a href="notices.html">고지</a></p>
 </footer>
 </body>
 </html>

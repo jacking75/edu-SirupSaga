@@ -10,7 +10,7 @@ SirupSaga는 2D 횡스크롤 온라인 RPG의 서버와 브라우저 클라이�
 
 | 경로 | 처음 열 것 | 얻는 것 |
 |---|---|---|
-| **책 읽기** | 저장소를 받은 뒤 [docs/book/index.html](docs/book/index.html)을 브라우저로 연다 | 공격 한 번이 저장되기까지를 9장으로 따라간다. 스크립트나 서버 없이 읽을 수 있다 |
+| **책 읽기** | 저장소를 받은 뒤 [docs/book/index.html](docs/book/index.html)을 브라우저로 연다 | 공격 한 번이 저장되기까지를 9장의 그림·단계별 순서도·해설 코드로 따라간다. 자기 게임을 만들 때는 [설계 참고서](docs/book/design-guide.html)를 편다. 서버 없이 파일로 읽는다(스크립트가 꺼져 있어도 내용이 모두 보인다) |
 | **실습 시작** | [실습 환경](docs/education/environment.md) → 아래 [로컬 실행](#로컬-실행) → [실습 도구](tools/SirupSaga.PracticeClient/Program.cs) | 두 창 접속, 공격 추적, 장애 재현, 부하 측정 |
 | **서버 코드 탐색** | [코드 지도](docs/education/code-map.md) → [구조](docs/education/architecture.md) → [콘텐츠 흐름](docs/education/content-flows.md) | 요청 경로의 실제 타입·메서드·실행 주체·실패 책임 |
 

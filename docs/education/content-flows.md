@@ -31,7 +31,7 @@ dotnet run --project tools/SirupSaga.EventTool -- --reach .runtime/exercise/foot
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -ContentRoot .runtime/exercise/foothold
 ```
 
-코드 변경은 없다. 두 화면에서 새 발판에 오르내리고, 섹션(256px 칸) 경계를 넘을 때 상대 화면에 캐릭터가 나타나고 사라지는지 본다. 브라우저의 지형 그림과 asset manifest는 다시 만들어야 맞으며, 그 전에는 "게임 파일이 최신이 아닙니다" 안내가 뜬다.
+코드 변경은 없다. 두 화면에서 새 발판에 오르내리고, 서로의 거리가 좌우 600px 또는 상하 400px를 넘나들 때 상대 화면에서 캐릭터가 사라지고 나타나는지 본다(기준은 섹션 경계가 아니라 거리다). 타이틀에 "게임 파일이 최신이 아닙니다" 안내가 뜬다. 그림 묶음을 만들 때의 콘텐츠 hash와 다르다는 뜻이며 그대로 시작할 수 있다. 지형 그림은 발판 좌표에서 그린다. 5장 과제도 같은 출력 폴더를 쓰므로 둘을 이어서 할 때는 `.runtime/exercise/foothold`를 먼저 지운다.
 
 ## 2. 몬스터, 공격, 스킬 (6장)
 

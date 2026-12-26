@@ -3,8 +3,10 @@ flowchart TD
     prepared["Prepared<br/>lease 주인: 원본 (epoch n)"] --> ready["TargetReady<br/>lease 주인: 원본 (epoch n)"]
     ready -->|"Commit 트랜잭션 한 번"| moved["OwnerTransferred<br/>lease 주인: 대상 (epoch n+1)"]
     moved --> active["Activated<br/>대상이 입력을 받는다"]
-    prepared -.->|"원본 종료(10초 만료)<br/>또는 준비 실패"| cancelled["Cancelled<br/>원본 채널로 다시 입장"]
-    ready -.->|"원본 종료(10초 만료)<br/>또는 준비 실패"| cancelled
+    prepared -.->|"원본 종료(10초 만료)"| cancelled["Cancelled<br/>원본 채널로 다시 입장"]
+    ready -.->|"원본 종료(10초 만료)"| cancelled
+    prepared -.->|"대상 준비 실패"| stay["Cancelled<br/>접속을 유지하고 원본에 남는다"]
+    ready -.->|"커밋 거절"| stay
     moved -.->|"커밋 응답 유실: 같은 TransferId를 조회"| moved
     active -.->|"대상 종료 → lease 만료 뒤 재개 입장권"| back["같은 자산으로 복귀"]
     moved -.->|"대상 종료 → 새 대상으로 복구한 뒤<br/>재개 입장권"| back

@@ -1,20 +1,114 @@
-<p>한글 용어를 앞에, 코드에서 쓰는 영어 이름을 뒤에 적는다.</p>
+<p>한글 용어를 앞에, 코드에서 쓰는 영어 이름을 뒤에 적는다. 처음 보는 말이면 "쉬운 뜻"만 읽고 넘어간 뒤, "자세히"의 링크에서 그림과 코드를 본다.</p>
+
+<nav class="toc" aria-label="용어 분류"><ol>
+<li><a href="#g-server">서버 구성과 접속</a></li>
+<li><a href="#g-network">통신과 입력</a></li>
+<li><a href="#g-tick">틱과 동시 실행</a></li>
+<li><a href="#g-world">세계, 이동, 전투</a></li>
+<li><a href="#g-save">저장</a></li>
+<li><a href="#g-distributed">분산과 장애</a></li>
+<li><a href="#g-measure">성능</a></li>
+</ol></nav>
+
+<h2 id="g-server">서버 구성과 접속</h2>
 <table>
-<tr><th>용어</th><th>코드의 이름</th><th>뜻</th><th>장</th></tr>
-<tr><td>틱</td><td><code>Tick</code></td><td>GameNode가 50ms마다 도는 한 번의 처리</td><td><a href="03-gateway.html">3</a></td></tr>
-<tr><td>페이즈</td><td><code>LogicPhase</code></td><td>틱을 나눈 다섯 단계 0 → A → B → C → D</td><td><a href="04-task-graph.html">4</a></td></tr>
-<tr><td>section(섹션)</td><td><code>section</code></td><td>맵을 256px로 나눈 칸. B의 병렬 단위</td><td><a href="04-task-graph.html">4</a></td></tr>
-<tr><td>배타 작업</td><td><code>ExclusiveTask</code></td><td>선언한 자원이 겹치면 순서대로 실행되는 작업</td><td><a href="04-task-graph.html">4</a></td></tr>
-<tr><td>입력 마감</td><td><code>cutoff</code></td><td>틱 시작 시점에 쌓여 있던 입력까지만 처리하는 경계</td><td><a href="03-gateway.html">3</a></td></tr>
-<tr><td>입장권</td><td><code>GameTicket</code></td><td>한 번만 쓸 수 있는, 채널에 묶인 접속 증표</td><td><a href="02-entry.html">2</a></td></tr>
-<tr><td>세션 세대</td><td><code>SessionGeneration</code></td><td>연결마다 새로 받는 번호. 이전 연결의 응답을 거른다(Gateway를 다시 띄우면 1부터 시작한다)</td><td><a href="02-entry.html">2</a></td></tr>
-<tr><td>lease</td><td><code>Lease</code></td><td>기한이 있는 주인 자격</td><td><a href="08-handoff.html">8</a></td></tr>
-<tr><td>소유권 번호</td><td><code>OwnerEpoch</code></td><td>주인이 바뀔 때마다 커지는 번호</td><td><a href="08-handoff.html">8</a></td></tr>
-<tr><td>기준 번호</td><td><code>BaselineId</code></td><td>어느 전체 상태 위의 변화분인지 나타내는 번호</td><td><a href="05-movement-aoi.html">5</a></td></tr>
-<tr><td>관심 영역</td><td><code>AOI</code></td><td>한 사람에게 복제하는 주변 범위</td><td><a href="05-movement-aoi.html">5</a></td></tr>
-<tr><td>영수증</td><td><code>Receipt</code></td><td>요청 ID와 처리 결과를 함께 남긴 행</td><td><a href="07-persistence.html">7</a></td></tr>
-<tr><td>멱등성</td><td><code>Replayed</code></td><td>같은 요청을 다시 처리해도 효과가 한 번인 성질</td><td><a href="06-combat.html">6</a></td></tr>
-<tr><td>자산 작업 중</td><td><code>AssetBusy</code></td><td>저장 완료를 기다리는 동안 다른 자산 변경을 거절하는 상태</td><td><a href="03-gateway.html">3</a></td></tr>
-<tr><td>인계</td><td><code>Transfer</code></td><td>캐릭터의 주인 서버를 바꾸는 절차</td><td><a href="08-handoff.html">8</a></td></tr>
-<tr><td>임계 경로</td><td><code>CriticalPathMs</code></td><td>의존 관계 때문에 병렬로 줄일 수 없는 가장 긴 사슬</td><td><a href="09-performance.html">9</a></td></tr>
+<tr><th>용어</th><th>코드의 이름</th><th>쉬운 뜻</th><th>자세히</th></tr>
+<tr><td>API 서버</td><td><code>SirupSaga.Api</code></td><td>가입, 로그인, 입장권 발급을 HTTP로 처리하는 프로세스. 게임 창구의 매표소다</td><td><a href="01-first-session.html#deploy">1장</a></td></tr>
+<tr><td>Gateway(중계 서버)</td><td><code>GatewaySession</code></td><td>브라우저의 연결을 붙들고 GameNode로 넘기는 프로세스. 게임 규칙은 계산하지 않는다</td><td><a href="03-gateway.html#gateway">3장</a></td></tr>
+<tr><td>GameNode(게임 서버)</td><td><code>FrameRuntime</code></td><td>맵, 몬스터, 전투를 실제로 계산하는 프로세스</td><td><a href="01-first-session.html#node">1장</a></td></tr>
+<tr><td>World(조정 서버)</td><td><code>SirupSaga.World</code></td><td>GameNode가 여럿일 때 "이 맵과 캐릭터의 주인이 누구인가"를 바꾸고 복구를 맡는 프로세스</td><td><a href="01-first-session.html#distributed">1장</a>, <a href="08-handoff.html">8장</a></td></tr>
+<tr><td>채널</td><td><code>ChannelId</code></td><td>같은 맵의 서로 분리된 복사본. 입장할 때 반드시 고른다</td><td><a href="02-entry.html#ticket">2장</a></td></tr>
+<tr><td>맵 인스턴스</td><td><code>MapInstanceKey</code></td><td>월드, 채널, 맵, 인스턴스 번호로 구분되는 하나의 맵 공간. 같은 공간에 있어야 서로 보인다</td><td><a href="05-movement-aoi.html">5장</a></td></tr>
+<tr><td>세션</td><td><code>RuntimeSession</code></td><td>서버가 접속 하나에 대해 기억하는 상태 묶음</td><td><a href="03-gateway.html#queue">3장</a></td></tr>
+<tr><td>세션 세대</td><td><code>SessionGeneration</code></td><td>연결마다 새로 받는 번호. 이전 연결의 응답을 거른다(Gateway를 다시 띄우면 1부터 시작한다)</td><td><a href="02-entry.html">2장</a></td></tr>
+<tr><td>입장권</td><td><code>GameTicket</code></td><td>한 번만 쓸 수 있는, 채널에 묶인 접속 증표</td><td><a href="02-entry.html#ticket">2장</a></td></tr>
+<tr><td>CSRF 토큰</td><td><code>CheckCsrf</code></td><td>다른 사이트가 내 로그인 쿠키를 빌려 몰래 요청하지 못하게 하는 확인 값</td><td><a href="design-guide.html#check-security">점검표</a></td></tr>
+<tr><td>루프백(loopback)</td><td><code>127.0.0.1</code></td><td>같은 PC 안에서만 통하는 주소. 이 실습 서버는 여기에만 연다</td><td><a href="index.html#env">실습 환경</a></td></tr>
+<tr><td>TLS</td><td>—</td><td>통신 내용을 암호화하는 규약. 실습 구성에는 없으며 밖에 열려면 먼저 넣어야 한다</td><td><a href="design-guide.html#check-security">점검표</a></td></tr>
+</table>
+
+<h2 id="g-network">통신과 입력</h2>
+<table>
+<tr><th>용어</th><th>코드의 이름</th><th>쉬운 뜻</th><th>자세히</th></tr>
+<tr><td>WebSocket</td><td><code>WebSocket</code></td><td>브라우저와 서버가 연결을 유지한 채 양쪽에서 아무 때나 메시지를 보내는 방식. 전화 통화에 가깝다</td><td><a href="03-gateway.html#browser">3장</a></td></tr>
+<tr><td>TCP</td><td><code>TcpClient</code></td><td>바이트가 순서대로 도착하게 해 주는 연결. 메시지가 어디서 끝나는지는 프로그램이 정해야 한다</td><td><a href="03-gateway.html#gateway">3장</a></td></tr>
+<tr><td>패킷</td><td><code>PacketCodec</code></td><td>주고받는 메시지 하나. 종류와 순번이 든 머리(header)와 내용(body)으로 된다</td><td><a href="03-gateway.html">3장</a></td></tr>
+<tr><td>직렬화</td><td><code>MemoryPack</code></td><td>객체를 보낼 수 있는 바이트로 바꾸는 일. 되돌리는 것은 역직렬화다</td><td><a href="03-gateway.html">3장</a></td></tr>
+<tr><td>순번</td><td><code>Sequence</code></td><td>패킷마다 커지는 번호. 지난 번호가 다시 오면 거절한다</td><td><a href="03-gateway.html">3장</a></td></tr>
+<tr><td>입력 큐</td><td><code>MpscInbox</code></td><td>받은 요청을 틱이 꺼내 갈 때까지 줄 세워 두는 곳</td><td><a href="03-gateway.html#queue">3장</a></td></tr>
+<tr><td>입력 마감</td><td><code>cutoff</code></td><td>틱 시작 시점에 쌓여 있던 입력까지만 처리하는 경계. 늦은 것은 다음 틱이다</td><td><a href="03-gateway.html#queue">3장</a></td></tr>
+<tr><td>한도(rate limit)</td><td><code>ApiRateLimits</code></td><td>정해진 시간에 받아 주는 횟수나 크기의 상한</td><td><a href="design-guide.html#p-backpressure">설계 카드 7</a></td></tr>
+<tr><td>백프레셔(backpressure)</td><td><code>ByteQueue</code></td><td>처리보다 빨리 밀려들 때 "더는 못 받는다"고 거절하거나 끊어 대기열이 끝없이 커지지 않게 하는 것</td><td><a href="design-guide.html#p-backpressure">설계 카드 7</a></td></tr>
+</table>
+
+<h2 id="g-tick">틱과 동시 실행</h2>
+<table>
+<tr><th>용어</th><th>코드의 이름</th><th>쉬운 뜻</th><th>자세히</th></tr>
+<tr><td>틱</td><td><code>Tick</code></td><td>GameNode가 50ms마다 도는 한 번의 처리. 게임의 심장 박동이다</td><td><a href="04-task-graph.html#loop">4장</a></td></tr>
+<tr><td>틱 예산</td><td><code>Overruns</code></td><td>한 틱에 쓸 수 있는 시간(50ms). 넘기면 게임이 밀린다</td><td><a href="09-performance.html">9장</a></td></tr>
+<tr><td>페이즈</td><td><code>LogicPhase</code></td><td>틱을 나눈 다섯 단계 0 → A → B → C → D. 단계마다 누가 값을 바꿀 수 있는지 다르다</td><td><a href="04-task-graph.html#loop">4장</a></td></tr>
+<tr><td>thread, worker</td><td><code>ThreadPool</code></td><td>thread는 코드를 실행하는 흐름이다. worker는 맡겨진 일을 처리하는 thread이고 ThreadPool은 그 묶음이다</td><td><a href="04-task-graph.html">4장</a></td></tr>
+<tr><td>경합(race)</td><td>—</td><td>둘 이상이 같은 값을 동시에 읽고 써서 누가 먼저였는지에 따라 결과가 달라지는 것</td><td><a href="04-task-graph.html#same-tick">4장</a></td></tr>
+<tr><td>교착(deadlock)</td><td>—</td><td>서로 상대가 쥔 것이 풀리기를 기다리며 모두 멈추는 것</td><td><a href="design-guide.html#p-owner">설계 카드 4</a></td></tr>
+<tr><td>의존 그래프</td><td><code>StaticGraph</code></td><td>"이 작업이 끝나야 저 작업을 한다"는 관계를 이어 둔 것. 선행이 끝난 작업부터 병렬로 돈다</td><td><a href="04-task-graph.html#wavefront">4장</a></td></tr>
+<tr><td>wavefront(9색)</td><td><code>WavefrontGrid</code></td><td>겹치는 구역이 동시에 돌지 않도록 색으로 순서를 정해 물결처럼 실행하는 방법</td><td><a href="04-task-graph.html#wavefront">4장</a></td></tr>
+<tr><td>section(섹션)</td><td><code>section</code></td><td>맵을 256px로 나눈 칸. B의 병렬 단위</td><td><a href="04-task-graph.html">4장</a></td></tr>
+<tr><td>배타 작업</td><td><code>ExclusiveTask</code></td><td>선언한 자원이 겹치면 순서대로 실행되는 작업</td><td><a href="04-task-graph.html">4장</a></td></tr>
+<tr><td>actor</td><td><code>ActorView</code></td><td>맵에 있는 캐릭터·몬스터 같은 존재 하나. 화면에 알릴 단위다</td><td><a href="05-movement-aoi.html">5장</a></td></tr>
+</table>
+
+<h2 id="g-world">세계, 이동, 전투</h2>
+<table>
+<tr><th>용어</th><th>코드의 이름</th><th>쉬운 뜻</th><th>자세히</th></tr>
+<tr><td>서버 권위</td><td><code>CombatFence</code>, <code>AcceptAttack</code></td><td>클라이언트는 하고 싶은 것만 말하고 결과는 서버가 정한다는 원칙. 서버가 심판이다</td><td><a href="design-guide.html#p-authority">설계 카드 2</a></td></tr>
+<tr><td>클라이언트 예측</td><td><code>PredictionDriver</code></td><td>서버 답을 기다리지 않고 내 화면에서 먼저 움직여 보는 것</td><td><a href="05-movement-aoi.html#predict-client">5장</a></td></tr>
+<tr><td>보정</td><td><code>MoveAck</code></td><td>서버 결과와 다르면 서버 값에 맞추고, 아직 확인받지 못한 입력을 그 위에 다시 계산하는 것</td><td><a href="05-movement-aoi.html#predict-client">5장</a></td></tr>
+<tr><td>발판</td><td><code>FootholdId</code></td><td>캐릭터가 밟고 설 수 있는 선분</td><td><a href="05-movement-aoi.html">5장</a></td></tr>
+<tr><td>관심 영역</td><td><code>AOI</code></td><td>한 사람에게 복제하는 주변 범위. 멀리 있는 것은 보내지 않는다</td><td><a href="05-movement-aoi.html#aoi">5장</a></td></tr>
+<tr><td>전체 상태와 변화분</td><td><code>ActorDeltaBatch</code></td><td>처음에는 보이는 것 전부를 보내고 그 뒤에는 바뀐 것만 보내는 방식</td><td><a href="05-movement-aoi.html#full-delta">5장</a></td></tr>
+<tr><td>기준 번호(baseline)</td><td><code>BaselineId</code></td><td>어느 전체 상태 위의 변화분인지 나타내는 번호</td><td><a href="05-movement-aoi.html#full-delta">5장</a></td></tr>
+<tr><td>드롭</td><td><code>CombatDrop</code></td><td>처치 뒤 바닥에 떨어진 보상. 주인과 만료 시각이 있다</td><td><a href="06-combat.html#drop">6장</a></td></tr>
+<tr><td>자산 작업 중</td><td><code>AssetBusy</code></td><td>저장 완료를 기다리는 동안 다른 자산 변경을 거절하는 상태</td><td><a href="03-gateway.html">3장</a></td></tr>
+</table>
+
+<h2 id="g-save">저장</h2>
+<table>
+<tr><th>용어</th><th>코드의 이름</th><th>쉬운 뜻</th><th>자세히</th></tr>
+<tr><td>트랜잭션</td><td><code>TransactionAsync</code></td><td>여러 쓰기를 "전부 반영" 아니면 "전부 취소"로 묶은 것. 돈만 빠지고 아이템이 없는 일이 없게 한다</td><td><a href="07-persistence.html#tx">7장</a></td></tr>
+<tr><td>커밋, 롤백</td><td><code>CommitAsync</code></td><td>커밋은 트랜잭션을 확정하는 것, 롤백은 없던 일로 되돌리는 것이다</td><td><a href="07-persistence.html#tx">7장</a></td></tr>
+<tr><td>조건부 갱신</td><td><code>UPDATE … WHERE</code></td><td>"아직 아무도 안 가져갔을 때만"처럼 조건을 걸어 바꾸고, 바뀐 행 수로 성공을 판단하는 것</td><td><a href="06-combat.html#drop">6장</a></td></tr>
+<tr><td>영수증</td><td><code>Receipt</code></td><td>요청 ID와 처리 결과를 함께 남긴 행. 같은 요청이 다시 오면 이것을 돌려준다</td><td><a href="07-persistence.html#receipt">7장</a></td></tr>
+<tr><td>멱등성</td><td><code>Replayed</code></td><td>같은 요청을 여러 번 처리해도 효과가 한 번인 성질</td><td><a href="design-guide.html#p-receipt">설계 카드 5</a>, <a href="06-combat.html#replay">6장</a></td></tr>
+<tr><td>작업 ID</td><td><code>operationId</code></td><td>요청 하나에 붙이는 고유 번호. 다시 보낼 때는 같은 값을 쓴다. 영수증을 찾는 열쇠다</td><td><a href="07-persistence.html#receipt">7장</a></td></tr>
+<tr><td>revision</td><td><code>Revision</code></td><td>값이 바뀔 때마다 커지는 번호. 내가 읽은 뒤에 누가 바꿨는지 확인할 때 쓴다</td><td><a href="07-persistence.html#receipt">7장</a></td></tr>
+<tr><td>행 잠금</td><td><code>SET Revision=Revision</code></td><td>트랜잭션이 끝날 때까지 다른 트랜잭션이 같은 행을 바꾸지 못하고 기다리게 하는 것. 값이 그대로인 갱신으로도 잠글 수 있다</td><td><a href="07-persistence.html#tx">7장</a></td></tr>
+<tr><td>격리 수준</td><td><code>IsolationLevel</code></td><td>동시에 도는 트랜잭션끼리 서로의 변경을 어디까지 보게 할지 정하는 설정. DB마다 동작이 다르다</td><td><a href="08-handoff.html#late-write">8장</a></td></tr>
+<tr><td>모호한 결과</td><td>—</td><td>응답이 끊겨 커밋됐는지 안 됐는지 모르는 상태. 실패로 단정하지 않고 같은 ID로 다시 확인한다</td><td><a href="07-persistence.html#points">7장</a></td></tr>
+<tr><td>해시</td><td><code>Pbkdf2</code>, <code>SHA256</code></td><td>원래 값을 되돌리기 어려운 요약값. 비밀번호 저장과 요청 내용 비교에 쓴다</td><td><a href="design-guide.html#check-security">점검표</a></td></tr>
+<tr><td>마이그레이션</td><td><code>Migrations/*.sql</code></td><td>DB의 표 구조를 번호 순서대로 바꾸는 스크립트</td><td><a href="design-guide.html#map-persistence">코드 지도</a></td></tr>
+</table>
+
+<h2 id="g-distributed">분산과 장애</h2>
+<table>
+<tr><th>용어</th><th>코드의 이름</th><th>쉬운 뜻</th><th>자세히</th></tr>
+<tr><td>노드</td><td><code>NodeIdentity</code></td><td>함께 일하는 GameNode 하나. 다시 띄우면 실행 세대(incarnation)가 달라진다</td><td><a href="08-handoff.html">8장</a></td></tr>
+<tr><td>lease</td><td><code>Lease</code></td><td>기한이 있는 주인 자격. 갱신하지 않으면 다른 서버가 가져갈 수 있다</td><td><a href="design-guide.html#p-lease">설계 카드 6</a></td></tr>
+<tr><td>heartbeat</td><td><code>RenewLeaseAsync</code></td><td>"아직 살아 있다"고 주기적으로 알리며 lease 기한을 미루는 것</td><td><a href="design-guide.html#p-lease">설계 카드 6</a></td></tr>
+<tr><td>소유권 번호(epoch)</td><td><code>OwnerEpoch</code></td><td>주인이 바뀔 때마다 커지는 번호. 옛 주인의 요청을 알아본다</td><td><a href="08-handoff.html#commit">8장</a></td></tr>
+<tr><td>펜싱(fencing)</td><td><code>ValidateCombatOwner</code></td><td>쓰는 순간에 주인, 번호, 기한을 조건으로 걸어 옛 주인의 쓰기를 막는 것</td><td><a href="design-guide.html#p-lease">설계 카드 6</a></td></tr>
+<tr><td>인계</td><td><code>Transfer</code></td><td>캐릭터의 주인 서버를 바꾸는 절차</td><td><a href="08-handoff.html#states">8장</a></td></tr>
+<tr><td>coordinator(조정자)</td><td><code>WorldCoordinatorLeases</code></td><td>인계의 커밋과 뒤처리를 맡은 World 한 대. 이 역할에도 lease와 번호가 있다</td><td><a href="08-handoff.html#overview">8장</a></td></tr>
+<tr><td>fence(확인 번호 묶음)</td><td><code>MapLeaseFence</code>, <code>CoordinatorFence</code></td><td>"누가, 몇 번째 주인 자격으로" 요청하는지를 담아 함께 보내는 값. 받는 쪽이 지금 값과 비교해 옛 것이면 거절한다</td><td><a href="08-handoff.html#flow">8장</a></td></tr>
+<tr><td>경로(route)</td><td><code>CharacterRoutes</code></td><td>이 캐릭터의 접속을 지금 어느 GameNode로 보내야 하는지 적은 기록</td><td><a href="08-handoff.html#map-owner">8장</a></td></tr>
+</table>
+
+<h2 id="g-measure">성능</h2>
+<table>
+<tr><th>용어</th><th>코드의 이름</th><th>쉬운 뜻</th><th>자세히</th></tr>
+<tr><td>p50, p99</td><td><code>/performance</code></td><td>측정값을 작은 순서로 놓았을 때 가운데 값이 p50, 100개 중 99번째 값이 p99다. "가끔 버벅임"은 p99에서 보인다</td><td><a href="09-performance.html#measure">9장</a></td></tr>
+<tr><td>임계 경로</td><td><code>CriticalPathMs</code></td><td>앞뒤 순서 때문에 병렬로도 줄일 수 없는 가장 긴 작업 사슬</td><td><a href="09-performance.html">9장</a></td></tr>
+<tr><td>writer</td><td><code>SqliteWriters</code></td><td>SQLite는 쓰기가 한 번에 하나다. 그 차례를 가진 것을 writer라고 하고, 차례를 기다린 시간이 writer 대기다</td><td><a href="09-performance.html#poll">9장</a></td></tr>
+<tr><td>위상(phase)</td><td><code>NextPollAt</code></td><td>주기 안에서 내 차례의 위치. 모두 다르게 두면 일이 한 순간에 몰리지 않는다</td><td><a href="09-performance.html#poll">9장</a></td></tr>
+<tr><td>GC(가비지 컬렉션)</td><td><code>GC.CollectionCount</code></td><td>.NET이 더 안 쓰는 메모리를 거둬 가는 일. 그동안 잠깐 멈출 수 있다</td><td><a href="09-performance.html#cost">9장</a></td></tr>
+<tr><td>부하 시험</td><td><code>load</code></td><td>봇을 여러 개 붙여 틱 시간과 송신량을 재는 것. 결과가 곧 수용 인원은 아니다</td><td><a href="09-performance.html#fail">9장</a></td></tr>
 </table>

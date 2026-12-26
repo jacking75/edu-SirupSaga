@@ -1,11 +1,13 @@
-/* 공통 지면. 외부 글꼴·스크립트 없이 파일로 열어 읽는다. */
+/* 공통 지면. 외부 리소스 없이 파일로 열어 읽는다. book.js는 없어도 되는 선택 기능이다. */
 :root {
   --bg: #fdfcf9; --fg: #1d1d1f; --muted: #55565a; --line: #c9c6bd; --panel: #f3f1ea;
   --link: #0b4f9c; --code-bg: #f4f2ec; --comment: #4d6b3c; --string: #8a3b12; --keyword: #5b2a86;
+  --mark-bg: #fff1b8; --bad: #a4262c; --bad-bg: #fbe3e1; --good: #2e6b34; --good-bg: #e2f1de;
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #17181a; --fg: #e8e6e1; --muted: #b3b1aa; --line: #45474c; --panel: #222427;
-          --link: #8fc0ff; --code-bg: #202225; --comment: #9cc084; --string: #e7a37a; --keyword: #c9a6f0; }
+          --link: #8fc0ff; --code-bg: #202225; --comment: #9cc084; --string: #e7a37a; --keyword: #c9a6f0;
+          --mark-bg: #3d3518; --bad: #ff9a94; --bad-bg: #3f2220; --good: #9bd39a; --good-bg: #20361f; }
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -32,7 +34,7 @@ figure img { max-width: 100%; height: auto; background: #fff; border: 1px solid 
 figcaption { font-size: .85rem; color: var(--muted); }
 .tag { display: inline-block; border: 1px solid currentColor; border-radius: .25rem; padding: 0 .35rem; font-size: .8rem; font-weight: 700; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .4rem; padding: .75rem; overflow-x: auto; line-height: 1.5; font-size: .85rem; word-break: normal; overflow-wrap: normal; }
-.c { color: var(--comment); font-style: italic; } .s { color: var(--string); } .k { color: var(--keyword); font-weight: 700; }
+.c { color: var(--comment); } .s { color: var(--string); } .k { color: var(--keyword); font-weight: 700; }
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; }
 /* 표의 숫자와 식별자는 중간에서 끊지 않는다. 좁으면 .table-wrap이 가로로 스크롤한다. */
@@ -60,11 +62,81 @@ dfn { font-style: normal; font-weight: 700; }
 footer { margin-top: 3rem; border-top: 2px solid var(--line); padding-bottom: 2rem; font-size: .9rem; }
 footer nav { display: flex; justify-content: space-between; gap: 1rem; padding-top: 1rem; }
 
+/* 코드: 저장소의 줄 번호를 보여 주고, 해설이 있는 줄을 표시한다. 번호는 복사되지 않는다. */
+.line::before { content: attr(data-ln); display: inline-block; width: 4.4em; margin-right: .9em; text-align: right; color: var(--muted); user-select: none; font-style: normal; font-weight: 400; }
+.line.noted { background: var(--mark-bg); }
+.line.noted::before { color: var(--link); font-weight: 400; font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", sans-serif; }
+.toc ol { columns: 2 17rem; column-gap: 2.5rem; }
+.toc li { break-inside: avoid; }
+.mark { color: var(--link); }
+ol.notes { list-style: none; padding-left: .25rem; font-size: .92rem; margin: .5rem 0 0; }
+figure.code:has(ol.notes li[data-n="1"]:hover) .line[data-n1],
+figure.code:has(ol.notes li[data-n="2"]:hover) .line[data-n2],
+figure.code:has(ol.notes li[data-n="3"]:hover) .line[data-n3],
+figure.code:has(ol.notes li[data-n="4"]:hover) .line[data-n4],
+figure.code:has(ol.notes li[data-n="5"]:hover) .line[data-n5],
+figure.code:has(ol.notes li[data-n="6"]:hover) .line[data-n6] { outline: 2px solid var(--link); }
+
+/* 그림: 색은 밝은/어두운 화면을 따라간다. 좁은 화면에서는 줄이지 않고 가로로 넘겨 본다. */
+.diagram-wrap { overflow-x: auto; }
+svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; font-size: 13px; }
+.diagram text { fill: var(--fg); }
+.diagram text.small { font-size: 11px; fill: var(--muted); }
+.diagram .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+.diagram .hot { fill: var(--mark-bg); stroke: var(--link); stroke-width: 2; }
+.diagram .bad { fill: var(--bad-bg); stroke: var(--bad); stroke-width: 2; }
+/* 색만으로 구분하지 않는다. 나쁜 쪽 상자는 점선 테두리다. */
+.diagram rect.bad { stroke-dasharray: 5 3; }
+/* 세로 점선이 지나가도 순서도의 말이 읽히게 바탕색 테두리를 두른다. */
+.diagram text.label { paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+.diagram .good { fill: var(--good-bg); stroke: var(--good); stroke-width: 2; }
+.diagram .life { stroke: var(--line); stroke-dasharray: 3 4; }
+.diagram .arrow { fill: none; stroke: var(--fg); stroke-width: 1.6; }
+.diagram .reply { stroke-dasharray: 7 4; }
+.diagram .tip { fill: var(--fg); stroke: none; }
+.stepper-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .5rem 0; font-size: .9rem; }
+.stepper-bar button { font: inherit; padding: .25rem .8rem; border: 1px solid var(--line); border-radius: .3rem; background: var(--panel); color: var(--fg); cursor: pointer; }
+.stepper-bar button[aria-disabled="true"] { opacity: .45; cursor: default; }
+.stepper.stepping svg [data-step] { opacity: .3; }
+.stepper.stepping svg [data-step].on { opacity: 1; }
+.stepper.stepping > ol > li { color: var(--muted); }
+.stepper.stepping > ol > li.on { color: var(--fg); background: var(--mark-bg); }
+
+/* 옆에 붙는 설명의 종류 */
+aside.why, aside.pitfall, aside.apply, aside.easy { border-left-width: .35rem; }
+aside.why::before, aside.pitfall::before, aside.apply::before, aside.easy::before { display: block; font-weight: 700; margin-top: .5rem; }
+aside.easy { border-left-color: var(--good); } aside.easy::before { content: "쉽게 말하면"; }
+aside.why { border-left-color: var(--link); } aside.why::before { content: "왜 이렇게 만들었나"; }
+aside.pitfall { border-left-color: var(--bad); } aside.pitfall::before { content: "초보자가 자주 하는 실수"; }
+aside.apply { border-left-color: var(--keyword); } aside.apply::before { content: "내 게임을 만들 때"; }
+
+/* 가로로 이어지는 단계. 좁으면 줄을 바꾼다. */
+ol.flow { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; padding: 0 1.2rem 0 0; list-style: none; }
+ol.flow > li { position: relative; flex: 1 1 7.5rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--panel); padding: .4rem .6rem; font-size: .9rem; line-height: 1.5; }
+ol.flow > li:not(:last-child)::after { content: "→"; position: absolute; right: -1.15rem; top: 50%; transform: translateY(-50%); color: var(--muted); }
+ol.flow b { display: block; }
+
+/* 휴대전화 폭에서는 단계를 위에서 아래로 쌓는다. */
+@media (max-width: 30rem) {
+  th code, td code { overflow-wrap: anywhere; }
+  ol.flow { flex-direction: column; gap: 1.5rem; padding: 0; }
+  ol.flow > li { flex: none; }
+  ol.flow > li:not(:last-child)::after { content: "↓"; top: auto; right: auto; bottom: -1.45rem; left: 50%; transform: translateX(-50%); }
+}
+
 @media (max-width: 30rem) { body { font-size: .95rem; } footer nav { flex-direction: column; } }
 
 @media print {
-  :root { --bg: #fff; --fg: #000; --muted: #222; --line: #888; --panel: #f2f2f2; --link: #000; --code-bg: #fff; --comment: #333; --string: #000; --keyword: #000; }
-  header, footer, .skip, .toc, .chooser > input, .chooser > label { display: none; }
+  .diagram .bad { fill: #c4c4c4; }
+  /* 선택 단추가 숨으므로 각 상태의 이름을 제목으로 찍는다. */
+  .chooser > section::before { content: "▶ " attr(aria-label); display: block; font-weight: 700; margin-top: .75rem; }
+  th code, td code { overflow-wrap: anywhere; }
+  :root { --bg: #fff; --fg: #000; --muted: #222; --line: #888; --panel: #f2f2f2; --link: #000; --code-bg: #fff; --comment: #333; --string: #000; --keyword: #000; --mark-bg: #e8e8e8; --bad: #000; --bad-bg: #fff; --good: #000; --good-bg: #fff; }
+  header, footer, .skip, .toc, .chooser > input, .chooser > label, .stepper-bar { display: none; }
+  .stepper svg [data-step] { opacity: 1 !important; }
+  .stepper > ol > li { color: var(--fg) !important; background: none !important; }
+  .diagram-wrap { overflow: visible; }
+  svg.diagram { min-width: 0 !important; }
   main { max-width: none; }
   /* 인쇄본은 모든 상태를 펼쳐 보인다. */
   .chooser > section { display: block !important; }

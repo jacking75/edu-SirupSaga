@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>5장. 보이는 세계의 경계 · 한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</title>
 <link rel="stylesheet" href="book.css">
+<script src="book.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -15,22 +16,53 @@
 <main id="main">
 <h1>5장. 보이는 세계의 경계</h1>
 <p class="meta">예상 시간 60분(추정, 사람의 소요 시간은 재지 않았다) · 기준 커밋 <code>866ec080</code></p>
-<nav class="toc" aria-label="이 장의 차례"><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#read">실제 코드 읽기</a></li><li><a href="#fail">실패 재현</a></li><li><a href="#fix">수정과 대안 비교</a></li><li><a href="#task">독립 과제와 해설</a></li></ol></nav>
+<nav class="toc" aria-label="이 장의 차례"><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#overview">한눈에 보기: 진짜 위치는 서버의 것이다</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#read">실제 코드 읽기</a></li><li><a href="#fail">실패 재현</a></li><li><a href="#fix">수정과 대안 비교</a></li><li><a href="#task">독립 과제와 해설</a></li><li><a href="#apply">내 서버로 가져가기</a></li><li><a href="#check">스스로 확인</a></li></ol></nav>
 <p class="lead">오른쪽 화살표를 눌렀다. 내 캐릭터는 바로 움직이는데 서버는 아직 그 입력을 읽지도 않았다. 그리고 옆 사람의 화면에는 내가 조금 더 늦게 나타난다. 세 화면 가운데 어느 것이 진짜 위치인가?</p>
 
 <h2 id="goal">사건과 학습 목표</h2>
 <ul>
 <li>서버가 위치를 정하고 클라이언트는 미리 그려 보는 구조를 설명한다.</li>
+<li>발판 물리가 착지를 어떻게 판정하는지, 왜 서버와 브라우저가 같은 계산을 해야 하는지 말한다.</li>
 <li>예측이 틀렸을 때 클라이언트가 무엇을 되돌리고 다시 계산하는지 코드에서 찾는다.</li>
+<li>다른 사람의 캐릭터를 왜 조금 과거 시점으로 그리는지(<a href="#interpolation">보간</a>) 설명한다.</li>
 <li>한 사람에게 보내는 대상을 화면 주변으로 줄이는 방법(<dfn id="term-1">AOI</dfn>, area of interest)과 전체 상태·변화분의 차이를 말한다.</li>
 </ul>
 
+<h2 id="overview">한눈에 보기: 진짜 위치는 서버의 것이다</h2>
+<figure>
+<figcaption><span class="tag">그림 5-1</span> 같은 캐릭터의 세 위치. 거리의 크기는 설명을 위한 것이고 잰 값이 아니다.</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 344 226" style="min-width:327px;max-width:344px" role="img" aria-labelledby="fig-three"><title id="fig-three">오른쪽으로 걷는 캐릭터의 위치는 내 화면의 예측이 가장 앞서고, 서버의 판정 위치가 그 뒤, 옆 사람 화면이 가장 뒤다.</title>
+<text x="8" y="34" text-anchor="start">내 화면(예측)</text>
+<path class="arrow" d="M120 38 L330 38"/>
+<rect class="hot" x="291" y="14" width="18" height="24" rx="5"/>
+<text class="small" x="120" y="56" text-anchor="start">확인받지 않은 입력까지 그린다</text>
+<text x="8" y="92" text-anchor="start">서버(판정)</text>
+<path class="arrow" d="M120 96 L330 96"/>
+<rect class="good" x="243" y="72" width="18" height="24" rx="5"/>
+<text class="small" x="120" y="114" text-anchor="start">접수한 입력으로 틱마다 계산한다</text>
+<text x="8" y="150" text-anchor="start">옆 사람 화면</text>
+<path class="arrow" d="M120 154 L330 154"/>
+<rect class="box" x="205" y="130" width="18" height="24" rx="5"/>
+<text class="small" x="120" y="172" text-anchor="start">서버가 보낸 지난 틱의 위치를 그린다</text>
+<path class="arrow" d="M170 202 L292 202"/><path class="tip" d="M300 202 L292 206 L292 198 z"/>
+<text class="small" x="235" y="218" text-anchor="middle">오른쪽으로 걷는 중</text>
+</svg>
+</div>
+</figure>
+<p>답은 <strong>서버의 위치</strong>다. 내 화면은 "서버도 곧 이렇게 계산할 것"이라는 추측(<dfn id="term-2">예측</dfn>)이고, 옆 사람 화면은 서버가 알려 준 조금 전의 사실이다. 입력 하나가 세 화면에 퍼지는 순서를 따라간다. 실제 패킷은 Gateway를 거치지만, Gateway는 내용을 바꾸지 않고 넘기므로 아래 그림에서는 뺐다.</p>
+<figure class="stepper"><figcaption><span class="tag">그림 5-2</span> 오른쪽 키 한 번의 여행</figcaption><div class="diagram-wrap" tabindex="0"><svg class="diagram" viewBox="0 0 570 432" style="min-width:456px;max-width:570px" role="img" aria-labelledby="seq-7"><title id="seq-7">오른쪽 키 한 번의 여행. 순서는 아래 목록과 같다.</title><rect class="box" x="12" y="6" width="166" height="32" rx="6"/><text x="95" y="27" text-anchor="middle">내 브라우저</text><line class="life" x1="95" y1="38" x2="95" y2="426"/><rect class="box" x="202" y="6" width="166" height="32" rx="6"/><text x="285" y="27" text-anchor="middle">GameNode</text><line class="life" x1="285" y1="38" x2="285" y2="426"/><rect class="box" x="392" y="6" width="166" height="32" rx="6"/><text x="475" y="27" text-anchor="middle">옆 사람 브라우저</text><line class="life" x1="475" y1="38" x2="475" y2="426"/><g data-step="1"><path class="arrow" d="M95 72 h36 v18 h-30"/><path class="tip" d="M95 90 l10 -5 v10 z"/><text class="label" x="141" y="83" text-anchor="start">1. 먼저 움직여 그린다</text></g><g data-step="2"><path class="arrow" d="M95 138 H279"/><path class="tip" d="M285 138 l-10 -5 v10 z"/><text class="label" x="190" y="130" text-anchor="middle">2. MoveInput (방향·점프)</text></g><g data-step="3"><path class="arrow" d="M285 176 h36 v18 h-30"/><path class="tip" d="M285 194 l10 -5 v10 z"/><text class="label" x="331" y="187" text-anchor="start">3. 0 접수, B 계산</text></g><g data-step="4"><path class="arrow" d="M285 228 h36 v18 h-30"/><path class="tip" d="M285 246 l10 -5 v10 z"/><text class="label" x="331" y="239" text-anchor="start">4. C 게시</text></g><g data-step="5"><path class="arrow reply" d="M285 294 H101"/><path class="tip" d="M95 294 l10 -5 v10 z"/><text class="label" x="190" y="286" text-anchor="middle">5. MoveAck (확정 상태)</text></g><g data-step="6"><path class="arrow" d="M95 332 h36 v18 h-30"/><path class="tip" d="M95 350 l10 -5 v10 z"/><text class="label" x="141" y="343" text-anchor="start">6. 남은 입력 재실행</text></g><g data-step="7"><path class="arrow reply" d="M285 398 H469"/><path class="tip" d="M475 398 l-10 -5 v10 z"/><text class="label" x="380" y="390" text-anchor="middle">7. ActorDelta</text></g></svg></div><ol><li><strong>내 브라우저: 먼저 움직여 그린다.</strong> 서버의 답을 기다리지 않고 같은 물리 함수로 한 틱을 계산한다. 이것이 예측이다.</li><li><strong>내 브라우저 → GameNode: MoveInput (방향·점프).</strong> 무엇을 눌렀는지만 보낸다. 좌표는 없다. 보낸 입력은 확인받을 때까지 목록에 남긴다.</li><li><strong>GameNode: 0 접수, B 계산.</strong> 다음 틱의 0에서 입력을 받아들이고 B에서 발판·벽을 적용해 한 번 움직인다.</li><li><strong>GameNode: C 게시.</strong> 새 위치를 조회용 격자에 옮긴다.</li><li><strong>GameNode → 내 브라우저: MoveAck (확정 상태).</strong> D에서 상태와 함께 "몇 번 입력까지 접수했는가"를 보낸다.</li><li><strong>내 브라우저: 남은 입력 재실행.</strong> 서버 상태에서 다시 시작해 아직 확인 안 된 입력을 다시 계산한다. 이것이 보정이다.</li><li><strong>GameNode → 옆 사람 브라우저: ActorDelta.</strong> 옆 사람의 관심 영역 안에 내가 있을 때만 보낸다.</li></ol></figure>
+
 <h2 id="setup">선행 개념과 실행 상태</h2>
+<aside class="easy">
+<p><strong>서버 권위</strong>는 "점수판은 심판만 고친다"는 규칙이다. 선수(클라이언트)는 "공을 찼다"고 말할 수 있지만 "골이 들어갔다"고 정할 수 없다. <strong>예측</strong>은 심판의 판정을 기다리는 동안 선수가 먼저 몸을 움직이는 것이다. 판정이 다르면 선수가 자기 동작을 고친다. <strong>AOI</strong>는 "내 눈에 보일 만한 선수의 소식만 듣는다"는 것이다.</p>
+</aside>
 <p>4장의 틱 페이즈를 안다고 가정한다. 이동은 B에서 계산하고 C에서 게시하고 D에서 보낸다. 실습 서버를 띄우고 브라우저 창 두 개로 1장처럼 같은 맵에 들어간다.</p>
 <pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/reset-practice-db.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1</code></pre>
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1
+npm.cmd --prefix client run dev      # 별도 터미널. 브라우저로 볼 때 필요하다</code></pre>
 
 <h2 id="predict">예상해 보기</h2>
 <ol>
@@ -38,69 +70,285 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1</code>
 <li>서버의 확인 위치가 내 화면과 다를 때, 그 위치로 그냥 옮기면 무엇이 어색할까?</li>
 <li>맵 반대편에서 누가 점프했다. 내 연결로 그 사실이 올까?</li>
 </ol>
+<details>
+<summary>답 (먼저 스스로 적어 본 뒤 펼친다)</summary>
+<ol>
+<li>누른 키다. 입력 순번과 방향·점프 같은 값을 보내고 좌표는 보내지 않는다. 위치는 서버가 계산한다(<a href="#intent">키를 보내고 좌표는 보내지 않는다</a>).</li>
+<li>서버가 아직 확인하지 않은 입력이 사라진 것처럼 뒤로 튄다. 걷는 동안에는 이런 일이 되풀이된다. 그래서 서버 상태에서 다시 시작해 남은 입력을 다시 계산한다(<a href="#predict-client">예측과 보정</a>).</li>
+<li>오지 않는다. 내 위치에서 가로 600px, 세로 400px 안의 대상만 보낸다(<a href="#aoi">AOI</a>).</li>
+</ol>
+</details>
 
 <h2 id="read">실제 코드 읽기</h2>
 <h3 id="intent">키를 보내고 좌표는 보내지 않는다</h3>
-<p><code>MoveInput</code>에는 입력 순번, 클라이언트 tick, 가로·세로 방향, 점프, 내려가기와 지금 보고 있는 맵의 baseline·세대·epoch가 들어 있다. 위치는 서버가 발판과 벽을 적용해 계산한다.</p>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 403–414행 · 기준 <code>866ec080</code> · 생략: 광역 기술과 전투</figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> Spatial(<span class="k">int</span> section)
-{
-    <span class="k">if</span> (CurrentPhase != LogicPhase.Spatial) <span class="k">throw</span> <span class="k">new</span> InvalidOperationException(<span class="s">&quot;Wrong spatial phase&quot;</span>);
-    <span class="k">foreach</span> (<span class="k">var</span> session <span class="k">in</span> _sections[section])
-    {
-        ++session.SpatialTicks;
-        <span class="k">if</span> (!session.Closing &amp;&amp; !session.TransferFrozen &amp;&amp; session.Lease <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> &amp;&amp; session.Fighter?.Dead != <span class="k">true</span>)
-        {
-            <span class="k">if</span> (session.Fighter <span class="k">is</span> { } moving) session.Movement?.SetBonuses(moving.EquipmentBonuses.Speed, moving.EquipmentBonuses.Jump);
-            session.Movement?.Step(_tick);
-        }
-    }</code></pre></figure>
+<p><a href="01-first-session.html#walk">1장</a>에서 본 <code>MoveInput</code>이다. 이번에는 서버가 이것을 어떻게 걸러 받는지까지 본다. <code>MoveInput</code>에는 입력 순번, 클라이언트의 틱 번호(<code>ClientTick</code>), 가로·세로 방향, 점프, 내려가기가 들어 있다. 여기에 "어느 화면에서 보낸 입력인가"를 나타내는 번호들이 붙는다. 지금 보고 있는 맵의 <a href="#full-delta">baseline</a>, 접속의 <a href="02-entry.html#generation">세션 세대와 소유권 번호(epoch)</a>다. 위치는 없다. 서버가 발판과 벽을 적용해 계산한다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Shared/SirupSaga.Protocol/MovementMessages.cs">src/Shared/SirupSaga.Protocol/MovementMessages.cs</a> 26–38행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="26"><span class="k">public</span> <span class="k">partial</span> <span class="k">class</span> MoveInput</span>
+<span class="line" data-ln="27">{</span>
+<span class="line noted" data-n1 data-ln="❶ 28">    [WireRange(1, 9_000_000_000_000)] <span class="k">public</span> <span class="k">long</span> InputSequence { get; set; }</span>
+<span class="line noted" data-n2 data-ln="❷ 29">    [WireRange(0, 9_000_000_000_000)] <span class="k">public</span> <span class="k">long</span> ClientTick { get; set; }</span>
+<span class="line" data-ln="30">    [WireRange(1, <span class="k">long</span>.MaxValue)] <span class="k">public</span> <span class="k">long</span> SessionGeneration { get; set; }</span>
+<span class="line" data-ln="31">    [WireRange(1, <span class="k">long</span>.MaxValue)] <span class="k">public</span> <span class="k">long</span> OwnerEpoch { get; set; }</span>
+<span class="line" data-ln="32">    [WireRange(1, <span class="k">int</span>.MaxValue)] <span class="k">public</span> <span class="k">int</span> MapId { get; set; }</span>
+<span class="line noted" data-n3 data-ln="❸ 33">    [WireRange(1, <span class="k">long</span>.MaxValue)] <span class="k">public</span> <span class="k">long</span> BaselineId { get; set; }</span>
+<span class="line noted" data-n4 data-ln="❹ 34">    [WireRange(-1, 1)] <span class="k">public</span> <span class="k">int</span> Horizontal { get; set; }</span>
+<span class="line" data-ln="35">    [WireRange(-1, 1)] <span class="k">public</span> <span class="k">int</span> Vertical { get; set; }</span>
+<span class="line" data-ln="36">    <span class="k">public</span> <span class="k">bool</span> Jump { get; set; }</span>
+<span class="line" data-ln="37">    <span class="k">public</span> <span class="k">bool</span> DropThrough { get; set; }</span>
+<span class="line" data-ln="38">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 입력마다 1씩 커지는 번호다. 서버가 "몇 번까지 반영했다"고 답할 수 있어야 보정이 된다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> "몇 번째 50ms에 누른 입력인가"다. 너무 옛것이나 미래의 것을 거르는 데 쓴다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 맵을 옮기기 전 화면에서 보낸 입력을 버리기 위한 번호다.</li><li data-n="4"><b class="mark" aria-hidden="true">❹</b> -1, 0, 1만 된다. 속도나 좌표를 넣을 칸이 없으므로 조작한 클라이언트도 "1000px 앞으로"를 말할 수 없다.</li></ol></figure>
+<p>서버는 받은 입력을 그대로 믿지 않고 <strong>받아들일지</strong>를 먼저 정한다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/MovementSystem.cs">src/Server/SirupSaga.GameNode/MovementSystem.cs</a> 86–103행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line noted" data-n1 data-ln="❶ 86"><span class="k">if</span> (intent.Sequence &lt;= LastAcceptedSequence) <span class="k">return</span> InputAcceptance.Duplicate;</span>
+<span class="line" data-ln="87"><span class="k">if</span> (intent.Sequence - LastAcceptedSequence &gt; 128 || intent.ClientTick &lt; 0 || intent.ClientTick &gt; 9_000_000_000_000L ||</span>
+<span class="line" data-ln="88">    intent.Input.Horizontal <span class="k">is</span> &lt; -1 or &gt; 1 || intent.Input.Vertical <span class="k">is</span> &lt; -1 or &gt; 1) <span class="k">return</span> InputAcceptance.Invalid;</span>
+<span class="line" data-ln="89"><span class="k">if</span> (_clientOrigin <span class="k">is</span> { } origin)</span>
+<span class="line" data-ln="90">{</span>
+<span class="line noted" data-n2 data-ln="❷ 91">    <span class="k">long</span> expectedServerTick = _serverOrigin + intent.ClientTick - origin;</span>
+<span class="line" data-ln="92">    <span class="k">if</span> (intent.ClientTick &lt; _lastClientTick || expectedServerTick &lt; serverTick - 8 || expectedServerTick &gt; serverTick + 4)</span>
+<span class="line" data-ln="93">        <span class="k">return</span> InputAcceptance.Invalid;</span>
+<span class="line" data-ln="94">}</span>
+<span class="line" data-ln="95"><span class="k">if</span> (_acceptFrame != serverTick) { _acceptFrame = serverTick; _acceptedThisFrame = 0; }</span>
+<span class="line noted" data-n3 data-ln="❸ 96"><span class="k">if</span> (_acceptedThisFrame &gt;= 4) <span class="k">return</span> InputAcceptance.RateLimited;</span>
+<span class="line" data-ln="97">++_acceptedThisFrame;</span>
+<span class="line" data-ln="98"><span class="k">if</span> (_clientOrigin <span class="k">is</span> <span class="k">null</span>) { _clientOrigin = intent.ClientTick; _serverOrigin = serverTick; }</span>
+<span class="line" data-ln="99">_lastClientTick = intent.ClientTick; _lastInputServerTick = serverTick;</span>
+<span class="line" data-ln="100">LastAcceptedSequence = intent.Sequence;</span>
+<span class="line" data-ln="101"><span class="c">// Coalesce inputs arriving before the same cutoff. A client cannot buy</span></span>
+<span class="line" data-ln="102"><span class="c">// simulation time by sending a backlog: B advances exactly one 50ms tick.</span></span>
+<span class="line noted" data-n4 data-ln="❹ 103">_input = intent.Input;</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 같은 입력을 다시 보내 두 번 움직이는 것을 막는다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 처음 받은 입력으로 두 시계의 차이를 정해 두고, 8틱보다 늦거나 4틱보다 이른 입력은 버린다. 입력을 쌓아 두었다가 한꺼번에 보내는 조작이 여기에 걸린다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 한 틱에 받아들이는 입력은 4개까지다.</li><li data-n="4"><b class="mark" aria-hidden="true">❹</b> 마지막 입력이 앞의 것을 덮어쓴다. 입력을 많이 보내도 이 틱의 계산은 한 번이다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/MovementSystem.cs">src/Server/SirupSaga.GameNode/MovementSystem.cs</a> 124–131행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="124"><span class="k">public</span> <span class="k">void</span> Step(<span class="k">long</span> serverTick)</span>
+<span class="line" data-ln="125">{</span>
+<span class="line" data-ln="126">    <span class="k">if</span> (!_replayPortal) PortalResult = <span class="k">null</span>;</span>
+<span class="line" data-ln="127">    _replayPortal = <span class="k">false</span>;</span>
+<span class="line noted" data-n1 data-ln="❶ 128">    <span class="k">var</span> input = _lastInputServerTick == <span class="k">long</span>.MinValue || serverTick - _lastInputServerTick &gt; 4 ? <span class="k">new</span> PhysicsInput() : _input;</span>
+<span class="line" data-ln="129">    <span class="k">if</span>(_weakness)input=input <span class="k">with</span>{Jump=<span class="k">false</span>};</span>
+<span class="line noted" data-n2 data-ln="❷ 130">    State = PhysicsEngine.StepTick(_worlds[MapId], State, input);</span>
+<span class="line" data-ln="131">    <span class="k">if</span> (State.ClimbingId <span class="k">is</span> <span class="k">null</span>) Face(input.Horizontal);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 패킷이 잠깐 늦어도 걷던 캐릭터가 멈칫하지 않도록 직전 입력을 4틱까지 이어 쓴다. 그 뒤에는 빈 입력이다. 상한이 없으면 연결이 끊긴 캐릭터가 계속 걷는다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 50ms 한 번만큼 움직인다. 벽시계가 아니라 틱 하나가 시간의 단위다.</li></ol></figure>
+<p>이 <code>Step</code>은 B에서 그 세션이 속한 section의 차례에 불린다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 403–414행 · 기준 <code>866ec080</code> · 생략: 광역 기술과 전투</figcaption><pre tabindex="0"><code><span class="line" data-ln="403"><span class="k">private</span> <span class="k">void</span> Spatial(<span class="k">int</span> section)</span>
+<span class="line" data-ln="404">{</span>
+<span class="line" data-ln="405">    <span class="k">if</span> (CurrentPhase != LogicPhase.Spatial) <span class="k">throw</span> <span class="k">new</span> InvalidOperationException(<span class="s">&quot;Wrong spatial phase&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 406">    <span class="k">foreach</span> (<span class="k">var</span> session <span class="k">in</span> _sections[section])</span>
+<span class="line" data-ln="407">    {</span>
+<span class="line" data-ln="408">        ++session.SpatialTicks;</span>
+<span class="line" data-ln="409">        <span class="k">if</span> (!session.Closing &amp;&amp; !session.TransferFrozen &amp;&amp; session.Lease <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> &amp;&amp; session.Fighter?.Dead != <span class="k">true</span>)</span>
+<span class="line" data-ln="410">        {</span>
+<span class="line" data-ln="411">            <span class="k">if</span> (session.Fighter <span class="k">is</span> { } moving) session.Movement?.SetBonuses(moving.EquipmentBonuses.Speed, moving.EquipmentBonuses.Jump);</span>
+<span class="line noted" data-n2 data-ln="❷ 412">            session.Movement?.Step(_tick);</span>
+<span class="line" data-ln="413">        }</span>
+<span class="line" data-ln="414">    }</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 4장의 규칙대로 자기 section의 세션만 돈다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 자기 <code>MovementSystem</code>만 고친다. 여럿이 함께 쓰는 격자는 건드리지 않고 C에 맡긴다.</li></ol></figure>
+
+<h3 id="physics">발판 물리: 정수로, 10ms씩</h3>
+<p>예측이 맞으려면 C# 서버와 TypeScript 브라우저가 <strong>같은 입력에서 똑같은 값</strong>을 내야 한다. 그래서 두 물리는 좌표와 속도를 정수로 다룬다. 1px을 256으로 센다(고정소수점). 나눗셈은 양쪽 모두 0쪽으로 버린다(C#의 정수 나눗셈, TypeScript의 <code>Math.trunc</code>). 규칙을 바꾸면 버전 문자열 <code>PhysicsEngine.Version</code>과 <code>PHYSICS_VERSION</code>을 함께 올린다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Shared/SirupSaga.Physics/PhysicsEngine.cs">src/Shared/SirupSaga.Physics/PhysicsEngine.cs</a> 65–69행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line noted" data-n1 data-ln="❶ 65"><span class="k">var</span> jumpPressed = input.Jump &amp;&amp; !state.JumpHeld;</span>
+<span class="line" data-ln="66"><span class="k">var</span> dropPressed = input.DropThrough &amp;&amp; !state.DropHeld;</span>
+<span class="line noted" data-n2 data-ln="❷ 67"><span class="k">for</span> (<span class="k">var</span> step = 0; step &lt; Substeps; step++)</span>
+<span class="line" data-ln="68">    state = Substep(world, state, input, jumpPressed &amp;&amp; step == 0, dropPressed &amp;&amp; step == 0);</span>
+<span class="line" data-ln="69"><span class="k">return</span> state <span class="k">with</span> { JumpHeld = input.Jump, DropHeld = input.DropThrough };</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> "누르고 있음"과 "방금 눌렀음"을 나눈다. 직전 상태의 <code>JumpHeld</code>가 필요하므로 물리 상태에는 위치 말고도 이런 값이 들어 있다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 50ms를 10ms 다섯 번으로 나눠 계산한다. 방금 누른 것은 첫 번째에만 적용한다.</li></ol></figure>
+<p>착지는 "지금 발판과 겹쳤는가"가 아니라 <strong>"이번 조각에서 표면을 위에서 아래로 지나갔는가"</strong>로 정한다. 겹침만 보면 빠르게 떨어질 때 얇은 발판을 건너뛸 수 있다.</p>
+<figure>
+<figcaption><span class="tag">그림 5-3</span> 착지와 한 방향 발판. 화면 좌표는 아래로 갈수록 y가 커진다.</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 640 180" style="min-width:512px;max-width:640px" role="img" aria-labelledby="fig-landing"><title id="fig-landing">내려올 때는 이전 발 위치가 발판 표면 위이고 계산한 위치가 표면 아래면 표면에 올려놓는다. 올라갈 때 한 방향 발판은 아래에서 통과한다.</title>
+<text x="160" y="18" text-anchor="middle">내려올 때: 지나갔으면 착지</text>
+<text x="490" y="18" text-anchor="middle">올라갈 때: 한 방향 발판은 통과</text>
+<path class="arrow" d="M40 110 L280 110"/>
+<text class="small" x="46" y="126" text-anchor="start">발판 표면</text>
+<rect class="box" x="100" y="48" width="22" height="30" rx="5"/>
+<text x="132" y="62" text-anchor="start">이전 발 위치</text>
+<text class="small" x="132" y="76" text-anchor="start">oldY ≤ 표면</text>
+<rect class="bad" x="100" y="122" width="22" height="30" rx="5"/>
+<text x="132" y="140" text-anchor="start">계산한 위치</text>
+<text class="small" x="132" y="154" text-anchor="start">y ≥ 표면</text>
+<path class="arrow reply" d="M111 80 L111 112"/><path class="tip" d="M111 120 L107 112 L115 112 z"/>
+<rect class="good" x="56" y="80" width="22" height="30" rx="5"/>
+<text class="small" x="67" y="72" text-anchor="middle">결과</text>
+<path class="arrow" d="M370 110 L610 110"/>
+<text class="small" x="376" y="126" text-anchor="start">oneWay = true</text>
+<rect class="box" x="470" y="130" width="22" height="40" rx="5"/>
+<rect class="good" x="470" y="40" width="22" height="40" rx="5"/>
+<path class="arrow" d="M481 128 L481 92"/><path class="tip" d="M481 84 L485 92 L477 92 z"/>
+<text class="small" x="504" y="154" text-anchor="start">아래에서 점프</text>
+<text class="small" x="504" y="62" text-anchor="start">머리가 걸리지 않는다</text>
+</svg>
+</div>
+</figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Shared/SirupSaga.Physics/PhysicsEngine.cs">src/Shared/SirupSaga.Physics/PhysicsEngine.cs</a> 138–149행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line noted" data-n1 data-ln="❶ 138"><span class="k">var</span> candidates = world.Footholds.Where(f =&gt; f.Id != droppedId &amp;&amp; Supports(f, x));</span>
+<span class="line" data-ln="139"><span class="k">if</span> (vy &gt;= 0)</span>
+<span class="line" data-ln="140">{</span>
+<span class="line noted" data-n2 data-ln="❷ 141">    <span class="k">var</span> landed = candidates.Where(f =&gt; oldY &lt;= Surface(f, oldX) &amp;&amp; y &gt;= Surface(f, x)).OrderBy(f =&gt; Surface(f, x)).ThenBy(f =&gt; f.Id).FirstOrDefault();</span>
+<span class="line" data-ln="142">    <span class="k">if</span> (landed <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>) { y = Surface(landed, x); vy = 0; footholdId = landed.Id; coyote = 0; }</span>
+<span class="line" data-ln="143">}</span>
+<span class="line" data-ln="144"><span class="k">else</span></span>
+<span class="line" data-ln="145">{</span>
+<span class="line" data-ln="146">    <span class="k">var</span> headHeight = world.Height * UnitsPerPixel;</span>
+<span class="line noted" data-n3 data-ln="❸ 147">    <span class="k">var</span> ceiling = candidates.Where(f =&gt; !f.OneWay &amp;&amp; oldY - headHeight &gt;= Surface(f, oldX) &amp;&amp; y - headHeight &lt;= Surface(f, x)).OrderByDescending(f =&gt; Surface(f, x)).ThenBy(f =&gt; f.Id).FirstOrDefault();</span>
+<span class="line" data-ln="148">    <span class="k">if</span> (ceiling <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>) { y = Surface(ceiling, x) + headHeight; vy = 0; }</span>
+<span class="line" data-ln="149">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 캐릭터의 x가 걸친 발판만 본다. 아래+점프로 내려온 발판(<code>droppedId</code>)은 잠시(10ms 조각 25번) 후보에서 뺀다. 내려가겠다는 입력이 곧바로 착지로 취소되지 않게 하는 장치다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 이전 위치는 표면 위(<code>oldY &lt;= 표면</code>)였고 새 위치는 아래인 발판이 착지 후보다. 여럿이면 가장 높은 것에 선다. 표면 높이는 x에 따라 직선으로 계산하므로 비탈도 같은 식이다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 올라갈 때는 <code>OneWay</code>가 아닌 발판에만 머리가 걸린다.</li></ol></figure>
+<p>걸어서 발판 끝을 벗어난 뒤에도 80ms(10ms 조각 8번) 동안은 점프할 수 있다. 조작감을 위해 이 저장소가 스스로 정한 값이다. 이동 수치는 <code>PhysicsEngine</code>의 상수에 모여 있다. 클래스 주석은 이 수치를 "provisional"(임시)로 표시한다.</p>
 
 <h3 id="predict-client">클라이언트는 보낸 입력을 버리지 않는다</h3>
-<p>서버는 한 틱에 캐릭터를 한 번만 움직인다. 마감 전에 여러 입력이 도착하면 마지막 것을 쓰고, 새 입력이 없으면 직전 입력을 4틱까지 이어 쓴다. 클라이언트는 입력을 보내면서 서버의 C# 물리를 옮긴 TypeScript 함수로 자기 캐릭터를 먼저 움직이고, 아직 확인받지 못한 입력을 목록에 남긴다. 서버의 확인(<code>MoveAck</code>)이 오면 <strong>서버 상태에서 다시 시작해</strong> 남은 입력을 차례로 재실행한다.</p>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../client/src/features/world/prediction.ts">client/src/features/world/prediction.ts</a> 27–44행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code>acknowledge(value: MovementAck, sentSequence: bigint, footholds?: PhysicsWorld[<span class="s">&quot;footholds&quot;</span>]): <span class="k">boolean</span> {
-  <span class="k">const</span> key = <span class="k">this</span>.key;
-  <span class="k">if</span> (value.worldId !== key.worldId || value.channelId !== key.channelId || value.mapId !== key.mapId || value.instanceId !== key.instanceId || value.baselineId !== key.baselineId || value.ownerEpoch !== key.ownerEpoch || value.sessionGeneration !== <span class="k">this</span>.sessionGeneration) <span class="k">return</span> <span class="k">false</span>;
-  <span class="k">if</span> (value.physicsVersion !== PHYSICS_VERSION || value.contentHash !== <span class="k">this</span>.contentHash) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">&quot;물리·콘텐츠 version이 다르다.&quot;</span>);
-  <span class="k">if</span> (value.serverTick &lt;= <span class="k">this</span>.serverTick || value.lastAcceptedInput &lt; <span class="k">this</span>.acceptedInput) <span class="k">return</span> <span class="k">false</span>;
-  <span class="k">if</span> (value.lastAcceptedInput &gt; sentSequence) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">&quot;보내지 않은 이동 입력을 서버가 확인했다.&quot;</span>);
-  <span class="k">const</span> speed = value.speedPercent ?? 100, jump = value.jumpPercent ?? 100;
-  <span class="k">if</span> (!Number.isInteger(speed) || speed &lt; 1 || speed &gt; 140 || !Number.isInteger(jump) || jump &lt; 1 || jump &gt; 123) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">&quot;서버 이동 보정값이 범위를 벗어났다.&quot;</span>);
-  <span class="k">if</span> (footholds) <span class="k">this</span>.world.footholds = footholds;
-  <span class="k">this</span>.world.speedPercent = speed; <span class="k">this</span>.world.jumpPercent = jump;
-  <span class="k">this</span>.serverTick = value.serverTick;
-  <span class="k">this</span>.acceptedInput = value.lastAcceptedInput;
-  <span class="k">while</span> (<span class="k">this</span>.pending.length &amp;&amp; <span class="k">this</span>.pending[0].inputSequence &lt;= value.lastAcceptedInput) <span class="k">this</span>.pending.shift();
-  <span class="k">let</span> state = { ...value.state };
-  <span class="k">for</span> (<span class="k">const</span> input <span class="k">of</span> <span class="k">this</span>.pending) state = stepTick(<span class="k">this</span>.world, state, input);
-  <span class="k">this</span>.state = state;
-  <span class="k">return</span> <span class="k">true</span>;
-}</code></pre></figure>
-<p>확인된 입력은 목록에서 빠지고 그 뒤의 입력만 다시 적용한다. 그래서 서버 위치가 과거 시점이어도 캐릭터가 뒤로 끌려가지 않는다. 결과가 직전 화면과 24px 안쪽으로 다르면 <code>MovementStore</code>가 차이를 잠깐 보정값으로 남겨 부드럽게 옮긴다. 확인이 64개 이상 밀리면 송신을 멈추고 전체 상태를 다시 받는다.</p>
+<p>여기부터는 브라우저 쪽이다. 1장에서 본 "서버 위치에서 다시 시작해 남은 입력을 얹는" 코드의 앞뒤를 모두 본다. 클라이언트는 입력을 보내면서 서버의 C# 물리를 옮긴 TypeScript 함수로 자기 캐릭터를 먼저 움직이고, 아직 확인받지 못한 입력을 목록에 남긴다. 서버의 확인(<code>MoveAck</code>)이 오면 <strong>서버 상태에서 다시 시작해</strong> 남은 입력을 차례로 재실행한다.</p>
+<figure class="stepper">
+<figcaption><span class="tag">그림 5-4</span> 보정의 다섯 단계. 입력 번호는 예를 든 것이다.</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 640 232" style="min-width:512px;max-width:640px" role="img" aria-labelledby="fig-reconcile"><title id="fig-reconcile">11번부터 15번까지 보낸 뒤 12번까지 반영한 서버 상태 S를 받으면, 11·12를 지우고 S에서 13·14·15를 다시 계산해 새 예측 위치를 얻는다.</title>
+<text x="8" y="40" text-anchor="start">보낸 입력</text>
+<text x="8" y="110" text-anchor="start">서버 확인</text>
+<text x="8" y="182" text-anchor="start">다시 계산</text>
+  <g data-step="1 3"><rect class="box" x="120" y="18" width="58" height="34" rx="5"/><text x="149" y="40" text-anchor="middle">11번</text></g>
+  <g data-step="1 3"><rect class="box" x="190" y="18" width="58" height="34" rx="5"/><text x="219" y="40" text-anchor="middle">12번</text></g>
+  <g data-step="1 4"><rect class="box" x="260" y="18" width="58" height="34" rx="5"/><text x="289" y="40" text-anchor="middle">13번</text></g>
+  <g data-step="1 4"><rect class="box" x="330" y="18" width="58" height="34" rx="5"/><text x="359" y="40" text-anchor="middle">14번</text></g>
+  <g data-step="1 4"><rect class="box" x="400" y="18" width="58" height="34" rx="5"/><text x="429" y="40" text-anchor="middle">15번</text></g>
+  <g data-step="3"><path class="arrow" d="M122 50 L176 20"/><path class="arrow" d="M192 50 L246 20"/><text class="small" x="184" y="68" text-anchor="middle">확인됨 → 지운다</text></g>
+  <g data-step="2 4"><rect class="good" x="120" y="88" width="250" height="34" rx="5"/><text x="245" y="110" text-anchor="middle">MoveAck: 12번까지 반영한 상태 S</text></g>
+  <g data-step="4"><rect class="good" x="120" y="160" width="58" height="34" rx="5"/><text x="149" y="182" text-anchor="middle">S</text><path class="arrow" d="M178 177 L202 177"/><path class="tip" d="M210 177 L202 181 L202 173 z"/><rect class="box" x="210" y="160" width="58" height="34" rx="5"/><text x="239" y="182" text-anchor="middle">+13</text><path class="arrow" d="M268 177 L292 177"/><path class="tip" d="M300 177 L292 181 L292 173 z"/><rect class="box" x="300" y="160" width="58" height="34" rx="5"/><text x="329" y="182" text-anchor="middle">+14</text><path class="arrow" d="M358 177 L382 177"/><path class="tip" d="M390 177 L382 181 L382 173 z"/><rect class="box" x="390" y="160" width="58" height="34" rx="5"/><text x="419" y="182" text-anchor="middle">+15</text><path class="arrow" d="M448 177 L478 177"/><path class="tip" d="M486 177 L478 181 L478 173 z"/></g>
+  <g data-step="4 5"><rect class="hot" x="486" y="160" width="130" height="34" rx="5"/><text x="551" y="182" text-anchor="middle">새 예측 위치</text></g>
+  <g data-step="5"><text x="120" y="222" text-anchor="start">직전 화면과 24px 미만: 100ms 동안 섞는다 · 24px 이상: 바로 옮긴다</text></g>
+</svg>
+</div>
+<ol>
+<li>11번부터 15번까지 보냈다. 화면은 15번까지 적용한 위치를 그리고 있다.</li>
+<li>서버의 확인이 왔다. "12번까지 반영한 상태 S"다. S는 내 화면보다 과거다.</li>
+<li>11·12번은 S에 이미 들어 있으므로 목록에서 뺀다.</li>
+<li>S에서 출발해 13·14·15번을 같은 물리로 다시 계산한다. 결과가 새 예측 위치다.</li>
+<li>직전에 그린 위치와 조금 다르면(24px 미만) 100ms에 걸쳐 섞고, 크게 다르면 바로 옮긴다.</li>
+</ol>
+</figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../client/src/features/world/prediction.ts">client/src/features/world/prediction.ts</a> 27–44행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="27">acknowledge(value: MovementAck, sentSequence: bigint, footholds?: PhysicsWorld[<span class="s">&quot;footholds&quot;</span>]): <span class="k">boolean</span> {</span>
+<span class="line" data-ln="28">  <span class="k">const</span> key = <span class="k">this</span>.key;</span>
+<span class="line" data-ln="29">  <span class="k">if</span> (value.worldId !== key.worldId || value.channelId !== key.channelId || value.mapId !== key.mapId || value.instanceId !== key.instanceId || value.baselineId !== key.baselineId || value.ownerEpoch !== key.ownerEpoch || value.sessionGeneration !== <span class="k">this</span>.sessionGeneration) <span class="k">return</span> <span class="k">false</span>;</span>
+<span class="line" data-ln="30">  <span class="k">if</span> (value.physicsVersion !== PHYSICS_VERSION || value.contentHash !== <span class="k">this</span>.contentHash) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">&quot;물리·콘텐츠 version이 다르다.&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 31">  <span class="k">if</span> (value.serverTick &lt;= <span class="k">this</span>.serverTick || value.lastAcceptedInput &lt; <span class="k">this</span>.acceptedInput) <span class="k">return</span> <span class="k">false</span>;</span>
+<span class="line" data-ln="32">  <span class="k">if</span> (value.lastAcceptedInput &gt; sentSequence) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">&quot;보내지 않은 이동 입력을 서버가 확인했다.&quot;</span>);</span>
+<span class="line" data-ln="33">  <span class="k">const</span> speed = value.speedPercent ?? 100, jump = value.jumpPercent ?? 100;</span>
+<span class="line" data-ln="34">  <span class="k">if</span> (!Number.isInteger(speed) || speed &lt; 1 || speed &gt; 140 || !Number.isInteger(jump) || jump &lt; 1 || jump &gt; 123) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">&quot;서버 이동 보정값이 범위를 벗어났다.&quot;</span>);</span>
+<span class="line" data-ln="35">  <span class="k">if</span> (footholds) <span class="k">this</span>.world.footholds = footholds;</span>
+<span class="line" data-ln="36">  <span class="k">this</span>.world.speedPercent = speed; <span class="k">this</span>.world.jumpPercent = jump;</span>
+<span class="line" data-ln="37">  <span class="k">this</span>.serverTick = value.serverTick;</span>
+<span class="line" data-ln="38">  <span class="k">this</span>.acceptedInput = value.lastAcceptedInput;</span>
+<span class="line noted" data-n2 data-ln="❷ 39">  <span class="k">while</span> (<span class="k">this</span>.pending.length &amp;&amp; <span class="k">this</span>.pending[0].inputSequence &lt;= value.lastAcceptedInput) <span class="k">this</span>.pending.shift();</span>
+<span class="line noted" data-n3 data-ln="❸ 40">  <span class="k">let</span> state = { ...value.state };</span>
+<span class="line noted" data-n4 data-ln="❹ 41">  <span class="k">for</span> (<span class="k">const</span> input <span class="k">of</span> <span class="k">this</span>.pending) state = stepTick(<span class="k">this</span>.world, state, input);</span>
+<span class="line" data-ln="42">  <span class="k">this</span>.state = state;</span>
+<span class="line" data-ln="43">  <span class="k">return</span> <span class="k">true</span>;</span>
+<span class="line" data-ln="44">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 늦게 도착한 옛 확인을 적용하면 캐릭터가 과거로 돌아간다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 서버가 접수한 번호까지 버린다. 거절된 입력도 번호가 더 작으면 함께 빠진다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 출발점은 내 예측이 아니라 서버 상태다. 위치만이 아니라 속도, 밟은 발판, 점프 키 상태까지 받아야 다음 계산이 같아진다.</li><li data-n="4"><b class="mark" aria-hidden="true">❹</b> 남은 입력을 순서대로 다시 계산한다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../client/src/game/state/stores/MovementStore.ts">client/src/game/state/stores/MovementStore.ts</a> 137–140행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="137"><span class="k">const</span> state = <span class="k">this</span>.prediction.state!;</span>
+<span class="line" data-ln="138"><span class="k">const</span> next = { x: fromFixed(state.x), y: fromFixed(state.y) };</span>
+<span class="line" data-ln="139"><span class="k">const</span> distance = previous ? Math.hypot(previous.x - next.x, previous.y - next.y) : 0;</span>
+<span class="line noted" data-n1 data-ln="❶ 140"><span class="k">this</span>.correction = distance &gt; 0 &amp;&amp; distance &lt; 24 &amp;&amp; previous ? { x: previous.x - next.x, y: previous.y - next.y, at: performance.now() } : { x: 0, y: 0, at: 0 };</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 물리 상태는 이미 옳은 값이다. 이 <code>correction</code>은 <strong>그릴 때만</strong> 더하는 차이이며 100ms 동안 0으로 줄어든다. 계산에 섞으면 오차가 다시 쌓인다.</li></ol></figure>
+<p>확인된 입력은 빼고 그 뒤의 입력만 다시 적용하므로, 서버 위치가 과거 시점이어도 캐릭터가 뒤로 끌려가지 않는다. 확인이 64개 이상 밀리면 송신을 멈추고 전체 상태를 다시 받는다.</p>
+
+<h3 id="publish">C: 위치를 격자에 게시한다</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameMovement.cs">src/Server/SirupSaga.GameNode/FrameMovement.cs</a> 37–52행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="37"><span class="k">private</span> <span class="k">void</span> PublishMovement()</span>
+<span class="line" data-ln="38">{</span>
+<span class="line" data-ln="39">    <span class="k">if</span> (CurrentPhase != LogicPhase.Migrate) <span class="k">throw</span> <span class="k">new</span> InvalidOperationException(<span class="s">&quot;Movement index publish requires C&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 40">    <span class="c">// B writes only each session's controller. This serial C barrier is the</span></span>
+<span class="line" data-ln="41">    <span class="c">// single owner of Dictionary/HashSet map indexes and section membership.</span></span>
+<span class="line" data-ln="42">    <span class="k">foreach</span> (<span class="k">var</span> session <span class="k">in</span> _sessions.Values)</span>
+<span class="line" data-ln="43">    {</span>
+<span class="line" data-ln="44">        <span class="k">if</span> (session.Closing || session.Lease <span class="k">is</span> <span class="k">null</span> || session.Projection <span class="k">is</span> <span class="k">null</span> || session.Movement <span class="k">is</span> <span class="k">not</span> { } movement) <span class="k">continue</span>;</span>
+<span class="line" data-ln="45">        PublishSyrup(session);</span>
+<span class="line" data-ln="46">        <span class="k">int</span> x = movement.State.X / PhysicsEngine.UnitsPerPixel, y = movement.State.Y / PhysicsEngine.UnitsPerPixel;</span>
+<span class="line" data-ln="47">        <span class="k">if</span>(session.Projection.Key.MapId!=movement.MapId)QueueNpcClose(session);</span>
+<span class="line noted" data-n2 data-ln="❷ 48">        _world.Relocate(session.Projection, movement.MapId, x, y);</span>
+<span class="line" data-ln="49">        session.Character = session.Character! <span class="k">with</span> { MapId = movement.MapId, X = x, Y = y, FixedX = movement.State.X, FixedY = movement.State.Y };</span>
+<span class="line noted" data-n3 data-ln="❸ 50">        SynchronizeTopology(); SetSection(session, _world.Section(session.Projection));</span>
+<span class="line" data-ln="51">    }</span>
+<span class="line" data-ln="52">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> B와 C의 역할 분담을 적은 주석이다. B가 도는 동안에는 아무도 격자(<code>Dictionary</code>·<code>HashSet</code>)를 고치지 않고, 이동 결과는 여기서 thread 하나가 반영한다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 고정소수점을 픽셀로 바꿔 조회용 격자의 칸을 옮긴다. 위치가 바뀌면 actor의 <code>revision</code>이 1 오른다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 다음 틱에 이 세션을 계산할 section을 정한다.</li></ol></figure>
 
 <h3 id="aoi">보이는 범위만 보낸다</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/WorldProjection.cs">src/Server/SirupSaga.GameNode/WorldProjection.cs</a> 181–197행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="k">public</span> ActorView[] Visible(SessionProjection projection,<span class="k">bool</span> publishedSnapshot=<span class="k">false</span>)
-{
-    <span class="k">var</span> map = _maps[projection.Key]; <span class="k">var</span> self = Self(projection);
-    <span class="k">var</span> minimum = Cell(self.X - AoiX, self.Y - AoiY); <span class="k">var</span> maximum = Cell(self.X + AoiX, self.Y + AoiY);
-    <span class="k">var</span> result = <span class="k">new</span> List&lt;ActorView&gt;();
-    <span class="k">for</span> (<span class="k">int</span> x = minimum.Item1; x &lt;= maximum.Item1; ++x)
-        <span class="k">for</span> (<span class="k">int</span> y = minimum.Item2; y &lt;= maximum.Item2; ++y)
-            <span class="k">if</span> (map.Cells.TryGetValue((x, y), <span class="k">out</span> <span class="k">var</span> slots))
-                <span class="k">foreach</span> (<span class="k">int</span> slot <span class="k">in</span> slots)
-                {
-                    <span class="k">var</span> actor = map.Actors[slot];
-                    <span class="k">if</span>(actor.Action==<span class="s">&quot;gm-hide&quot;</span> &amp;&amp; actor.Slot!=projection.Handle.Slot)<span class="k">continue</span>;
-                    <span class="k">if</span> (Math.Abs((<span class="k">long</span>)actor.X - self.X) &lt;= AoiX &amp;&amp; Math.Abs((<span class="k">long</span>)actor.Y - self.Y) &lt;= AoiY)
-                        result.Add(publishedSnapshot &amp;&amp; map.PublishedActors <span class="k">is</span> {} published?published[slot]:Copy(actor));
-                }
-    <span class="k">return</span> result.OrderBy(a =&gt; a.Slot).ToArray();
-}</code></pre></figure>
-<p>D 페이즈에서 세션마다 내 캐릭터에서 좌우 600px, 상하 400px 안의 대상을 고른다. 먼저 격자 칸으로 후보를 줄이고 정확한 거리로 다시 거른다. 기본 해상도(1366×768)의 화면은 이 범위보다 넓다. 그래서 화면 가장자리에서 대상이 갑자기 나타나거나 사라질 수 있다. 이 구현의 남은 한계다.</p>
+<p>모두의 모든 움직임을 모두에게 보내면 사람 수의 제곱으로 전송이 는다. D 페이즈에서 세션마다 내 캐릭터에서 <strong>좌우 600px, 상하 400px</strong> 안의 대상만 고른다. 맵의 대상을 전부 훑지 않도록 먼저 256px 격자 칸으로 후보를 줄이고, 그다음 정확한 거리로 거른다.</p>
+<figure class="stepper">
+<figcaption><span class="tag">그림 5-5</span> 한 대상이 다가왔다 지나갈 때 조회와 메시지. 상자를 드나들 때 나타나고 사라진다.</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 490 370" style="min-width:392px;max-width:490px" role="img" aria-labelledby="fig-aoi-walk"><title id="fig-aoi-walk">256px 격자에서 내 주위 5×5칸을 조회한다. 다른 대상이 오른쪽에서 왼쪽으로 걸어가며 조회하지 않는 칸, 조회하지만 상자 밖, 상자 안, 다른 칸의 상자 안, 상자 밖의 순서로 지난다.</title>
+<rect class="box" x="20" y="24" width="64" height="64" rx="0"/>
+<rect class="hot" x="84" y="24" width="64" height="64" rx="0"/>
+<rect class="hot" x="148" y="24" width="64" height="64" rx="0"/>
+<rect class="hot" x="212" y="24" width="64" height="64" rx="0"/>
+<rect class="hot" x="276" y="24" width="64" height="64" rx="0"/>
+<rect class="hot" x="340" y="24" width="64" height="64" rx="0"/>
+<rect class="box" x="404" y="24" width="64" height="64" rx="0"/>
+<rect class="box" x="20" y="88" width="64" height="64" rx="0"/>
+<rect class="hot" x="84" y="88" width="64" height="64" rx="0"/>
+<rect class="hot" x="148" y="88" width="64" height="64" rx="0"/>
+<rect class="hot" x="212" y="88" width="64" height="64" rx="0"/>
+<rect class="hot" x="276" y="88" width="64" height="64" rx="0"/>
+<rect class="hot" x="340" y="88" width="64" height="64" rx="0"/>
+<rect class="box" x="404" y="88" width="64" height="64" rx="0"/>
+<rect class="box" x="20" y="152" width="64" height="64" rx="0"/>
+<rect class="hot" x="84" y="152" width="64" height="64" rx="0"/>
+<rect class="hot" x="148" y="152" width="64" height="64" rx="0"/>
+<rect class="hot" x="212" y="152" width="64" height="64" rx="0"/>
+<rect class="hot" x="276" y="152" width="64" height="64" rx="0"/>
+<rect class="hot" x="340" y="152" width="64" height="64" rx="0"/>
+<rect class="box" x="404" y="152" width="64" height="64" rx="0"/>
+<rect class="box" x="20" y="216" width="64" height="64" rx="0"/>
+<rect class="hot" x="84" y="216" width="64" height="64" rx="0"/>
+<rect class="hot" x="148" y="216" width="64" height="64" rx="0"/>
+<rect class="hot" x="212" y="216" width="64" height="64" rx="0"/>
+<rect class="hot" x="276" y="216" width="64" height="64" rx="0"/>
+<rect class="hot" x="340" y="216" width="64" height="64" rx="0"/>
+<rect class="box" x="404" y="216" width="64" height="64" rx="0"/>
+<rect class="box" x="20" y="280" width="64" height="64" rx="0"/>
+<rect class="hot" x="84" y="280" width="64" height="64" rx="0"/>
+<rect class="hot" x="148" y="280" width="64" height="64" rx="0"/>
+<rect class="hot" x="212" y="280" width="64" height="64" rx="0"/>
+<rect class="hot" x="276" y="280" width="64" height="64" rx="0"/>
+<rect class="hot" x="340" y="280" width="64" height="64" rx="0"/>
+<rect class="box" x="404" y="280" width="64" height="64" rx="0"/>
+<rect class="arrow" x="84.5" y="84" width="300" height="200" rx="0"/>
+<rect class="good" x="226.5" y="174" width="16" height="20" rx="8"/>
+<text x="234.5" y="168" text-anchor="middle">나</text>
+<text class="small" x="52" y="16" text-anchor="middle">조회 안 함</text>
+<text class="small" x="244" y="16" text-anchor="middle">조회하는 칸(진한 테두리)</text>
+<text class="small" x="436" y="16" text-anchor="middle">조회 안 함</text>
+<path class="arrow reply" d="M430 234.5 L67.5 234.5"/><path class="tip" d="M59.5 234.5 L67.5 230.5 L67.5 238.5 z"/>
+  <g data-step="1"><rect class="bad" x="430" y="239" width="14" height="18" rx="7"/><text x="437" y="276" text-anchor="middle">(1)</text></g>
+  <g data-step="2"><rect class="bad" x="387.5" y="239" width="14" height="18" rx="7"/><text x="394.5" y="276" text-anchor="middle">(2)</text></g>
+  <g data-step="3"><rect class="bad" x="345" y="239" width="14" height="18" rx="7"/><text x="352" y="276" text-anchor="middle">(3)</text></g>
+  <g data-step="4"><rect class="bad" x="287.5" y="239" width="14" height="18" rx="7"/><text x="294.5" y="276" text-anchor="middle">(4)</text></g>
+  <g data-step="5"><rect class="bad" x="45" y="239" width="14" height="18" rx="7"/><text x="52" y="276" text-anchor="middle">(5)</text></g>
+<text class="small" x="20" y="362" text-anchor="start">칸 한 변 256px. 겹쳐 그린 큰 테두리가 AOI 상자(1200×800)다. 대상은 (1)→(5)로 걷는다.</text>
+</svg>
+</div>
+<ol>
+<li>(1) 조회하지 않는 칸이다. 서버는 이 대상을 꺼내 보지도 않는다.</li>
+<li>(2) 조회하는 칸이라 후보가 되지만 상자 밖이다. 거리 검사에서 빠지고 아무 메시지도 없다.</li>
+<li>(3) 상자 안으로 들어왔다. 내게 알려 준 목록에 없으므로 <code>ActorSpawn</code>을 보낸다.</li>
+<li>(4) 칸 경계를 넘었지만 여전히 상자 안이다. 위치가 바뀌었으므로 <code>ActorDelta</code>다. <strong>칸이 바뀐 것은 메시지가 되지 않는다.</strong></li>
+<li>(5) 상자를 벗어났다. <code>ActorDespawn</code>(이유 1, 범위를 벗어남)을 보낸다.</li>
+</ol>
+</figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/WorldProjection.cs">src/Server/SirupSaga.GameNode/WorldProjection.cs</a> 181–197행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="181"><span class="k">public</span> ActorView[] Visible(SessionProjection projection,<span class="k">bool</span> publishedSnapshot=<span class="k">false</span>)</span>
+<span class="line" data-ln="182">{</span>
+<span class="line" data-ln="183">    <span class="k">var</span> map = _maps[projection.Key]; <span class="k">var</span> self = Self(projection);</span>
+<span class="line noted" data-n1 data-ln="❶ 184">    <span class="k">var</span> minimum = Cell(self.X - AoiX, self.Y - AoiY); <span class="k">var</span> maximum = Cell(self.X + AoiX, self.Y + AoiY);</span>
+<span class="line" data-ln="185">    <span class="k">var</span> result = <span class="k">new</span> List&lt;ActorView&gt;();</span>
+<span class="line" data-ln="186">    <span class="k">for</span> (<span class="k">int</span> x = minimum.Item1; x &lt;= maximum.Item1; ++x)</span>
+<span class="line" data-ln="187">        <span class="k">for</span> (<span class="k">int</span> y = minimum.Item2; y &lt;= maximum.Item2; ++y)</span>
+<span class="line noted" data-n2 data-ln="❷ 188">            <span class="k">if</span> (map.Cells.TryGetValue((x, y), <span class="k">out</span> <span class="k">var</span> slots))</span>
+<span class="line" data-ln="189">                <span class="k">foreach</span> (<span class="k">int</span> slot <span class="k">in</span> slots)</span>
+<span class="line" data-ln="190">                {</span>
+<span class="line" data-ln="191">                    <span class="k">var</span> actor = map.Actors[slot];</span>
+<span class="line" data-ln="192">                    <span class="k">if</span>(actor.Action==<span class="s">&quot;gm-hide&quot;</span> &amp;&amp; actor.Slot!=projection.Handle.Slot)<span class="k">continue</span>;</span>
+<span class="line noted" data-n3 data-ln="❸ 193">                    <span class="k">if</span> (Math.Abs((<span class="k">long</span>)actor.X - self.X) &lt;= AoiX &amp;&amp; Math.Abs((<span class="k">long</span>)actor.Y - self.Y) &lt;= AoiY)</span>
+<span class="line noted" data-n4 data-ln="❹ 194">                        result.Add(publishedSnapshot &amp;&amp; map.PublishedActors <span class="k">is</span> {} published?published[slot]:Copy(actor));</span>
+<span class="line" data-ln="195">                }</span>
+<span class="line" data-ln="196">    <span class="k">return</span> result.OrderBy(a =&gt; a.Slot).ToArray();</span>
+<span class="line" data-ln="197">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 상자의 왼쪽 위와 오른쪽 아래가 놓인 칸을 구한다. 그 사이의 칸만 돈다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 빈 칸은 사전에 없다. 대상이 있는 칸만 값이 있다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 칸은 상자보다 크게 잡히므로 거리로 다시 거른다. 무엇이 보이는지는 이 줄이 정한다.</li><li data-n="4"><b class="mark" aria-hidden="true">❹</b> C가 만든 사본을 그대로 넣는다. 100명이 같은 대상을 봐도 객체를 100개 만들지 않는다.</li></ol></figure>
+<p>기본 해상도(1366×768)의 화면은 가로가 이 범위(1200px)보다 넓다. 그래서 화면 가장자리에서 대상이 갑자기 나타나거나 사라질 수 있다. 이 구현의 남은 한계다.</p>
+<aside class="pitfall">
+<p><strong>section 경계를 시야 경계로 생각하지 않는다.</strong> 4장의 section과 여기의 AOI 칸은 크기(256px)는 같지만 기준점이 다르다. AOI 칸은 월드 좌표 0에서 세고, section은 맵 경계의 왼쪽 위에서 센다. 맵 <code>100000000</code>은 경계가 x=-500에서 시작하므로 section의 세로선은 -244, 12, 268에 있고 AOI 칸의 선은 -256, 0, 256에 있다. section이 바뀌면 다음 틱에 나를 <strong>누가 계산하는지</strong>가 바뀔 뿐이다. 상대에게 나타나고 사라지는 것은 좌우 600px·상하 400px 거리 검사가 정한다.</p>
+</aside>
 
+<details class="full-diagram">
+<summary>자세한 전체 구조도 펼치기: 관심 영역의 두 단계 거르기. 칸으로 후보를 줄이고 거리로 확정한다.</summary>
 <figure>
 <img src="../education/diagrams/edu-08-aoi.svg" alt="256px 격자 위에 보는 사람을 중심으로 가로 600, 세로 400까지의 상자가 있다. 상자와 겹치는 칸만 조회한다. 상자 안의 대상 ①은 전송하고, 조회한 칸에 있지만 상자 밖인 대상 ②는 거리 검사에서 빠지며, 겹치지 않는 칸의 대상 ③은 조회하지 않는다.">
-<figcaption><span class="tag">그림 5-1</span> 관심 영역의 두 단계 거르기. 칸으로 후보를 줄이고 거리로 확정한다. <a class="full" href="../education/diagrams/edu-08-aoi.svg">원본 크기로 보기</a></figcaption>
+<figcaption><span class="tag">그림 5-6</span> 관심 영역의 두 단계 거르기. 칸으로 후보를 줄이고 거리로 확정한다. <a class="full" href="../education/diagrams/edu-08-aoi.svg">원본 크기로 보기</a></figcaption>
 </figure>
+</details>
 
 <h3 id="full-delta">처음에는 전체, 그 뒤에는 변화분</h3>
 <div class="table-wrap" role="region" tabindex="0" aria-label="표 1"><table>
@@ -110,7 +358,93 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1</code>
 <tr><td><code>ActorDelta</code>(여러 개면 묶음)</td><td>revision이 바뀜</td><td><code>FromRevision</code>이 내가 가진 값일 때만 적용한다</td></tr>
 <tr><td><code>ActorDespawn</code></td><td>범위를 벗어나거나 사라짐</td><td>대상을 지운다. 이유(벗어남/사라짐)가 함께 온다</td></tr>
 </table></div>
-<p><dfn id="term-2">baseline</dfn>은 "이 전체 상태를 기준으로 한다"는 번호다. 맵을 옮긴 직후에 도착한 이전 맵의 변화분은 번호가 달라 버려진다. 서버도 이전 baseline의 입력은 조용히 버린다.</p>
+<p><dfn id="term-3">baseline</dfn>은 "이 전체 상태를 기준으로 한다"는 번호다. 맵을 옮긴 직후에 도착한 이전 맵의 변화분은 번호가 달라 버려진다. 서버도 이전 baseline의 입력은 조용히 버린다.</p>
+<p>아래 코드를 읽으려면 말 네 개가 필요하다.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="복제 메시지에 나오는 말"><table>
+<caption>복제 메시지에 나오는 말</caption>
+<tr><th scope="col">말</th><th scope="col">뜻</th><th scope="col">왜 필요한가</th></tr>
+<tr><td><dfn id="term-4">actor</dfn></td><td>맵에서 눈에 보이는 대상 하나. 캐릭터, 몬스터, NPC</td><td>복제는 actor 단위로 한다</td></tr>
+<tr><td><code>slot</code></td><td>맵 안에서 actor가 앉는 자리 번호</td><td>작은 숫자로 대상을 가리킨다</td></tr>
+<tr><td><code>generation</code></td><td>그 자리를 몇 번째 대상이 쓰는지</td><td>죽은 몬스터의 자리를 새 몬스터가 써도 둘을 구분한다</td></tr>
+<tr><td><code>revision</code></td><td>actor의 위치·HP 같은 값이 바뀔 때마다 오르는 번호</td><td>번호만 비교해 "바뀌었는가"를 안다</td></tr>
+</table></div>
+<p>변화분을 만들려면 서버가 <strong>세션마다 "이 사람에게 무엇을 알려 주었는가"</strong>를 기억해야 한다. 그것이 <code>projection.Known</code>이다. 이번에 보이는 목록과 비교하면 세 가지 메시지가 나온다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameWorld.cs">src/Server/SirupSaga.GameNode/FrameWorld.cs</a> 110–133행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="110"><span class="k">var</span> current = visible.ToDictionary(a =&gt; <span class="k">new</span> ActorHandle(a.Slot, a.Generation));</span>
+<span class="line" data-ln="111"><span class="c">// Ordered within each baseline: Spawn, then Delta, then Despawn.</span></span>
+<span class="line noted" data-n1 data-ln="❶ 112"><span class="k">foreach</span> (<span class="k">var</span> (handle, actor) <span class="k">in</span> current.Where(p =&gt; !projection.Known.ContainsKey(p.Key)))</span>
+<span class="line" data-ln="113">    session.Results.Add((PacketId.ActorSpawn, 0, <span class="k">new</span> ActorSpawn</span>
+<span class="line" data-ln="114">    { WorldId = key.WorldId, ChannelId = key.ChannelId, MapId = key.MapId, InstanceId = key.InstanceId, BaselineId = session.WorldBaseline, OwnerEpoch = epoch, Actor = actor }));</span>
+<span class="line" data-ln="115"><span class="k">var</span> deltas=<span class="k">new</span> List&lt;ActorDelta&gt;();</span>
+<span class="line" data-ln="116"><span class="k">foreach</span> (<span class="k">var</span> (handle, actor) <span class="k">in</span> current)</span>
+<span class="line noted" data-n2 data-ln="❷ 117">    <span class="k">if</span> (projection.Known.TryGetValue(handle, <span class="k">out</span> <span class="k">var</span> previous) &amp;&amp; previous.Revision != actor.Revision)</span>
+<span class="line" data-ln="118">        deltas.Add(<span class="k">new</span> ActorDelta</span>
+<span class="line" data-ln="119">        {</span>
+<span class="line" data-ln="120">            WorldId = key.WorldId, ChannelId = key.ChannelId, MapId = key.MapId, InstanceId = key.InstanceId, BaselineId = session.WorldBaseline, OwnerEpoch = epoch,</span>
+<span class="line" data-ln="121">            Slot = handle.Slot, Generation = handle.Generation, X = actor.X, Y = actor.Y, FromRevision = previous.Revision, ToRevision = actor.Revision,</span>
+<span class="line" data-ln="122">            Hp = actor.Hp, MaxHp = actor.MaxHp, Action = actor.Action, Facing = actor.Facing, Equipment = WorldProjection.CopyEquipment(actor.Equipment), Appearance = WorldProjection.CopyAppearance(actor.Appearance)</span>
+<span class="line" data-ln="123">        });</span>
+<span class="line" data-ln="124"><span class="k">if</span>(deltas.Count==1)session.Results.Add((PacketId.ActorDelta,0,deltas[0]));</span>
+<span class="line" data-ln="125"><span class="k">else</span> <span class="k">for</span>(<span class="k">int</span> offset=0;offset&lt;deltas.Count;offset+=16)</span>
+<span class="line" data-ln="126">    session.Results.Add((PacketId.ActorDeltaBatch,0,<span class="k">new</span> ActorDeltaBatch{Deltas=deltas.Skip(offset).Take(16).ToArray()}));</span>
+<span class="line" data-ln="127"><span class="k">foreach</span> (<span class="k">var</span> (handle, actor) <span class="k">in</span> projection.Known.Where(p =&gt; !current.ContainsKey(p.Key)))</span>
+<span class="line" data-ln="128">    session.Results.Add((PacketId.ActorDespawn, 0, <span class="k">new</span> ActorDespawn</span>
+<span class="line" data-ln="129">    {</span>
+<span class="line" data-ln="130">        WorldId = key.WorldId, ChannelId = key.ChannelId, MapId = key.MapId, InstanceId = key.InstanceId, BaselineId = session.WorldBaseline, OwnerEpoch = epoch,</span>
+<span class="line noted" data-n3 data-ln="❸ 131">        Slot = handle.Slot, Generation = handle.Generation, Reason = _world.IsAlive(key, handle) ? 1 : 2</span>
+<span class="line" data-ln="132">    }));</span>
+<span class="line noted" data-n4 data-ln="❹ 133">projection.Known.Clear(); <span class="k">foreach</span> (<span class="k">var</span> pair <span class="k">in</span> current) projection.Known.Add(pair.Key, pair.Value);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 지금은 보이는데 알려 준 적이 없으면 Spawn이다. 열쇠는 <code>(slot, generation)</code>이라, 비운 slot을 다른 대상이 다시 써도 새 대상으로 안다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 값을 하나하나 비교하지 않고 <code>revision</code> 숫자만 본다. 가만히 있는 대상은 아무것도 보내지 않는다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 살아 있는데 안 보이면 1(벗어남), 없어졌으면 2(사라짐)다. 클라이언트는 2로 지운 세대는 늦게 온 Spawn으로 되살리지 않고, 1은 다시 들어올 수 있게 둔다.</li><li data-n="4"><b class="mark" aria-hidden="true">❹</b> 이번에 알려 준 것을 다음 틱의 비교 기준으로 남긴다.</li></ol></figure>
+<figure class="stepper"><figcaption><span class="tag">그림 5-7</span> 한 세션이 받는 복제 메시지</figcaption><div class="diagram-wrap" tabindex="0"><svg class="diagram" viewBox="0 0 380 432" style="min-width:304px;max-width:380px" role="img" aria-labelledby="seq-8"><title id="seq-8">한 세션이 받는 복제 메시지. 순서는 아래 목록과 같다.</title><rect class="box" x="12" y="6" width="166" height="32" rx="6"/><text x="95" y="27" text-anchor="middle">GameNode</text><line class="life" x1="95" y1="38" x2="95" y2="426"/><rect class="box" x="202" y="6" width="166" height="32" rx="6"/><text x="285" y="27" text-anchor="middle">내 브라우저</text><line class="life" x1="285" y1="38" x2="285" y2="426"/><g data-step="1"><path class="arrow reply" d="M95 86 H279"/><path class="tip" d="M285 86 l-10 -5 v10 z"/><text class="label" x="190" y="78" text-anchor="middle">1. MapEnter + 조각</text></g><g data-step="2"><path class="arrow reply" d="M95 138 H279"/><path class="tip" d="M285 138 l-10 -5 v10 z"/><text class="label" x="190" y="130" text-anchor="middle">2. ActorSpawn</text></g><g data-step="3"><path class="arrow reply" d="M95 190 H279"/><path class="tip" d="M285 190 l-10 -5 v10 z"/><text class="label" x="190" y="182" text-anchor="middle">3. ActorDelta 1→2</text></g><g data-step="4"><path class="arrow reply" d="M95 242 H279"/><path class="tip" d="M285 242 l-10 -5 v10 z"/><text class="label" x="190" y="234" text-anchor="middle">4. ActorDelta 3→4</text></g><g data-step="5"><path class="arrow" d="M285 294 H101"/><path class="tip" d="M95 294 l10 -5 v10 z"/><text class="label" x="190" y="286" text-anchor="middle">5. BaselineRequest</text></g><g data-step="6"><path class="arrow reply" d="M95 346 H279"/><path class="tip" d="M285 346 l-10 -5 v10 z"/><text class="label" x="190" y="338" text-anchor="middle">6. 새 baseline 전체</text></g><g data-step="7"><path class="arrow reply" d="M95 398 H279"/><path class="tip" d="M285 398 l-10 -5 v10 z"/><text class="label" x="190" y="390" text-anchor="middle">7. ActorDespawn</text></g></svg></div><ol><li><strong>GameNode → 내 브라우저: MapEnter + 조각.</strong> 전체 상태다. 조각이 모두 모이기 전에는 반쪽 월드를 그리지 않는다.</li><li><strong>GameNode → 내 브라우저: ActorSpawn.</strong> 새로 범위에 들어온 대상이다.</li><li><strong>GameNode → 내 브라우저: ActorDelta 1→2.</strong> 내가 가진 revision이 1이면 적용해 2가 된다.</li><li><strong>GameNode → 내 브라우저: ActorDelta 3→4.</strong> 내가 가진 값이 2인데 3부터라면 중간이 빠진 것이다. 정상 흐름에서는 생기지 않는 상황에 대한 방어다.</li><li><strong>내 브라우저 → GameNode: BaselineRequest.</strong> 추측해 메우지 않고 전체를 다시 달라고 한다. 서버는 1초에 한 번만 받아 준다.</li><li><strong>GameNode → 내 브라우저: 새 baseline 전체.</strong> 번호가 하나 오른 전체 상태로 다시 시작한다.</li><li><strong>GameNode → 내 브라우저: ActorDespawn.</strong> 범위를 벗어나거나 없어진 대상을 지운다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../client/src/features/world/projection.ts">client/src/features/world/projection.ts</a> 91–99행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="91"><span class="k">private</span> applyDelta(key: ActorChange): <span class="k">boolean</span> {</span>
+<span class="line noted" data-n1 data-ln="❶ 92">  <span class="k">if</span> (!<span class="k">this</span>.matches(key) || !<span class="k">this</span>.installed) <span class="k">return</span> <span class="k">false</span>;</span>
+<span class="line" data-ln="93">  <span class="k">const</span> actor = <span class="k">this</span>.actors.get(key.slot);</span>
+<span class="line" data-ln="94">  <span class="k">if</span> (!actor &amp;&amp; (<span class="k">this</span>.retired.get(key.slot)?.generation ?? 0) &gt;= key.generation) <span class="k">return</span> <span class="k">false</span>;</span>
+<span class="line" data-ln="95">  <span class="k">if</span> (actor &amp;&amp; actor.generation !== key.generation) <span class="k">return</span> <span class="k">false</span>;</span>
+<span class="line noted" data-n2 data-ln="❷ 96">  <span class="k">if</span> (!actor || actor.revision !== key.fromRevision || key.toRevision &lt;= key.fromRevision) {</span>
+<span class="line noted" data-n3 data-ln="❸ 97">    <span class="k">if</span> (!actor || key.toRevision &gt; actor.revision) <span class="k">this</span>.requestRecovery();</span>
+<span class="line" data-ln="98">    <span class="k">return</span> <span class="k">false</span>;</span>
+<span class="line" data-ln="99">  }</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> baseline 번호가 다른 변화분(이전 맵의 것)은 여기서 끝난다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> "내가 가진 상태 위에 얹는 변화"인지 확인한다. 검사 없이 덮으면 틀린 상태가 조용히 남는다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 틈이 있으면 복구를 요청한다. 옛 변화분(<code>toRevision</code>이 지금 이하)은 그냥 무시한다.</li></ol></figure>
+
+<h3 id="interpolation">보간: 옆 사람은 100ms 과거를 그린다</h3>
+<p>내 캐릭터는 예측으로 앞서 그린다. 다른 사람과 몬스터는 내가 누른 키를 알 수 없으므로 예측할 수 없다. 받을 수 있는 것은 서버가 틱마다 보내는 <code>ActorDelta</code>의 위치뿐이고, 50ms에 한 번 정도 띄엄띄엄 온다. 받은 순간마다 그 자리로 옮기면 화면은 1초에 60번 그리는데 캐릭터는 20번만 움직여 뚝뚝 끊긴다.</p>
+<aside class="easy">
+<p>만화의 두 장면 사이를 채워 그리는 것과 같다. "1번 장면에서는 여기, 2번 장면에서는 저기"를 둘 다 알아야 중간 그림을 그릴 수 있다. 그래서 화면은 <strong>일부러 조금 늦게</strong> 따라간다. 다음 장면이 이미 도착해 있는 시점을 그리는 것이다. 두 위치 사이를 비율대로 채우는 것을 <dfn id="term-5">보간</dfn>(interpolation)이라 한다.</p>
+</aside>
+<figure class="stepper">
+<figcaption><span class="tag">그림 5-8</span> 그리는 시점은 지금보다 2틱 뒤다. 틱 번호와 시점은 예를 든 것이다.</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 640 210" style="min-width:512px;max-width:640px" role="img" aria-labelledby="fig-interp"><title id="fig-interp">틱 8부터 12까지의 위치를 50ms 간격으로 받았다. 지금이 12.5틱이면 화면은 2틱 뒤인 10.5틱을 그리며, 10틱 위치와 11틱 위치의 가운데에 캐릭터를 놓는다.</title>
+<text class="small" x="8" y="20">받은 위치(시간 →)</text>
+<path class="arrow" d="M30 100 H616"/><path class="tip" d="M624 100 l-10 -5 v10 z"/>
+  <g data-step="1 2 3">
+  <rect class="box" x="50" y="46" width="60" height="30" rx="5"/><text x="80" y="66" text-anchor="middle">틱 8</text><path class="arrow" d="M80 76 V100"/>
+  <rect class="box" x="160" y="46" width="60" height="30" rx="5"/><text x="190" y="66" text-anchor="middle">틱 9</text><path class="arrow" d="M190 76 V100"/>
+  <rect class="box" x="270" y="46" width="60" height="30" rx="5"/><text x="300" y="66" text-anchor="middle">틱 10</text><path class="arrow" d="M300 76 V100"/>
+  <rect class="box" x="380" y="46" width="60" height="30" rx="5"/><text x="410" y="66" text-anchor="middle">틱 11</text><path class="arrow" d="M410 76 V100"/>
+  <rect class="box" x="490" y="46" width="60" height="30" rx="5"/><text x="520" y="66" text-anchor="middle">틱 12</text><path class="arrow" d="M520 76 V100"/>
+  </g>
+  <g data-step="2 3"><path class="arrow reply" d="M575 30 V150"/><text x="575" y="22" text-anchor="middle">지금 12.5</text><path class="arrow" d="M575 136 H363"/><path class="tip" d="M355 136 l10 -5 v10 z"/><text class="small" x="465" y="129" text-anchor="middle">2틱(100ms) 뒤로</text></g>
+  <g data-step="3"><rect class="hot" x="280" y="150" width="150" height="34" rx="6"/><text x="355" y="172" text-anchor="middle">그리는 시점 10.5</text><path class="arrow" d="M355 150 V108"/><path class="tip" d="M355 101 l-5 10 h10 z"/><text class="small" x="355" y="202" text-anchor="middle">틱 10 위치와 틱 11 위치의 가운데에 그린다</text></g>
+</svg>
+</div>
+<ol>
+<li>다른 actor의 위치가 약 50ms 간격으로 쌓인다. 네트워크 때문에 도착 간격은 조금씩 흔들린다.</li>
+<li>화면은 지금이 아니라 2틱 전을 "그리는 시점"으로 잡는다. 패킷 하나가 조금 늦어도 그 시점 뒤의 위치가 이미 있을 가능성이 높다.</li>
+<li>그리는 시점의 앞뒤 위치를 찾아 시간 비율대로 섞는다. 10.5틱이면 가운데다.</li>
+</ol>
+</figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../client/src/game/render/actors/ActorRenderer.ts">client/src/game/render/actors/ActorRenderer.ts</a> 374행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line noted" data-n1 data-ln="❶ 374"><span class="k">const</span> renderTick = nowMs / SERVER_TICK_MS - INTERPOLATION_DELAY_TICKS;</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> "지금"을 틱 단위 숫자로 바꾸고 2를 뺀다. <code>ActorDelta</code>에는 서버 틱 번호가 없어서, 이 클라이언트는 <strong>받은 시각</strong>을 틱 번호처럼 쓴다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../client/src/game/sim/Interpolator.ts">client/src/game/sim/Interpolator.ts</a> 126–133행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="126"><span class="k">const</span> a = buffer[i];</span>
+<span class="line noted" data-n1 data-ln="❶ 127"><span class="k">const</span> b = buffer[i + 1];</span>
+<span class="line" data-ln="128"><span class="k">if</span> (b) {</span>
+<span class="line noted" data-n2 data-ln="❷ 129">  <span class="k">if</span> (b.teleport) <span class="k">return</span> write(result, a, a.x, a.y, 0, 0, <span class="k">false</span>);</span>
+<span class="line" data-ln="130">  <span class="k">const</span> span = b.tick - a.tick;</span>
+<span class="line noted" data-n3 data-ln="❸ 131">  <span class="k">const</span> u = (renderTick - a.tick) / span;</span>
+<span class="line noted" data-n4 data-ln="❹ 132">  <span class="k">return</span> write(result, a, a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, (b.x - a.x) / span, (b.y - a.y) / span, <span class="k">false</span>);</span>
+<span class="line" data-ln="133">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> <code>a</code>는 그리는 시점 바로 앞, <code>b</code>는 바로 뒤의 위치다. 둘이 다 있어야 보간할 수 있다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 포탈처럼 순간 이동한 것은 이어 그리지 않는다. 이어 그리면 캐릭터가 벽을 뚫고 미끄러지는 것처럼 보인다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 두 위치 사이의 어디쯤인지를 0에서 1 사이 비율로 구한다.</li><li data-n="4"><b class="mark" aria-hidden="true">❹</b> 시작점에 (차이 × 비율)을 더한다. 직선으로 섞는 가장 단순한 보간이다.</li></ol></figure>
+<p>뒤의 위치(<code>b</code>)가 아직 없으면 마지막 속도로 <strong>최대 1틱만</strong> 앞을 짐작하고(외삽), 새 위치가 계속 없으면 마지막으로 받은 위치로 돌아와 선다. 멈춘 actor는 변화분을 보내지 않기 때문이다.</p>
+<aside class="pitfall">
+<p><strong>"내 화면에서는 맞았는데"는 여기서도 생긴다.</strong> 화면의 몬스터와 상대는 100ms(여기에 전송 시간이 더해진) 과거이고, 서버는 판정하는 순간의 서버 위치를 쓴다. 이 저장소에는 공격자가 본 과거로 되감아 판정하는 기능(lag compensation)이 없다. 빠른 대상이 사거리 끝에 있으면 화면과 판정이 갈릴 수 있다. 만들려면 서버가 지난 몇 틱의 위치를 보관해야 하고, "이미 피했는데 맞았다"는 반대쪽 불만이 생긴다.</p>
+</aside>
 
 <h2 id="fail">실패 재현</h2>
 <h3 id="two-screens">경계를 넘는 두 사람</h3>
@@ -133,10 +467,16 @@ dotnet run --project tools/SirupSaga.PracticeClient -- correction</code></pre>
 <tr><td>다시 정상</td><td>오른쪽 20틱</td><td>125</td><td>93</td><td>81</td></tr>
 <tr><td>정지</td><td>빈 입력 20틱</td><td>0</td><td>97</td><td>97</td></tr>
 </table></div>
-<p>정상 구간의 12px 차이는 아직 확인받지 못한 입력이며 보정이 아니다. 버려지는 동안에는 ACK의 순번이 오르지 않아 화면은 계속 앞으로 가고 서버는 멈춘다. 뒤의 정상 입력이 확인되는 순간 버려진 입력이 미확인 입력 목록에서 함께 빠지면서 125px이 한 번에 보정된다. 24px을 넘으므로 브라우저는 부드럽게 옮기지 않고 바로 옮긴다. 화면에서 "잠깐 되돌아갔다"로 보이는 사건의 대표 원인은 버려진 입력, 전송 지연이 흔들려 한 틱에 겹친 입력, 서버가 캐릭터를 강제로 옮긴 경우(순간이동 스킬 등)다. 지형이나 물리 버전이 다르면 보정하지 않고 오류를 낸다.</p>
+<p>표를 읽는 법은 다음과 같다.</p>
+<ul>
+<li>정상 구간의 12px 차이는 아직 확인받지 못한 입력이다. 보정이 아니다.</li>
+<li>입력이 버려지는 동안에는 ACK의 순번이 오르지 않는다. 내 화면은 계속 앞으로 가고 서버는 멈춰 있다.</li>
+<li>뒤의 정상 입력이 확인되는 순간, 버려진 입력도 미확인 목록에서 함께 빠지면서 125px이 한 번에 보정된다. 24px을 넘으므로 브라우저는 부드럽게 섞지 않고 바로 옮긴다.</li>
+</ul>
+<p>화면에서 "잠깐 되돌아갔다"로 보이는 사건의 대표 원인은 버려진 입력, 전송 지연이 흔들려 한 틱에 겹친 입력, 서버가 캐릭터를 강제로 옮긴 경우(순간이동 스킬 등)다. 지형이나 물리 버전이 다르면 보정하지 않고 오류를 낸다.</p>
 
 <h2 id="fix">수정과 대안 비교</h2>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 3"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 4"><table>
 <tr><th scope="col">대안</th><th scope="col">얻는 것</th><th scope="col">잃는 것</th></tr>
 <tr><td>클라이언트가 좌표를 보낸다</td><td>서버 계산이 사라지고 지연이 안 느껴진다</td><td>벽 통과·순간이동을 막을 수 없다</td></tr>
 <tr><td>예측 없이 서버 위치만 그린다</td><td>코드가 단순하고 항상 일치한다</td><td>누를 때마다 왕복 시간만큼 늦다</td></tr>
@@ -144,6 +484,17 @@ dotnet run --project tools/SirupSaga.PracticeClient -- correction</code></pre>
 <tr><td>매 틱 주변 전체를 보낸다</td><td>유실·순서 문제가 없다</td><td>사람이 모이면 전송량이 인원의 제곱으로 는다</td></tr>
 </table></div>
 <aside><p><strong>심화.</strong> AOI를 써도 한곳에 모두 모이면 서로가 전부 보이므로 전송량은 다시 인원의 제곱이다. 9장의 측정에서 같은 인원을 세 맵에 나눴을 때와 한곳에 모았을 때를 비교한다.</p></aside>
+<aside class="pitfall">
+<ul>
+<li><strong>받은 패킷 수만큼 캐릭터를 움직인다.</strong> 입력을 빨리 보내는 클라이언트가 빨리 걷는다. 시간은 서버의 틱이 센다.</li>
+<li><strong>확인 메시지에 위치만 담는다.</strong> 속도와 밟은 발판을 모르면 점프 중의 재실행이 어긋난다.</li>
+<li><strong>서버와 클라이언트의 물리를 따로 고친다.</strong> 양쪽을 함께 바꾸고 버전을 올린다. 같은 입력을 양쪽에 넣어 결과를 비교하는 검사가 있으면 가장 좋다.</li>
+<li><strong>보낸 것을 기억하지 않고 변화분을 만든다.</strong> 범위를 벗어난 대상을 지우라고 말할 수 없어 상대 화면에 잔상이 남는다.</li>
+</ul>
+</aside>
+<aside class="why">
+<p><strong>좌표 대신 입력을 보내는 이유</strong>는 검사할 것이 줄기 때문이다. 좌표를 받으면 "이 위치에 갈 수 있었는가"를 사후에 따져야 하지만, 입력을 받으면 갈 수 있는 곳만 계산된다. 대신 서버가 모든 캐릭터의 물리를 돌려야 하고 클라이언트에 예측·보정이 필요하다. <strong>ACK에 입력 번호를 넣는 이유</strong>는 클라이언트가 "어디서부터 다시 계산할지"를 시간 추측 없이 알기 위해서다.</p>
+</aside>
 
 <h2 id="task">독립 과제와 해설</h2>
 <ol>
@@ -167,7 +518,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -ContentRoot .runtime/exercise/foothold
 dotnet run --project tools/SirupSaga.PracticeClient -- foothold --content .runtime/exercise/foothold</code></pre>
 <p>마지막 줄은 두 캐릭터로 결과를 확인한다. A는 (280, 200)에 놓여 떨어지고 B는 바닥에서 지켜본다.</p>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 4"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 5"><table>
 <thead><tr><th scope="col">한 일</th><th scope="col">발판 추가 전</th><th scope="col">발판 추가 후</th></tr></thead>
 <tbody>
 <tr><td>A가 y=200에서 떨어짐(B가 본 값도 같음)</td><td>y=300(바닥)</td><td>y=240(새 발판)</td></tr>
@@ -182,10 +533,46 @@ dotnet run --project tools/SirupSaga.PracticeClient -- foothold --content .runti
 </ol>
 </details>
 
+<h2 id="apply">내 서버로 가져가기</h2>
+<aside class="apply">
+<p><strong>가져갈 원칙</strong></p>
+<ul>
+<li>클라이언트는 의도(방향, 버튼)를 보내고 결과(좌표, 명중)는 서버가 정한다.</li>
+<li>입력에 번호를 붙이고, 확인에 "몇 번까지"를 담는다.</li>
+<li>물리는 화면·DB와 떨어진 순수 함수 <code>(지형, 상태, 입력) → 상태</code>로 만든다. 서버, 예측, 검사가 함께 쓴다.</li>
+<li>처음부터 "전체 상태 다시 받기"를 만든다. 꼬였을 때 빠져나오는 길이 된다.</li>
+<li>내 캐릭터는 예측하고, 남의 캐릭터는 보간한다. 둘을 섞지 않는다.</li>
+</ul>
+<p><strong>이 코드에서 먼저 볼 파일</strong>: <code>PhysicsEngine.cs</code> → <code>MovementSystem.cs</code> → <code>prediction.ts</code> → <code>MovementStore.ts</code> → <code>Interpolator.ts</code> → <code>WorldProjection.cs</code> → <code>FrameWorld.cs</code>의 <code>ProjectWorld</code>.</p>
+<p><strong>작은 게임이면 생략해도 된다</strong>: 한 화면에 몇 명이 전부라면 격자 없이 모두에게 보낸다. 조각(chunk)과 묶음 전송은 패킷이 커진 것을 확인한 뒤에 넣는다. 입력 검사(순번, 값 범위, 틱당 1회 이동)는 작아도 생략하지 않는다.</p>
+</aside>
+
+<h2 id="check">스스로 확인</h2>
+<details>
+<summary>클라이언트가 1초 동안 <code>MoveInput</code>을 200개 보내면 캐릭터는 몇 번 움직이는가?</summary>
+<p>틱 수만큼, 약 20번이다. 한 틱에 4개까지만 받아들이고 그중 마지막 입력으로 한 번 계산한다. 순번이 너무 뛰거나 클라이언트 tick이 서버 시계와 맞지 않는 것은 그전에 버려진다.</p>
+</details>
+<details>
+<summary>보정 때 미확인 입력을 다시 실행하지 않고 서버 위치로만 옮기면 왜 뒤로 끌리는가?</summary>
+<p>서버 위치는 내가 이미 보낸 몇 개의 입력이 반영되기 전의 과거다. 확인이 올 때마다 그 과거로 옮기면 그 뒤의 이동이 사라졌다가 다시 앞서 나간다. 왕복 시간이 길수록 크게 튄다.</p>
+</details>
+<details>
+<summary>대상이 256px 칸의 경계를 넘었다. 상대에게 <code>ActorDespawn</code>과 <code>ActorSpawn</code>이 가는가?</summary>
+<p>가지 않는다. 칸은 후보를 빨리 찾기 위한 색인이다. 상자 안에 있으면 위치 변화인 <code>ActorDelta</code>만 간다.</p>
+</details>
+<details>
+<summary>받은 최신 위치를 바로 그리지 않고 왜 100ms 과거를 그리는가?</summary>
+<p>두 위치 사이를 채워 그리려면 뒤의 위치가 이미 있어야 한다. 최신 위치를 그리면 그 뒤가 없어 50ms마다 뛰거나, 짐작으로 그렸다가 되돌려야 한다. 대가로 남의 모습은 그만큼 늦게 보인다.</p>
+</details>
+<details>
+<summary><code>ActorDelta</code>의 <code>FromRevision</code>은 무엇을 막는가?</summary>
+<p>내가 가진 상태와 다른 상태를 전제로 한 변화를 얹는 것을 막는다. 값이 맞지 않으면 추측하지 않고 전체 상태를 다시 요청한다.</p>
+</details>
+
 </main>
 <footer>
 <nav aria-label="이전·다음"><a rel="prev" href="04-task-graph.html">이전: 한 틱의 소유권</a><a rel="next" href="06-combat.html">다음: 마지막 일격</a></nav>
-<p><a href="index.html">목차</a> · <a href="glossary.html">용어집</a> · <a href="keyword-index.html">찾아보기</a> · <a href="errata.html">정오표</a> · <a href="notices.html">고지</a></p>
+<p><a href="index.html">목차</a> · <a href="design-guide.html">설계 참고서</a> · <a href="glossary.html">용어집</a> · <a href="keyword-index.html">찾아보기</a> · <a href="errata.html">정오표</a> · <a href="notices.html">고지</a></p>
 </footer>
 </body>
 </html>

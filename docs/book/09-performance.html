@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>9장. 느린 틱을 찾아서 · 한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</title>
 <link rel="stylesheet" href="book.css">
+<script src="book.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -15,7 +16,7 @@
 <main id="main">
 <h1>9장. 느린 틱을 찾아서</h1>
 <p class="meta">예상 시간 75분(추정, 사람의 소요 시간은 재지 않았다) · 기준 커밋 <code>866ec080</code></p>
-<nav class="toc" aria-label="이 장의 차례"><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#read">실제 코드 읽기</a></li><li><a href="#fail">실패 재현: 배치에 따른 틱 시간 비교</a></li><li><a href="#fix">수정과 대안 비교</a></li><li><a href="#quest">종합 과제를 반복 부하로</a></li><li><a href="#task">독립 과제와 해설</a></li></ol></nav>
+<nav class="toc" aria-label="이 장의 차례"><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#overview">한눈에 보는 그림</a></li><li><a href="#words">처음 재는 사람을 위한 말</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#read">실제 코드 읽기</a></li><li><a href="#fail">실패 재현: 배치에 따른 틱 시간 비교</a></li><li><a href="#fix">수정과 대안 비교</a></li><li><a href="#quest">종합 과제를 반복 부하로</a></li><li><a href="#task">독립 과제와 해설</a></li><li><a href="#check">스스로 확인</a></li></ol></nav>
 <p class="lead">"병렬로 만들었으니 빠르겠지." 같은 96명이 세 맵에 흩어져 있을 때와 한곳에 모였을 때, 틱에서 가장 오래 걸리는 부분은 같을까?</p>
 
 <h2 id="goal">사건과 학습 목표</h2>
@@ -25,8 +26,84 @@
 <li>한 번에 한 조건만 바꿔 비교하고, 말할 수 있는 것과 없는 것을 적는다.</li>
 </ul>
 
+<h2 id="overview">한눈에 보는 그림</h2>
+<p>성능 작업은 코드를 빠르게 만드는 일이 아니라 <strong>느린 곳을 증거로 찾는 일</strong>이다. 이 장의 모든 사례는 같은 네 걸음을 걷는다.</p>
+<figure class="stepper">
+<figcaption><span class="tag">그림 9-1</span> 측정 → 가설 → 하나만 고침 → 다시 측정</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 660 132" style="min-width:528px;max-width:660px" role="img" aria-labelledby="fig-9-loop"><title id="fig-9-loop">측정, 가설, 한 가지 수정, 다시 측정을 순서대로 하고, 효과가 없으면 가설로 돌아간다.</title>
+<g data-step="1"><rect class="box" x="8" y="20" width="136" height="54" rx="6"/><text x="76" y="44" text-anchor="middle">1 측정</text><text class="small" x="76" y="64" text-anchor="middle">증상을 숫자로</text></g>
+<g data-step="2"><path class="arrow" d="M144 47 H174"/><path class="tip" d="M180 47 l-10 -5 v10 z"/><rect class="box" x="180" y="20" width="136" height="54" rx="6"/><text x="248" y="44" text-anchor="middle">2 가설</text><text class="small" x="248" y="64" text-anchor="middle">왜 그런가</text></g>
+<g data-step="3"><path class="arrow" d="M316 47 H346"/><path class="tip" d="M352 47 l-10 -5 v10 z"/><rect class="hot" x="352" y="20" width="136" height="54" rx="6"/><text x="420" y="44" text-anchor="middle">3 고침</text><text class="small" x="420" y="64" text-anchor="middle">한 가지만</text></g>
+<g data-step="4"><path class="arrow" d="M488 47 H518"/><path class="tip" d="M524 47 l-10 -5 v10 z"/><rect class="good" x="524" y="20" width="128" height="54" rx="6"/><text x="588" y="44" text-anchor="middle">4 다시 측정</text><text class="small" x="588" y="64" text-anchor="middle">같은 조건으로</text></g>
+<g data-step="4"><path class="arrow reply" d="M588 74 V104 H248 V80"/><path class="tip" d="M248 74 l-5 10 h10 z"/><text class="small" x="418" y="122" text-anchor="middle">효과가 흔들림보다 작으면 가설로 돌아간다</text></g>
+</svg>
+</div>
+<ol>
+<li>"느린 것 같다"를 값으로 바꾼다. 예: writer(SQLite의 쓰기 잠금) 대기 p99가 61~90ms.</li>
+<li>설명을 세운다. 예: 1초 주기 조회가 같은 틱에 몰린다.</li>
+<li>그 설명만 겨냥해 한 곳을 바꾼다. 여러 개를 함께 바꾸면 무엇이 효과였는지 알 수 없다.</li>
+<li>같은 봇, 같은 seed(봇의 난수 시작값. 같으면 봇이 같은 선택을 되풀이한다), 같은 빌드로 전후를 번갈아 잰다. 대기 p99가 26~28ms가 됐다.</li>
+</ol>
+</figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="이 장의 사례"><table>
+<caption>이 장의 사례</caption>
+<thead><tr><th scope="col">의심한 것</th><th scope="col">측정 결과</th><th scope="col">결정</th></tr></thead>
+<tbody>
+<tr><th scope="row">틱이 초당 20번 돌지 않는다</th><td>초당 15.65~15.80번</td><td>고쳤다</td></tr>
+<tr><th scope="row">저장 조회가 몰린다</th><td>writer 대기 p99 61~90ms</td><td>고쳤다</td></tr>
+<tr><th scope="row">매 틱 목록을 새로 만든다</th><td>0.05~0.14ms</td><td>바꾸지 않았다</td></tr>
+<tr><th scope="row">한곳에 모이면 느려진다</th><td>p99 9.34~10.43ms, 50ms 초과 없음</td><td>관찰만 적었다</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="words">처음 재는 사람을 위한 말</h2>
+<h3 id="budget">틱 예산 50ms</h3>
+<p>서버는 1초에 20번 세상을 한 걸음 진행한다. 한 걸음(<strong>틱</strong>)의 일을 50ms 안에 끝내지 못하면 다음 틱이 밀리고, 플레이어에게는 몬스터와 캐릭터가 느리게 움직이는 것으로 보인다. 그래서 50ms가 틱의 <strong>예산</strong>이다.</p>
+<figure>
+<figcaption><span class="tag">그림 9-2</span> 예산과 실제 값 (봇 96개 spread·Graph, 3회의 중앙값)</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 680 140" style="min-width:544px;max-width:680px" role="img" aria-labelledby="fig-9-budget"><title id="fig-9-budget">틱 예산 50ms에 비해 spread와 Graph 조건의 틱 p50은 2.35ms, p99는 7.77ms다.</title>
+<text x="90" y="30" text-anchor="end">틱 p50</text><rect class="hot" x="100" y="14" width="25.9" height="22" rx="2"><title>틱 p50 2.35ms</title></rect><text x="133.9" y="30" text-anchor="start">2.35ms</text>
+<text x="90" y="64" text-anchor="end">틱 p99</text><rect class="hot" x="100" y="48" width="85.5" height="22" rx="2"><title>틱 p99 7.77ms</title></rect><text x="193.5" y="64" text-anchor="start">7.77ms</text>
+<text x="90" y="98" text-anchor="end">틱 예산</text><rect class="box" x="100" y="82" width="550" height="22" rx="2"><title>틱 예산 50ms</title></rect><text x="375" y="98" text-anchor="middle">50ms</text>
+<path class="arrow" d="M100 112 v6"/><text class="small" x="100" y="132" text-anchor="middle">0ms</text><path class="arrow" d="M210 112 v6"/><text class="small" x="210" y="132" text-anchor="middle">10ms</text><path class="arrow" d="M320 112 v6"/><text class="small" x="320" y="132" text-anchor="middle">20ms</text><path class="arrow" d="M430 112 v6"/><text class="small" x="430" y="132" text-anchor="middle">30ms</text><path class="arrow" d="M540 112 v6"/><text class="small" x="540" y="132" text-anchor="middle">40ms</text><path class="arrow" d="M650 112 v6"/><text class="small" x="650" y="132" text-anchor="middle">50ms</text>
+</svg>
+</div>
+</figure>
+
+<h3 id="percentile">평균과 p99</h3>
+<aside class="easy">
+<p>100명의 대기 시간을 짧은 순서로 세운다. <strong>p50</strong>(중앙값)은 가운데 사람, <strong>p99</strong>는 99번째 사람의 시간이다. 평균은 모두를 섞은 값이라 "가끔 아주 오래 걸린다"를 숨긴다. 게임은 초당 20틱이므로 100틱에 한 번 나쁜 일은 <strong>5초마다</strong> 일어난다.</p>
+</aside>
+<figure>
+<figcaption><span class="tag">그림 9-3</span> 틱 작업 시간의 분포: <a href="../education/data/load-baseline.csv">load-baseline.csv</a>의 spread·Graph 1회차 601틱을 0.5ms 칸으로 센 것</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 680 246" style="min-width:544px;max-width:680px" role="img" aria-labelledby="fig-9-hist"><title id="fig-9-hist">601틱의 작업 시간 분포. 대부분 1.5ms에서 3.5ms 사이이고 오른쪽으로 긴 꼬리가 있다. p50 2.35ms, 평균 2.79ms, p99 8.34ms.</title>
+<rect class="hot" x="101" y="215.5" width="23" height="4.5" rx="2"><title>1.0~1.5ms: 6틱</title></rect><rect class="hot" x="126" y="117.1" width="23" height="102.9" rx="2"><title>1.5~2.0ms: 137틱</title></rect><rect class="hot" x="151" y="60" width="23" height="160" rx="2"><title>2.0~2.5ms: 213틱</title></rect><rect class="hot" x="176" y="153.1" width="23" height="66.9" rx="2"><title>2.5~3.0ms: 89틱</title></rect><rect class="hot" x="201" y="174.9" width="23" height="45.1" rx="2"><title>3.0~3.5ms: 60틱</title></rect><rect class="hot" x="226" y="202" width="23" height="18" rx="2"><title>3.5~4.0ms: 24틱</title></rect><rect class="hot" x="251" y="213.2" width="23" height="6.8" rx="2"><title>4.0~4.5ms: 9틱</title></rect><rect class="hot" x="276" y="212.5" width="23" height="7.5" rx="2"><title>4.5~5.0ms: 10틱</title></rect><rect class="hot" x="301" y="209.5" width="23" height="10.5" rx="2"><title>5.0~5.5ms: 14틱</title></rect><rect class="hot" x="326" y="206.5" width="23" height="13.5" rx="2"><title>5.5~6.0ms: 18틱</title></rect><rect class="hot" x="351" y="217" width="23" height="3" rx="2"><title>6.0~6.5ms: 4틱</title></rect><rect class="hot" x="376" y="215.5" width="23" height="4.5" rx="2"><title>6.5~7.0ms: 6틱</title></rect><rect class="hot" x="401" y="217.7" width="23" height="2.3" rx="2"><title>7.0~7.5ms: 3틱</title></rect><rect class="hot" x="426" y="218" width="23" height="2" rx="2"><title>7.5~8.0ms: 1틱</title></rect><rect class="hot" x="451" y="218" width="23" height="2" rx="2"><title>8.0~8.5ms: 1틱</title></rect><rect class="hot" x="476" y="218" width="23" height="2" rx="2"><title>8.5~9.0ms: 1틱</title></rect><rect class="hot" x="501" y="217" width="23" height="3" rx="2"><title>9.0~9.5ms: 4틱</title></rect><rect class="hot" x="626" y="218" width="23" height="2" rx="2"><title>11.5ms 이상: 1틱</title></rect><path class="arrow" d="M50 220 H650"/><path class="arrow" d="M50 220 v5"/><text class="small" x="50" y="237" text-anchor="middle">0ms</text><path class="arrow" d="M150 220 v5"/><text class="small" x="150" y="237" text-anchor="middle">2ms</text><path class="arrow" d="M250 220 v5"/><text class="small" x="250" y="237" text-anchor="middle">4ms</text><path class="arrow" d="M350 220 v5"/><text class="small" x="350" y="237" text-anchor="middle">6ms</text><path class="arrow" d="M450 220 v5"/><text class="small" x="450" y="237" text-anchor="middle">8ms</text><path class="arrow" d="M550 220 v5"/><text class="small" x="550" y="237" text-anchor="middle">10ms</text><path class="arrow" d="M650 220 v5"/><text class="small" x="650" y="237" text-anchor="middle">12ms</text><path class="arrow reply" d="M167.3 36 V220"/><text x="162.3" y="30" text-anchor="end">p50 2.35</text><path class="arrow reply" d="M189.7 36 V220"/><text x="194.7" y="30" text-anchor="start">평균 2.79</text><path class="arrow reply" d="M333.5 98 V220"/><text x="338.5" y="92" text-anchor="start">p95 5.67</text><path class="arrow reply" d="M466.8 128 V220"/><text x="471.8" y="122" text-anchor="start">p99 8.34</text><text class="small" x="646" y="196" text-anchor="end">가장 긴 틱 15.95ms</text><text class="small" x="121" y="70" text-anchor="end">213틱</text>
+</svg>
+</div>
+</figure>
+<p>대부분의 틱은 p50 근처지만 오른쪽에 긴 꼬리가 있다. 평균(2.79ms)만 보면 p99(8.34ms)나 가장 긴 틱(15.95ms)이 있다는 것을 알 수 없다. 반대로 최댓값 하나는 우연에 크게 흔들린다. 그래서 p99를 여러 번 재어 범위로 적는다. 부하 도구의 계산은 짧다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.PracticeClient/LoadScenario.cs">tools/SirupSaga.PracticeClient/LoadScenario.cs</a> 218–222행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="218"><span class="k">double</span> P(Func&lt;Sample, <span class="k">double</span>&gt; value, <span class="k">double</span> q)</span>
+<span class="line" data-ln="219">{</span>
+<span class="line noted" data-n1 data-ln="❶ 220">    <span class="k">var</span> sorted = samples.Select(value).Order().ToArray();</span>
+<span class="line noted" data-n2 data-ln="❷ 221">    <span class="k">return</span> sorted[(<span class="k">int</span>)Math.Ceiling(q * (sorted.Length - 1))];</span>
+<span class="line" data-ln="222">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 분위수는 값을 <strong>정렬</strong>해야 나온다. 합계와 개수만 누적해서는 평균밖에 구할 수 없으므로 틱별 표본을 모아 둔다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> q=0.99, 표본 601개면 ceil(0.99×600)=594번 위치(0부터)다. 위에 남는 6틱이 "가장 나쁜 1%"다.</li></ol></figure>
+
+<h3 id="time-vs-period">틱의 "작업 시간"과 "주기"</h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 2"><table>
+<thead><tr><th scope="col">값</th><th scope="col">뜻</th><th scope="col">목표</th><th scope="col">이 값이 나쁘면</th></tr></thead>
+<tbody>
+<tr><th scope="row">작업 시간</th><td>틱 한 번의 계산에 걸린 시간</td><td>50ms보다 충분히 작게</td><td>계산을 줄이거나 나눠야 한다</td></tr>
+<tr><th scope="row">주기</th><td>틱 시작에서 다음 틱 시작까지</td><td>평균 50ms</td><td>루프의 대기 방법이 문제다</td></tr>
+</tbody>
+</table></div>
+<p>둘은 따로 움직인다. 작업이 3ms여도 주기가 64ms일 수 있고, 그것이 이 장의 첫 번째 결함이다.</p>
+
 <h2 id="setup">선행 개념과 실행 상태</h2>
-<p>4장의 페이즈와 의존 그래프를 안다고 가정한다. 측정은 Release 빌드로 하고, GameNode에 환경 변수를 주고 시작한다. 봇 96개를 만들어 접속시키는 데만 2분 안팎이 걸린다.</p>
+<p>4장의 페이즈(0 입력 → A 비공간 → B 공간 → C 게시 → D 송신)와 의존 그래프를 안다고 가정한다. 이 장에서 자주 나오는 것은 맵을 256px 칸(<strong>section</strong>)으로 나눠 병렬 계산하는 <strong>B</strong>와, 접속마다 보낼 것을 만드는 <strong>D</strong>다. <strong>actor</strong>는 맵에 있는 캐릭터·몬스터 같은 존재 하나다. 실행기 <code>Graph</code>는 B를 의존 그래프에 따라 여러 thread로 나눠 돌리고, <code>Single</code>은 같은 일을 한 thread가 차례로 한다.</p>
+<p>측정은 Release 빌드(컴파일러 최적화를 켠 빌드)로 하고, GameNode에 환경 변수를 주고 시작한다. 봇 96개를 만들어 접속시키는 데만 2분 안팎이 걸린다.</p>
 <pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
 dotnet build SirupSaga.slnx        # reset-practice-db.ps1은 Debug 산출물을 쓴다
 dotnet build SirupSaga.slnx -c Release
@@ -44,66 +121,158 @@ dotnet run -c Release --no-build --project tools/SirupSaga.PracticeClient -- loa
 <li>Graph를 Single로 바꾸면 틱 전체의 p99가 얼마나 달라질까?</li>
 <li>틱이 50ms를 넘는 일은 계산 때문일까, 다른 것 때문일까?</li>
 </ol>
+<details>
+<summary>답 (먼저 스스로 적어 본 뒤 펼친다)</summary>
+<ol>
+<li>늘어난 시간은 D가 더 크다. Graph 실행의 p50으로 B는 0.44 → 0.98ms, D는 0.90 → 1.86ms다(<a href="../education/performance.md">성능 측정 기록</a>). B가 늘어난 것은 일의 양보다 나눠 돌릴 수 없게 된 영향이다. B 작업 합은 1.27 → 0.90ms로 늘지 않았고, 한 thread로 돌리는 Single의 B도 0.96 → 0.86ms였다.</li>
+<li>spread에서는 7.77ms와 8.64ms로 1ms가 안 되는 차이다. hotspot의 차이는 D에서 나와 Graph의 효과라고 할 수 없다(<a href="#fail">배치 비교</a>).</li>
+<li>이 측정에서 작업 시간이 50ms를 넘긴 틱은 없었다. 그런데도 틱 <em>주기</em>는 약 64ms였고, 원인은 계산이 아니라 다음 틱을 기다리는 방법이었다(<a href="#tick">틱 주기</a>).</li>
+</ol>
+</details>
 
 <h2 id="read">실제 코드 읽기</h2>
 <h3 id="measure">무엇을 재는가</h3>
 <p><code>Frame:Profile</code>이 켜지면 GameNode는 틱마다 페이즈별 시간, B의 section별 작업 합과 <dfn id="term-2">임계 경로</dfn>(의존 관계 때문에 병렬로 줄일 수 없는 가장 긴 사슬), 할당량, GC 횟수를 모아 <code>/performance</code>로 내보낸다. 표본은 최근 600틱이다.</p>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FramePerformance.cs">src/Server/SirupSaga.GameNode/FramePerformance.cs</a> 42–47행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> ProfileSpatial(<span class="k">int</span> section)
-{
-    <span class="k">if</span>(!_profile){Spatial(section);<span class="k">return</span>;}
-    _sectionStarts[section]=Stopwatch.GetTimestamp();
-    <span class="k">try</span>{Spatial(section);}<span class="k">finally</span>{_sectionEnds[section]=Stopwatch.GetTimestamp();}
-}</code></pre></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FramePerformance.cs">src/Server/SirupSaga.GameNode/FramePerformance.cs</a> 42–47행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="42"><span class="k">private</span> <span class="k">void</span> ProfileSpatial(<span class="k">int</span> section)</span>
+<span class="line" data-ln="43">{</span>
+<span class="line noted" data-n1 data-ln="❶ 44">    <span class="k">if</span>(!_profile){Spatial(section);<span class="k">return</span>;}</span>
+<span class="line" data-ln="45">    _sectionStarts[section]=Stopwatch.GetTimestamp();</span>
+<span class="line noted" data-n2 data-ln="❷ 46">    <span class="k">try</span>{Spatial(section);}<span class="k">finally</span>{_sectionEnds[section]=Stopwatch.GetTimestamp();}</span>
+<span class="line" data-ln="47">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 프로파일을 끄면 시각도 재지 않는다. 재는 코드가 재려는 값을 바꾸지 않게, 평소에는 한 번의 검사만 남긴다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> section마다 시작·끝 시각을 남긴다. 합치면 "한 thread로 했을 때의 일"이 되고, 순서를 따지면 "아무리 나눠도 남는 시간"이 된다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FramePerformance.cs">src/Server/SirupSaga.GameNode/FramePerformance.cs</a> 64–69행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="64"><span class="k">double</span> Path(<span class="k">int</span> index)</span>
+<span class="line" data-ln="65">{</span>
+<span class="line noted" data-n1 data-ln="❶ 66">    <span class="k">if</span>(paths[index]!=0)<span class="k">return</span> paths[index];</span>
+<span class="line" data-ln="67">    <span class="k">var</span> preds=_profilePredecessors[index];</span>
+<span class="line noted" data-n2 data-ln="❷ 68">    <span class="k">return</span> paths[index]=ms(_sectionEnds[index]-_sectionStarts[index])+(preds.Length==0?0:preds.Max(Path));</span>
+<span class="line" data-ln="69">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 한 번 계산한 section의 사슬 길이는 다시 쓴다. 없으면 겹치는 경로를 수없이 다시 걷는다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 내 시간 + 먼저 끝나야 하는 것들 가운데 가장 긴 사슬. 모든 section의 최댓값이 임계 경로다.</li></ol></figure>
+<p>두 값을 함께 봐야 병렬화의 여지를 안다. 상자 수는 설명용이고 숫자는 측정값(B의 p50)이다.</p>
+<figure>
+<figcaption><span class="tag">그림 9-4</span> 작업 합과 임계 경로(개념도, 값은 Graph 실행의 p50)</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 660 190" style="min-width:528px;max-width:660px" role="img" aria-labelledby="fig-9-path"><title id="fig-9-path">spread에서는 section들이 서로 기다리지 않아 작업 합 1.27ms가 임계 경로 0.27ms까지 줄 수 있다. hotspot에서는 차례로 실행돼 작업 합과 임계 경로가 모두 0.90ms다.</title>
+<text x="8" y="22">spread: 서로 기다리지 않는다</text>
+<rect class="good" x="8" y="34" width="70" height="28" rx="4"/><rect class="good" x="8" y="68" width="70" height="28" rx="4"/><rect class="good" x="8" y="102" width="70" height="28" rx="4"/>
+<text class="small" x="90" y="86">동시에 실행</text>
+<text x="8" y="160">작업 합 1.27ms</text><text x="8" y="181">임계 경로 0.27ms</text>
+<text x="290" y="22">hotspot: 이웃 section이 차례를 기다린다</text>
+<rect class="hot" x="290" y="68" width="90" height="28" rx="4"/><path class="arrow" d="M380 82 H406"/><path class="tip" d="M412 82 l-10 -5 v10 z"/><rect class="hot" x="412" y="68" width="90" height="28" rx="4"/><path class="arrow" d="M502 82 H528"/><path class="tip" d="M534 82 l-10 -5 v10 z"/><rect class="hot" x="534" y="68" width="90" height="28" rx="4"/>
+<text x="290" y="160">작업 합 0.90ms</text><text x="290" y="181">임계 경로 0.90ms: worker를 늘려도 그대로</text>
+</svg>
+</div>
+</figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 3"><table>
+<thead><tr><th scope="col">표본의 값</th><th scope="col">무엇을 묻는가</th></tr></thead>
+<tbody>
+<tr><th scope="row">FrameMs와 페이즈별 ms</th><td>틱의 어느 단계가 긴가</td></tr>
+<tr><th scope="row">SpatialWorkMs, CriticalPathMs</th><td>B를 병렬로 하면 얼마나 더 줄 수 있는가</td></tr>
+<tr><th scope="row">ReadyWaitMs, PeakWorkers</th><td>실행할 수 있는데 worker를 기다렸는가</td></tr>
+<tr><th scope="row">할당 바이트, Gen0·1·2</th><td>쓰레기를 얼마나 만들고 GC가 얼마나 도는가</td></tr>
+<tr><th scope="row">IoInFlight</th><td>DB 작업이 쌓이는가</td></tr>
+<tr><th scope="row">OutboundBytes, ActorDeltas</th><td>보내는 양이 어떻게 늘어나는가</td></tr>
+</tbody>
+</table></div>
 
 <h3 id="cost">매 틱 다시 만드는 것</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameCombat.cs">src/Server/SirupSaga.GameNode/FrameCombat.cs</a> 495–516행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> InstallCombatSections()
-{
-    <span class="k">var</span> fighters = Enumerable.Range(0, _world.SectionCount).Select(_ =&gt; <span class="k">new</span> List&lt;CombatFighter&gt;()).ToArray();
-    <span class="k">var</span> mobs = Enumerable.Range(0, _world.SectionCount).Select(_ =&gt; <span class="k">new</span> List&lt;CombatMob&gt;()).ToArray();
-    <span class="k">foreach</span> (<span class="k">var</span> (fighter, session) <span class="k">in</span> _combatSessions)
-    {
-        fighter.Active = !session.Closing &amp;&amp; !session.TransferFrozen &amp;&amp; session.Projection <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>;
-        <span class="k">if</span> (!fighter.Active) <span class="k">continue</span>;
-        <span class="k">var</span> projection = session.Projection!; <span class="k">var</span> state = session.Character!;
-        <span class="k">if</span> (fighter.MapKey != projection.Key || fighter.Handle != projection.Handle) fighter.ResetMap(projection.Handle, state.X, state.Y);
-        fighter.MapKey = projection.Key; fighter.X = state.X; fighter.Y = state.Y;
-        fighters[_world.SectionAt(fighter.MapKey, fighter.X, fighter.Y)].Add(fighter);
-    }
-    <span class="k">foreach</span> (<span class="k">var</span> map <span class="k">in</span> _combatMaps.Values)
-        <span class="k">foreach</span> (<span class="k">var</span> (_, mob) <span class="k">in</span> map.Mobs)
-            <span class="k">if</span> (!mob.Retired) mobs[_world.SectionAt(mob.MapKey, mob.X, mob.Y)].Add(mob);
-    _combatSections = Enumerable.Range(0, _world.SectionCount).Select(section =&gt;
-    {
-        <span class="k">var</span> neighbors = _world.OwnedNeighborSections(section);
-        <span class="k">return</span> <span class="k">new</span> CombatSection([.. fighters[section]], [.. mobs[section]], neighbors.SelectMany(s =&gt; fighters[s]).ToArray(), neighbors.SelectMany(s =&gt; mobs[s]).ToArray());
-    }).ToArray();
-}</code></pre></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameCombat.cs">src/Server/SirupSaga.GameNode/FrameCombat.cs</a> 495–516행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="495"><span class="k">private</span> <span class="k">void</span> InstallCombatSections()</span>
+<span class="line" data-ln="496">{</span>
+<span class="line noted" data-n1 data-ln="❶ 497">    <span class="k">var</span> fighters = Enumerable.Range(0, _world.SectionCount).Select(_ =&gt; <span class="k">new</span> List&lt;CombatFighter&gt;()).ToArray();</span>
+<span class="line" data-ln="498">    <span class="k">var</span> mobs = Enumerable.Range(0, _world.SectionCount).Select(_ =&gt; <span class="k">new</span> List&lt;CombatMob&gt;()).ToArray();</span>
+<span class="line" data-ln="499">    <span class="k">foreach</span> (<span class="k">var</span> (fighter, session) <span class="k">in</span> _combatSessions)</span>
+<span class="line" data-ln="500">    {</span>
+<span class="line" data-ln="501">        fighter.Active = !session.Closing &amp;&amp; !session.TransferFrozen &amp;&amp; session.Projection <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>;</span>
+<span class="line" data-ln="502">        <span class="k">if</span> (!fighter.Active) <span class="k">continue</span>;</span>
+<span class="line" data-ln="503">        <span class="k">var</span> projection = session.Projection!; <span class="k">var</span> state = session.Character!;</span>
+<span class="line" data-ln="504">        <span class="k">if</span> (fighter.MapKey != projection.Key || fighter.Handle != projection.Handle) fighter.ResetMap(projection.Handle, state.X, state.Y);</span>
+<span class="line" data-ln="505">        fighter.MapKey = projection.Key; fighter.X = state.X; fighter.Y = state.Y;</span>
+<span class="line" data-ln="506">        fighters[_world.SectionAt(fighter.MapKey, fighter.X, fighter.Y)].Add(fighter);</span>
+<span class="line" data-ln="507">    }</span>
+<span class="line" data-ln="508">    <span class="k">foreach</span> (<span class="k">var</span> map <span class="k">in</span> _combatMaps.Values)</span>
+<span class="line" data-ln="509">        <span class="k">foreach</span> (<span class="k">var</span> (_, mob) <span class="k">in</span> map.Mobs)</span>
+<span class="line" data-ln="510">            <span class="k">if</span> (!mob.Retired) mobs[_world.SectionAt(mob.MapKey, mob.X, mob.Y)].Add(mob);</span>
+<span class="line" data-ln="511">    _combatSections = Enumerable.Range(0, _world.SectionCount).Select(section =&gt;</span>
+<span class="line" data-ln="512">    {</span>
+<span class="line noted" data-n2 data-ln="❷ 513">        <span class="k">var</span> neighbors = _world.OwnedNeighborSections(section);</span>
+<span class="line" data-ln="514">        <span class="k">return</span> <span class="k">new</span> CombatSection([.. fighters[section]], [.. mobs[section]], neighbors.SelectMany(s =&gt; fighters[s]).ToArray(), neighbors.SelectMany(s =&gt; mobs[s]).ToArray());</span>
+<span class="line" data-ln="515">    }).ToArray();</span>
+<span class="line" data-ln="516">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> section 수만큼 목록을 새로 만든다. 지난 틱의 내용이 남을 수 없어 안전하지만 할당이 생긴다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 자기 section과 이웃의 목록을 따로 복사해 둔다. B의 worker는 자기 section의 이 묶음에서 대상을 찾으므로, 모두가 함께 보는 목록을 뒤지며 잠글 필요가 없다.</li></ol></figure>
 <p>section마다 플레이어와 몬스터 목록, 3×3 이웃 배열을 매 틱 새로 만든다. 상태가 낡을 걱정이 없는 대신 할당이 는다. 이것이 실제로 문제인지는 읽어서 정하지 않고 측정으로 정한다.</p>
 
 <h2 id="fail">실패 재현: 배치에 따른 틱 시간 비교</h2>
 <p>부하 도구의 두 배치를 비교한다. <code>spread</code>는 봇을 세 맵에 나누고 <code>hotspot</code>은 한 맵의 좁은 구간에 모은다. 봇은 50ms마다 이동 입력을 보내고 주기적으로 가까운 몬스터를 공격한다.</p>
+<figure>
+<figcaption><span class="tag">그림 9-5</span> 같은 96명, 다른 배치(개념도)</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 660 150" style="min-width:528px;max-width:660px" role="img" aria-labelledby="fig-9-layout"><title id="fig-9-layout">spread는 세 맵에 32명씩, hotspot은 한 맵에 96명이 모인다.</title>
+<text x="8" y="20">spread</text>
+<rect class="box" x="8" y="30" width="110" height="60" rx="6"/><text x="63" y="66" text-anchor="middle">32명</text><rect class="box" x="126" y="30" width="110" height="60" rx="6"/><text x="181" y="66" text-anchor="middle">32명</text><rect class="box" x="244" y="30" width="110" height="60" rx="6"/><text x="299" y="66" text-anchor="middle">32명</text>
+<text class="small" x="8" y="114">actor 변화분 2230개/틱</text><text class="small" x="8" y="134">송신 482 KiB/틱</text>
+<text x="420" y="20">hotspot</text>
+<rect class="hot" x="420" y="30" width="232" height="60" rx="6"/><text x="536" y="66" text-anchor="middle">96명이 서로를 본다</text>
+<text class="small" x="420" y="114">actor 변화분 8297개/틱</text><text class="small" x="420" y="134">송신 1489 KiB/틱</text>
+</svg>
+</div>
+</figure>
 <div class="table-wrap" role="region" tabindex="0" aria-label="봇 96개, Release, SQLite, 준비 10초 뒤 30초, 3회의 중앙값 (2026-12-25, 개발 PC 한 대)"><table>
 <caption>봇 96개, Release, SQLite, 준비 10초 뒤 30초, 3회의 중앙값 (2026-12-25, 개발 PC 한 대)</caption>
 <thead><tr><th scope="col">배치 · 실행기</th><th scope="col">틱 p50 (ms)</th><th scope="col">틱 p99 (ms)</th><th scope="col">D p50 (ms)</th><th scope="col">송신 KiB/틱</th><th scope="col">actor 변화분/틱</th></tr></thead>
 <tbody>
-<tr><th scope="row">spread · Graph</th><td>2.35</td><td>7.77</td><td>0.90</td><td>482</td><td>2230</td></tr>
-<tr><th scope="row">spread · Single</th><td>2.82</td><td>8.64</td><td>0.82</td><td>481</td><td>2224</td></tr>
-<tr><th scope="row">hotspot · Graph</th><td>3.77</td><td>9.34</td><td>1.86</td><td>1489</td><td>8297</td></tr>
-<tr><th scope="row">hotspot · Single</th><td>3.74</td><td>10.43</td><td>1.99</td><td>1489</td><td>8296</td></tr>
+<tr><th scope="row">spread · Graph</th><td class="num">2.35</td><td class="num">7.77</td><td class="num">0.90</td><td class="num">482</td><td class="num">2230</td></tr>
+<tr><th scope="row">spread · Single</th><td class="num">2.82</td><td class="num">8.64</td><td class="num">0.82</td><td class="num">481</td><td class="num">2224</td></tr>
+<tr><th scope="row">hotspot · Graph</th><td class="num">3.77</td><td class="num">9.34</td><td class="num">1.86</td><td class="num">1489</td><td class="num">8297</td></tr>
+<tr><th scope="row">hotspot · Single</th><td class="num">3.74</td><td class="num">10.43</td><td class="num">1.99</td><td class="num">1489</td><td class="num">8296</td></tr>
 </tbody>
 </table></div>
+<figure>
+<figcaption><span class="tag">그림 9-6</span> 틱 p99. 막대는 3회의 중앙값, 가로선은 3회의 범위</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 680 184" style="min-width:544px;max-width:680px" role="img" aria-labelledby="fig-9-p99"><title id="fig-9-p99">틱 p99 막대 그래프. spread Graph 7.77, spread Single 8.64, hotspot Graph 9.34, hotspot Single 10.43 밀리초. 세로 눈금 달린 선은 3회의 범위다.</title>
+<text x="140" y="28" text-anchor="end">spread · Graph</text><rect class="hot" x="150" y="12" width="310.8" height="22" rx="2"><title>spread · Graph: 중앙값 7.77ms, 3회 범위 7.43~8.34ms</title></rect><path class="arrow" d="M447.2 23 H483.6 M447.2 17 v12 M483.6 17 v12"/><text x="491.6" y="28" text-anchor="start">7.77</text>
+<text x="140" y="64" text-anchor="end">spread · Single</text><rect class="box" x="150" y="48" width="345.6" height="22" rx="2"><title>spread · Single: 중앙값 8.64ms, 3회 범위 8.4~8.83ms</title></rect><path class="arrow" d="M486 59 H503.2 M486 53 v12 M503.2 53 v12"/><text x="511.2" y="64" text-anchor="start">8.64</text>
+<text x="140" y="100" text-anchor="end">hotspot · Graph</text><rect class="hot" x="150" y="84" width="373.6" height="22" rx="2"><title>hotspot · Graph: 중앙값 9.34ms, 3회 범위 9.18~10.31ms</title></rect><path class="arrow" d="M517.2 95 H562.4 M517.2 89 v12 M562.4 89 v12"/><text x="570.4" y="100" text-anchor="start">9.34</text>
+<text x="140" y="136" text-anchor="end">hotspot · Single</text><rect class="box" x="150" y="120" width="417.2" height="22" rx="2"><title>hotspot · Single: 중앙값 10.43ms, 3회 범위 10.2~10.5ms</title></rect><path class="arrow" d="M558 131 H570 M558 125 v12 M570 125 v12"/><text x="578" y="136" text-anchor="start">10.43</text><path class="arrow" d="M150 158 v5"/><text class="small" x="150" y="178" text-anchor="middle">0ms</text><path class="arrow" d="M230 158 v5"/><text class="small" x="230" y="178" text-anchor="middle">2ms</text><path class="arrow" d="M310 158 v5"/><text class="small" x="310" y="178" text-anchor="middle">4ms</text><path class="arrow" d="M390 158 v5"/><text class="small" x="390" y="178" text-anchor="middle">6ms</text><path class="arrow" d="M470 158 v5"/><text class="small" x="470" y="178" text-anchor="middle">8ms</text><path class="arrow" d="M550 158 v5"/><text class="small" x="550" y="178" text-anchor="middle">10ms</text><path class="arrow" d="M630 158 v5"/><text class="small" x="630" y="178" text-anchor="middle">12ms</text>
+</svg>
+</div>
+</figure>
 <p>한곳에 모이면 actor 변화분이 96×96에 가까워지고 송신량이 약 3배가 된다. D 시간은 약 2배가 된다. <code>hotspot</code>에서 Graph와 Single의 p99 차이는 실행기와 무관한 D에서 나오므로 Graph의 효과라고 말하지 않는다. 50ms를 넘긴 틱은 없었다. 틱별 표본은 <a href="../education/data/load-baseline.csv">load-baseline.csv</a>에 있다.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="말할 수 있는 것과 없는 것"><table>
+<caption>말할 수 있는 것과 없는 것</caption>
+<thead><tr><th scope="col">주장</th><th scope="col">판단</th><th scope="col">근거</th></tr></thead>
+<tbody>
+<tr><th scope="row">spread에서 Graph가 틱 p99를 줄였다</th><td>이 조건에서는 말할 수 있다</td><td>3회 범위 7.43~8.34ms와 8.40~8.83ms가 겹치지 않는다</td></tr>
+<tr><th scope="row">hotspot에서도 Graph 덕분이다</th><td>말할 수 없다</td><td>B 임계 경로가 작업 합과 같다. 차이는 D에서 났다</td></tr>
+<tr><th scope="row">서버는 96명까지 버틴다</th><td>말할 수 없다</td><td>더 큰 규모, 긴 실행, 실제 네트워크는 재지 않았다</td></tr>
+</tbody>
+</table></div>
 
 <h2 id="fix">수정과 대안 비교</h2>
 <p>측정에서 근거가 나온 것만 고쳤다. 둘 다 평균 작업 시간만 보았다면 찾지 못했을 문제다.</p>
 
 <h3 id="tick">틱 주기가 목표와 달랐다</h3>
 <p>틱 작업 시간은 수 ms였는데 서버는 초당 15.7틱만 돌았다. 루프가 <code>50 - 작업시간</code>만큼 쉬었고, Windows의 기본 타이머 해상도에서 늦게 깨어난 시간을 갚지 않았다. 이동은 틱마다 50ms씩 계산하므로 게임이 약 78% 속도로 흘렀다. 다음 틱 시각을 누적하도록 바꿨다.</p>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 200–204행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="c">// 한 주기 넘게 밀리면 놓친 틱을 버린다. 몰아서 실행하지 않는다.</span>
-due += period;
-<span class="k">long</span> now = Stopwatch.GetTimestamp();
-<span class="k">if</span> (now - due &gt; period) due = now;
-<span class="k">else</span> <span class="k">if</span> (due &gt; now) token.WaitHandle.WaitOne(Stopwatch.GetElapsedTime(now, due));</code></pre></figure>
+<pre tabindex="0"><code>// 수정 전 코드(지금 저장소에는 없다)
+if (elapsed &lt; 50) token.WaitHandle.WaitOne(TimeSpan.FromMilliseconds(50 - elapsed));</code></pre>
+<p>작업이 3ms였다면 루프는 47ms를 자겠다고 부탁한다. 그런데 운영체제의 시계가 약 15.6ms 간격으로만 깨운다면 62.5ms(15.6ms 네 칸) 무렵에 깨어난다. 매번 늦은 만큼이 쌓인다.</p>
+<figure>
+<figcaption><span class="tag">그림 9-7</span> 상대 시간 대기와 누적 시각 대기(개념도)</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 660 176" style="min-width:528px;max-width:660px" role="img" aria-labelledby="fig-9-loopwait"><title id="fig-9-loopwait">수정 전에는 틱이 약 64ms 간격으로 시작해 250ms 동안 네 번 시작하고, 수정 후에는 평균 50ms 간격이라 다섯 번 시작한다.</title>
+<text x="8" y="20">수정 전: 늦게 깬 만큼 다음이 밀린다(평균 약 64ms)</text>
+<path class="arrow" d="M20 60 H640"/><rect class="bad" x="20" y="40" width="10" height="40"/><rect class="bad" x="173" y="40" width="10" height="40"/><rect class="bad" x="326" y="40" width="10" height="40"/><rect class="bad" x="479" y="40" width="10" height="40"/>
+<text x="8" y="110">수정 후: 다음 시각 = 지난 목표 + 50ms (평균 50ms)</text>
+<path class="arrow" d="M20 140 H640"/><rect class="good" x="20" y="120" width="10" height="40"/><rect class="good" x="140" y="120" width="10" height="40"/><rect class="good" x="260" y="120" width="10" height="40"/><rect class="good" x="380" y="120" width="10" height="40"/><rect class="good" x="500" y="120" width="10" height="40"/>
+<text class="small" x="20" y="174" text-anchor="middle">0ms</text><text class="small" x="140" y="174" text-anchor="middle">50</text><text class="small" x="260" y="174" text-anchor="middle">100</text><text class="small" x="380" y="174" text-anchor="middle">150</text><text class="small" x="500" y="174" text-anchor="middle">200ms</text>
+</svg>
+</div>
+</figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 196–204행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="196"><span class="k">double</span> elapsed = Stopwatch.GetElapsedTime(start).TotalMilliseconds;</span>
+<span class="line" data-ln="197"><span class="k">var</span> old = Status;</span>
+<span class="line" data-ln="198">Volatile.Write(<span class="k">ref</span> _status, <span class="k">new</span>(_tick, _sessions.Count, old.Mode, old.Frames + 1,</span>
+<span class="line noted" data-n1 data-ln="❶ 199">    old.Overruns + (elapsed &gt; 50 ? 1 : 0), elapsed, <span class="k">null</span>, _sourceHeartbeatDeferrals, _world.MapCount, _world.SectionCount));</span>
+<span class="line" data-ln="200"><span class="c">// 한 주기 넘게 밀리면 놓친 틱을 버린다. 몰아서 실행하지 않는다.</span></span>
+<span class="line noted" data-n2 data-ln="❷ 201">due += period;</span>
+<span class="line" data-ln="202"><span class="k">long</span> now = Stopwatch.GetTimestamp();</span>
+<span class="line noted" data-n3 data-ln="❸ 203"><span class="k">if</span> (now - due &gt; period) due = now;</span>
+<span class="line" data-ln="204"><span class="k">else</span> <span class="k">if</span> (due &gt; now) token.WaitHandle.WaitOne(Stopwatch.GetElapsedTime(now, due));</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 작업이 50ms를 넘은 횟수다. 수정 전의 결함은 작업이 짧아 이 숫자에 전혀 나타나지 않았다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> "지금부터 50ms"가 아니라 "지난 목표부터 50ms"다. 한 번 늦게 깨면 다음 대기가 그만큼 짧아져 평균이 맞는다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 크게 밀린 뒤 놓친 틱을 몰아서 돌리면 더 밀리는 악순환이 된다. 버리고 지금부터 다시 센다.</li></ol></figure>
 <div class="table-wrap" role="region" tabindex="0" aria-label="접속 없는 서버에서 10초 동안 잰 틱 (Debug, SQLite)"><table>
 <caption>접속 없는 서버에서 10초 동안 잰 틱 (Debug, SQLite)</caption>
 <thead><tr><th scope="col">&nbsp;</th><th scope="col">초당 틱</th><th scope="col">평균 주기</th></tr></thead>
@@ -112,16 +281,62 @@ due += period;
 <tr><th scope="row">수정 후 (3회)</th><td>19.95, 20.00, 19.99</td><td>50.1ms, 50.0ms, 50.0ms</td></tr>
 </tbody>
 </table></div>
+<figure>
+<figcaption><span class="tag">그림 9-8</span> 초당 틱 수, 전과 후</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 680 196" style="min-width:544px;max-width:680px" role="img" aria-labelledby="fig-9-ticks"><title id="fig-9-ticks">초당 틱 수. 수정 전 15.65, 15.80이고 수정 후 19.95, 20.00, 19.99로 목표 20에 맞았다.</title>
+<text x="140" y="40" text-anchor="end">수정 전 1회</text><rect class="bad" x="150" y="26" width="344.3" height="20" rx="2"><title>수정 전 1회: 초당 15.65틱</title></rect><text x="502.3" y="41" text-anchor="start">15.65</text>
+<text x="140" y="68" text-anchor="end">수정 전 2회</text><rect class="bad" x="150" y="54" width="347.6" height="20" rx="2"><title>수정 전 2회: 초당 15.80틱</title></rect><text x="505.6" y="69" text-anchor="start">15.80</text>
+<text x="140" y="96" text-anchor="end">수정 후 1회</text><rect class="good" x="150" y="82" width="438.9" height="20" rx="2"><title>수정 후 1회: 초당 19.95틱</title></rect><text x="596.9" y="97" text-anchor="start">19.95</text>
+<text x="140" y="124" text-anchor="end">수정 후 2회</text><rect class="good" x="150" y="110" width="440" height="20" rx="2"><title>수정 후 2회: 초당 20.00틱</title></rect><text x="598" y="125" text-anchor="start">20.00</text>
+<text x="140" y="152" text-anchor="end">수정 후 3회</text><rect class="good" x="150" y="138" width="439.8" height="20" rx="2"><title>수정 후 3회: 초당 19.99틱</title></rect><text x="597.8" y="153" text-anchor="start">19.99</text><path class="arrow reply" d="M590 18 V170"/><text class="small" x="590" y="13" text-anchor="middle">목표 초당 20틱</text><path class="arrow" d="M150 170 v5"/><text class="small" x="150" y="190" text-anchor="middle">0</text><path class="arrow" d="M260 170 v5"/><text class="small" x="260" y="190" text-anchor="middle">5</text><path class="arrow" d="M370 170 v5"/><text class="small" x="370" y="190" text-anchor="middle">10</text><path class="arrow" d="M480 170 v5"/><text class="small" x="480" y="190" text-anchor="middle">15</text><path class="arrow" d="M590 170 v5"/><text class="small" x="590" y="190" text-anchor="middle">20</text>
+</svg>
+</div>
+</figure>
+<p>이 수정은 <strong>평균</strong> 주기를 맞춘 것이다. 틱 하나하나의 간격은 타이머 해상도만큼 흔들릴 수 있으며 재지 않았다.</p>
 
 <h3 id="poll">한 번에 하나만 바꾸기: 조회의 위상</h3>
-<p>SQL 수와 잠금 대기를 임시 계측으로 남겼다. writer가 일하는 시간은 17~24%인데 트랜잭션 대부분이 줄을 섰다. 잠금을 넘겨받는 지연은 p99 0.18ms였다. 도착은 50ms 구간당 평균 16건인데 사전 계측의 p95는 85건으로 몰려 있었다. 1초 주기 조회의 다음 시각을 세션별 위상에 맞추는 것만 바꾸고 번갈아 3회씩 쟀다.</p>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 133–139행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="c">// 주기 조회를 세션마다 다른 위상에 둔다. now + period로 정하면 한 번 밀려 같은 틱에 시작한 조회들이 계속 함께 돌아</span>
-<span class="c">// SQLite의 단일 writer 앞에 몰린다. 반환값은 now + period/2 이상 now + period*3/2 미만이다.</span>
-<span class="k">private</span> <span class="k">static</span> <span class="k">long</span> NextPollAt(Guid sessionId, <span class="k">long</span> now, <span class="k">long</span> period)
-{
-    <span class="k">long</span> phase = (<span class="k">uint</span>)sessionId.GetHashCode() % period;
-    <span class="k">return</span> (now + period / 2 - phase + period - 1) / period * period + phase;
-}</code></pre></figure>
+<p>SQL 수와 잠금 대기를 임시 계측으로 남겼다. 측정에서 보인 것은 이렇다.</p>
+<ul>
+<li>writer가 실제로 일하는 시간은 17~24%인데 트랜잭션 대부분이 줄을 섰다. 잠금을 넘겨받는 지연은 p99 0.18ms였다.</li>
+<li>도착은 50ms 구간당 평균 16건인데 사전 계측의 p95는 85건으로 몰려 있었다.</li>
+</ul>
+<p>평균으로는 한가한데 순간에는 붐빈다. 1초 주기 조회가 다음 시각을 <code>now + 1000</code>으로 정해, 한 번 같은 틱에 시작한 것들이 계속 함께 돌았다고 보았다. 다음 시각을 세션별 <dfn id="term-3">위상</dfn>(주기 안에서 내 차례의 위치)에 맞추는 것만 바꾸고 번갈아 3회씩 쟀다.</p>
+<figure class="stepper">
+<figcaption><span class="tag">그림 9-9</span> 같은 양의 일을 펴 놓기(개념도, 세션 7개)</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 660 200" style="min-width:528px;max-width:660px" role="img" aria-labelledby="fig-9-phase"><title id="fig-9-phase">수정 전에는 일곱 세션의 조회가 1초마다 한 순간에 쌓이고, 수정 후에는 1초 안에 흩어진다.</title>
+<g data-step="1 2"><text x="8" y="18">수정 전: now + 1000</text><path class="arrow" d="M20 90 H640"/>
+<rect class="bad" x="60" y="80" width="30" height="8"/><rect class="bad" x="60" y="71" width="30" height="8"/><rect class="bad" x="60" y="62" width="30" height="8"/><rect class="bad" x="60" y="53" width="30" height="8"/><rect class="bad" x="60" y="44" width="30" height="8"/><rect class="bad" x="60" y="35" width="30" height="8"/><rect class="bad" x="60" y="26" width="30" height="8"/></g>
+<g data-step="2"><rect class="bad" x="360" y="80" width="30" height="8"/><rect class="bad" x="360" y="71" width="30" height="8"/><rect class="bad" x="360" y="62" width="30" height="8"/><rect class="bad" x="360" y="53" width="30" height="8"/><rect class="bad" x="360" y="44" width="30" height="8"/><rect class="bad" x="360" y="35" width="30" height="8"/><rect class="bad" x="360" y="26" width="30" height="8"/><text class="small" x="375" y="108" text-anchor="middle">1초 뒤에도 같이</text></g>
+<g data-step="3"><text x="8" y="134">수정 후: 세션마다 다른 위상</text><path class="arrow" d="M20 176 H640"/>
+<rect class="good" x="60" y="166" width="30" height="8"/><rect class="good" x="97" y="166" width="30" height="8"/><rect class="good" x="134" y="166" width="30" height="8"/><rect class="good" x="171" y="166" width="30" height="8"/><rect class="good" x="208" y="166" width="30" height="8"/><rect class="good" x="245" y="166" width="30" height="8"/><rect class="good" x="282" y="166" width="30" height="8"/>
+<rect class="good" x="360" y="166" width="30" height="8"/><rect class="good" x="397" y="166" width="30" height="8"/><rect class="good" x="434" y="166" width="30" height="8"/><rect class="good" x="471" y="166" width="30" height="8"/><rect class="good" x="508" y="166" width="30" height="8"/><rect class="good" x="545" y="166" width="30" height="8"/><rect class="good" x="582" y="166" width="30" height="8"/>
+<text class="small" x="60" y="194">0초</text><text class="small" x="360" y="194">1초</text></g>
+</svg>
+</div>
+<ol>
+<li>여러 세션의 조회가 어쩌다 같은 틱에 시작한다. 쓰기 잠금은 하나라서 뒤의 것들은 줄을 선다.</li>
+<li>각자 "시작한 때 + 1초"를 다음 시각으로 잡으므로 1초 뒤에도 같은 틱에 모인다. 저절로 풀리지 않는다.</li>
+<li>세션 ID에서 뽑은 위치에 다음 시각을 맞춘다. 시작이 겹쳤어도 다음부터 흩어진다.</li>
+</ol>
+</figure>
+<figure>
+<figcaption><span class="tag">그림 9-10</span> 50ms 칸마다 도착한 트랜잭션. <a href="../education/data/load-polling-transactions.csv.gz">load-polling-transactions.csv.gz</a>의 1회차 정상 상태 구간 가운데 3초(5~8초)를 센 것</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 680 296" style="min-width:544px;max-width:680px" role="img" aria-labelledby="fig-9-arrive"><title id="fig-9-arrive">50ms 칸마다 도착한 트랜잭션 수를 3초 동안 그린 막대. 수정 전은 칸마다 0에서 100 안팎까지 크게 들쭉날쭉하고, 수정 후는 대체로 40 아래로 고르다.</title>
+<text x="60" y="14" text-anchor="start">수정 전: 한 칸에 몰렸다가 빈다(건)</text><path class="life" d="M60 76 H660"/><text class="small" x="52" y="80" text-anchor="end">50</text><path class="life" d="M60 26 H660"/><text class="small" x="52" y="30" text-anchor="end">100</text><rect class="bad" x="71" y="100" width="8" height="26" rx="1"><title>50ms 칸: 26건</title></rect><rect class="bad" x="81" y="123" width="8" height="3" rx="1"><title>100ms 칸: 3건</title></rect><rect class="bad" x="91" y="86" width="8" height="40" rx="1"><title>150ms 칸: 40건</title></rect><rect class="bad" x="101" y="117" width="8" height="9" rx="1"><title>200ms 칸: 9건</title></rect><rect class="bad" x="111" y="124" width="8" height="2" rx="1"><title>250ms 칸: 2건</title></rect><rect class="bad" x="121" y="116" width="8" height="10" rx="1"><title>300ms 칸: 10건</title></rect><rect class="bad" x="131" y="115" width="8" height="11" rx="1"><title>350ms 칸: 11건</title></rect><rect class="bad" x="141" y="108" width="8" height="18" rx="1"><title>400ms 칸: 18건</title></rect><rect class="bad" x="151" y="33" width="8" height="93" rx="1"><title>450ms 칸: 93건</title></rect><rect class="bad" x="181" y="109" width="8" height="17" rx="1"><title>600ms 칸: 17건</title></rect><rect class="bad" x="191" y="105" width="8" height="21" rx="1"><title>650ms 칸: 21건</title></rect><rect class="bad" x="201" y="125" width="8" height="2" rx="1"><title>700ms 칸: 1건</title></rect><rect class="bad" x="211" y="92" width="8" height="34" rx="1"><title>750ms 칸: 34건</title></rect><rect class="bad" x="221" y="125" width="8" height="2" rx="1"><title>800ms 칸: 1건</title></rect><rect class="bad" x="231" y="101" width="8" height="25" rx="1"><title>850ms 칸: 25건</title></rect><rect class="bad" x="251" y="108" width="8" height="18" rx="1"><title>950ms 칸: 18건</title></rect><rect class="bad" x="261" y="117" width="8" height="9" rx="1"><title>1000ms 칸: 9건</title></rect><rect class="bad" x="281" y="123" width="8" height="3" rx="1"><title>1100ms 칸: 3건</title></rect><rect class="bad" x="291" y="69" width="8" height="57" rx="1"><title>1150ms 칸: 57건</title></rect><rect class="bad" x="301" y="125" width="8" height="2" rx="1"><title>1200ms 칸: 1건</title></rect><rect class="bad" x="321" y="120" width="8" height="6" rx="1"><title>1300ms 칸: 6건</title></rect><rect class="bad" x="341" y="86" width="8" height="40" rx="1"><title>1400ms 칸: 40건</title></rect><rect class="bad" x="351" y="25" width="8" height="101" rx="1"><title>1450ms 칸: 101건</title></rect><rect class="bad" x="361" y="125" width="8" height="2" rx="1"><title>1500ms 칸: 1건</title></rect><rect class="bad" x="381" y="123" width="8" height="3" rx="1"><title>1600ms 칸: 3건</title></rect><rect class="bad" x="401" y="103" width="8" height="23" rx="1"><title>1700ms 칸: 23건</title></rect><rect class="bad" x="411" y="82" width="8" height="44" rx="1"><title>1750ms 칸: 44건</title></rect><rect class="bad" x="421" y="121" width="8" height="5" rx="1"><title>1800ms 칸: 5건</title></rect><rect class="bad" x="441" y="102" width="8" height="24" rx="1"><title>1900ms 칸: 24건</title></rect><rect class="bad" x="481" y="122" width="8" height="4" rx="1"><title>2100ms 칸: 4건</title></rect><rect class="bad" x="491" y="83" width="8" height="43" rx="1"><title>2150ms 칸: 43건</title></rect><rect class="bad" x="511" y="100" width="8" height="26" rx="1"><title>2250ms 칸: 26건</title></rect><rect class="bad" x="521" y="124" width="8" height="2" rx="1"><title>2300ms 칸: 2건</title></rect><rect class="bad" x="541" y="97" width="8" height="29" rx="1"><title>2400ms 칸: 29건</title></rect><rect class="bad" x="551" y="32" width="8" height="94" rx="1"><title>2450ms 칸: 94건</title></rect><rect class="bad" x="571" y="116" width="8" height="10" rx="1"><title>2550ms 칸: 10건</title></rect><rect class="bad" x="581" y="117" width="8" height="9" rx="1"><title>2600ms 칸: 9건</title></rect><rect class="bad" x="591" y="117" width="8" height="9" rx="1"><title>2650ms 칸: 9건</title></rect><rect class="bad" x="601" y="113" width="8" height="13" rx="1"><title>2700ms 칸: 13건</title></rect><rect class="bad" x="611" y="91" width="8" height="35" rx="1"><title>2750ms 칸: 35건</title></rect><rect class="bad" x="621" y="122" width="8" height="4" rx="1"><title>2800ms 칸: 4건</title></rect><rect class="bad" x="631" y="120" width="8" height="6" rx="1"><title>2850ms 칸: 6건</title></rect><rect class="bad" x="641" y="102" width="8" height="24" rx="1"><title>2900ms 칸: 24건</title></rect><rect class="bad" x="651" y="124" width="8" height="2" rx="1"><title>2950ms 칸: 2건</title></rect><path class="arrow" d="M60 126 H660"/><text class="small" x="52" y="130" text-anchor="end">0</text><text x="60" y="158" text-anchor="start">수정 후: 고르게 퍼진다(건)</text><path class="life" d="M60 220 H660"/><text class="small" x="52" y="224" text-anchor="end">50</text><path class="life" d="M60 170 H660"/><text class="small" x="52" y="174" text-anchor="end">100</text><rect class="good" x="71" y="251" width="8" height="19" rx="1"><title>50ms 칸: 19건</title></rect><rect class="good" x="81" y="231" width="8" height="39" rx="1"><title>100ms 칸: 39건</title></rect><rect class="good" x="91" y="261" width="8" height="9" rx="1"><title>150ms 칸: 9건</title></rect><rect class="good" x="101" y="256" width="8" height="14" rx="1"><title>200ms 칸: 14건</title></rect><rect class="good" x="111" y="244" width="8" height="26" rx="1"><title>250ms 칸: 26건</title></rect><rect class="good" x="121" y="255" width="8" height="15" rx="1"><title>300ms 칸: 15건</title></rect><rect class="good" x="141" y="245" width="8" height="25" rx="1"><title>400ms 칸: 25건</title></rect><rect class="good" x="151" y="237" width="8" height="33" rx="1"><title>450ms 칸: 33건</title></rect><rect class="good" x="161" y="249" width="8" height="21" rx="1"><title>500ms 칸: 21건</title></rect><rect class="good" x="171" y="245" width="8" height="25" rx="1"><title>550ms 칸: 25건</title></rect><rect class="good" x="181" y="257" width="8" height="13" rx="1"><title>600ms 칸: 13건</title></rect><rect class="good" x="201" y="257" width="8" height="13" rx="1"><title>700ms 칸: 13건</title></rect><rect class="good" x="211" y="262" width="8" height="8" rx="1"><title>750ms 칸: 8건</title></rect><rect class="good" x="221" y="251" width="8" height="19" rx="1"><title>800ms 칸: 19건</title></rect><rect class="good" x="231" y="258" width="8" height="12" rx="1"><title>850ms 칸: 12건</title></rect><rect class="good" x="241" y="258" width="8" height="12" rx="1"><title>900ms 칸: 12건</title></rect><rect class="good" x="251" y="264" width="8" height="6" rx="1"><title>950ms 칸: 6건</title></rect><rect class="good" x="261" y="259" width="8" height="11" rx="1"><title>1000ms 칸: 11건</title></rect><rect class="good" x="271" y="258" width="8" height="12" rx="1"><title>1050ms 칸: 12건</title></rect><rect class="good" x="281" y="260" width="8" height="10" rx="1"><title>1100ms 칸: 10건</title></rect><rect class="good" x="291" y="242" width="8" height="28" rx="1"><title>1150ms 칸: 28건</title></rect><rect class="good" x="301" y="244" width="8" height="26" rx="1"><title>1200ms 칸: 26건</title></rect><rect class="good" x="311" y="256" width="8" height="14" rx="1"><title>1250ms 칸: 14건</title></rect><rect class="good" x="331" y="248" width="8" height="22" rx="1"><title>1350ms 칸: 22건</title></rect><rect class="good" x="341" y="253" width="8" height="17" rx="1"><title>1400ms 칸: 17건</title></rect><rect class="good" x="351" y="244" width="8" height="26" rx="1"><title>1450ms 칸: 26건</title></rect><rect class="good" x="361" y="242" width="8" height="28" rx="1"><title>1500ms 칸: 28건</title></rect><rect class="good" x="381" y="239" width="8" height="31" rx="1"><title>1600ms 칸: 31건</title></rect><rect class="good" x="391" y="264" width="8" height="6" rx="1"><title>1650ms 칸: 6건</title></rect><rect class="good" x="401" y="254" width="8" height="16" rx="1"><title>1700ms 칸: 16건</title></rect><rect class="good" x="411" y="251" width="8" height="19" rx="1"><title>1750ms 칸: 19건</title></rect><rect class="good" x="421" y="245" width="8" height="25" rx="1"><title>1800ms 칸: 25건</title></rect><rect class="good" x="431" y="238" width="8" height="32" rx="1"><title>1850ms 칸: 32건</title></rect><rect class="good" x="451" y="261" width="8" height="9" rx="1"><title>1950ms 칸: 9건</title></rect><rect class="good" x="461" y="262" width="8" height="8" rx="1"><title>2000ms 칸: 8건</title></rect><rect class="good" x="471" y="260" width="8" height="10" rx="1"><title>2050ms 칸: 10건</title></rect><rect class="good" x="481" y="257" width="8" height="13" rx="1"><title>2100ms 칸: 13건</title></rect><rect class="good" x="491" y="250" width="8" height="20" rx="1"><title>2150ms 칸: 20건</title></rect><rect class="good" x="501" y="254" width="8" height="16" rx="1"><title>2200ms 칸: 16건</title></rect><rect class="good" x="521" y="252" width="8" height="18" rx="1"><title>2300ms 칸: 18건</title></rect><rect class="good" x="531" y="256" width="8" height="14" rx="1"><title>2350ms 칸: 14건</title></rect><rect class="good" x="541" y="254" width="8" height="16" rx="1"><title>2400ms 칸: 16건</title></rect><rect class="good" x="551" y="256" width="8" height="14" rx="1"><title>2450ms 칸: 14건</title></rect><rect class="good" x="561" y="239" width="8" height="31" rx="1"><title>2500ms 칸: 31건</title></rect><rect class="good" x="581" y="235" width="8" height="35" rx="1"><title>2600ms 칸: 35건</title></rect><rect class="good" x="591" y="268" width="8" height="2" rx="1"><title>2650ms 칸: 2건</title></rect><rect class="good" x="601" y="252" width="8" height="18" rx="1"><title>2700ms 칸: 18건</title></rect><rect class="good" x="611" y="229" width="8" height="41" rx="1"><title>2750ms 칸: 41건</title></rect><rect class="good" x="621" y="241" width="8" height="29" rx="1"><title>2800ms 칸: 29건</title></rect><rect class="good" x="641" y="260" width="8" height="10" rx="1"><title>2900ms 칸: 10건</title></rect><rect class="good" x="651" y="261" width="8" height="9" rx="1"><title>2950ms 칸: 9건</title></rect><path class="arrow" d="M60 270 H660"/><text class="small" x="52" y="274" text-anchor="end">0</text><path class="arrow" d="M60 270 v5"/><text class="small" x="60" y="290" text-anchor="middle">0초</text><path class="arrow" d="M260 270 v5"/><text class="small" x="260" y="290" text-anchor="middle">1초</text><path class="arrow" d="M460 270 v5"/><text class="small" x="460" y="290" text-anchor="middle">2초</text><path class="arrow" d="M660 270 v5"/><text class="small" x="660" y="290" text-anchor="middle">3초</text>
+</svg>
+</div>
+</figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 133–139행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="133"><span class="c">// 주기 조회를 세션마다 다른 위상에 둔다. now + period로 정하면 한 번 밀려 같은 틱에 시작한 조회들이 계속 함께 돌아</span></span>
+<span class="line" data-ln="134"><span class="c">// SQLite의 단일 writer 앞에 몰린다. 반환값은 now + period/2 이상 now + period*3/2 미만이다.</span></span>
+<span class="line" data-ln="135"><span class="k">private</span> <span class="k">static</span> <span class="k">long</span> NextPollAt(Guid sessionId, <span class="k">long</span> now, <span class="k">long</span> period)</span>
+<span class="line" data-ln="136">{</span>
+<span class="line noted" data-n1 data-ln="❶ 137">    <span class="k">long</span> phase = (<span class="k">uint</span>)sessionId.GetHashCode() % period;</span>
+<span class="line noted" data-n2 data-ln="❷ 138">    <span class="k">return</span> (now + period / 2 - phase + period - 1) / period * period + phase;</span>
+<span class="line" data-ln="139">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 세션 ID의 hash를 주기로 나눈 나머지가 "내 차례"다. 난수와 달리 같은 세션은 늘 같은 위치라, 상태를 따로 저장하지 않아도 된다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 지금에서 반 주기 뒤 이후의 첫 "내 차례"를 고른다. 바로 다음에 내 차례가 와도 방금 한 조회를 곧바로 또 하지 않는다.</li></ol></figure>
+<p>예를 들어 주기 1000, 위상 300, 지금 12345라면 결과는 13300이다. 12845(지금 + 500) 이후에서 끝자리가 300인 첫 시각이다. 다음 조회도 14300, 15300으로 이어진다(틱이 밀리지 않았을 때).</p>
 <div class="table-wrap" role="region" tabindex="0" aria-label="봇 96개 spread, Release, 정상 상태 약 42초 (3회 범위)"><table>
 <caption>봇 96개 spread, Release, 정상 상태 약 42초 (3회 범위)</caption>
 <thead><tr><th scope="col">값</th><th scope="col">수정 전</th><th scope="col">수정 후</th></tr></thead>
@@ -133,10 +348,24 @@ due += period;
 <tr><th scope="row">초당 트랜잭션</th><td>316~320</td><td>319~321</td></tr>
 </tbody>
 </table></div>
+<aside class="pitfall"><p>같은 원자료라도 세는 방법에 따라 값이 달라진다. "50ms당 도착"은 칸을 어느 시각에서 끊기 시작하느냐를 바꿔 다시 세면 수정 전 67~100건, 수정 후 33~41건이 나온다. 위 표는 측정한 날 센 한 가지 방법의 값이다. 방향(절반 아래로 줄었다)은 어느 방법에서도 같지만 마지막 자리까지 믿으면 안 된다. 수치를 남길 때는 세는 방법도 함께 적는다.</p></aside>
+<figure>
+<figcaption><span class="tag">그림 9-11</span> writer 대기, 전과 후. 막대는 3회 가운데 작은 값, 선 끝은 큰 값</figcaption>
+<div class="diagram-wrap" tabindex="0">
+<svg class="diagram" viewBox="0 0 680 222" style="min-width:544px;max-width:680px" role="img" aria-labelledby="fig-9-wait"><title id="fig-9-wait">writer 대기 시간의 전후 비교. p50은 12.9~13.7에서 5.3~5.5, p95는 45~66에서 16~17, p99는 61~90에서 26~28밀리초로 줄었다.</title>
+<text x="120" y="24" text-anchor="end">p50 전</text><rect class="bad" x="130" y="10" width="64.5" height="20" rx="2"><title>writer 대기 p50 전: 12.9~13.7ms</title></rect><path class="arrow" d="M194.5 20 H198.5 M198.5 14 v12"/><text x="206.5" y="25" text-anchor="start">12.9~13.7ms</text>
+<text x="120" y="50" text-anchor="end">p50 후</text><rect class="good" x="130" y="36" width="26.5" height="20" rx="2"><title>writer 대기 p50 후: 5.3~5.5ms</title></rect><path class="arrow" d="M156.5 46 H157.5 M157.5 40 v12"/><text x="165.5" y="51" text-anchor="start">5.3~5.5ms</text>
+<text x="120" y="86" text-anchor="end">p95 전</text><rect class="bad" x="130" y="72" width="225" height="20" rx="2"><title>writer 대기 p95 전: 45~66ms</title></rect><path class="arrow" d="M355 82 H460 M460 76 v12"/><text x="468" y="87" text-anchor="start">45~66ms</text>
+<text x="120" y="112" text-anchor="end">p95 후</text><rect class="good" x="130" y="98" width="80" height="20" rx="2"><title>writer 대기 p95 후: 16~17ms</title></rect><path class="arrow" d="M210 108 H215 M215 102 v12"/><text x="223" y="113" text-anchor="start">16~17ms</text>
+<text x="120" y="148" text-anchor="end">p99 전</text><rect class="bad" x="130" y="134" width="305" height="20" rx="2"><title>writer 대기 p99 전: 61~90ms</title></rect><path class="arrow" d="M435 144 H580 M580 138 v12"/><text x="588" y="149" text-anchor="start">61~90ms</text>
+<text x="120" y="174" text-anchor="end">p99 후</text><rect class="good" x="130" y="160" width="130" height="20" rx="2"><title>writer 대기 p99 후: 26~28ms</title></rect><path class="arrow" d="M260 170 H270 M270 164 v12"/><text x="278" y="175" text-anchor="start">26~28ms</text><path class="arrow" d="M130 196 v5"/><text class="small" x="130" y="216" text-anchor="middle">0ms</text><path class="arrow" d="M230 196 v5"/><text class="small" x="230" y="216" text-anchor="middle">20ms</text><path class="arrow" d="M330 196 v5"/><text class="small" x="330" y="216" text-anchor="middle">40ms</text><path class="arrow" d="M430 196 v5"/><text class="small" x="430" y="216" text-anchor="middle">60ms</text><path class="arrow" d="M530 196 v5"/><text class="small" x="530" y="216" text-anchor="middle">80ms</text><path class="arrow" d="M630 196 v5"/><text class="small" x="630" y="216" text-anchor="middle">100ms</text>
+</svg>
+</div>
+</figure>
 <p>트랜잭션 수가 같으므로 일을 줄인 것이 아니라 몰림을 편 것이다. MySQL 구성은 writer 잠금을 두지 않으며 재지 않았다.</p>
 
 <h3 id="keep">바꾸지 않은 것</h3>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 4"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 8"><table>
 <thead><tr><th scope="col">후보</th><th scope="col">바꾸면 얻는 것</th><th scope="col">지금 바꾸지 않은 이유</th></tr></thead>
 <tbody>
 <tr><td>section 목록 재사용</td><td>틱당 19~45KiB의 할당 감소</td><td>목록을 만드는 시간이 0.05~0.14ms로 틱 작업 시간 p50의 6% 이하</td></tr>
@@ -166,6 +395,26 @@ dotnet run -c Release --project tools/SirupSaga.PracticeClient -- load --layout 
 </table></div>
 <p><code>spread</code>에서는 Graph의 B p50이 0.51ms에서 0.36ms로 줄었지만 틱 p50은 1.75ms에서 1.62ms로 조금만 줄었다. B가 틱에서 차지하는 몫이 작기 때문이다. <code>hotspot</code>에서는 B 임계 경로가 작업 합과 같아 병렬화할 것이 없다. 1회 측정이므로 이 정도 차이는 실행마다의 흔들림과 구분할 수 없다. 차이를 주장하려면 여러 번 재어 범위가 겹치지 않는지 본다. 모자란 반복을 직접 채워 보는 것이 이 장의 과제다.</p>
 
+<aside class="pitfall">
+<ul>
+<li>평균만 적는다. 5초마다 끊기는 게임도 평균은 좋을 수 있다.</li>
+<li>Debug 빌드, 다른 프로그램이 도는 PC의 한 번 결과로 결론을 낸다. 이 장의 값도 같은 PC에서 다른 작업이 돌고 있어 통제하지 못했다.</li>
+<li>봇이 실제로 움직였는지 확인하지 않는다. 처음 잰 12회는 봇이 죽어 입력이 거절된 줄 모르고 쟀기에 버렸다.</li>
+<li>병렬 페이즈만 빠르게 만들고 틱 전체가 줄었다고 말한다.</li>
+<li>코드를 읽고 "느릴 것 같은 곳"부터 고친다.</li>
+</ul>
+</aside>
+<aside class="why">
+<p>재는 장치를 선택 실행(<code>Frame:Profile</code>)으로 둔 것은 평소 실행에 비용을 남기지 않으면서, 같은 서버 코드를 언제든 다시 잴 수 있게 하려는 것이다. 원자료 CSV를 저장소에 둔 것은 다른 사람이 분위수를 다시 계산해 주장을 확인할 수 있게 하려는 것이다.</p>
+</aside>
+<aside class="apply">
+<ul>
+<li><strong>가져갈 원칙:</strong> 첫날부터 틱 작업 시간과 <em>틱 주기</em>를 따로 기록한다. p50·p99와 횟수를 남긴다. 전후는 같은 조건에서 번갈아 여러 번 잰다. 주기 작업은 처음부터 위상을 흩는다.</li>
+<li><strong>먼저 볼 파일:</strong> <code>FrameRuntime.cs</code>의 <code>Loop</code>와 <code>NextPollAt</code>, <code>FramePerformance.cs</code>, <code>LoadScenario.cs</code>, <a href="../education/performance.md">성능 측정 기록</a>.</li>
+<li><strong>작은 게임이면:</strong> 의존 그래프와 임계 경로 분석은 없어도 된다. 틱 시간의 p99, 초당 틱 수, DB 호출 수 세 가지면 대부분의 문제를 찾기 시작할 수 있다.</li>
+</ul>
+</aside>
+
 <h2 id="task">독립 과제와 해설</h2>
 <ol>
 <li>같은 조건으로 세 번 돌려 p99가 얼마나 흔들리는지 적는다. 흔들림보다 작은 차이를 "개선"이라고 할 수 있는가?</li>
@@ -181,10 +430,28 @@ dotnet run -c Release --project tools/SirupSaga.PracticeClient -- load --layout 
 </ol>
 </details>
 
+<h2 id="check">스스로 확인</h2>
+<details>
+<summary>평균 5ms, p99 80ms인 서버는 틱 예산을 지키는가?</summary>
+<p>지키지 못한다. 100틱 가운데 1틱은 80ms 이상 걸린다. 초당 20틱이면 약 5초마다 한 번 다음 틱이 밀린다. (설명용 숫자다.)</p>
+</details>
+<details>
+<summary><code>Overruns</code>가 0인데 게임이 느리게 흐른다. 무엇을 확인하는가?</summary>
+<p>초당 틱 수(주기). <code>/health</code>의 <code>tick</code>을 10초 간격으로 읽어 늘어난 수를 10으로 나눈다. <code>Overruns</code>는 작업 시간만 본다.</p>
+</details>
+<details>
+<summary>임계 경로가 작업 합과 같다면 CPU 코어를 늘릴 가치가 있는가?</summary>
+<p>그 페이즈에는 없다. section이 차례로 실행되기 때문이다. 일의 양을 줄이거나 의존 관계를 바꿔야 하고, 그전에 그 페이즈가 틱에서 큰 몫인지 먼저 본다.</p>
+</details>
+<details>
+<summary>조회 위상을 흩은 뒤에도 초당 트랜잭션이 같다면 무엇이 좋아진 것인가?</summary>
+<p>한 순간에 도착하는 수가 줄어 줄 서는 시간이 짧아졌다. 처리할 일의 총량은 그대로이므로, 총량이 처리 능력을 넘는 문제에는 이 방법이 듣지 않는다.</p>
+</details>
+
 </main>
 <footer>
 <nav aria-label="이전·다음"><a rel="prev" href="08-handoff.html">이전: 주인이 바뀌는 맵</a><span></span></nav>
-<p><a href="index.html">목차</a> · <a href="glossary.html">용어집</a> · <a href="keyword-index.html">찾아보기</a> · <a href="errata.html">정오표</a> · <a href="notices.html">고지</a></p>
+<p><a href="index.html">목차</a> · <a href="design-guide.html">설계 참고서</a> · <a href="glossary.html">용어집</a> · <a href="keyword-index.html">찾아보기</a> · <a href="errata.html">정오표</a> · <a href="notices.html">고지</a></p>
 </footer>
 </body>
 </html>
