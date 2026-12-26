@@ -44,16 +44,18 @@
   - 남은 제약: MySQL·분산 부하, 96명 초과, 장시간 실행은 재지 않았다. 부하 중 송신 대기와 응답 누락·중복도 재지 않았다.
 - [ ] **E10** 교육용 실행 환경에서 서버·브라우저·두 DB·분산 복구의 결과를 대조한다.
   - SQLite 단일·분산과 브라우저 결과는 대조했다([verification.md](../docs/education/verification.md)). 미완료: 이 PC에 MySQL 서버가 없어(`MySQL84` 서비스, `mysqld`, Docker 없음) 두 DB 대조를 하지 못했다.
-- [ ] **E11** HTML 공통 지면과 3장 견본을 완성하고 입문자 관점과 현업 개발자 관점의 AI 검토 의견을 반영한다.
-  - 공통 지면과 3장, 자동 화면 검사는 만들었다. 미완료: 입문자와 현업 개발자의 피드백을 받지 않았다.
+- [x] **E11** HTML 공통 지면과 3장 견본을 완성하고 입문자 관점과 현업 개발자 관점의 AI 검토 의견을 반영한다.
+  - 산출물 [공통 CSS](../docs/book/book.css), [3장](../docs/book/03-gateway.html). 커밋 `d8ed92f1`. 작성 맥락을 공유하지 않는 AI 두 검토자(현업 개발자 관점의 기술 감수 22건, 입문자 관점의 새 복제본 실습)의 의견을 반영했고 책 빌드 검사가 PASS였다.
+  - 남은 제약: 사람의 피드백은 받지 않았다(2026-12-26 저작권자 결정).
 - [x] **E12** 1장과 2장에서 단일·분산 배치와 서버별 책임을 비교하고 인증부터 맵 입장까지 추적한다.
   - 산출물 [1장](../docs/book/01-first-session.html), [2장](../docs/book/02-entry.html). 커밋 `a20fd0d0`·`232a5ef5`·`5b881bb0`. `admission` 실습과 브라우저 두 창 여정이 통과했고 책 빌드 검사가 PASS였다.
   - 남은 제약: 사람이 두 창을 조작해 따라 하는 확인은 하지 않았다(E16).
 - [x] **E13** 3장부터 5장까지 패킷 왕복, 멀티스레드 실행과 동기화, 이동·공간 복제를 실습한다.
   - 산출물 [3장](../docs/book/03-gateway.html), [4장](../docs/book/04-task-graph.html), [5장](../docs/book/05-movement-aoi.html). 커밋 `a20fd0d0`·`232a5ef5`. `trace`·`graph`·`foothold`·`correction` 실습과 `RuntimeChecks --movement`가 통과했다.
   - 남은 제약: 실습 결과는 개발 PC 한 대의 SQLite 단일 구성에서 얻었다.
-- [ ] **E14** 6장부터 8장까지 전투·파티·퀘스트·경제 구현과 영속성, 서버 간 인계와 복구를 실습한다.
-  - 6장·8장 실습과 7장의 SQLite 실습은 확인했다. 미완료: 7장의 MySQL 대조.
+- [x] **E14** 6장부터 8장까지 전투·파티·퀘스트·경제 구현과 영속성, 서버 간 인계와 복구를 실습한다.
+  - 산출물 [6장](../docs/book/06-combat.html), [7장](../docs/book/07-persistence.html), [8장](../docs/book/08-handoff.html), [검증 기록](../docs/education/verification.md). 커밋 `4eda90e8`·`90e5cc6a`. 7장의 구매 실패·중복 요청을 SQLite와 MySQL에서 대조했고 반납은 두 DB 모두 원자적이었다. MySQL의 DB 검사 18개와 분산 검사 두 묶음도 통과했다.
+  - 남은 제약: 실습은 조건마다 1~2회 실행했다. MySQL 부하는 재지 않았다.
 - [x] **E15** 9장의 성능 실험과 종합 실습, 해설을 완성한다.
   - 산출물 [9장](../docs/book/09-performance.html), [performance.md](../docs/education/performance.md), `PracticeClient load [--quest]`. 커밋 `a20fd0d0`·`f21009f6`. 이동·공격 부하 12회와 파티 의뢰 부하 4회(봇 48+6, 20초)에서 이동 입력 전부 수락, 초당 20.0틱, 50ms 초과 0, 반납 실패 0이었다.
   - 남은 제약: 파티 의뢰 부하는 조합마다 1회라 편차를 알 수 없다. 장시간 실행과 MySQL은 하지 않았다.

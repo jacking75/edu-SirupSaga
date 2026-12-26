@@ -13,7 +13,7 @@
 
 ## 실습 환경
 
-- Windows 11, .NET 10 SDK(`global.json`), Node.js 22 이상, Edge 또는 Chrome.
+- Windows 11, .NET 10 SDK(`global.json`), Node.js 26, Edge 또는 Chrome. Vite의 최소 요구인 Node.js 20.19·22.12에서는 실행해 확인하지 않았다.
 - 기본 DB는 SQLite다. 별도 DB 서버, 유료 API 키, 외부 원본 자료가 필요 없다.
 - MySQL은 7장의 두 DB 대조와 8장의 다중 노드 심화에서 쓰는 선택 사항이다. 설치된 `MySQL84` 서비스가 있을 때만 실습한다.
 

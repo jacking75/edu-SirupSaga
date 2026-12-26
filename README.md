@@ -10,11 +10,21 @@ SirupSaga는 2D 횡스크롤 온라인 RPG의 서버와 브라우저 클라이�
 
 | 경로 | 처음 열 것 | 얻는 것 |
 |---|---|---|
-| **책 읽기** | [docs/book/index.html](docs/book/index.html)을 내려받아 브라우저로 연다 | 공격 한 번이 저장되기까지를 9장으로 따라간다. 스크립트나 서버 없이 읽을 수 있다 |
+| **책 읽기** | 저장소를 받은 뒤 [docs/book/index.html](docs/book/index.html)을 브라우저로 연다 | 공격 한 번이 저장되기까지를 9장으로 따라간다. 스크립트나 서버 없이 읽을 수 있다 |
 | **실습 시작** | [실습 환경](docs/education/environment.md) → 아래 [로컬 실행](#로컬-실행) → [실습 도구](tools/SirupSaga.PracticeClient/Program.cs) | 두 창 접속, 공격 추적, 장애 재현, 부하 측정 |
 | **서버 코드 탐색** | [코드 지도](docs/education/code-map.md) → [구조](docs/education/architecture.md) → [콘텐츠 흐름](docs/education/content-flows.md) | 요청 경로의 실제 타입·메서드·실행 주체·실패 책임 |
 
 > **교육판**은 [9장짜리 HTML 기술서](docs/book/index.html)로 정리했다. 무엇을 실행해 확인했고 무엇을 확인하지 못했는지는 [검증 기록](docs/education/verification.md), 사용 조건과 판정 근거는 [배포 판정표](docs/education/distribution.md)에 있다. 소스 코드와 게임 데이터는 [MIT](LICENSE)이고, 원고와 그림·음원·영상의 권리는 [저작권자에게 있다](LICENSE-CONTENT.md). 원고의 초안은 AI 코딩 도구가 작성했고 사람의 감수를 거치지 않았다.
+
+## 판본
+
+| 항목 | 내용 |
+|---|---|
+| 판 | 교육판 초판(2026-12-26) |
+| 기준 커밋 | `d8ed92f1`. 책의 코드 발췌와 실습 명령이 이 코드와 맞는다 |
+| 검증 환경 | Windows 11, .NET SDK 10.0.4xx(런타임 10.0.14), Node.js 26, Edge, SQLite, MySQL 8.4 |
+| 지원 범위 | PC 한 대의 단일·분산 구성. Windows 외 OS, Node.js 22, 여러 호스트, MySQL 부하는 확인하지 않았다 |
+| 확인된 한계 | [정오표의 알려진 한계](docs/book/errata.html), [검증 기록](docs/education/verification.md)의 실행하지 못한 것 |
 
 ## 첫 코드 실습
 

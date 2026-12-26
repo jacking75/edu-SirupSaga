@@ -6,7 +6,7 @@
 
 ## 1. 기존 검사 (SQLite)
 
-`dotnet build SirupSaga.slnx`(Debug·Release) 경고 0, 오류 0 뒤에 `tools/<이름>`을 `dotnet run --no-build`로 실행했다. 기준은 최종 서버 코드(`2c500b77`)이며 2026-12-26에 전체를 다시 빌드해 실행했다.
+`dotnet build SirupSaga.slnx`(Debug·Release) 경고 0, 오류 0 뒤에 `tools/<이름>`을 `dotnet run --no-build`로 실행했다. 기준은 서버 코드 `2c500b77`이며 2026-12-26에 전체를 다시 빌드해 실행했다.
 
 | 검사 | 인자 | 결과 |
 |---|---|---|

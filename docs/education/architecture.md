@@ -1,6 +1,6 @@
 # 구조 기록: 배포 구성, GameNode 내부, 서버 간 흐름
 
-코드 기준 커밋은 `9ad2b98a`이며, 그 뒤의 서버 수정(틱 주기, 순간이동 응답, 조회 위상)은 여기 적은 구조를 바꾸지 않는다. 설계 문서(`docs/server-architecture.md`)의 의도가 아니라 현재 소스에서 확인한 동작만 적는다. 그림 원본은 `docs/education/diagrams/*.mmd`이고, PNG·SVG는 Mermaid CLI 12.0.0으로 만들었다.
+코드 기준 커밋은 `9ad2b98a`이며, 그 뒤의 서버 수정(틱 주기, 순간이동 응답, 조회 위상, 입력 한도 `1441f382`)은 여기 적은 구조를 바꾸지 않으며 바뀐 한도는 본문에 반영했다. 설계 문서(`docs/server-architecture.md`)의 의도가 아니라 현재 소스에서 확인한 동작만 적는다. 그림 원본은 `docs/education/diagrams/*.mmd`이고, PNG·SVG는 Mermaid CLI 12.0.0으로 만들었다.
 
 ## 1. 실습에서 실행되는 배포 구성
 
