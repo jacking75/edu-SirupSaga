@@ -1,4 +1,6 @@
+using System.Buffers.Binary;
 using System.Diagnostics;
+using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
 using SirupSaga.Persistence;
@@ -59,19 +61,78 @@ internal static class FaultScenarios
             var code = await replay.RejectTicket(lab.Content, ticket);
             report.Row("같은 입장권을 다시 사용", "거절", code, true);
         }
+        var active = await first.TryPost("/api/admissions", Body(2));
+        report.Row("접속 중에 같은 로그인으로 채널 2 입장권 요청", "거절(계정 사용 중)", $"{active.Status} {Code(active.Body)}", active.Status >= 400 && active.Body.Contains("account_active"));
+
+        // 다시 로그인하면 이전 로그인 세션이 지워져 첫 접속의 lease 갱신이 실패한다.
         var second = lab.NewPlayer();
+        var clock = Stopwatch.StartNew();
         await second.SignIn(first);
-        var active = await second.TryPost("/api/admissions", Body(2));
-        report.Row("접속 중인 캐릭터의 계정으로 채널 2 입장권 요청", "거절(계정 사용 중)", $"{active.Status} {Code(active.Body)}", active.Status >= 400 && active.Body.Contains("account_active"));
+        bool dropped = false;
+        try { await first.Wait<AuthResult>(_ => false); }
+        catch (WebSocketException) { dropped = true; }
+        catch (PersistenceException error) { dropped = !error.Code.Contains("timeout", StringComparison.Ordinal); }
+        report.Row("같은 계정으로 다시 로그인", "첫 접속이 끊김", dropped ? $"{clock.ElapsedMilliseconds} ms 뒤 끊김" : "15초 동안 유지", dropped);
 
         await first.DisposeAsync();
-        var clock = Stopwatch.StartNew();
+        clock.Restart();
         var released = await second.TicketAfterRelease(2);
-        report.Row("첫 접속 종료 뒤 다시 요청", "final save가 끝나면 발급", $"{clock.ElapsedMilliseconds} ms 뒤 발급", true);
+        report.Row("끊긴 뒤 새 로그인으로 다시 요청", "이전 입장이 정리되면 발급", $"{clock.ElapsedMilliseconds} ms 뒤 발급", true);
         await second.Authenticate(lab.Content, released);
         report.Row("채널 2로 재입장", "맵 입장", $"맵 {second.Map.MapId}, 채널 2", second.Map.MapId > 0);
         await second.DisposeAsync();
         report.Save(lab, "fault-admission.md");
+        return !report.Failed;
+    }
+
+    // 로그인하지 않은 접속 하나가 큰 메시지를 쏟아도 그 접속만 끊겨야 한다.
+    public static async Task<bool> FloodAsync(Lab lab)
+    {
+        // 16개면 노드의 틱이 중간에 끼어도 한 틱에 256 KiB를 넘는다.
+        const int Messages = 16, Size = 60 * 1024;
+        var report = new Report("큰 메시지 폭주");
+        await using var other = await lab.JoinAsync("fl");
+        using var attacker = new ClientWebSocket();
+        attacker.Options.SetRequestHeader("Origin", Lab.Origin);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        await attacker.ConnectAsync(new Uri(Lab.Ws), deadline.Token);
+        await attacker.SendAsync(PacketCodec.Encode(PacketId.Hello, 1, 0, new Hello { ProtocolHash = ProtocolContract.Hash, ContentHash = lab.Content.Hash }),
+            WebSocketMessageType.Binary, true, deadline.Token);
+        var buffer = new byte[65536];
+        await attacker.ReceiveAsync(buffer, deadline.Token);
+        bool cut = false;
+        try
+        {
+            // 헤더만 맞는 Ping이다. Gateway는 본문을 해석하지 않고 GameNode로 넘긴다.
+            for (uint sequence = 2; sequence < 2 + Messages; sequence++)
+            {
+                var packet = new byte[Size];
+                BinaryPrimitives.WriteUInt32LittleEndian(packet, Size);
+                BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(4), (ushort)PacketId.Ping);
+                BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(6), ProtocolContract.Version);
+                BinaryPrimitives.WriteUInt32LittleEndian(packet.AsSpan(8), sequence);
+                await attacker.SendAsync(packet, WebSocketMessageType.Binary, true, deadline.Token);
+            }
+            while ((await attacker.ReceiveAsync(buffer, deadline.Token)).MessageType != WebSocketMessageType.Close) { }
+            cut = true;
+        }
+        catch (WebSocketException) { cut = true; }
+        catch (OperationCanceledException) { }
+        report.Row($"로그인하지 않은 접속이 {Size / 1024} KiB 메시지 {Messages}개 전송", "그 접속은 끊김", cut ? "끊김" : "10초 동안 유지", cut);
+
+        string observed;
+        bool alive = false;
+        try
+        {
+            await Task.Delay(500);
+            var operation = Guid.NewGuid();
+            await other.Player.Send(PacketId.Ping, new Ping { ClientTime = 1, OperationId = operation, Label = "flood", Samples = [] });
+            await other.Player.Wait<Pong>(pong => pong.OperationId == operation);
+            (observed, alive) = ("Pong 수신", true);
+        }
+        catch (Exception error) when (error is PersistenceException or WebSocketException) { observed = error.Message; }
+        report.Row("이미 접속해 있던 플레이어의 Ping", "응답", observed, alive);
+        report.Save(lab, "fault-flood.md");
         return !report.Failed;
     }
 

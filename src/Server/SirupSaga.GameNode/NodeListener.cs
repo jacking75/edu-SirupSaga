@@ -52,8 +52,13 @@ public sealed class NodeListener(FrameRuntime runtime, IConfiguration config, IH
                 while (!stop.IsCancellationRequested)
                 {
                     var envelope = await EnvelopeCodec.ReadAsync(stream, stop.Token);
-                    if (!runtime.TryEnqueue(new(peer, envelope))) throw new InvalidDataException("Input queue saturated");
-                    TraceAttack("N1.inbox-enqueued",envelope);
+                    if (runtime.TryEnqueue(new(peer, envelope))) { TraceAttack("N1.inbox-enqueued",envelope); continue; }
+                    // 종료 알림까지 넣지 못하면 노드 전체가 밀린 것이므로 연결을 닫는다.
+                    if (envelope.Packet.Length == 0) throw new InvalidDataException("Input queue saturated");
+                    // 한도를 넘은 접속만 끊는다. Gateway는 빈 packet을 받으면 그 접속을 닫고 종료 알림을 돌려보낸다.
+                    log.LogWarning("Node input limit reached, closing one session");
+                    envelope.Packet = [];
+                    if (!peer.Outbound.TryWrite(envelope)) throw new InvalidDataException("Outbound queue saturated");
                 }
             }
             catch (Exception ex) when (ex is IOException or OperationCanceledException or InvalidDataException or SocketException or System.Security.Authentication.AuthenticationException)

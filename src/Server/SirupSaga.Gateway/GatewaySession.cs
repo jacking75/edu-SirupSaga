@@ -100,7 +100,7 @@ public sealed class GatewaySession(WebSocket socket, NodeRelay relay, Cancellati
         using var first = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token, _helloDeadline.Token);
         byte[] buffer = new byte[65536];
         long windowStart = Environment.TickCount64;
-        int packets = 0;
+        int packets = 0, bytes = 0;
         try
         {
             bool helloSent = false;
@@ -127,8 +127,9 @@ public sealed class GatewaySession(WebSocket socket, NodeRelay relay, Cancellati
                     state == 1 && header.PacketId == PacketId.Authenticate ||
                     state == 3 && ((int)header.PacketId==82 || header.PacketId is PacketId.LeaveWorld or PacketId.BaselineRequest or PacketId.MoveInput or PacketId.SyrupUse or PacketId.SyrupEpisodeUse or PacketId.PortalUse or PacketId.AttackUse or PacketId.DropPickup or PacketId.ReviveUse or PacketId.InventoryUse or PacketId.InventoryQuery or PacketId.InventoryRequest or PacketId.PickupQuery or PacketId.NpcOpen or PacketId.NpcUse or PacketId.NpcQuery or PacketId.NpcRequest or PacketId.AbilityUse or PacketId.AbilityQuery or PacketId.AbilityRequest or PacketId.SocialUse or PacketId.SocialRequest or PacketId.SocialAck or PacketId.EconomyUse or PacketId.EconomyRequest or PacketId.TransferUse or PacketId.EventUse or PacketId.EventRequest or PacketId.DoorUse or PacketId.CashPetUse or PacketId.RoomUse or PacketId.CommunityUse or PacketId.WorldAdminUse or PacketId.EmotionUse or PacketId.CharacterInfoQuery)))
                     throw new InvalidDataException("Packet not allowed in this state");
-                if (Environment.TickCount64 - windowStart >= 1000) { packets = 0; windowStart = Environment.TickCount64; }
-                if (++packets > 100) throw new InvalidDataException("Rate exceeded");
+                if (Environment.TickCount64 - windowStart >= 1000) { packets = 0; bytes = 0; windowStart = Environment.TickCount64; }
+                // 바이트 한도가 없으면 큰 메시지 몇 개로 GameNode의 세션 한도(256 KiB)를 넘고 공유 송신 큐를 채운다.
+                if (++packets > 100 || (bytes += length) > 64 * 1024) throw new InvalidDataException("Rate exceeded");
                 if(state==5)continue;
                 if (header.PacketId == PacketId.Authenticate)
                 {

@@ -111,7 +111,8 @@ public sealed partial class FrameRuntime : BackgroundService
         _spatial = new StaticGraph(grid.Count, grid.PredecessorsOf, ProfileSpatial);
     }
     // 네트워크 수신 task에서 부른다. 게임 객체는 만지지 않고 입력 대기열에 넣기만 한다.
-    // false(세션당 256개·256 KiB 또는 전체 8192개 초과)의 처리는 호출자 NodeListener 책임이며, 연결을 닫는다.
+    // false(세션당 256개·256 KiB 또는 전체 8192개 초과)면 호출자 NodeListener가 그 접속만 끊는다.
+    // 빈 packet(접속 종료 알림)은 세션 한도를 적용하지 않는다. 버리면 끝난 세션이 노드에 남는다.
     public bool TryEnqueue(NodeCommand value)
     {
         // Reserve per-session packet and byte capacity before adding to the
@@ -122,7 +123,7 @@ public sealed partial class FrameRuntime : BackgroundService
         {
             var old = _reservations.GetOrAdd(key, (0, 0));
             var next = (old.Count + 1, old.Bytes + length);
-            if (next.Item1 > 256 || next.Item2 > 256 * 1024) return false;
+            if (length > 0 && (next.Item1 > 256 || next.Item2 > 256 * 1024)) return false;
             if (_reservations.TryUpdate(key, next, old)) break;
         }
         if (_input.TryEnqueue(value)) return true;

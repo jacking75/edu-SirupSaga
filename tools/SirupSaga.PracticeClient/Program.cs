@@ -18,6 +18,7 @@ try
             return 0;
         case "admission": return await FaultScenarios.AdmissionAsync(new Lab()) ? 0 : 1;
         case "slow-receiver": return await FaultScenarios.SlowReceiverAsync(new Lab()) ? 0 : 1;
+        case "flood": return await FaultScenarios.FloodAsync(new Lab()) ? 0 : 1;
         case "rules-update": return await FaultScenarios.RulesUpdateAsync(new Lab()) ? 0 : 1;
         case "boundary": return await BoundaryScenario.RunAsync(new Lab(), int.Parse(Option("--seconds", "60")), Option("--label", "run")) ? 0 : 1;
         case "pickup": return await PickupScenario.RunAsync(new Lab()) ? 0 : 1;
@@ -36,6 +37,7 @@ try
                                                          봇 부하를 걸고 /performance 표본을 요약한다
                   admission                              채널 미선택·재사용 입장권·중복 입장을 확인한다
                   slow-receiver                          읽지 않는 접속 하나가 다른 접속에 주는 영향을 본다
+                  flood                                  큰 메시지를 쏟는 접속 하나만 끊기는지 확인한다
                   rules-update                           능력 규칙 갱신 뒤 기존 캐릭터의 재입장을 확인한다
                   boundary --seconds 60 --label 이름    section 경계를 오가며 두 사람이 같은 몬스터를 때린다
                   pickup                                 6장 실습: 드롭 줍기의 경합과 가득 찬 가방
