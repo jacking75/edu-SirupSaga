@@ -1,6 +1,8 @@
 # 검증 기록 (E10)
 
-실행한 것과 실행하지 못한 것을 나눠 적는다. 환경은 Windows 11(10.0.26200), 논리 프로세서 20개의 개발 PC 한 대, .NET SDK 10.0.4xx(런타임 10.0.14), Node.js 26, 날짜는 2026-12-25~26이다. 최종 서버 코드는 `2c500b77`이고, 그 뒤의 커밋은 문서, 실습 도구, 책만 바꾼다.
+실행한 것과 실행하지 못한 것을 나눠 적는다. 환경은 Windows 11(10.0.26200), 논리 프로세서 20개의 개발 PC 한 대, .NET SDK 10.0.4xx(런타임 10.0.14), Node.js 26, 날짜는 2026-12-25~26이다. MySQL은 같은 PC의 8.4.9(127.0.0.1)다.
+
+서버 코드는 두 번 확정했다. 대부분의 SQLite 결과는 `2c500b77`에서 얻었다. 그 뒤 `1441f382`가 GameNode와 Gateway의 입력 한도 처리를 고쳤고, 다른 커밋은 문서, 검사 도구, 실습 도구, 책만 바꾼다. 아래 표의 기준 열이 어느 코드의 결과인지 나타낸다.
 
 ## 1. 기존 검사 (SQLite)
 
@@ -62,11 +64,39 @@
 | 생명주기 모드의 `instance_original_query_no_rewarp` | 순간이동 응답 수정(`62a31180`) 뒤로 도착하기 시작한 첫 결과를 조회 응답으로 읽었다. 수정 전에는 그 결과가 유실됐다 | 첫 결과를 먼저 받아 확인 |
 | 생명주기 모드의 `TransferResult` 시간 초과(간헐) | 운영 명령의 100ms 간격 제한(`admin_rate_limited`)에 걸렸다 | 이동 명령 앞에 160ms 대기 |
 
-## 4. 실행하지 못한 것
+## 4. MySQL
+
+SQLite와 같은 검사와 실습을 MySQL로 실행해 결과를 대조했다. 접속 문자열은 환경 변수로만 넘겼고 검사 도구는 전용 DB를 만들어 썼다.
+
+| 항목 | 결과 | 기준 |
+|---|---|---|
+| `DbTool verify-mysql`, DB 검사 16종의 `mysql` 모드, `RuntimeChecks --cashpet-mysql` (18개) | PASS. `InventoryDbChecks`는 첫 실행이 실패해 검사를 고친 뒤 통과 | `decd010a` |
+| `DistributedRuntimeChecks mysql --routes --crashes` | PASS(107초) | `1441f382` |
+| `DistributedRuntimeChecks mysql --commit-response-hold --supersession --instances` | PASS(68초) | `1441f382` |
+| `DbTool verify-mysql-game-runtime`(headless Edge) | PASS(`game-journey-passed`), 여정 10단계 | `1441f382` |
+| 실습 `shop`, `handin`의 SQLite·MySQL 대조 | 구매 실패·중복 요청의 자산이 같고, 반납은 두 DB 모두 전부 반영되거나 전혀 반영되지 않았다. 표는 7장 | `4eda90e8` |
+
+`handin`은 반납 확인 30ms 뒤에 접속을 끊는다. SQLite 실행은 커밋 뒤였고 MySQL 실행은 반영이 없었으며, MySQL에서 `--cut-ms 500`은 커밋 뒤였다. 두 결과 모두 원자적이었다. 실행 횟수가 적어 두 DB의 지연 차이로 해석하지 않는다.
+
+| 실패 | 원인 | 고친 것 |
+|---|---|---|
+| `InventoryDbChecks mysql` 실패 | 검사의 가방 준비가 한 건씩 트랜잭션을 열어 캐릭터 lease 15초를 넘겼다. 서버 문제가 아니다 | 한 트랜잭션으로 넣는다(`decd010a`) |
+| `handin`이 정상 지급을 `불일치`로 출력 | 레벨이 오르면 `Exp` 열이 줄어드는데 열의 증가분을 셌다. 실습 도구의 문제다 | 누적 EXP로 센다(`4eda90e8`) |
+
+## 5. 입력 폭주 결함의 수정 확인
+
+| 항목 | 결과 | 기준 |
+|---|---|---|
+| `flood`, 수정 전 | 먼저 접속한 플레이어가 끊겼다(종료 코드 1) | `decd010a` |
+| `flood`, 수정 후 | PASS | `1441f382` |
+| `admission` 8행 | PASS(2회) | `1441f382` |
+| `RuntimeChecks`(SQLite) | PASS | `1441f382` |
+
+## 6. 실행하지 못한 것
 
 | 항목 | 이유와 영향 |
 |---|---|
-| MySQL 단일·다중 노드, DB 검사의 `mysql` 모드 | 이 PC에 MySQL이 없고 DB 서버를 임의로 설치하지 않았다. SQLite와 MySQL의 결과 일치는 확인하지 않았다. 7·8장의 MySQL 서술은 코드 읽기에 근거한다 |
+| MySQL의 부하와 장시간 실행 | 재지 않았다. 성능 수치는 SQLite 단일 구성의 것이다 |
 | 사람이 두 브라우저를 조작하는 확인 | 자동화한 브라우저 여정만 실행했다. 조작감, 화면 가독성, 보정의 눈에 띄는 정도는 판단하지 않았다 |
 | 호스트가 여러 대인 분산, L4, 실제 네트워크 지연 | 모든 프로세스를 한 PC의 loopback에서 띄웠다 |
 | Windows 외 OS, Node 22 | 확인하지 않았다 |

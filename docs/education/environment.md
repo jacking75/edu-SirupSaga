@@ -83,6 +83,6 @@ npm.cmd --prefix client run dev
 
 ## 확인하지 않은 것
 
-- MySQL: 이 PC에는 `MySQL84` 서비스가 없어 MySQL 분산 검증을 실행하지 못했다. 설치하지 않았다. README의 MySQL 설정은 설계에 따른 절차이며 2026-12-25 실행 확인이 아니다.
+- MySQL 부하: MySQL 8.4.9를 2026-12-26에 설치해 DB 검사, 분산 검사, 브라우저 여정, 7장 대조 실습을 실행했다([검증 기록](verification.md)). 성능과 장시간 실행은 재지 않았다. 새 복제본의 첫 접속(위 결과)은 SQLite로만 확인했다.
 - macOS·Linux: 시작·초기화 스크립트가 PowerShell과 Windows 프로세스 정보를 사용한다. 다른 OS는 확인하지 않았다.
 - Node 22: 26.13.1에서만 확인했다.

@@ -14,7 +14,7 @@
 </header>
 <main id="main">
 <h1>6장. 마지막 일격</h1>
-<p class="meta">예상 시간 90분(추정, 독자 실습으로 보정하지 않았다) · 기준 커밋 <code>1441f382</code></p>
+<p class="meta">예상 시간 90분(추정, 독자 실습으로 보정하지 않았다) · 기준 커밋 <code>d8ed92f1</code></p>
 <nav class="toc" aria-label="이 장의 차례"><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#read">실제 코드 읽기</a></li><li><a href="#fail">실패 재현</a></li><li><a href="#fix">수정과 대안 비교</a></li><li><a href="#task">독립 과제와 해설</a></li></ol></nav>
 <p class="lead">둘이 함께 달팽이를 때렸다. 마지막 일격은 상대가 넣었는데 경험치는 나에게도 들어왔고, 바닥의 껍질은 상대 것이라고 한다. 누가 무엇을 언제 정했을까?</p>
 
@@ -41,7 +41,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1</code>
 
 <h2 id="read">실제 코드 읽기</h2>
 <h3 id="ai">몬스터: B에서 가까운 상대를 고른다</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/CombatSystem.cs">src/Server/SirupSaga.GameNode/CombatSystem.cs</a> 305–318행 · 기준 <code>1441f382</code> · 생략: 이동과 접촉 피해</figcaption><pre tabindex="0"><code><span class="k">public</span> <span class="k">static</span> <span class="k">void</span> StepMob(CombatMob mob, IReadOnlyList&lt;CombatFighter&gt; neighboringFighters, <span class="k">long</span> tick)
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/CombatSystem.cs">src/Server/SirupSaga.GameNode/CombatSystem.cs</a> 305–318행 · 기준 <code>d8ed92f1</code> · 생략: 이동과 접촉 피해</figcaption><pre tabindex="0"><code><span class="k">public</span> <span class="k">static</span> <span class="k">void</span> StepMob(CombatMob mob, IReadOnlyList&lt;CombatFighter&gt; neighboringFighters, <span class="k">long</span> tick)
 {
     <span class="k">if</span> (mob.Hp == 0 || mob.Retired) <span class="k">return</span>;
     <span class="k">long</span> now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -58,7 +58,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1</code>
 <p>높이 차가 64 이하인 살아 있는 플레이어 가운데 가로로 가장 가까운 사람을 쫓는다. 따로 원거리 공격이 있는 것이 아니라 가로 30, 세로 48 안에 닿으면 접촉 피해를 준다(발췌 뒤의 코드). 저장이 끝나지 않은 자산을 가진 플레이어(<code>AssetPending</code>)는 잠시 대상에서 빠진다.</p>
 
 <h3 id="kill">처치: 기여한 사람마다 경험치가 정해진다</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/CombatSystem.cs">src/Server/SirupSaga.GameNode/CombatSystem.cs</a> 272–278행 · 기준 <code>1441f382</code></figcaption><pre tabindex="0"><code><span class="c">// Valhalla pools.go grants full Exp above 60% damage, otherwise 25%</span>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/CombatSystem.cs">src/Server/SirupSaga.GameNode/CombatSystem.cs</a> 272–278행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="c">// Valhalla pools.go grants full Exp above 60% damage, otherwise 25%</span>
 <span class="c">// (at least one). Party/buff bonuses belong to their later stages.</span>
 <span class="k">var</span> contributors = target.Contributions
     .Select(p =&gt; <span class="k">new</span> CombatContribution(p.Key, p.Value, p.Value == target.Rule.MaxHp || (<span class="k">long</span>)p.Value * 100 &gt; (<span class="k">long</span>)target.Rule.MaxHp * 60
@@ -68,7 +68,7 @@ target.Kill = <span class="k">new</span>(Guid.NewGuid(), intent.AttackId, target
 <p>피해 비율대로 나누지 않는다. 최대 HP의 60%를 <strong>넘게</strong> 때렸으면 전액, 아니면 4분의 1(최소 1)이다. HP 8, 경험치 3인 달팽이를 두 사람이 4씩 때리면 둘 다 1이다. 이 시점은 B이고 아직 아무것도 저장되지 않았다.</p>
 
 <h3 id="party">파티 분배: 다음 0에서 정해진다</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameCombat.cs">src/Server/SirupSaga.GameNode/FrameCombat.cs</a> 270–292행 · 기준 <code>1441f382</code> · 생략: 긴 조건의 일부는 화면 밖</figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> PreparePartyReward(CombatMob mob)
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameCombat.cs">src/Server/SirupSaga.GameNode/FrameCombat.cs</a> 270–292행 · 기준 <code>d8ed92f1</code> · 생략: 긴 조건의 일부는 화면 밖</figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> PreparePartyReward(CombatMob mob)
 {
     <span class="k">var</span> kill = mob.Kill!;
     <span class="k">if</span> (_partyRewards.TryGetValue(mob, <span class="k">out</span> <span class="k">var</span> known) &amp;&amp; known.RewardId == kill.RewardId) <span class="k">return</span>;
@@ -94,7 +94,7 @@ target.Kill = <span class="k">new</span>(Guid.NewGuid(), intent.AttackId, target
 <p>처치를 판정한 틱이 아니라 <strong>보상 저장을 예약하는 다음 0</strong>의 파티 상태로 나눈다. 처치자(마지막 타격)가 파티원이고, 같은 채널·맵·인스턴스에 처치자를 포함해 살아 있는 파티원이 2명 이상일 때만 나눈다. 이들이 대상이고, 파티원들의 기여분을 합쳐 균등하게 나눈다. 나머지는 <code>CharacterId</code> 순서의 앞사람이 받는다. 보상 ID마다 한 번만 계산한다.</p>
 
 <h3 id="skill">스킬: 접수는 검증만 하고 저장 완료에서 반영한다</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameAbility.cs">src/Server/SirupSaga.GameNode/FrameAbility.cs</a> 106–123행 · 기준 <code>1441f382</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> ValidateCast(CombatFighter fighter, AbilityIntent intent)
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameAbility.cs">src/Server/SirupSaga.GameNode/FrameAbility.cs</a> 106–123행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> ValidateCast(CombatFighter fighter, AbilityIntent intent)
 {
     <span class="k">var</span> skill = _content.Abilities.Definition(intent.SkillId);
     AbilityCombatRules.ValidateWeapon(skill, AbilityCombatRules.Weapon(fighter.Inventory!));
@@ -116,7 +116,7 @@ target.Kill = <span class="k">new</span>(Guid.NewGuid(), intent.AttackId, target
 
 <h3 id="drop">드롭: 조건부 갱신이 주인을 정한다</h3>
 <p>드롭은 처치한 사람 소유로 30초, 120초 뒤 사라진다. 줍기는 저장 트랜잭션 안에서 "아직 아무도 줍지 않았을 때만" 주인을 적고, 같은 트랜잭션에서 가방에 넣고 영수증을 남긴다. 두 요청이 겹치면 DB가 한쪽만 통과시킨다. 게임 thread에 잠금을 두지 않아도 되는 이유다.</p>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/CombatRepository.cs">src/Server/SirupSaga.Persistence/CombatRepository.cs</a> 155행 · 기준 <code>1441f382</code></figcaption><pre tabindex="0"><code>Require(<span class="k">await</span> ExecuteAsync(session, $<span class="s">&quot;UPDATE {dropTable} SET PickedBy=@characterId,PickupOperationId=@operationId WHERE DropId=@dropId AND PickedBy IS NULL AND ExpiresAt&gt;@now AND (OwnerCharacterId=@characterId OR OwnerUntil&lt;=@now)&quot;</span>,</code></pre></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/CombatRepository.cs">src/Server/SirupSaga.Persistence/CombatRepository.cs</a> 155행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code>Require(<span class="k">await</span> ExecuteAsync(session, $<span class="s">&quot;UPDATE {dropTable} SET PickedBy=@characterId,PickupOperationId=@operationId WHERE DropId=@dropId AND PickedBy IS NULL AND ExpiresAt&gt;@now AND (OwnerCharacterId=@characterId OR OwnerUntil&lt;=@now)&quot;</span>,</code></pre></figure>
 
 <figure>
 <img src="../education/diagrams/edu-09-reward.png" alt="몬스터 HP가 0이 되면 B에서 처치와 경험치가 정해지고, 다음 0에서 저장을 예약한다. 커밋되면 드롭이 생겨 처치자만 30초 동안 주울 수 있고 그 뒤에는 누구나 주울 수 있으며, 생성 후 120초가 지나면 만료된다. 저장 전에 프로세스가 죽으면 보상은 없다. 획득은 PickedBy가 빈 행만 바꾸는 갱신과 가방, 영수증이 한 트랜잭션에서 확정된다.">
@@ -174,7 +174,7 @@ node tools/exercises/add-skill.mjs --out .runtime/exercise/skill
 node tools/content/verify-content.mjs .runtime/exercise/skill
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -ContentRoot .runtime/exercise/skill
 dotnet run --project tools/SirupSaga.PracticeClient -- skill</code></pre>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/exercises/add-skill.mjs">tools/exercises/add-skill.mjs</a> 19–29행 · 기준 <code>1441f382</code></figcaption><pre tabindex="0"><code>abilities.skills.push({
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/exercises/add-skill.mjs">tools/exercises/add-skill.mjs</a> 19–29행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code>abilities.skills.push({
   ...template,
   skillId: 1901, name: <span class="s">'PebbleStrike'</span>, effect: 1, stackGroup: <span class="s">'skill:1901'</span>, effectContract: <span class="s">'exercise-attack'</span>, maximumLevel: 1,
   levels: [{

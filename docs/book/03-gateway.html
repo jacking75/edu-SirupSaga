@@ -14,7 +14,7 @@
 </header>
 <main id="main">
 <h1>3장. 패킷 한 개의 여행</h1>
-<p class="meta">예상 시간 75분(추정, 독자 실습으로 보정하지 않았다) · 기준 커밋 <code>1441f382</code></p>
+<p class="meta">예상 시간 75분(추정, 독자 실습으로 보정하지 않았다) · 기준 커밋 <code>d8ed92f1</code></p>
 <nav class="toc" aria-label="이 장의 차례"><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#read">실제 코드 읽기</a></li><li><a href="#fail">실패 재현</a></li><li><a href="#fix">대안 비교</a></li><li><a href="#task">독립 과제와 해설</a></li></ol></nav>
 <p class="lead">공격을 보냈는데 상대 화면에서는 몬스터의 체력이 그대로다. 서버가 공격을 거절했을까, 아직 처리할 차례가 오지 않았을까?</p>
 
@@ -61,7 +61,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1</code><
 
 <h3 id="browser">브라우저: 의도만 보낸다</h3>
 <p>클라이언트는 대상과 방향, 종류를 보낸다. 피해량은 보내지 않는다.</p>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../client/src/game/state/stores/CombatStore.ts">client/src/game/state/stores/CombatStore.ts</a> 188–195행 · 기준 <code>1441f382</code></figcaption><pre tabindex="0"><code>attack(kind: <span class="k">number</span>, target: { slot: <span class="k">number</span>; generation: <span class="k">number</span> }, direction: <span class="k">number</span>): <span class="k">string</span> | <span class="k">undefined</span> {
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../client/src/game/state/stores/CombatStore.ts">client/src/game/state/stores/CombatStore.ts</a> 188–195행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code>attack(kind: <span class="k">number</span>, target: { slot: <span class="k">number</span>; generation: <span class="k">number</span> }, direction: <span class="k">number</span>): <span class="k">string</span> | <span class="k">undefined</span> {
   <span class="k">const</span> binding = <span class="k">this</span>.binding();
   <span class="k">if</span> (!binding || <span class="k">this</span>.attackBlocked(kind)) <span class="k">return</span> <span class="k">undefined</span>;
   <span class="k">const</span> attackId = <span class="k">this</span>.attackId = crypto.randomUUID(); <span class="k">this</span>.wait(attackId);
@@ -73,11 +73,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1</code><
 
 <h3 id="gateway">Gateway: 해석하지 않고 넘긴다</h3>
 <p><code>GatewaySession</code>은 WebSocket 조각을 메시지 하나로 모으고, 순번이 증가하는지와 지금 상태에서 허용된 패킷인지, 1초에 100개와 64 KiB를 넘지 않는지를 본다. 월드 안의 패킷은 채널 이동 요청(<code>TransferUse</code>)을 빼면 본문을 열지 않는다. 공격마다 World나 API를 거치지 않는다.</p>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Gateway/NodeRelay.cs">src/Server/SirupSaga.Gateway/NodeRelay.cs</a> 57–59행 · 기준 <code>1441f382</code></figcaption><pre tabindex="0"><code><span class="c">// false의 처리는 호출자(GatewaySession) 책임이다.</span>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Gateway/NodeRelay.cs">src/Server/SirupSaga.Gateway/NodeRelay.cs</a> 57–59행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="c">// false의 처리는 호출자(GatewaySession) 책임이다.</span>
 <span class="k">public</span> <span class="k">bool</span> Send(GatewaySession session, <span class="k">byte</span>[] packet) =&gt;
     _routes.TryGetValue(session.Id, <span class="k">out</span> <span class="k">var</span> lane) &amp;&amp; lane.Send(Envelope(session, packet));</code></pre></figure>
 <p><code>Send</code>가 하는 일은 "지금 이 세션이 가야 할 노드의 송신 큐에 넣기"가 전부다. 큐는 개수와 바이트 양쪽에 한도가 있다. 한도가 없으면 느린 상대 때문에 메모리가 끝없이 늘어난다.</p>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Gateway/NodeLane.cs">src/Server/SirupSaga.Gateway/NodeLane.cs</a> 19–24행 · 기준 <code>1441f382</code></figcaption><pre tabindex="0"><code><span class="c">// 4096개 또는 8 MiB 중 먼저 닿는 쪽이 한도다. 전송 중인 batch도 끝날 때까지 byte 예약에 남는다.</span>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Gateway/NodeLane.cs">src/Server/SirupSaga.Gateway/NodeLane.cs</a> 19–24행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="c">// 4096개 또는 8 MiB 중 먼저 닿는 쪽이 한도다. 전송 중인 batch도 끝날 때까지 byte 예약에 남는다.</span>
 <span class="k">private</span> <span class="k">static</span> ByteQueue&lt;NodeEnvelope&gt; NewQueue() =&gt; <span class="k">new</span>(4096, 8 * 1024 * 1024, e =&gt; e.Packet.Length + EnvelopeCodec.FixedSize);
 
 <span class="k">private</span> <span class="k">int</span> _connected;
@@ -85,7 +85,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1</code><
 </code></pre></figure>
 
 <h3 id="queue">GameNode: 네트워크 thread는 게임을 만지지 않는다</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 116–132행 · 기준 <code>1441f382</code> · 생략: 주석 일부</figcaption><pre tabindex="0"><code><span class="k">public</span> <span class="k">bool</span> TryEnqueue(NodeCommand value)
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 116–132행 · 기준 <code>d8ed92f1</code> · 생략: 주석 일부</figcaption><pre tabindex="0"><code><span class="k">public</span> <span class="k">bool</span> TryEnqueue(NodeCommand value)
 {
     <span class="c">// Reserve per-session packet and byte capacity before adding to the</span>
     <span class="c">// multi-producer inbox.</span>
@@ -103,14 +103,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1</code><
     <span class="k">return</span> <span class="k">false</span>;
 }</code></pre></figure>
 <p>TCP를 읽는 task는 입력을 대기열에 넣기만 한다. 캐릭터와 몬스터를 바꾸는 일은 틱 thread가 시작한다. 이렇게 나누면 게임 상태에 잠금을 걸지 않아도 된다. 대신 패킷은 <strong>다음 틱까지 기다린다.</strong></p>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 255–258행 · 기준 <code>1441f382</code></figcaption><pre tabindex="0"><code><span class="c">// Frame cutoff: arrivals after this snapshot belong to the next frame.</span>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 255–258행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="c">// Frame cutoff: arrivals after this snapshot belong to the next frame.</span>
 <span class="k">int</span> count = Math.Min(_input.ApproxCount, 8192);
 <span class="k">for</span> (<span class="k">int</span> i = 0; i &lt; count &amp;&amp; _input.TryDequeue(<span class="k">out</span> <span class="k">var</span> command); ++i)
 {</code></pre></figure>
 <p>이 네 줄이 <dfn id="term-4">입력 마감</dfn>이다. 0을 시작한 시점에 대기열에 있던 만큼만 꺼낸다. 마감 직후에 도착한 패킷은 거의 50ms를 기다린다.</p>
 
 <h3 id="accept">접수와 판정은 다르다</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameCombat.cs">src/Server/SirupSaga.GameNode/FrameCombat.cs</a> 101–113행 · 기준 <code>1441f382</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> AcceptAttack(RuntimeSession session, AttackUse request)
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameCombat.cs">src/Server/SirupSaga.GameNode/FrameCombat.cs</a> 101–113행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> AcceptAttack(RuntimeSession session, AttackUse request)
 {
     <span class="k">if</span> (!CombatFence(session, request.MapId, request.BaselineId, request.SessionGeneration, request.OwnerEpoch))
     { AttackTrace.Write(<span class="s">&quot;N3.accept&quot;</span>, session.Binding.SessionGeneration, request.AttackId, _tick, <span class="s">&quot;result=FenceRejected&quot;</span>); <span class="k">return</span>; }
@@ -183,7 +183,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- flood</code></pre>
 <tr><td>GameNode만 수정</td><td>끊김</td><td>Ping에 응답</td></tr>
 <tr><td>GameNode와 Gateway 수정</td><td>Gateway가 <code>Rate exceeded</code>로 끊음</td><td>Ping에 응답</td></tr>
 </table></div>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/NodeListener.cs">src/Server/SirupSaga.GameNode/NodeListener.cs</a> 55–61행 · 기준 <code>1441f382</code></figcaption><pre tabindex="0"><code><span class="k">if</span> (runtime.TryEnqueue(<span class="k">new</span>(peer, envelope))) { TraceAttack(<span class="s">&quot;N1.inbox-enqueued&quot;</span>,envelope); <span class="k">continue</span>; }
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/NodeListener.cs">src/Server/SirupSaga.GameNode/NodeListener.cs</a> 55–61행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="k">if</span> (runtime.TryEnqueue(<span class="k">new</span>(peer, envelope))) { TraceAttack(<span class="s">&quot;N1.inbox-enqueued&quot;</span>,envelope); <span class="k">continue</span>; }
 <span class="c">// 종료 알림까지 넣지 못하면 노드 전체가 밀린 것이므로 연결을 닫는다.</span>
 <span class="k">if</span> (envelope.Packet.Length == 0) <span class="k">throw</span> <span class="k">new</span> InvalidDataException(<span class="s">&quot;Input queue saturated&quot;</span>);
 <span class="c">// 한도를 넘은 접속만 끊는다. Gateway는 빈 packet을 받으면 그 접속을 닫고 종료 알림을 돌려보낸다.</span>
