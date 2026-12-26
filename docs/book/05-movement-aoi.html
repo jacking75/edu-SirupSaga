@@ -15,7 +15,7 @@
 </header>
 <main id="main">
 <h1>5장. 보이는 세계의 경계</h1>
-<p class="meta">예상 시간 60분(추정, 사람의 소요 시간은 재지 않았다) · 기준 커밋 <code>866ec080</code></p>
+<p class="meta">예상 시간 90분(추정, 사람의 소요 시간은 재지 않았다) · 기준 커밋 <code>866ec080</code></p>
 <nav class="toc" aria-label="이 장의 차례"><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#overview">한눈에 보기: 진짜 위치는 서버의 것이다</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#read">실제 코드 읽기</a></li><li><a href="#fail">실패 재현</a></li><li><a href="#fix">수정과 대안 비교</a></li><li><a href="#task">독립 과제와 해설</a></li><li><a href="#apply">내 서버로 가져가기</a></li><li><a href="#check">스스로 확인</a></li></ol></nav>
 <p class="lead">오른쪽 화살표를 눌렀다. 내 캐릭터는 바로 움직이는데 서버는 아직 그 입력을 읽지도 않았다. 그리고 옆 사람의 화면에는 내가 조금 더 늦게 나타난다. 세 화면 가운데 어느 것이 진짜 위치인가?</p>
 
@@ -550,7 +550,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- foothold --content .runti
 <h2 id="check">스스로 확인</h2>
 <details>
 <summary>클라이언트가 1초 동안 <code>MoveInput</code>을 80개 보내면 캐릭터는 몇 번 움직이는가?</summary>
-<p>틱 수만큼, 약 20번이다. 한 틱에 4개까지만 받아들이고 그중 마지막 입력으로 한 번 계산한다. 순번이 너무 뛰거나 클라이언트 tick이 서버 시계와 맞지 않는 것은 그전에 버려진다. 1초에 100개를 넘겨 보내면 GameNode에 닿기 전에 Gateway가 그 접속을 닫는다(<a href="03-gateway.html#limits">3장</a>).</p>
+<p>틱 수만큼, 약 20번이다. 한 틱에 4개까지만 받아들이고 그중 마지막 입력으로 한 번 계산한다. 순번이 너무 뛰거나 클라이언트 틱이 서버 시계와 맞지 않는 것은 그전에 버려진다. 1초에 100개를 넘겨 보내면 GameNode에 닿기 전에 Gateway가 그 접속을 닫는다(<a href="03-gateway.html#limits">3장</a>).</p>
 </details>
 <details>
 <summary>보정 때 미확인 입력을 다시 실행하지 않고 서버 위치로만 옮기면 왜 뒤로 끌리는가?</summary>

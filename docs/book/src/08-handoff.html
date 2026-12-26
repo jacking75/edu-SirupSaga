@@ -53,7 +53,7 @@
 <tr><th scope="row">맵 lease</th><td>맵을 계산하는 GameNode</td><td>15초</td><td>맵의 owner epoch</td></tr>
 <tr><th scope="row">캐릭터 lease</th><td>캐릭터가 있는 GameNode</td><td>10초</td><td>캐릭터의 owner epoch</td></tr>
 <tr><th scope="row">coordinator lease</th><td>World 하나</td><td>15초</td><td>coordinator의 epoch</td></tr>
-<tr><th scope="row">route(어느 노드로 보낼지)</th><td>캐릭터마다 한 행</td><td>없음</td><td>route epoch</td></tr>
+<tr><th scope="row">경로(route, 어느 노드로 보낼지)</th><td>캐릭터마다 한 행</td><td>없음</td><td>route epoch</td></tr>
 </tbody>
 </table>
 <p><dfn>heartbeat</dfn>는 "나는 아직 살아 있다"고 주기적으로 적는 신호다. 노드는 자기 행의 heartbeat 기한을 계속 미루고, 기한이 지난 노드는 죽은 것으로 본다. 기한은 모두 <strong>DB의 시각</strong>으로 적고 비교한다. 노드는 약 2초마다 연장한다.</p>
@@ -212,7 +212,7 @@ UPDATE CharacterLeases
    SET OwnerNodeId=@target, OwnerEpoch=OwnerEpoch+1, LeaseUntil=@until, Revision=Revision+1
  WHERE CharacterId=@character
    AND OwnerNodeId=@source AND OwnerEpoch=@epoch AND LeaseUntil&gt;@now</code></pre>
-<p>조건에 <strong>지금의 주인, 지금의 epoch, 아직 유효한 기한</strong>이 모두 들어 있다. 갱신된 행이 1이 아니면 <code>lease_lost</code>다. 이 트랜잭션에는 캐릭터 위치와 HP·MP, 채널 입장 수, route가 함께 들어 있으므로 일부만 옮겨진 상태가 없다. 그 뒤 옛 서버가 옛 epoch로 쓰려 하면 같은 종류의 조건에 걸린다.</p>
+<p>조건에 <strong>지금의 주인, 지금의 epoch, 아직 유효한 기한</strong>이 모두 들어 있다. 갱신된 행이 1이 아니면 <code>lease_lost</code>다. 이 트랜잭션에는 캐릭터 위치와 HP·MP, 채널 입장 수, 경로(route)가 함께 들어 있으므로 일부만 옮겨진 상태가 없다. 그 뒤 옛 서버가 옛 epoch로 쓰려 하면 같은 종류의 조건에 걸린다.</p>
 <p>커밋 전(<code>Prepared</code>, <code>TargetReady</code>)의 lease 주인은 원본이지만, 그동안에도 원본의 자산 저장과 최종 저장은 <code>character_transferring</code>으로 거절된다. 커밋 뒤에는 대상이 주인이고 <code>Activated</code> 뒤에 입력을 받는다.</p>
 
 <h3 id="stop">어디서 멈추면 누가 쓸 수 있는가</h3>
@@ -287,7 +287,7 @@ dotnet run --no-build --artifacts-path .runtime/p11-process --project tools/Siru
 <tr><th>대안</th><th>얻는 것</th><th>잃는 것</th></tr>
 <tr><td>World가 "너는 더 이상 주인이 아니다"라고 알려 주기만 한다</td><td>DB 조건이 단순해진다</td><td>메시지가 늦거나 유실되면 주인이 둘이 된다</td></tr>
 <tr><td>모든 쓰기에 epoch 조건(지금)</td><td>통신이 끊긴 옛 서버도 쓸 수 없다</td><td>모든 저장 SQL이 조건을 빠뜨리지 않아야 한다</td></tr>
-<tr><td>lease 없이 route만 바꾼다</td><td>빠르고 구현이 짧다</td><td>중단된 인계를 누가 이어받을지 알 수 없다</td></tr>
+<tr><td>lease 없이 경로(route)만 바꾼다</td><td>빠르고 구현이 짧다</td><td>중단된 인계를 누가 이어받을지 알 수 없다</td></tr>
 <tr><td>lease 기한을 길게</td><td>일시적 지연에 덜 민감하다</td><td>서버가 죽은 뒤 다시 입장할 때까지 오래 기다린다</td></tr>
 </table>
 <aside class="why">

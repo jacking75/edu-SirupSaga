@@ -70,7 +70,7 @@
 <tr><td>경합(race)</td><td>—</td><td>둘 이상이 같은 값을 동시에 읽고 써서 누가 먼저였는지에 따라 결과가 달라지는 것</td><td><a href="04-task-graph.html#same-tick">4장</a></td></tr>
 <tr><td>교착(deadlock)</td><td>—</td><td>서로 상대가 쥔 것이 풀리기를 기다리며 모두 멈추는 것</td><td><a href="design-guide.html#p-owner">설계 카드 4</a></td></tr>
 <tr><td>의존 그래프</td><td><code>StaticGraph</code></td><td>"이 작업이 끝나야 저 작업을 한다"는 관계를 이어 둔 것. 선행이 끝난 작업부터 병렬로 돈다</td><td><a href="04-task-graph.html#wavefront">4장</a></td></tr>
-<tr><td>wavefront(9색)</td><td><code>WavefrontGrid</code></td><td>겹치는 구역이 동시에 돌지 않도록 색으로 순서를 정해 물결처럼 실행하는 방법</td><td><a href="04-task-graph.html#wavefront">4장</a></td></tr>
+<tr><td>wavefront(9색)</td><td><code>WavefrontGrid</code></td><td>겹치는 section이 동시에 돌지 않도록 색으로 순서를 정해 물결처럼 실행하는 방법</td><td><a href="04-task-graph.html#wavefront">4장</a></td></tr>
 <tr><td>section(섹션)</td><td><code>section</code></td><td>맵을 256px로 나눈 칸. B의 병렬 단위</td><td><a href="04-task-graph.html">4장</a></td></tr>
 <tr><td>배타 작업</td><td><code>ExclusiveTask</code></td><td>선언한 자원이 겹치면 순서대로 실행되는 작업</td><td><a href="04-task-graph.html">4장</a></td></tr>
 <tr><td>actor</td><td><code>ActorView</code></td><td>맵에 있는 캐릭터·몬스터 같은 존재 하나. 화면에 알릴 단위다</td><td><a href="05-movement-aoi.html">5장</a></td></tr>

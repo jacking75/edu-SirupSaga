@@ -68,7 +68,7 @@
 <ol class="flow">
 <li><b>0 Admin</b>바깥에서 온 것을 상태에 반영한다</li>
 <li><b>A NonSpatial</b>위치와 상관없는 작업</li>
-<li><b>B Spatial</b>이동·전투를 구역별로 계산한다</li>
+<li><b>B Spatial</b>이동·전투를 section별로 계산한다</li>
 <li><b>C Migrate</b>바뀐 위치를 한 곳에 게시한다</li>
 <li><b>D Deliver</b>세션마다 보낼 것을 만든다</li>
 </ol>
@@ -450,7 +450,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- graph --layout spread</co
 <span class="line noted" data-n2 data-ln="❷ 193">            ThreadPool.UnsafeQueueUserWorkItem(_runners[s], preferLocal: <span class="k">true</span>);</span>
 <span class="line" data-ln="194"></span>
 <span class="line noted" data-n3 data-ln="❸ 195">    <span class="k">if</span> (Interlocked.Decrement(<span class="k">ref</span> _outstanding) == 0) _frameDone.Set();</span>
-<span class="line" data-ln="196">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 1(선행 0과 3)처럼 선행이 여럿인 노드는 두 worker가 동시에 끝나며 수를 줄일 수 있다. <code>--_remaining[s]</code>로 쓰면 위의 HP와 같은 경합이 생긴다. 원자적 감소는 0을 보는 thread가 정확히 하나임을 보장한다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 0으로 만든 thread가 그 section을 ThreadPool에 넣는다. 전체를 지켜보는 조정자가 없다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 마지막 노드가 끝난 것을 알려 <code>RunFrame()</code>에서 기다리는 틱 thread를 깨운다.</li></ol></figure>
+<span class="line" data-ln="196">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 1(선행 0과 3)처럼 선행이 여럿인 노드는 두 worker가 동시에 끝나면서 남은 선행 수를 동시에 줄일 수 있다. <code>--_remaining[s]</code>로 쓰면 위의 HP와 같은 경합이 생긴다. 원자적 감소는 0을 보는 thread가 정확히 하나임을 보장한다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 0으로 만든 thread가 그 section을 ThreadPool에 넣는다. 전체를 지켜보는 조정자가 없다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 마지막 노드가 끝난 것을 알려 <code>RunFrame()</code>에서 기다리는 틱 thread를 깨운다.</li></ol></figure>
 <p>그래프는 맵 구성이 바뀔 때만 다시 만들고 매 틱 재사용한다. 틱마다 하는 일은 "남은 선행 수" 배열을 복사하고 선행이 없는 노드를 넣는 것이다.</p>
 
 <h3 id="same-tick">같은 틱의 두 공격</h3>
