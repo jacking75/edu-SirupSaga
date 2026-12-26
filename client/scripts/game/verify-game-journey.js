@@ -210,7 +210,7 @@ async page => {
       const mobs = world.actors.filter(a => a.kind === 3 && a.contentId === 'mob:100100' && a.hp > 0 && Math.abs(a.y - me.y) < 40);
       if (mobs.length === 0) {
         // 서쪽 연습길에서 입장·부활하면 동쪽으로 걸어 달팽이를 AOI 안에 둔다.
-        if (me.x < -150) await moveTo(page, -130, 18, 15000);
+        if (me.x < -150) await moveTo(page, -130, 18, 15000).catch(() => undefined);
         else await sleep(500);
         continue;
       }
@@ -227,20 +227,26 @@ async page => {
 
     // ---- 3. 장비 벗기·다시 입기 ----
     stage = 'equip';
+    // 사냥터에 선 채로 착용을 바꾸면 그 사이 쓰러질 수 있다. 마을로 간 뒤 다른 단계처럼 실패하면 부활하고 다시 한다.
+    let gear, moved;
+    await retryStage(page, async () => {
+    await reviveIfDead(page);
+    if ((await mapId(page)) !== town) await usePortal(page, town);
     const equipped = (await G(page, 'inventory')).snapshot.items.filter(item => item.slot < 0);
     if (equipped.length === 0) throw new Error('no equipped item to toggle');
-    const gear = equipped.find(item => item.slot === -5) ?? equipped[0];
+    gear = equipped.find(item => item.slot === -5) ?? equipped[0];
     await page.keyboard.press('e');
     await page.waitForSelector(tid(`equip-${-gear.slot}`), { timeout: 10000 });
     await page.dblclick(tid(`equip-${-gear.slot}`));
     await page.waitForFunction(id => window.sirupSagaGame.inventory.snapshot.items.find(i => i.instanceId === id)?.slot > 0, gear.instanceId, { timeout: 15000 });
-    const moved = (await G(page, 'inventory')).snapshot.items.find(item => item.instanceId === gear.instanceId);
+    moved = (await G(page, 'inventory')).snapshot.items.find(item => item.instanceId === gear.instanceId);
     await page.keyboard.press('i');
     await page.waitForSelector(tid('bag-grid'), { timeout: 10000 });
     await shot(page, 'inventory');
     await page.dblclick(tid(`bag-${moved.category}-${moved.slot}`));
     await page.waitForFunction(id => (window.sirupSagaGame.inventory.snapshot.items.find(i => i.instanceId === id)?.slot ?? 1) < 0, gear.instanceId, { timeout: 15000 });
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+    });
     pass(stage, { itemId: gear.itemId, slot: gear.slot });
 
     // ---- 4. 마을 NPC 퀘스트(로저, 퀘스트 2 시작) ----

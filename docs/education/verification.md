@@ -64,6 +64,24 @@
 | 생명주기 모드의 `instance_original_query_no_rewarp` | 순간이동 응답 수정(`62a31180`) 뒤로 도착하기 시작한 첫 결과를 조회 응답으로 읽었다. 수정 전에는 그 결과가 유실됐다 | 첫 결과를 먼저 받아 확인 |
 | 생명주기 모드의 `TransferResult` 시간 초과(간헐) | 운영 명령의 100ms 간격 제한(`admin_rate_limited`)에 걸렸다 | 이동 명령 앞에 160ms 대기 |
 
+### 입력 한도 수정 뒤의 재실행
+
+`1441f382`의 서버 코드와 클라이언트 수정 `c845887f`에서 SQLite로 다시 실행했다. 3절의 다른 항목(`EventRuntimeChecks`, `SackRuntimeChecks`, `ServiceReplicaChecks`, `P14RuntimeChecks`, `start-distributed.ps1`)은 다시 실행하지 않았다.
+
+| 항목 | 결과 |
+|---|---|
+| `DistributedRuntimeChecks --routes --crashes` | PASS(111초) |
+| `DistributedRuntimeChecks --commit-response-hold --supersession --instances` | PASS(57초) |
+| `verify-transport.mjs`, `--slow` | 검사의 전송량을 줄인 뒤 PASS |
+| `DbTool verify-sqlite-game-runtime`(headless Edge) | 검사 스크립트를 두 번 고친 뒤 PASS. 여정 10단계, 재시도 0 |
+
+| 실패 | 원인 | 고친 것 |
+|---|---|---|
+| `verify-transport.mjs --slow` | 검사가 초당 약 310 KB를 보내 새 한도(64 KiB)에서 먼저 끊겼다. 수정 때 이 검사를 다시 실행하지 않아 뒤늦게 알았다 | 초당 약 59 KB로 줄인다 |
+| 여정의 착용 단계 시간 초과 | 사냥터에 선 채 착용을 바꾸는 사이 캐릭터가 쓰러졌다(실패 화면으로 확인). 게임 결함이 아니다 | 마을에서 바꾸고 쓰러지면 부활해 다시 한다 |
+| 여정의 사냥 중 걷기 시간 초과 | 원인은 확인하지 못했다. 캐릭터는 살아 있었고 연결은 정상이었다 | 반복문의 다른 이동처럼 다음 회차에 다시 시도한다 |
+| 여정 실패 사유가 출력되지 않음 | `DbTool`이 `GAME_JOURNEY_FAILED` 진단을 읽지 않았다 | 읽어 출력한다 |
+
 ## 4. MySQL
 
 SQLite와 같은 검사와 실습을 MySQL로 실행해 결과를 대조했다. 접속 문자열은 환경 변수로만 넘겼고 검사 도구는 전용 DB를 만들어 썼다.

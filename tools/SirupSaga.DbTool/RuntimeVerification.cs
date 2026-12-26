@@ -684,12 +684,12 @@ internal static class RuntimeVerification
             {
                 // The verifier's diagnostic has an explicit non-secret schema.
                 // Never print the CLI stream: fill/cookie logs may hold secrets.
-                var marker = System.Text.RegularExpressions.Regex.Match(result, @"(?:P(?:0[456789]|10|11|12|13|14)_BROWSER_DIAGNOSTIC|P16_SCRIPT_PORTAL_DIAGNOSTIC|P16_SACK_DIAGNOSTIC):(\{[^\r\n]*\})");
+                var marker = System.Text.RegularExpressions.Regex.Match(result, @"(?:P(?:0[456789]|10|11|12|13|14)_BROWSER_DIAGNOSTIC|P16_SCRIPT_PORTAL_DIAGNOSTIC|P16_SACK_DIAGNOSTIC|GAME_JOURNEY_FAILED):(\{[^\r\n]*\})");
                 if (marker.Success)
                 {
                     using var diagnostic = JsonDocument.Parse(marker.Groups[1].Value);
                     if(fieldEvent||community||furniture||sacks) await File.WriteAllTextAsync(Path.Combine(root,".runtime",(sacks?"p16-sacks":furniture?"p16-furniture":community?"p14":"p12")+"-browser-diagnostic-"+provider.ToLowerInvariant()+"-"+DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()+".json"), diagnostic.RootElement.GetRawText());
-                    Console.Error.WriteLine((sacks ? "P16_SACK" : community ? "P14" : abilityExtended ? "P08" : cashPet ? "P13" : fieldEvent ? "P12" : transfer ? "P11" : economy ? "P10" : social ? "P09" : ability ? "P08" : npc ? "P07" : inventory ? "P06" : combat ? "P05" : "P04") + "_BROWSER_DIAGNOSTIC:" + diagnostic.RootElement.GetRawText());
+                    Console.Error.WriteLine((gameJourney ? "GAME_JOURNEY" : sacks ? "P16_SACK" : community ? "P14" : abilityExtended ? "P08" : cashPet ? "P13" : fieldEvent ? "P12" : transfer ? "P11" : economy ? "P10" : social ? "P09" : ability ? "P08" : npc ? "P07" : inventory ? "P06" : combat ? "P05" : "P04") + "_BROWSER_DIAGNOSTIC:" + diagnostic.RootElement.GetRawText());
                 }
                 throw new PersistenceException("browser_runtime_failed");
             }

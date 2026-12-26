@@ -148,12 +148,12 @@ if (process.argv.includes('--slow')) {
   let timer;
   try {
     await accepted(client);
-    const dto = new Ping(); dto.label = 'x'.repeat(4096); dto.samples = Array(128).fill(9223372036854775807n);
+    const dto = new Ping(); dto.label = 'x'.repeat(800); dto.samples = Array(16).fill(9223372036854775807n);
     dto.operationId = operationId;
     const body = Ping.serialize(dto);
     let sequence = 1, sent = 0;
     client.socket.pause();
-    // 60 packets/sec is below the Gateway rate limit. Only S2C consumption is paused.
+    // Gateway의 접속당 한도(1초 100개·64 KiB)보다 적게 보낸다. 받는 쪽만 멈춘다.
     timer = setInterval(() => {
       if (client.closed) return;
       client.send(encodePacket(PacketId.Ping, ++sequence, BigInt(sequence), body)); ++sent;
