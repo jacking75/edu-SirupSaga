@@ -7,7 +7,7 @@
 | 항목 | 확인한 값 |
 |---|---|
 | OS | Windows 11 Pro |
-| .NET SDK | 10.0.400 계열(`global.json`: 10.0.400, `rollForward: latestFeature`) |
+| .NET SDK | 10.0.400 계열 |
 | Node.js / npm | 26.13.1 / 11.20.0. Vite 7이 요구하는 하한(20.19 또는 22.12)은 실행해 확인하지 않았다 |
 | 브라우저 | Edge(헤드리스) |
 | DB | SQLite |
@@ -30,7 +30,9 @@
 
 ## 처음부터 첫 접속까지
 
-PowerShell에서 저장소 루트 기준이다.
+저장소에서 SDK 버전을 고정하지 않는다. 저장소 루트에서 `dotnet --version`으로 선택된 SDK를 확인한다. 각 `.csproj`에 대상 프레임워크와 빌드 옵션을 적고, NuGet 패키지는 `PackageReference`에 버전을 명시한다. 서버와 도구는 `net10.0`, Roslyn 분석기인 `Mmo.Analyzers`는 `netstandard2.0`을 대상으로 한다.
+
+PowerShell에서 저장소 루트를 기준으로 실행한다.
 
 ```powershell
 dotnet build SirupSaga.slnx
@@ -73,7 +75,7 @@ npm.cmd --prefix client run dev
 
 | 증상 | 원인 | 고친 곳 |
 |---|---|---|
-| `NU1015`, `NETSDK1241` | 중앙 빌드 설정 파일(`Directory.Build.props`, `Directory.Packages.props` 등)이 없었다 | 커밋 `d8468696` |
+| `NU1015`, `NETSDK1241` | 패키지 버전과 대상 프레임워크가 누락됐다 | 커밋 `d8468696`에서 해결했다. 현재는 각 `.csproj`에 명시한다 |
 | `NU1903` 취약점 경고로 빌드 실패 | `Microsoft.Data.Sqlite` 버전 | 10.0.13 (`d8468696`) |
 | 프로토콜 해시 불일치 | Windows 줄바꿈(CRLF)이 생성물 해시에 들어갔다 | ProtocolTool의 `NewLine="\n"` |
 | `verify-content.mjs`가 `ENOENT` | 저자 PC에만 있는 원본 폴더를 읽으려 했다 | 원본이 없으면 비교를 건너뛴다 |

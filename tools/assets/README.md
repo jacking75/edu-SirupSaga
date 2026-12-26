@@ -1,6 +1,6 @@
 # 자산 빌드 도구
 
-`client` 빌드와 독립된 Node 도구다. 계약은 [클라이언트 계획 6.1~6.3절](../../docs/client-implementation-plan.md)을 따른다.
+`client` 빌드와 독립된 Node 도구다.
 
 ## 실행 순서
 

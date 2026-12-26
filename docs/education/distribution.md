@@ -70,11 +70,12 @@
 
 | 대상 | 확인 결과 | 판정 |
 |---|---|---|
-| 플레이테스트 기록 | 참가 기록은 `.runtime/playtest`에만 쌓이고 Git에 없다. 수집은 동의한 브라우저의 임의 UUID만 쓴다(절차는 `docs_working/playtest.md`) | 유지 |
+| 플레이테스트 기록 | 참가 기록은 `.runtime/playtest`에만 쌓이고 Git에 없다. 수집은 동의한 브라우저의 임의 UUID만 쓴다 | 유지 |
 | 계정·채팅·DB 예제 | 커밋된 DB 파일이 없다. 검사 도구는 실행 때마다 가상 계정을 만든다 | 유지 |
 | 비밀값 | 저장소 검색에서 API 키·개인 키 형태 문자열을 찾지 못했다 | 유지 |
 | 개인 경로 | 검증 스크립트·evidence의 `C:/github_dev/SirupSaga/…`를 상대 경로로 바꿨다 | 교체 완료 |
-| `AGENTS.md`, `docs_working/` | 작업 지침·기록이며 저자 PC의 사용자 폴더 경로가 있다 | 제외(`.gitattributes`의 `export-ignore`). GitHub 저장소에는 남는다. 개발 문서에 있는 이 폴더 링크는 묶음에서 열리지 않는다 |
+| `AGENTS.md` | 작업 지침에 저자 PC의 사용자 폴더 경로가 있다 | `.gitattributes`의 `export-ignore`로 출판 묶음에서 제외한다 |
+| `docs_working/` | 개발 중 사용하는 로컬 작업 문서다 | `.gitignore`로 Git 추적에서 제외한다 |
 
 ## 과거 Git 이력
 

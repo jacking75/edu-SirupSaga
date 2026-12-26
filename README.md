@@ -4,7 +4,7 @@
 
 SirupSaga는 2D 횡스크롤 온라인 RPG의 서버와 브라우저 클라이언트를 함께 읽으며 이런 문제를 공부하는 저장소다. 게임 서버 개발을 준비한다면 하나의 요청이 지나가는 경로부터 따라가 보자. 현업 개발자라면 같은 요청이 겹치거나 맵을 담당하는 서버가 바뀌는 순간에 어떤 보장이 필요한지 살펴보자.
 
-[첫 코드 실습](#첫-코드-실습) · [서버 구조](#서버-구조) · [학습 순서](#학습-순서) · [로컬 실행](#로컬-실행) · [검증](#검증)
+[첫 코드 실습](#첫-코드-실습) · [게임 통신 흐름](#게임-통신-흐름) · [서버 구조](#서버-구조) · [학습 순서](#학습-순서) · [로컬 실행](#로컬-실행) · [검증](#검증)
 
 ## 어디서 시작할까
 
@@ -54,6 +54,14 @@ var concurrent = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => repositor
 다음에는 같은 보상 ID로 지급량을 바꾼 경우와 같은 공격에 새 보상 ID를 붙인 경우를 비교한다. 검사에서 각각 `combat_payload_conflict`와 `attack_reward_conflict`를 기대하는 이유를 설명해 보자.
 
 </details>
+
+## 게임 통신 흐름
+
+공격 키를 누르면 누가 피해량을 정할까? 브라우저가 보낸 공격 요청은 **Gateway**를 거쳐 현재 맵을 담당하는 게임 서버 **GameNode**에 도착한다. GameNode가 공격이 닿았는지 판정하고 피해량을 계산한다. 브라우저는 돌아온 결과로 몬스터의 체력 표시를 갱신한다.
+
+![플레이어가 채널을 직접 선택하면 브라우저가 API에서 입장권을 받는다. 입장 후 공격 요청은 WebSocket으로 Gateway에, 내부 TCP로 GameNode에 전달된다. 피해량과 남은 체력은 반대 방향으로 돌아온다.](docs/diagrams/12-game-communication.svg)
+
+그림의 3단계를 코드로 따라가려면 [브라우저의 AttackUse 전송](client/src/game/net/commands.ts) → [Gateway의 메시지 중계](src/Server/SirupSaga.Gateway/GatewaySession.cs) → [GameNode의 AttackResult 생성](src/Server/SirupSaga.GameNode/FrameCombat.cs) → [브라우저의 결과 수신](client/src/game/app/GameClient.ts) 순으로 읽는다.
 
 ## 서버 구조
 
@@ -131,7 +139,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 <details>
 <summary>포트, 개발 화면과 로컬 데모</summary>
 
-[개발 도구](http://127.0.0.1:25041/dev/)에서 콘텐츠를 확인한다. 개발 서버의 `/?scene=physics` 등으로 개별 장면을 열 수 있다. 별도 SQLite를 사용하는 초대판은 다른 로컬 서비스를 종료한 뒤 `node tools/start-local-demo.mjs`로 실행한다. 데모 절차는 저장소의 작업 기록 `docs_working/playtest.md`에 있으며 출판 묶음에는 없다.
+[개발 도구](http://127.0.0.1:25041/dev/)에서 콘텐츠를 확인한다. 개발 서버의 `/?scene=physics` 등으로 개별 장면을 열 수 있다. 별도 SQLite를 사용하는 초대판은 다른 로컬 서비스를 종료한 뒤 `node tools/start-local-demo.mjs`로 실행한다.
 
 </details>
 
@@ -197,6 +205,5 @@ MySQL 검사는 실습 전용 환경에서 실행한다. 예를 들어 전투 DB
 
 ## 설계와 출처
 
-- [서버·프로토콜·DB 계약](docs/contracts.md)과 [클라이언트 설계](docs/client-implementation-plan.md)에서 각 구성 요소의 경계를 확인할 수 있다.
-- [기존 구현 계획](docs/design-and-implementation-plan.md)과 [출처 분석](docs/source-analysis.md)은 교육판 전환 전의 설계 근거와 미확정 범위를 기록한다. 과거 단계의 완료 표시는 현재 커밋의 실행 검증과 구분한다.
+- [서버 설계](docs/server-architecture.md)와 [서버·프로토콜·DB 계약](docs/contracts.md)에서 각 구성 요소의 경계를 확인할 수 있다. 교육판에서 실제로 확인한 범위는 [검증 기록](docs/education/verification.md)에 정리했다.
 - [Mmo 프레임워크 고지](src/Framework/LICENSE)와 [Valhalla 고지](third-party/Valhalla/LICENSE)를 보존한다. 게임 데이터, 그림, 음원, 책에 쓰는 자료의 출처와 배포 조건은 [배포 판정표](docs/education/distribution.md)에 정리했다. 자체 코드는 [LICENSE](LICENSE), 원고와 그림·음원·영상은 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)를 따른다.

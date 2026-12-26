@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+ <PropertyGroup>
+  <OutputType>Exe</OutputType>
+  <TargetFramework>net10.0</TargetFramework>
+  <ImplicitUsings>enable</ImplicitUsings>
+  <Nullable>enable</Nullable>
+ </PropertyGroup>
  <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" /></ItemGroup>
  <ItemGroup Condition="'$(SackLegacyDependencyRoot)' != ''">
   <Reference Include="$(SackLegacyDependencyRoot)/*.dll" Exclude="$(SackLegacyDependencyRoot)/SirupSaga.P14DbChecks.dll;$(SackLegacyDependencyRoot)/SirupSaga.P14RuntimeChecks.dll" />

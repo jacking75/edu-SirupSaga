@@ -6,7 +6,7 @@
 - [x] 콘텐츠 재구성과 three.js projection 계약을 정의한다.
 - [x] P01 이후 생성된 DTO·실제 SQL·브라우저 왕복으로 계약을 검증한다.
 
-P01~P05의 패킷·DB·브라우저 계약은 실제 코드와 단계별 검증으로 확정했다. 이후 기능의 표와 메시지 예시는 해당 단계에서 구현·검증할 설계이며 전체 기능 완료를 뜻하지 않는다. 현재 결과는 `docs_working/verification/Pxx.md`를 따른다.
+P01~P05의 패킷·DB·브라우저 계약은 실제 코드와 단계별 검증으로 확정했다. 이후 기능의 표와 메시지 예시는 해당 단계에서 구현·검증할 설계이며 전체 기능 완료를 뜻하지 않는다. 교육판의 실행 결과는 [검증 기록](education/verification.md)에서 확인한다.
 
 ## 1. 외부 패킷
 
@@ -62,9 +62,9 @@ P01 계약 검증은 실제 C#→TS→C# 왕복, UTF-8 한글·null/empty·bigin
 
 기능별로 명시적인 Full/Delta를 구현하고 UI 상태를 각 계약에 맞게 갱신한다.
 
-현재 구현된 PacketId는 Hello1/HelloResult2/Ping3/Pong4/ProtocolError5/Authenticate6/AuthResult7/LeaveWorld8/LeaveResult9, MapEnter10/SnapshotChunk11/ActorSpawn12/ActorDelta13/ActorDespawn14/BaselineRequest15, MoveInput16/MoveAck17/PortalUse18/PortalResult19, AttackUse20/AttackResult21/CombatFull22/DropPickup23/PickupResult24/ReviveUse25/ReviveResult26, InventoryUse27/InventoryResult28/InventoryFull29/InventoryDelta30/InventoryQuery31/InventoryRequest32/PickupQuery33, NpcOpen34/NpcUse35/NpcQuery36/NpcRequest37/NpcFull38/NpcResult39/StorageFull40/QuestFull41, AbilityUse42/AbilityQuery43/AbilityRequest44/AbilityFull45/AbilityResult46/AbilityEvent47이다. `tools/SirupSaga.ProtocolTool`이 생성한 manifest가 실제 번호·필드·schema hash의 기준이다. P06/P07의 대표 운영·양 DB·실제 브라우저·재시작을 검증했다. P08의 전달 범위와 검증은 [P08](../docs_working/verification/P08.md)을 따른다. P09 이후 예시는 아직 등록된 wire가 아니다.
+현재 구현된 PacketId는 Hello1/HelloResult2/Ping3/Pong4/ProtocolError5/Authenticate6/AuthResult7/LeaveWorld8/LeaveResult9, MapEnter10/SnapshotChunk11/ActorSpawn12/ActorDelta13/ActorDespawn14/BaselineRequest15, MoveInput16/MoveAck17/PortalUse18/PortalResult19, AttackUse20/AttackResult21/CombatFull22/DropPickup23/PickupResult24/ReviveUse25/ReviveResult26, InventoryUse27/InventoryResult28/InventoryFull29/InventoryDelta30/InventoryQuery31/InventoryRequest32/PickupQuery33, NpcOpen34/NpcUse35/NpcQuery36/NpcRequest37/NpcFull38/NpcResult39/StorageFull40/QuestFull41, AbilityUse42/AbilityQuery43/AbilityRequest44/AbilityFull45/AbilityResult46/AbilityEvent47이다. `tools/SirupSaga.ProtocolTool`이 생성한 manifest가 실제 번호·필드·schema hash의 기준이다. P06/P07의 대표 운영·양 DB·실제 브라우저·재시작을 검증했다. P09 이후 예시는 아직 등록된 wire가 아니다.
 
-CL03 표현용 보강으로 ActorEffectBatch85(S2C)·DropEventBatch86(S2C)·EmotionUse87(C2S)·CharacterInfoQuery88(C2S)·CharacterInfoView89(S2C)를 추가하고 Gateway 허용 목록에 넣었다. 기존 DTO에는 ActorView/ActorDelta.Facing(−1/1), AttackResult.Critical/Miss, SocialChat.SenderSlot/SenderGeneration을 마지막 필드로 추가했고 AttackUse.TargetSlot/TargetGeneration은 0/0(대상 없는 헛스윙)을 허용한다. ActorEffectBatch와 DropEventBatch는 연출 전용이다. 재전송·순서를 보장하지 않으며 HP는 ActorDelta, 드롭은 CombatFull, 성장은 CombatFull.Stats가 권위다. 서버는 D에서 수신자의 현재 baseline view에 같은 slot·generation으로 보이는 출처·대상만 넣고, 수신자별 프레임당 효과32개·효과당 대상15개·대상당 피해 줄15개를 넘는 피해는 대상별 합계(Kind7) 하나로 보낸다. 드롭 사건은 수신자 주변 ±600/±400px에서 프레임당128개까지다. 클라이언트는 baseline·map instance·actor generation이 다르면 항목을 버리고 자기 AttackResult와 같은 AttackId의 효과는 중복 연출하지 않는다. 세부 필드와 검증은 [CL03](../docs_working/verification/CL03.md)을 따른다.
+CL03 표현용 보강으로 ActorEffectBatch85(S2C)·DropEventBatch86(S2C)·EmotionUse87(C2S)·CharacterInfoQuery88(C2S)·CharacterInfoView89(S2C)를 추가하고 Gateway 허용 목록에 넣었다. 기존 DTO에는 ActorView/ActorDelta.Facing(−1/1), AttackResult.Critical/Miss, SocialChat.SenderSlot/SenderGeneration을 마지막 필드로 추가했고 AttackUse.TargetSlot/TargetGeneration은 0/0(대상 없는 헛스윙)을 허용한다. ActorEffectBatch와 DropEventBatch는 연출 전용이다. 재전송·순서를 보장하지 않으며 HP는 ActorDelta, 드롭은 CombatFull, 성장은 CombatFull.Stats가 권위다. 서버는 D에서 수신자의 현재 baseline view에 같은 slot·generation으로 보이는 출처·대상만 넣고, 수신자별 프레임당 효과32개·효과당 대상15개·대상당 피해 줄15개를 넘는 피해는 대상별 합계(Kind7) 하나로 보낸다. 드롭 사건은 수신자 주변 ±600/±400px에서 프레임당128개까지다. 클라이언트는 baseline·map instance·actor generation이 다르면 항목을 버리고 자기 AttackResult와 같은 AttackId의 효과는 중복 연출하지 않는다.
 
 P04 MoveInput은 long InputSequence/ClientTick·SessionGeneration/OwnerEpoch·MapId/BaselineId·각각−1~1의 수평/수직 입력·Jump/DropThrough를 가진다. sequence는1~9e12, clientTick은0~9e12이며 최초 입력의 시간 원점을 서버 tick에 바인딩하고−8/+4tick 범위를 검사한다. 프레임당4개를 합쳐 B의 한50ms tick만 계산하고4tick 초과 입력 공백은 중립으로 바꾼다. MoveAck는 확정 last accepted sequence·전체 fixed PhysicsFrame·physics/content version과 동일한 map/baseline/session/owner 식별자를 가진다. portal의 intent receipt는 최근32개를 유지하며 새 맵의 MapEnter/chunk 이후에 result/ack를 전달한다.
 
@@ -135,7 +135,7 @@ DB invariant는 affected row 수를 확인하는 CAS, unique constraint, transac
 
 원본 Data.nx/WZ가 없으므로 P00부터 코드·스크립트·JSON과 웹 관찰을 입력으로 하는 reconstruction pack을 만든다. NX converter는 현재 필수 작업이 아니다. 나중에 데이터가 제공되면 동일 normalized schema를 출력하는 importer를 추가하고 기존 근거/수치 변경을 diff로 검토한다.
 
-사용자 확정에 따라 P00~P16은 테스트용 임시 visual pack을 사용하고 정식 이미지 제작은 P17 마지막 품질 개선에서 수행한다. 2026-10-05 Q04로 정식 이미지는 [클라이언트 계획](client-implementation-plan.md)의 Poe 경유 Gemini 이미지 생성 파이프라인(누적 $15 상한)으로 P17 이전에 만들고 예산 밖 그림은 three.js 절차적 임시 그림으로 만들며, visual 자산은 contentHash와 분리한 asset manifest로 관리한다. 임시 pack은 대략적인 형태·크기·anchor·장비 부착점·레이어와 최소 action 구분을 갖춘다. 상세한 원화·질감·완성 프레임·UI 이미지 품질은 이전 단계의 완료 조건으로 요구하지 않는다.
+사용자 확정에 따라 P00~P16은 테스트용 임시 visual pack을 사용하고 정식 이미지 제작은 P17 마지막 품질 개선에서 수행한다. 2026-10-05 Q04로 정식 이미지는 Poe 경유 Gemini 이미지 생성 파이프라인(누적 $15 상한)으로 P17 이전에 만들고 예산 밖 그림은 three.js 절차적 임시 그림으로 만들며, visual 자산은 contentHash와 분리한 asset manifest로 관리한다. 임시 pack은 대략적인 형태·크기·anchor·장비 부착점·레이어와 최소 action 구분을 갖춘다. 상세한 원화·질감·완성 프레임·UI 이미지 품질은 이전 단계의 완료 조건으로 요구하지 않는다.
 
 `VisualBounds`, `CollisionBounds`, `Hitbox`, `Origin/Anchor`, `AttachmentPoints`, `Layer`, `AnimationAction`을 별도로 정의한다. visual pack의 temporary/final 표시는 콘텐츠 규칙의 verified/inferred 상태와 분리한다. P17의 정식 이미지 교체는 기존 content ID와 물리/판정 계약을 유지하고 visual hash만 필요한 범위에서 갱신한다. 크기 변경이 필요하면 서버/클라이언트의 영향부터 검토한다.
 
@@ -154,7 +154,7 @@ NPC 대화는 원본의 색·굵기·아이템/스킬/맵 이름·아이콘·선
 
 P07 wire는 일반 자산 작업을 NpcUse의 명시적인 Action과 사용 필드로 표현한다. ConversationId·단조 StepId·NPC handle/generation·opening baseline·map/session/owner를 검증한다. Back도 새 Step을 발급한다. 내부 자동 종료는 캡처 Step 이후 같은 opening binding의 최신 DB Step을 CAS로 닫으며 클라이언트 Cancel은 정확한 Step을 요구한다. 이미 확정된 과거 영수증과 현재 소유자의 자산·대화 projection을 분리해 조회한다. 택시는 비용과 저장 목적지를 같은 transaction에서 확정하고 새 효과의 matching completion만 이동한다.
 
-NpcFull은 Inventory/Stats/Quest/Storage/Appearance revision을 참조한다. StorageFull과 QuestFull은 동일 fence·snapshot·revision의 전체 chunk를 설치해야 확정된다. 큰 퀘스트 묶음은 객체1024·배열128·packet65536byte 상한 안에서 가변 분할하고 프레임마다 송신량을 제한한다. migration005는 NpcOperations/NpcConversations/NpcCharacterMetadata, AccountStorage/AccountStorageItems, CharacterQuests/CharacterQuestKills/QuestKillCredits를 등록한다. generic 처치 credit는 원래 KillReward transaction과 unique kill/character/quest/mob key를 사용하며 포기·재시작 generation을 검증한다. 이 운영 연결의 실제 검증 상태는 [P07](../docs_working/verification/P07.md)을 따른다.
+NpcFull은 Inventory/Stats/Quest/Storage/Appearance revision을 참조한다. StorageFull과 QuestFull은 동일 fence·snapshot·revision의 전체 chunk를 설치해야 확정된다. 큰 퀘스트 묶음은 객체1024·배열128·packet65536byte 상한 안에서 가변 분할하고 프레임마다 송신량을 제한한다. migration005는 NpcOperations/NpcConversations/NpcCharacterMetadata, AccountStorage/AccountStorageItems, CharacterQuests/CharacterQuestKills/QuestKillCredits를 등록한다. generic 처치 credit는 원래 KillReward transaction과 unique kill/character/quest/mob key를 사용하며 포기·재시작 generation을 검증한다.
 
 초기에는 원본 스크립트를 기능 단위로 명시적 C# 상태 머신 또는 검증된 declarative content로 옮긴다. JVM/Goja API를 흉내 내는 거대 범용 엔진은 만들지 않는다. 각 script ID의 입력·분기·효과·완료/취소 동작을 기록하여 전체 이전 여부를 추적한다. PQ의 map properties와 timer는 별도 EventInstance state로 관리한다.
 
@@ -178,8 +178,8 @@ AOI에서 actor를 제거하고 slot을 재사용할 때 handle generation이 �
 
 ## 6. 검증과 기록
 
-각 단계는 `docs_working/verification/Pxx.md`에 실행 명령·입력 소스 hash·provider·브라우저·시나리오·결과·오류·미검증 범위를 남긴다. working_log.md를 사용하지 않는다. CI는 요청이 있을 때만 다룬다.
+각 단계는 로컬 작업 문서 `docs_working/verification/Pxx.md`에 실행 명령·입력 소스 hash·provider·브라우저·시나리오·결과·오류·미검증 범위를 남긴다. working_log.md를 사용하지 않는다. CI는 요청이 있을 때만 다룬다.
 
 선별한 핵심 회귀 검증은 중복 reward/교환·old epoch 저장·인계 응답 유실·과거 generation 적용·발판 뚫림·NPC 단계 재실행 같은 실제 결함을 대상으로 한다. UI 검증은 실제 서버를 통과하는 browser E2E를 포함한다. 기능 성공 로그와 시각 품질 검증, bot 부하와 실제 브라우저 렌더 성능은 별도로 보고한다.
 
-프레임워크와 SqlKata/MemoryPack/ASP.NET Core의 패키지 버전은 P01에서 실제 restore/build와 generator 검증 후 고정한다. 로컬 Directory.Packages.props에 적힌 숫자를 미래 호환성 보증으로 사용하지 않는다. [SqlKata compiler 문서](https://sqlkata.com/docs/compilers)는 SQLite/MySQL 지원을 확인하는 근거이며, provider 간 transaction·잠금 동등성은 실제 실행으로 검증한다. [ASP.NET Core WebSocket 문서](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/websockets?view=aspnetcore-10.0)는 Gateway transport 구현 근거로 사용한다.
+대상 프레임워크와 직접 참조하는 NuGet 패키지 버전은 각 `.csproj`에 명시한다. 버전을 변경할 때는 복원과 빌드 후 `dotnet run --project tools/SirupSaga.ProtocolTool -- check`로 TypeScript 생성물이 일치하는지 확인한다. [SqlKata compiler 문서](https://sqlkata.com/docs/compilers)는 SQLite/MySQL 지원을 확인하는 근거이며, provider 간 transaction·잠금 동등성은 실제 실행으로 검증한다. [ASP.NET Core WebSocket 문서](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/websockets?view=aspnetcore-10.0)는 Gateway transport 구현 근거로 사용한다.

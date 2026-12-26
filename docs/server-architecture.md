@@ -88,7 +88,7 @@ Gateway는 콘텐츠 규칙이나 전투·인벤토리 로직을 가지지 않�
 
 [Mermaid 원본](diagrams/03-taskgraph.mmd)
 
-재사용 대상은 `Mmo.Core`의 동적/정적 DAG와 큐, 분석기, 프레임·완료 처리 패턴이다. 로컬 원본은 [source-analysis.md](source-analysis.md)에 고정한다. 최초 도입에서는 코드를 버전 고정 복사하여 `src/Framework`에 넣고 출처를 기록한다. 외부 절대 경로 ProjectReference로만 연결하지 않는다. 도메인 시스템은 `src/Server/SirupSaga.GameNode`에서 구현하여 기반 엔진과 게임 규칙을 구분한다.
+재사용 대상은 `Mmo.Core`의 동적/정적 DAG와 큐, 분석기, 프레임·완료 처리 패턴이다. 최초 도입에서는 코드를 버전 고정 복사하여 `src/Framework`에 넣고 출처를 기록한다. 외부 절대 경로 ProjectReference로만 연결하지 않는다. 도메인 시스템은 `src/Server/SirupSaga.GameNode`에서 구현하여 기반 엔진과 게임 규칙을 구분한다.
 
 | 페이즈 | 작업 | 쓰기 소유권 | 외부 효과 |
 |---|---|---|---|
@@ -169,7 +169,7 @@ SqlKata Compiler/IDbProvider만 singleton으로 두고 DbConnection/QueryFactory
 
 서버는 rules pack과 collision pack을, 클라이언트는 visual pack과 필요한 collision prediction pack을 읽는다. 공통 manifest에 content version과 각각의 SHA-256을 기록한다. 접속·맵 전환 시 호환하지 않는 client/rules/collision 조합은 명시적으로 거절한다. 이미지가 없으면 임시 도형으로 실행할 수 있지만 콘텐츠 복원은 미완료로 남긴다.
 
-사용자 확정에 따라 P00~P16에서는 형태·크기·anchor·부착점·레이어가 맞는 임시 리소스를 사용한다. 2026-10-05 Q04에 따라 정식 이미지는 [클라이언트 계획](client-implementation-plan.md) 순서로 P17 이전에 만들며 아래 P17 기술은 남은 교체·회귀로 읽는다. 정식 이미지 제작과 고품질 atlas/프레임 교체는 마지막 P17에 수행한다. visual bounds와 collision/hitbox는 별도 데이터이며 이미지 교체로 서버 판정이 바뀌지 않아야 한다. P15의 임시 자산 성능 검증 이후 P17에서 정식 자산의 브라우저 성능·서버 appearance/action 계약·플레이 회귀를 다시 확인한다.
+사용자 확정에 따라 P00~P16에서는 형태·크기·anchor·부착점·레이어가 맞는 임시 리소스를 사용한다. 2026-10-05 Q04에 따라 정식 이미지는 스타일 기준을 정한 뒤 P17 이전에 만들며 아래 P17 기술은 남은 교체·회귀로 읽는다. 정식 이미지 제작과 고품질 atlas/프레임 교체는 마지막 P17에 수행한다. visual bounds와 collision/hitbox는 별도 데이터이며 이미지 교체로 서버 판정이 바뀌지 않아야 한다. P15의 임시 자산 성능 검증 이후 P17에서 정식 자산의 브라우저 성능·서버 appearance/action 계약·플레이 회귀를 다시 확인한다.
 
 three.js의 OrthographicCamera, 평면 mesh/atlas, z 레이어로 2D 횡스크롤을 구현한다. HTML/CSS로 로그인·채팅·인벤토리 등 UI를 그린다. 입력, transport, projection, 물리 예측, 장면 표시를 구분하되 처음부터 범용 ECS·게임 엔진을 만들지 않는다. 서버 authoritative snapshot으로 자신의 예측을 보정하고 타 플레이어는 지연 buffer로 보간한다. 보상·인벤토리는 예측 성공으로 표시하지 않고 서버 확정 결과를 적용한다.
 
@@ -177,4 +177,4 @@ three.js의 OrthographicCamera, 평면 mesh/atlas, z 레이어로 2D 횡스크�
 
 ## 7. 문서와 다음 계약
 
-외부 패킷·API·DB 테이블·클라이언트 규칙은 [contracts.md](contracts.md), 구현 순서와 단계별 완료 조건은 [design-and-implementation-plan.md](design-and-implementation-plan.md)를 따른다. 구조도는 설계이며 실제 수용 결과는 각 단계의 `docs_working/verification/Pxx.md`에 작성한다.
+외부 패킷·API·DB 테이블·클라이언트 규칙은 [contracts.md](contracts.md)를 따른다. 구조도는 설계를 나타낸다. 교육판의 실행 결과는 [검증 기록](education/verification.md)에서 확인한다.

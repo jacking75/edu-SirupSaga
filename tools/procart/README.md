@@ -1,6 +1,6 @@
 # procart — three.js 절차적 임시 그림
 
-Poe 예산(누적 $15) 밖의 그림을 three.js로 그리는 빌드 시간 도구다([클라이언트 계획 6.7](../../docs/client-implementation-plan.md), CL31). 결과는 **임시 그림**(`status: temporary`, `provenance: procart:<recipe>@<version>`)이며 정식 그림이 아니다. 같은 set 이름의 정식 그림이 들어오면 자산 도구가 우선순위(final > draft > procart > fallback)에 따라 교체한다.
+Poe 예산(누적 $15) 밖의 그림을 three.js로 그리는 빌드 시간 도구다(CL31). 결과는 **임시 그림**(`status: temporary`, `provenance: procart:<recipe>@<version>`)이며 정식 그림이 아니다. 같은 set 이름의 정식 그림이 들어오면 자산 도구가 우선순위(final > draft > procart > fallback)에 따라 교체한다.
 
 ## 실행
 

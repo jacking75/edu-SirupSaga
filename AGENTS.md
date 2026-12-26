@@ -1,12 +1,13 @@
 # SirupSaga 작업 지침
 
 - 대화와 문서는 한글 평서형으로 작성한다.
-- 구현 전 `docs/design-and-implementation-plan.md`, `docs/server-architecture.md`, `docs/source-analysis.md`를 읽는다. 설계 확정 전에는 게임 구현을 시작하지 않는다.
+- 구현 전 `docs/server-architecture.md`를 읽는다. 설계 확정 전에는 게임 구현을 시작하지 않는다.
 - C#/.NET 10, three.js/TypeScript HTML 클라이언트, WebSocket Gateway, MemoryPack, SqlKata를 사용한다. EF는 사용하지 않는다. 개발은 SQLite, 분산 검증은 MySQL을 DI 설정으로 선택한다.
+- `global.json`, `Directory.Packages.props`, `Directory.Build.props`를 사용하지 않는다. 대상 프레임워크와 빌드 옵션, 직접 참조하는 NuGet 패키지 버전은 각 `.csproj`에 명시한다.
 - `C:\github_dev\mmo-taskgraph\MmoLogicThreads2`를 기반으로 태스크 그래프와 `0 → A → B → C → D` 페이즈·상태 소유권을 유지한다. DB·네트워크 I/O는 게임 계산 밖에서 수행한다.
 - 단계는 서버·프로토콜·브라우저 클라이언트·복구·검증을 함께 마친다. 문서 선두의 태스크는 실제 완료할 때 즉시 갱신하고, 미완료·차단 항목을 완료로 표시하지 않는다.
 - 원본 근거와 추정·임시 구현·누락을 구분한다. 대체 그래픽이나 일부 기능을 전체 콘텐츠 복원 완료로 보고하지 않는다. 비밀값은 코드·문서·로그·Git에 기록하지 않는다.
-- 정식 클라이언트는 현대 메이플스토리풍이며 [클라이언트 계획](docs/client-implementation-plan.md)을 따른다. 정식 이미지는 P17까지 미루지 않고 Poe API의 Gemini 이미지 모델(`nano-banana-2`·`nano-banana-pro`, 환경 변수 `POE_API_KEY`)로 스타일 기준 → 수직 단면 순서로 만든다. Poe 사용액은 누적 $20(2026-10-06 사용자 결정으로 $15에서 증액)를 넘기지 않고, 그 밖의 그림은 three.js 절차적 임시 그림(`temporary`)으로 만든다. 2026-10-10 사용자 결정으로 Poe 예산 밖의 정식 그림은 Codex CLI 내장 이미지 생성(`tools/artgen/codex-run.mjs`, Poe 원장 비용 없음)으로도 만든다. 같은 편집 기준 시트·프롬프트·후처리·승인 절차를 쓴다. 그림이 없는 항목은 형태·크기·anchor가 맞는 임시 리소스를 쓰고 충돌·피격 계약을 이미지와 분리한다. 원작 자산·이름·캐릭터 디자인을 쓰거나 프롬프트에 넣지 않는다.
+- 정식 클라이언트는 현대 메이플스토리풍이다. 정식 이미지는 P17까지 미루지 않고 Poe API의 Gemini 이미지 모델(`nano-banana-2`·`nano-banana-pro`, 환경 변수 `POE_API_KEY`)로 스타일 기준 → 수직 단면 순서로 만든다. Poe 사용액은 누적 $20(2026-10-06 사용자 결정으로 $15에서 증액)를 넘기지 않고, 그 밖의 그림은 three.js 절차적 임시 그림(`temporary`)으로 만든다. 2026-10-10 사용자 결정으로 Poe 예산 밖의 정식 그림은 Codex CLI 내장 이미지 생성(`tools/artgen/codex-run.mjs`, Poe 원장 비용 없음)으로도 만든다. 같은 편집 기준 시트·프롬프트·후처리·승인 절차를 쓴다. 그림이 없는 항목은 형태·크기·anchor가 맞는 임시 리소스를 쓰고 충돌·피격 계약을 이미지와 분리한다. 원작 자산·이름·캐릭터 디자인을 쓰거나 프롬프트에 넣지 않는다.
 - 로그인 후 인게임 입장에는 명시적인 채널 선택이 필수다. 선택 채널에 ticket·route를 바인딩한다. 구조도는 마크다운 본문에 이미지를 삽입하며 링크만 제공하지 않는다.
 - `working_log.md`는 생성·수정·작업 로그로 사용하지 않는다. 사용자 요청 없이 CI를 생성·수정·실행·진단하지 않는다.
 - 훅 타임아웃이 발생하면 같은 호출을 반복하기 전에 `C:\Users\heungbae\.codex\ORCA_CODEX_HOOK_TIMEOUT_RUNBOOK.md`를 읽는다. 실제 설정 경로는 `$env:CODEX_HOME`으로 확인하고 수정 전 백업·수정 후 반환 시간을 검증한다. 인증 비밀값을 진단 출력에 포함하지 않는다.

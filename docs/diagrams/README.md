@@ -24,7 +24,7 @@ mmdc -i docs/diagrams/01-overall.mmd -o docs/diagrams/01-overall.svg -p <puppete
 
 `11-client-hud-layout.svg`는 직접 작성한 SVG 원본이며 PNG는 로컬 Chrome headless로 1.5배 배율(2049×1218) 스크린샷을 만든다.
 
-puppeteer 설정에는 로컬 Chrome executablePath만 넣고 임시 디렉토리에 저장한다. 실제 설치 경로를 확인하여 사용한다. `.mmd` 변경 후 해당 SVG를 재생성한다. Mermaid의 생성 SVG는 직접 수정하지 않는다. 배치도는 `07-deployment.svg` 원본을 수정한다. SVG마다 PNG를 다시 만들고 문서 본문의 이미지 경로·viewBox·한국어 label·실제 표시를 확인한다. diagram hash와 생성/검증 결과는 [design-verification.md](../../docs_working/design-verification.md)에 기록한다.
+puppeteer 설정에는 로컬 Chrome executablePath만 넣고 임시 디렉토리에 저장한다. 실제 설치 경로를 확인하여 사용한다. `.mmd` 변경 후 해당 SVG를 재생성한다. Mermaid의 생성 SVG는 직접 수정하지 않는다. 배치도는 `07-deployment.svg` 원본을 수정한다. SVG마다 PNG를 다시 만들고 문서 본문의 이미지 경로·viewBox·한국어 label·실제 표시를 확인한다. diagram hash와 생성/검증 결과는 로컬 작업 문서 `docs_working/design-verification.md`에 기록한다.
 
 ![서버 배치 구조](07-deployment.png)
 
