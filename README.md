@@ -21,7 +21,7 @@ SirupSaga는 2D 횡스크롤 온라인 RPG의 서버와 브라우저 클라이�
 | 항목 | 내용 |
 |---|---|
 | 판 | 교육판 초판(2026-12-26) |
-| 기준 커밋 | `d8ed92f1`. 책의 코드 발췌와 실습 명령이 이 코드와 맞는다 |
+| 기준 커밋 | `866ec080`. 책의 코드 발췌와 실습 명령이 이 코드와 맞는다 |
 | 검증 환경 | Windows 11, .NET SDK 10.0.4xx(런타임 10.0.14), Node.js 26, Edge, SQLite, MySQL 8.4 |
 | 지원 범위 | PC 한 대의 단일·분산 구성. Windows 외 OS, Node.js 22, 여러 호스트, MySQL 부하는 확인하지 않았다 |
 | 확인된 한계 | [정오표의 알려진 한계](docs/book/errata.html), [검증 기록](docs/education/verification.md)의 실행하지 못한 것 |

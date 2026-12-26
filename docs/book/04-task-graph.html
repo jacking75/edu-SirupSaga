@@ -14,7 +14,7 @@
 </header>
 <main id="main">
 <h1>4장. 한 틱의 소유권</h1>
-<p class="meta">예상 시간 90분(추정, 사람의 소요 시간은 재지 않았다) · 기준 커밋 <code>d8ed92f1</code></p>
+<p class="meta">예상 시간 90분(추정, 사람의 소요 시간은 재지 않았다) · 기준 커밋 <code>866ec080</code></p>
 <nav class="toc" aria-label="이 장의 차례"><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#read">실제 코드 읽기</a></li><li><a href="#fail">실패 재현: 순서를 세워 보기</a></li><li><a href="#fix">수정과 대안 비교</a></li><li><a href="#task">독립 과제와 해설</a></li></ol></nav>
 <p class="lead">두 플레이어의 공격이 같은 틱에 체력이 조금 남은 몬스터에게 도착했다. 처치 경험치는 누구의 것인가? "먼저 도착한 쪽"이라고 답하기 전에, 서버 안에서 "먼저"가 무슨 뜻인지부터 정해야 한다.</p>
 
@@ -46,7 +46,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- graph --layout spread</co
 
 <h2 id="read">실제 코드 읽기</h2>
 <h3 id="loop">한 틱: 0 → A → B → C → D</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 161–192행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="c">// 0: 외부에서 온 것(DB 완료, 입력, 연결 종료)을 상태에 반영하는 유일한 지점이다.</span>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 161–192행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="c">// 0: 외부에서 온 것(DB 완료, 입력, 연결 종료)을 상태에 반영하는 유일한 지점이다.</span>
 CurrentPhase = LogicPhase.Admin;
 Admin();
 <span class="k">long</span> admin = Stopwatch.GetTimestamp();
@@ -142,7 +142,7 @@ Parallel.ForEach(_sessions.Values, Deliver);</code></pre></figure>
 </table></div>
 <figcaption><span class="tag">그림 4-2</span> 6×3 맵의 section 색. 색은 실행 시각이 아니라 겹치는 칸끼리의 앞뒤를 정한다.</figcaption>
 </figure>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Framework/Mmo.Core/StaticGraph.cs">src/Framework/Mmo.Core/StaticGraph.cs</a> 189–196행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> OnNodeFinished(<span class="k">int</span> node)
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Framework/Mmo.Core/StaticGraph.cs">src/Framework/Mmo.Core/StaticGraph.cs</a> 189–196행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> OnNodeFinished(<span class="k">int</span> node)
 {
     <span class="k">foreach</span> (<span class="k">var</span> s <span class="k">in</span> _successors[node])
         <span class="k">if</span> (Interlocked.Decrement(<span class="k">ref</span> _remaining[s]) == 0)
@@ -153,7 +153,7 @@ Parallel.ForEach(_sessions.Values, Deliver);</code></pre></figure>
 <p>노드 하나가 끝나면 후행 노드의 남은 선행 수를 <code>Interlocked.Decrement</code>로 줄인다. 0으로 만든 thread 하나만 그 노드를 ThreadPool에 넣는다. 마지막 노드가 끝나면 신호를 켜 틱 thread를 깨운다. 그래프는 맵 구성이 바뀔 때만 다시 만들고 매 틱 재사용한다.</p>
 
 <h3 id="same-tick">같은 틱의 두 공격</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameCombat.cs">src/Server/SirupSaga.GameNode/FrameCombat.cs</a> 517–528행 · 기준 <code>d8ed92f1</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> StepCombat(<span class="k">int</span> section)
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameCombat.cs">src/Server/SirupSaga.GameNode/FrameCombat.cs</a> 517–528행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="k">private</span> <span class="k">void</span> StepCombat(<span class="k">int</span> section)
 {
     <span class="k">if</span> (section &gt;= _combatSections.Length) <span class="k">return</span>;
     <span class="k">var</span> owned = _combatSections[section];
