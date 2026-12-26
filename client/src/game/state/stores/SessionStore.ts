@@ -26,11 +26,14 @@ const recoveryKey = "sirupSagaTransferRecovery";
  * 채널 선택은 항상 사용자 명시 선택이며 자동으로 고르지 않는다.
  */
 export class SessionStore extends StoreBase<SessionStoreState> {
+  /** 서버가 401로 거절했을 때 부른다. 화면 이동은 App이 정한다. */
+  onExpired: (() => void) | undefined;
+
   constructor(private readonly api: ApiClient) {
     let recoveryTransfer: RecoveryTransfer | undefined;
     try { recoveryTransfer = JSON.parse(sessionStorage.getItem(recoveryKey) ?? "null") ?? undefined; } catch { sessionStorage.removeItem(recoveryKey); }
     super({ loggedIn: false, worlds: [], worldId: undefined, characters: [], characterId: undefined, channels: [], channelId: undefined, appearances: undefined, entering: false, inWorld: false, ticket: undefined, recoveryTransfer });
-    api.onUnauthorized = () => this.patch({ loggedIn: false, channelId: undefined });
+    api.onUnauthorized = () => { this.patch({ loggedIn: false, channelId: undefined }); this.onExpired?.(); };
   }
 
   get character(): CharacterView | undefined { return this.state.characters.find(value => value.characterId === this.state.characterId); }

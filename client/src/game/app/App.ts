@@ -107,6 +107,7 @@ export class App {
     this.keys = new KeyBindingsStore(this.client.input);
     this.router = new SceneRouter(options.start ?? "title");
     this.router.subscribe(state => this.onScene(state.scene));
+    this.client.session.onExpired = () => this.onSessionExpired();
     this.client.status.subscribe(status => this.onStatus(status.phase, status.error, status.wasInWorld, status.closeCode));
     this.client.transfer.subscribe(state => this.onTransfer(state.phase, state.kind, state.targetChannelId));
     this.client.transfer.notices(notice => {
@@ -341,6 +342,18 @@ export class App {
     if (!this.inField || this.client.transfer.busy) return;
     this.leaveIntent = next;
     this.client.leave();
+  }
+
+  /**
+   * 다른 곳의 로그인 등으로 로그인이 거절되면 로비 장면에서는 로그인으로 간다. 로그인 시도의 401(틀린 비밀번호)은 그대로 둔다.
+   * 월드에 연결된 동안에는 옮기지 않는다. 소켓이 닫혀 채널 선택으로 돌아온 뒤의 요청이 다시 거절되어 여기로 온다.
+   */
+  private onSessionExpired(): void {
+    const scene = this.router.scene;
+    if (scene === "title" || scene === "login" || scene === "loading" || this.inField) return;
+    // 끊김 창의 "채널을 다시 선택하세요"가 로그인 화면에 남지 않게 닫는다.
+    for (const modal of this.ui.modals.get()) this.ui.modals.close(modal.id, modal.cancel);
+    this.router.go("login", { key: "session_invalid" });
   }
 
   private onStatus(phase: string, error: { key: string; code?: string } | undefined, wasInWorld: boolean, closeCode?: number): void {
