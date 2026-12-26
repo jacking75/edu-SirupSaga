@@ -21,6 +21,8 @@ flowchart TB
   world -- "Coordinator lease · 인계 확정" --> db
   a -. "node·맵 lease 2초 갱신<br/>Prepare · Ready · 저장" .-> db
   b -. "lease 갱신 · Attach · Activate · 저장" .-> db
+  world -- "HTTP /internal/transfers/ready<br/>(재개 복구 때)" --> b
+  b -- "HTTP /internal/coordinator/fence<br/>(Activate 전)" --> world
 
   legend["굵은 주황선: 계속 오가는 게임 패킷<br/>가는 선: 경로·소유권·인증·저장 요청<br/>실선: 호출하고 결과를 기다린다 · 점선: 큐·메시지·주기 작업<br/>네모: 프로세스 · 원통: 저장소"]
   style legend fill:#fff,stroke:#999,stroke-dasharray:4 4

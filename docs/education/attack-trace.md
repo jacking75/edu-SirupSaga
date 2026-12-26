@@ -30,6 +30,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 | N2 | 0 | `FrameRuntime.Admin` | **0에서 그 시점까지 온 입력만** 꺼낸다 |
 | N3 | 0 | `FrameCombat.AcceptAttack` → `CombatFighter.QueueAttack` | fence(맵·baseline·세션 세대·epoch), 재전송, 순번, 저장 중 여부 |
 | N4 | B | `FrameCombat.StepCombat` → `CombatSystem.Attack` | B: 사거리·쿨다운·대상 판정, 피해, 처치 |
+| — | C | `FrameCombat.PublishCombat` | 몬스터의 HP를 `WorldProjection`에 게시. D가 `ActorDelta`로 보낸다(추적 지점 없음) |
 | N5 | D | `FrameCombat.CollectCombatOutputs` | D: `AttackResult` 생성 |
 | N6 | 틱 밖 | `NodeListener.SendAsync` | TCP로 내보냄 |
 | G4·G5 | — | `GatewaySession.ReceiveBound`·`SendAsync` | binding 검사, 출력 순번 재부여 |
@@ -41,7 +42,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 
 **브라우저(C0).** `ControlSystem.attack()`이 공격 간격을 스스로 지키고 대상을 고른 뒤 `CombatStore.attack()`이 `AttackId`(UUID)와 증가하는 `AttackSequence`를 붙인다. `commands.attackUse()`가 MemoryPack 본문을 만들고 `GameSocket`이 24바이트 헤더(패킷 ID, 순번, 요청 ID)를 붙여 보낸다. 클라이언트가 보내는 것은 **의도**(대상 handle, 방향, 종류)뿐이다. 피해량·사거리·쿨다운·대상의 생존은 서버가 판정한다. 화면은 누른 즉시 공격 자세만 예측 재생하고(`presenter.localAttack`), 피해 숫자와 거절 사유는 결과를 받은 `CombatStore.attackResult()` 이후에 나온다.
 
-**Gateway(G1·G2).** `GatewaySession.RunAsync`는 `EndOfMessage`까지 WebSocket 조각을 모으고 버퍼를 넘으면 끊는다. 헤더의 순번은 반드시 증가해야 하고, 연결 상태마다 허용하는 패킷 ID가 정해져 있으며, 1초에 100개를 넘으면 끊는다. `Hello`와 `Authenticate`는 Gateway가 직접 처리하고, 월드 안의 패킷은 본문을 해석하지 않고 현재 경로의 GameNode로 넘긴다. **공격마다 World나 API를 거치지 않는다.**
+**Gateway(G1·G2).** `GatewaySession.RunAsync`는 `EndOfMessage`까지 WebSocket 조각을 모으고 버퍼를 넘으면 끊는다. 헤더의 순번은 반드시 증가해야 하고, 연결 상태마다 허용하는 패킷 ID가 정해져 있으며, 1초에 100개 또는 64 KiB를 넘으면 끊는다. `Hello`는 GameNode로 넘기고 GameNode가 protocol·content 해시를 검사한다. `Authenticate`는 Gateway가 ticket을 Api에서 소비한 뒤 같은 패킷을 GameNode로 넘긴다. 월드 안의 패킷은 `TransferUse`를 빼고 본문을 해석하지 않고 현재 경로의 GameNode로 넘긴다. **공격마다 World나 API를 거치지 않는다.**
 
 **노드 전달(G3·N1).** 내부 봉투(`NodeEnvelope`)에 세션 ID·세션 세대·admission·소유권 버전이 붙는다. GameNode 입력은 세션당 256개·256 KiB, 전체 8192개로 제한한다. 한도를 넘으면 `NodeListener`가 빈 packet을 돌려보내 Gateway가 그 접속만 닫는다. Gateway는 접속마다 1초에 100개와 64 KiB를 넘지 못하게 하므로 세션 한도에는 틱이 2초 안팎으로 멈춰야 닿는다([실패 재현 9](failures.md)).
 
@@ -111,7 +112,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 | 994.05 | GameNode | N3.accept | 5176 | result=**AssetBusy** |
 | 2391.74 | GameNode | N8.reward-applied | 5198 | 잠금이 풀린 뒤 적용 |
 
-`KillRewardId`가 판정(N4), 예약(N7), 적용(N8)을 잇는다. 저장이 끝나기 전의 다음 공격은 `QueueAttack`에서 `AssetBusy`로 거절된다. 저장이 끝났다는 사실이 아니라 **0에서 완료를 관찰한 순간**부터 다음 행동이 허용된다.
+`KillRewardId`가 판정(N4), 예약(N7), 적용(N8)을 잇는다. 저장이 끝나기 전의 다음 공격은 `QueueAttack`에서 `AssetBusy`로 거절된다. 보상을 예약한 바로 그 0에서 접수한 공격은 예약보다 먼저 접수됐으므로 B(`CombatSystem.Attack`)에서 `AssetBusy`가 된다. 저장이 끝났다는 사실이 아니라 **0에서 완료를 관찰한 순간**부터 다음 행동이 허용된다.
 
 ## 이 관찰이 말해 주지 않는 것
 

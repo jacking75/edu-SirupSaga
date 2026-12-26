@@ -1,10 +1,11 @@
-flowchart LR
+flowchart TB
   subgraph B["브라우저"]
+    K["접속할 때 1회<br/>ApiClient.issueTicket"]
     I["1 입력<br/>ControlSystem.attack"]
     R["12 반영<br/>CombatStore.attackResult"]
   end
   subgraph A["API 프로세스"]
-    T["2 입장권<br/>IssueTicketAsync"]
+    T["2 입장권<br/>IssueTicketAsync 발급<br/>ConsumeTicketAsync 소비"]
   end
   subgraph G["Gateway 프로세스"]
     S["3 인증<br/>GatewaySession.RunAsync"]
@@ -20,7 +21,7 @@ flowchart LR
   end
   DB[("DB")]
 
-  I -->|HTTP| T
+  K -->|HTTP| T
   I -->|WebSocket| S
   S -->|HTTP 소비| T
   S --> L

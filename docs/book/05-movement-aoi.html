@@ -14,7 +14,7 @@
 </header>
 <main id="main">
 <h1>5장. 보이는 세계의 경계</h1>
-<p class="meta">예상 시간 60분(추정, 독자 실습으로 보정하지 않았다) · 기준 커밋 <code>d8ed92f1</code></p>
+<p class="meta">예상 시간 60분(추정, 사람의 소요 시간은 재지 않았다) · 기준 커밋 <code>d8ed92f1</code></p>
 <nav class="toc" aria-label="이 장의 차례"><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#read">실제 코드 읽기</a></li><li><a href="#fail">실패 재현</a></li><li><a href="#fix">수정과 대안 비교</a></li><li><a href="#task">독립 과제와 해설</a></li></ol></nav>
 <p class="lead">오른쪽 화살표를 눌렀다. 내 캐릭터는 바로 움직이는데 서버는 아직 그 입력을 읽지도 않았다. 그리고 옆 사람의 화면에는 내가 조금 더 늦게 나타난다. 세 화면 가운데 어느 것이 진짜 위치인가?</p>
 
@@ -154,19 +154,19 @@ dotnet run --project tools/SirupSaga.PracticeClient -- correction</code></pre>
 <details>
 <summary>해설</summary>
 <ol>
-<li><p>설계 파일을 <code>.runtime</code> 아래에 복사하고 <code>footholds</code>에 아래 한 항목을 더한다. id 950은 쓰이지 않는 값이다(908은 연습 다리가 쓴다).</p>
+<li><p>설계 파일을 <code>.runtime</code> 아래에 복사하고 <code>footholds</code>에 아래 한 항목을 더한다. id 950은 쓰이지 않는 값이다(908은 연습 다리가 쓴다). 차이를 비교하려면 먼저 지금 서버(발판 추가 전)에서 <code>dotnet run --project tools/SirupSaga.PracticeClient -- foothold</code>를 실행해 둔다.</p>
 <pre tabindex="0"><code>{ "id": 950, "x1": 200, "y1": 240, "x2": 360, "y2": 240, "previous": 0, "next": 0, "oneWay": true }</code></pre>
 <pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
 New-Item -ItemType Directory -Force .runtime/exercise | Out-Null
 Copy-Item assets-src/maps/designs/100000000.json .runtime/exercise/foothold-design.json</code></pre>
-<p>복사본 <code>.runtime/exercise/foothold-design.json</code>의 <code>footholds</code>에 위 항목을 더해 저장한 뒤 나머지를 실행한다.</p>
+<p>복사본 <code>.runtime/exercise/foothold-design.json</code>의 <code>footholds</code> 배열 끝(마지막 항목 뒤에 쉼표)에 위 항목을 더해 저장한 뒤 나머지를 실행한다.</p>
 <pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
 node tools/content/apply-map-design.mjs .runtime/exercise/foothold-design.json --out .runtime/exercise/foothold
 node tools/content/verify-content.mjs .runtime/exercise/foothold
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -ContentRoot .runtime/exercise/foothold
 dotnet run --project tools/SirupSaga.PracticeClient -- foothold --content .runtime/exercise/foothold</code></pre>
-<p>마지막 줄은 두 캐릭터로 결과를 확인한다. A는 (280, 200)에 놓여 떨어지고 B는 바닥에서 지켜본다. 발판을 더하기 전 서버에서 <code>--content</code> 없이 먼저 실행하면 차이를 비교할 수 있다.</p>
+<p>마지막 줄은 두 캐릭터로 결과를 확인한다. A는 (280, 200)에 놓여 떨어지고 B는 바닥에서 지켜본다.</p>
 <div class="table-wrap" role="region" tabindex="0" aria-label="표 4"><table>
 <thead><tr><th scope="col">한 일</th><th scope="col">발판 추가 전</th><th scope="col">발판 추가 후</th></tr></thead>
 <tbody>

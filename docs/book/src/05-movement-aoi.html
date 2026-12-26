@@ -92,19 +92,19 @@ dotnet run --project tools/SirupSaga.PracticeClient -- correction</code></pre>
 <details>
 <summary>해설</summary>
 <ol>
-<li><p>설계 파일을 <code>.runtime</code> 아래에 복사하고 <code>footholds</code>에 아래 한 항목을 더한다. id 950은 쓰이지 않는 값이다(908은 연습 다리가 쓴다).</p>
+<li><p>설계 파일을 <code>.runtime</code> 아래에 복사하고 <code>footholds</code>에 아래 한 항목을 더한다. id 950은 쓰이지 않는 값이다(908은 연습 다리가 쓴다). 차이를 비교하려면 먼저 지금 서버(발판 추가 전)에서 <code>dotnet run --project tools/SirupSaga.PracticeClient -- foothold</code>를 실행해 둔다.</p>
 <pre tabindex="0"><code>{ "id": 950, "x1": 200, "y1": 240, "x2": 360, "y2": 240, "previous": 0, "next": 0, "oneWay": true }</code></pre>
 <pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
 New-Item -ItemType Directory -Force .runtime/exercise | Out-Null
 Copy-Item assets-src/maps/designs/100000000.json .runtime/exercise/foothold-design.json</code></pre>
-<p>복사본 <code>.runtime/exercise/foothold-design.json</code>의 <code>footholds</code>에 위 항목을 더해 저장한 뒤 나머지를 실행한다.</p>
+<p>복사본 <code>.runtime/exercise/foothold-design.json</code>의 <code>footholds</code> 배열 끝(마지막 항목 뒤에 쉼표)에 위 항목을 더해 저장한 뒤 나머지를 실행한다.</p>
 <pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
 node tools/content/apply-map-design.mjs .runtime/exercise/foothold-design.json --out .runtime/exercise/foothold
 node tools/content/verify-content.mjs .runtime/exercise/foothold
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -ContentRoot .runtime/exercise/foothold
 dotnet run --project tools/SirupSaga.PracticeClient -- foothold --content .runtime/exercise/foothold</code></pre>
-<p>마지막 줄은 두 캐릭터로 결과를 확인한다. A는 (280, 200)에 놓여 떨어지고 B는 바닥에서 지켜본다. 발판을 더하기 전 서버에서 <code>--content</code> 없이 먼저 실행하면 차이를 비교할 수 있다.</p>
+<p>마지막 줄은 두 캐릭터로 결과를 확인한다. A는 (280, 200)에 놓여 떨어지고 B는 바닥에서 지켜본다.</p>
 <table>
 <thead><tr><th scope="col">한 일</th><th scope="col">발판 추가 전</th><th scope="col">발판 추가 후</th></tr></thead>
 <tbody>

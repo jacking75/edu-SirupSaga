@@ -104,7 +104,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- graph --layout spread</co
 <li>같은 section이면 <code>Fighters</code> 배열의 순서다. 세션 목록을 순회한 순서이며 패킷이 도착한 순서가 아니다.</li>
 <li>겹치지 않을 만큼 멀면 동시에 돌 수 있지만, 그 거리에서는 같은 대상을 때릴 수 없다.</li>
 </ol>
-<p>도착 순서는 <strong>어느 틱에 들어가는지</strong>만 정한다. 앞선 판정으로 몬스터가 죽으면 뒤의 공격은 <code>TargetDead</code>다. 몬스터의 이동은 그 section의 공격이 모두 끝난 뒤이므로, 색이 높은 section의 공격자는 이미 움직인 몬스터를 볼 수 있다. 이 규칙은 "가장 빠른 사람이 이긴다"를 보장하지 않는다. 대신 같은 상태와 같은 입력이면 thread가 어떻게 배정돼도 같은 결과를 낸다. 재사용 대기처럼 벽시계를 읽는 규칙은 예외다.</p>
+<p>도착 순서는 <strong>어느 틱에 들어가는지</strong>만 정한다. 앞선 판정으로 몬스터가 죽으면 뒤의 공격은 <code>TargetDead</code>다. 몬스터의 이동은 그 section의 공격이 모두 끝난 뒤이므로, 색이 높은 section의 공격자는 이미 움직인 몬스터를 볼 수 있다. 이 규칙은 "가장 빠른 사람이 이긴다"를 보장하지 않는다. 대신 같은 상태와 같은 입력이면 thread가 어떻게 배정돼도 같은 결과를 낸다. 버프 만료와 스킬 재사용 대기처럼 시각을 읽는 규칙은 예외다. 기본 공격 간격은 틱 번호로 센다.</p>
 
 <h2 id="fail">실패 재현: 순서를 세워 보기</h2>
 <p><code>graph</code> 명령은 서버와 같은 <code>StaticGraph</code>와 <code>WavefrontGrid</code>에 시간을 쓰는 가짜 작업을 올린다. 총 작업량 36ms를 18칸에 고르게 나누거나(<code>spread</code>) 한 칸에 몰아넣고(<code>hotspot</code>), Single과 Graph를 차례로 실행해 각 section의 thread와 시작·끝 시각을 출력한다.</p>

@@ -14,10 +14,12 @@ GameNode는 `LongRunning` thread 하나에서 50ms 틱 루프를 돈다(`GN Fram
 | C Migrate | 틱 thread 하나 | 마지막 `PublishViewSnapshot()` 반환 | `Publish*` |
 | D Deliver | `Parallel.ForEach(세션)`. 틱 thread도 참여한다 | `Parallel.ForEach` 반환 | `Deliver(session)` |
 
-동기화 지점은 세 곳이다.
+동기화 지점은 다섯 곳이다.
 
 - **A**: `ExclusiveTask.Run`은 자원의 `Tail`을 `Interlocked.Exchange`로 바꿔 앞선 작업 뒤에 자신을 잇는다. 여러 자원을 잡을 때는 `ResourceId` 오름차순으로 잡아 교착을 막는다. 끝은 `PhaseLatch`가 센다.
 - **B**: 노드가 끝나면 `OnNodeFinished`가 후행의 남은 선행 수를 `Interlocked.Decrement`로 줄여 0이 된 노드만 큐에 넣는다. 남은 노드 수가 0이 되면 `_frameDone`(`ManualResetEventSlim`)을 켜고, `RunFrame`의 호출자가 그것을 기다린다.
+- **D**: 세션마다 `Deliver`를 `Parallel.ForEach`로 돌리고, 모두 반환해야 틱이 끝난다(`FrameRuntime.Loop`).
+- **D → 틱 밖**: D는 만든 출력을 `NodePeer.Outbound`(`ByteQueue`)에 `TryWrite`만 하고, Gateway 연결마다 하나인 송신 task가 꺼내 보낸다.
 - **틱 밖 → 0**: 네트워크 thread와 DB worker는 큐(`_input`, `_closed`, `IoCompletionBridge`)에 넣기만 한다.
 
 ## 2. 쓰기 대상과 충돌
@@ -34,7 +36,7 @@ GameNode는 `LongRunning` thread 하나에서 50ms 틱 루프를 돈다(`GN Fram
  6 7 8 6 7 8
 ```
 
-같은 틱의 두 공격은 도착 순서가 아니라 **공격자 section의 색 순서**, 같은 section 안에서는 `Fighters` 배열 순서(세션 목록 순회 순)로 판정된다(`GN FrameCombat.StepCombat`). 도착 시각은 어느 틱에 들어가는지만 정한다. 쿨다운처럼 벽시계를 읽는 규칙은 같은 입력이라도 실행 시각에 따라 달라진다.
+같은 틱의 두 공격은 도착 순서가 아니라 **공격자 section의 색 순서**, 같은 section 안에서는 `Fighters` 배열 순서(세션 목록 순회 순)로 판정된다(`GN FrameCombat.StepCombat`). 도착 시각은 어느 틱에 들어가는지만 정한다. 버프·DarkSight 만료와 스킬 재사용 대기처럼 시각(ms)을 읽는 규칙은 같은 입력이라도 실행 시각에 따라 달라진다. 기본 공격 간격(`NextAttackTick`)은 틱 번호로 센다.
 
 ### 2.1 A에서 같은 세션과 다른 세션
 

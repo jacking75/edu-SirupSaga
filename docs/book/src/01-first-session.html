@@ -67,8 +67,8 @@ npm.cmd --prefix client run dev      # 별도 터미널</code></pre>
 <tr><td>Gateway</td><td>그 Gateway를 지나는 모든 WebSocket이 끊긴다. 노드는 끊긴 세션을 저장한 뒤 정리한다. 맵 상태와 DB는 남고, 새 입장권으로 다시 들어온다</td><td>코드</td></tr>
 <tr><td>GameNode (단일 구성)</td><td>접속 중인 화면이 모두 끊기고 입장이 실패한다. 다시 띄우면 저장된 상태에서 시작한다</td><td>실행(1장 실패 재현)</td></tr>
 <tr><td>GameNode 하나 (분산 구성)</td><td>그 노드의 세션만 끊긴다. 맵 소유권은 lease(기한이 있는 소유권) 만료 뒤 다른 실행 세대가 가져간다</td><td>검사(<code>DistributedRuntimeChecks --crashes</code>)</td></tr>
-<tr><td>World</td><td>새 입장과 채널 이동이 안 된다. 접속 중인 플레이는 이어진다</td><td>실행(2026-12-26)</td></tr>
-<tr><td>DB</td><td>저장과 lease 갱신이 실패한다. 갱신이 한 번 실패해도 그 세션은 닫힌다</td><td>코드(실행하지 않음)</td></tr>
+<tr><td>World</td><td>새 입장과 채널 이동이 안 된다. 분산 구성의 맵 포탈도 인계라서 누른 접속의 입력이 동결된다. 인계 중이 아닌 접속의 플레이는 이어진다</td><td>실행(2026-12-26), 포탈 동결은 코드</td></tr>
+<tr><td>DB</td><td>저장과 lease 갱신이 늦어지거나 실패한다. 갱신이 실패하면 그 세션은 닫힌다. SQLite 쓰기 잠금 3초는 견뎠고, 12초 잠금에서는 7초쯤부터 응답이 멈춘 뒤 닫혔으며 저장하지 못한 이동은 사라졌다</td><td>코드, 실행(2026-12-26, 각 1회)</td></tr>
 </table>
 
 <h2 id="node">GameNode 안</h2>
@@ -89,7 +89,7 @@ npm.cmd --prefix client run dev      # 별도 터미널</code></pre>
 <pre tabindex="0"><code># 실행: 저장소 루트의 PowerShell
 $node = (Get-Content .runtime/processes.json | ConvertFrom-Json) | Where-Object Name -eq 'GameNode'
 Stop-Process -Id $node.Pid</code></pre>
-<p>접속 중인 두 화면은 끊기고, API가 살아 있으므로 로그인 화면은 열린다. 입장을 시도하면 중계할 노드가 없어 실패한다. <code>stop-local.ps1</code> 뒤 다시 시작하면 캐릭터의 저장된 상태가 남아 있다.</p>
+<p>접속 중인 두 화면은 "서버와 연결이 끊어졌습니다"와 함께 채널 선택 화면으로 돌아간다. API가 살아 있으므로 새로 고치면 로그인 화면은 열리지만, 입장을 시도하면 중계할 노드가 없어 실패한다. <code>stop-local.ps1</code> 뒤 다시 시작하면 계정과 캐릭터는 남아 있다. GameNode를 강제로 끝내면(<code>stop-local.ps1</code>도 같다) 접속한 뒤 걸은 위치는 저장되지 않아 이전에 저장한 지점에서 시작한다.</p>
 
 <h2 id="alternative">대안 비교</h2>
 <p>Gateway 없이 브라우저가 GameNode에 직접 붙으면 중계 지연과 프로세스 하나가 사라진다. 대신 캐릭터가 다른 노드로 옮길 때마다 브라우저가 새 연결을 맺어야 하고, 노드 주소가 인터넷에 드러난다. 이 프로젝트는 연결을 Gateway에 고정해 8장의 노드 이동 중에도 WebSocket 하나를 유지한다.</p>

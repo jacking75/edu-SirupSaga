@@ -12,7 +12,7 @@
 <p>1장의 서버를 띄운 상태에서 시작한다. 처음 상태로 돌아가는 명령은 1장과 같다.</p>
 <ul>
 <li><dfn>입장권</dfn>(game ticket): 로그인한 계정이 캐릭터와 채널을 지정해 받는 일회용 값이다.</li>
-<li><dfn>세션 세대</dfn>(session generation): 같은 캐릭터의 연결이 새로 만들어질 때 달라지는 번호다.</li>
+<li><dfn>세션 세대</dfn>(session generation): Gateway가 접속을 받을 때마다 올리는 번호다. 캐릭터별 번호가 아니며 Gateway를 다시 띄우면 1부터 센다. 이전 연결의 응답을 거르는 데 쓴다.</li>
 <li><dfn>CSRF 토큰</dfn>: 다른 사이트가 로그인 쿠키를 이용해 요청을 대신 보내지 못하게 하는 값이다.</li>
 </ul>
 
@@ -63,7 +63,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- admission</code></pre>
 <tr><th>입력</th><th>관찰</th></tr>
 <tr><td>채널 없이 입장권 요청</td><td>400 <code>channel_required</code></td></tr>
 <tr><td>점검 중인 채널 3 선택</td><td>400 <code>channel_closed</code></td></tr>
-<tr><td>채널 1 입장권으로 접속</td><td>맵 <code>100000000</code> 입장, 세션 세대 1</td></tr>
+<tr><td>채널 1 입장권으로 접속</td><td>맵 <code>100000000</code> 입장, 세션 세대 1(Gateway를 새로 띄운 뒤의 첫 접속)</td></tr>
 <tr><td>같은 입장권을 다시 사용</td><td><code>ticket_rejected</code></td></tr>
 <tr><td>접속 중에 같은 로그인으로 채널 2 입장권 요청</td><td>400 <code>account_active_or_session_invalid</code></td></tr>
 <tr><td>같은 계정으로 다시 로그인</td><td>1184ms 뒤 첫 접속이 끊김</td></tr>
@@ -72,7 +72,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- admission</code></pre>
 <p>접속 중 재요청이 캐릭터 코드(<code>character_active</code>)가 아니라 계정 코드로 거절되는 것은 입장 예약이 계정마다 하나이기 때문이다. 첫 접속을 닫은 직후에는 마지막 저장이 끝나기 전이라 같은 코드가 잠시 온다. 클라이언트는 이 코드를 받으면 기다렸다가 다시 요청해야 한다. 몇 번 기다려도 같으면 로그인이 만료됐을 수 있으므로 다시 로그인한다. 이 코드는 두 경우를 함께 나타낸다.</p>
 
 <h3 id="relogin">다른 곳에서 로그인하면 첫 창이 끊긴다</h3>
-<p>로그인은 계정의 인증 번호를 올리고 이전 로그인 세션을 지운다. 게임 중이던 창은 다음 lease 갱신(약 2초 간격)에서 조건이 맞지 않아 <code>lease_lost</code>로 닫힌다. 반면 같은 브라우저의 새 탭은 로그인을 그대로 쓰므로 입장권 요청만 거절되고 첫 창은 이어진다. 새 입장은 소유권 번호(epoch)를 올리므로 이전 연결의 저장과 입력은 받아들여지지 않는다.</p>
+<p>로그인은 계정의 인증 번호를 올리고 이전 로그인 세션을 지운다. 게임 중이던 창은 다음 lease 갱신(약 2초 간격)에서 조건이 맞지 않아 <code>lease_lost</code>로 닫힌다. 닫힌 창은 채널 선택으로 돌아가며, 거기서 보낸 요청이 다시 거절되면 "로그인 정보가 만료되었습니다" 안내와 함께 로그인 화면으로 간다. 채널 선택이나 월드 선택에 있던 창도 요청이 거절되는 때에 같은 화면으로 간다. 반면 같은 브라우저의 새 탭은 로그인을 그대로 쓰므로 입장권 요청만 거절되고 첫 창은 이어진다. 새 입장은 소유권 번호(epoch)를 올리므로 이전 연결의 저장과 입력은 받아들여지지 않는다.</p>
 
 <h2 id="alternative">대안 비교</h2>
 <table>

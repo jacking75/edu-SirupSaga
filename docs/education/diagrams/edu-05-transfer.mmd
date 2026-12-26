@@ -10,7 +10,8 @@ sequenceDiagram
 
   B->>G: TransferUse {transferId, targetChannelId}
   G->>S: envelope (큐)
-  S-->>B: TransferResult Pending
+  S-->>G: TransferResult Pending
+  G-->>B: TransferResult Pending
   S->>W: coordinator fence 조회
   S->>D: 대상 route 조회, PrepareTransfer (Prepared, 만료 10초)
   S->>T: HTTP /internal/transfers/ready
@@ -19,9 +20,10 @@ sequenceDiagram
   S->>D: MarkTransferTargetReady (TargetReady)
   S->>W: POST /internal/transfers/commit
   W->>D: 한 트랜잭션: admission 이동 · 캐릭터 lease 교체 · epoch+1 · route
-  Note over D: 선형화 지점. 커밋 전에는 원본, 커밋 후에는 대상이 쓴다.
+  Note over T,D: 선형화 지점. 커밋 전 lease 주인은 원본(n),<br/>단 Prepare부터 자산·최종 저장은 거절된다.<br/>커밋 뒤 주인은 대상(n+1), 입력은 Activated 뒤.
   W-->>S: receipt (OwnerTransferred)
   S-->>G: TransferResult OwnerTransferred
+  G-->>B: TransferResult OwnerTransferred
   G->>W: transfers/query, routes/map
   G->>T: 새 연결에서 Hello, TransferAttach
   T->>D: 인계된 캐릭터·자산 로드

@@ -109,7 +109,7 @@ function render(page, position) {
 </header>
 <main id="main">
 <h1>${escape(heading)}</h1>
-${page.minutes ? `<p class="meta">예상 시간 ${page.minutes}분(추정, 독자 실습으로 보정하지 않았다) · 기준 커밋 <code>${meta.baseCommit}</code></p>` : ""}
+${page.minutes ? `<p class="meta">예상 시간 ${page.minutes}분(추정, 사람의 소요 시간은 재지 않았다) · 기준 커밋 <code>${meta.baseCommit}</code></p>` : ""}
 ${contents && page.chapter ? `<nav class="toc" aria-label="이 장의 차례"><ol>${contents}</ol></nav>` : ""}
 ${body}
 </main>

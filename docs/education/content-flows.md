@@ -10,9 +10,9 @@
 |---|---|
 | 규칙 데이터 | `content/preview.json`(서버 실행본)과 `content/rules/maps.json`의 발판·사다리·포탈. 설계 원본은 `assets-src/maps/designs/<mapId>.json` |
 | 의도 | `MoveInput`(가로·세로·점프·내려가기 + 입력 순번, 클라이언트 tick), `PortalUse`(intent ID, 포탈 ID) |
-| 검증 | 이전 baseline·세대·epoch 입력은 조용히 버린다. `MovementSystem`의 `Duplicate`·`RateLimited`는 클라이언트에 알리지 않는다. 포탈은 `PortalTooFar`(가로 48, 세로 72 초과), `AssetBusy`, `UnknownPortal` 등 |
+| 검증 | 이전 baseline·세대·epoch 입력은 조용히 버린다. `MovementSystem`의 `Duplicate`·`RateLimited`는 클라이언트에 알리지 않는다. 포탈은 `PortalTooFar`(가로 48, 세로 72 초과), `AssetBusy`, `UnknownPortal` 등(단일 구성). 분산 구성의 포탈은 인계라서 세로 96까지이고, 거리·대상이 맞지 않으면 `portal_destination_invalid`다 |
 | 상태 | 세션의 물리 상태를 B에서 시뮬레이션(`PhysicsEngine`, 1/256 px, 틱당 5 substep)하고 C에서 위치·섹션을 게시, D에서 `MoveAck` |
-| 저장 | 위치는 매 틱 저장하지 않는다. 종료할 때의 final save(`GN SessionLifecycle`)와 포탈 이동의 트랜잭션(캐릭터 갱신 + 영수증)만 남는다 |
+| 저장 | 위치는 매 틱 저장하지 않는다. 종료 저장(`GN SessionLifecycle`)과 맵을 옮기는 트랜잭션(포탈, 인계, NPC 이동, 부활 등)에서 남는다 |
 | 복구 | 클라이언트는 `MoveAck`와 다르면 되돌린 뒤 이후 입력을 다시 적용한다(`MovementStore`). 같은 포탈 intent는 영수증으로 재응답한다 |
 
 | 입력 하나 | 이전 | 이후 | 실패하면 그대로인 값 | 근거 |
@@ -50,6 +50,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -Conte
 | 사거리 밖 `AttackUse` | HP 2 | HP 2, `OutOfRange` | 몬스터 HP | 실습(추적) |
 | 같은 `AttackId` 재전송 | 처리 끝남 | 이전 결과를 다시 받음 | 몬스터 HP | 실습(`trace --scenario replay`) |
 | 쿨다운 중 스킬 | MP m | MP m, `ability_cooldown` | MP, 아이템, 쿨다운 만료 시각 | 검사 `AbilityTool` |
+
+**스킬 학습.** `AbilityUse`의 동작 `AllocateSp`다. 한 트랜잭션에서 `Characters.Sp`, `CharacterAbilities.SkillRevision`, `CharacterSkills`, `AbilityOperations` 영수증을 쓴다. `insufficient_sp` 같은 규칙의 거절도 영수증으로 남긴다(`AbilityExecutionRepository`, `AbilityOperationRepository`).
 
 **몬스터 한 마리의 한 살이.** 처치 경험치와 재등장이 서로 다른 페이즈에서 정해진다. 코드를 읽어 정리했고, 처치와 재등장 뒤의 재공격은 `boundary` 실습에서 관찰했다([실패 재현 기록](failures.md) 4번).
 

@@ -81,6 +81,8 @@ GameNode에서 진행 중인 저장 작업 수(`ioInFlight`, 상한 1024)는 다
 | Graph | hotspot | 1.77 / 7.50 | 0.66 / 5.13 | 5 | 306 / 0 |
 | Single | hotspot | 1.69 / 6.30 | 0.49 / 3.19 | 5 | 306 / 0 |
 
+하드웨어는 1절과 같고 seed 1이다. 측정한 커밋과 DB 구성은 기록하지 않았다. 원자료는 [load-quest.csv](data/load-quest.csv)(틱별 표본)와 [load-quest-summary.md](data/load-quest-summary.md)(실행별 요약)다.
+
 네 실행 모두 이동 입력 24,000개가 전부 수락됐고 초당 20.0틱, 50ms 초과 틱은 0이었다. `spread`에서는 Graph의 B p50이 0.51ms에서 0.36ms로, 틱 p50이 1.75ms에서 1.62ms로 낮았다. `hotspot`에서는 B 임계 경로가 작업 합과 같아 병렬화할 것이 없고, 이번 실행의 Graph는 더 느렸다. 1회 값이므로 이 차이를 실행기의 효과라고 말하지 않는다. 실행 방법:
 
 ```powershell
@@ -96,7 +98,7 @@ dotnet run -c Release --project tools/SirupSaga.PracticeClient -- load --layout 
 - **증상:** 종합 실습에서 봇의 이동이 거절되는 원인을 좇다가 `GET /health`의 `tick`을 10초 간격으로 읽었다. 접속이 없는 서버에서 초당 15.7회였다.
 - **원인:** 루프가 `WaitOne(50 - 작업시간)`으로 쉬었다. Windows의 기본 타이머 해상도(약 15.6ms)에서는 대기가 늦게 깨어나고, 늦은 만큼을 다음 틱에서 갚지 않았다. 이동은 틱당 50ms씩 계산하므로 게임 전체가 약 78% 속도로 흘렀다.
 - **수정:** 다음 틱 시각을 누적해 정한다(`FrameRuntime.Loop`). 한 주기 넘게 밀리면 놓친 틱을 버리는 규칙은 유지했다.
-- **전후:** 같은 PC, Debug 빌드, SQLite, 접속 0.
+- **전후:** 같은 PC, Debug 빌드, SQLite, 접속 0. 수정 커밋은 `cd8e6da0`(앞 커밋 `62a31180`)이다. 측정에 쓴 빌드의 커밋과 원자료 파일은 남기지 않았다.
 
 | | 10초 동안의 틱 | 초당 틱 | 평균 주기 |
 |---|---|---|---|
@@ -115,6 +117,8 @@ dotnet run -c Release --project tools/SirupSaga.PracticeClient -- load --layout 
 - 도착이 몰렸다. 50ms 구간당 평균 16건인데 p95가 85건이었다. 1초 주기 조회가 다음 시각을 `now + 1000`으로 정해, 한 번 같은 틱에 시작한 것들이 계속 함께 돌았다고 본다.
 
 요인 하나만 바꿨다. 경제·소셜 조회(트랜잭션의 60%)의 다음 시각을 세션 ID로 정한 위상에 맞춘다(`FrameRuntime.NextPollAt`). 같은 빌드에서 임시 환경 변수로 이전 동작을 켜고 끄며 번갈아 3회씩 쟀다.
+
+조건은 봇 96개 `spread`, seed 1, 준비 10초, 측정 30초, Release, SQLite, 2026-12-25이고 하드웨어는 1절과 같다. 임시 계측을 넣은 커밋 전의 작업 트리라서 커밋 번호가 없다. 원자료는 [load-polling-transactions.csv.gz](data/load-polling-transactions.csv.gz)와 [load-polling-ticks.csv](data/load-polling-ticks.csv)(틱별 표본)다. 앞 파일은 트랜잭션별 대기·실행 시간과 SQL 수이며, `inWindow=1`이 정상 상태 구간이고 0은 구간 밖의 입장·종료 저장·처치·자연 회복이다. `variant=old`가 수정 전이다. 그 앞의 관찰(writer 사용률, 인계 지연 등)에 쓴 로그는 옮기지 않았다.
 
 | 정상 상태 구간 (3회 범위) | 수정 전 | 수정 후 |
 |---|---|---|
@@ -138,13 +142,13 @@ dotnet run -c Release --project tools/SirupSaga.PracticeClient -- load --layout 
 | `ActivateAndLoadCoreAsync` | 49 | 입장 |
 | `SaveAsync` | 37 | 종료 저장 |
 | `CommitPassiveRecoveryAsync` | 46 | 자연 회복 확정 |
-| `CommitKillRewardAsync` | 98 | 처치 보상 |
+| `CommitKillRewardAsync` | 56(기여자 1명은 55~56, 1명이 늘 때마다 약 43 증가) | 처치 보상 |
 
 조회 주기를 늘리거나 조회를 합치는 것은 파티·교환 화면이 늦게 갱신되는 선택이라 하지 않았다.
 
 ### 3.3 section별 전투 목록 재구성 (바꾸지 않음)
 
-`InstallCombatSections`는 매 틱 평균 0.04~0.08ms, 19~45KiB를 썼다(`spread`와 `hotspot`, 봇 96). 틱 작업 시간 p50 2~3ms의 3% 이하이고 틱 예산 50ms에 비하면 0.2% 이하다. 재사용 버퍼로 바꿀 근거가 없다.
+`InstallCombatSections`는 매 틱 평균 `spread` 0.12~0.14ms·45KiB, `hotspot` 0.05~0.06ms·19KiB를 썼다(2절의 12회, 실행별 평균). 틱 작업 시간 p50의 6% 이하이고 틱 예산 50ms의 0.3% 이하다. 재사용 버퍼로 바꿀 근거가 없다.
 
 ### 3.4 노드 송신 대기 (바꾸지 않음)
 

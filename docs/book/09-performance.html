@@ -14,7 +14,7 @@
 </header>
 <main id="main">
 <h1>9장. 느린 틱을 찾아서</h1>
-<p class="meta">예상 시간 75분(추정, 독자 실습으로 보정하지 않았다) · 기준 커밋 <code>d8ed92f1</code></p>
+<p class="meta">예상 시간 75분(추정, 사람의 소요 시간은 재지 않았다) · 기준 커밋 <code>d8ed92f1</code></p>
 <nav class="toc" aria-label="이 장의 차례"><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#read">실제 코드 읽기</a></li><li><a href="#fail">실패 재현: 배치에 따른 틱 시간 비교</a></li><li><a href="#fix">수정과 대안 비교</a></li><li><a href="#quest">종합 과제를 반복 부하로</a></li><li><a href="#task">독립 과제와 해설</a></li></ol></nav>
 <p class="lead">"병렬로 만들었으니 빠르겠지." 같은 96명이 세 맵에 흩어져 있을 때와 한곳에 모였을 때, 틱에서 가장 오래 걸리는 부분은 같을까?</p>
 
@@ -139,7 +139,7 @@ due += period;
 <div class="table-wrap" role="region" tabindex="0" aria-label="표 4"><table>
 <thead><tr><th scope="col">후보</th><th scope="col">바꾸면 얻는 것</th><th scope="col">지금 바꾸지 않은 이유</th></tr></thead>
 <tbody>
-<tr><td>section 목록 재사용</td><td>틱당 19~45KiB의 할당 감소</td><td>목록을 만드는 시간이 0.04~0.08ms로 틱 작업 시간의 3% 이하</td></tr>
+<tr><td>section 목록 재사용</td><td>틱당 19~45KiB의 할당 감소</td><td>목록을 만드는 시간이 0.05~0.14ms로 틱 작업 시간 p50의 6% 이하</td></tr>
 <tr><td>조회 주기를 늘리거나 합치기</td><td>초당 SQL 수천 문 감소</td><td>파티·교환 화면이 늦게 갱신된다</td></tr>
 <tr><td>변화분 묶음의 공통 필드 올리기</td><td>actor 하나당 전송 바이트 감소</td><td>프로토콜과 클라이언트를 함께 바꿔야 하고 loopback에서는 네트워크 비용을 잴 수 없다</td></tr>
 </tbody>
@@ -155,7 +155,7 @@ $env:Frame__Profile = 'true'; $env:Frame__VerificationSeed = '1'
 $env:Api__AuthRequestsPerMinute = '100000'; $env:Api__TicketRequestsPerMinute = '100000'
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -Configuration Release -FrameMode Graph -ContentRoot .runtime/exercise/collect
 dotnet run -c Release --project tools/SirupSaga.PracticeClient -- load --layout spread --bots 48 --warmup 5 --seconds 20 --seed 1 --label quest --quest</code></pre>
-<p><code>-FrameMode Single</code>과 <code>--layout hotspot</code>으로 바꿔 네 조합을 비교한다.</p>
+<p>봇 접속과 파티 24개를 만드는 데 2분 가까이 걸린 뒤 20초를 측정하므로 그동안 출력이 적어도 기다린다. <code>-FrameMode Single</code>과 <code>--layout hotspot</code>으로 바꿔 네 조합을 비교한다.</p>
 <div class="table-wrap" role="region" tabindex="0" aria-label="파티 의뢰 부하(2026-12-26, 봇 48 + 반납 6, 측정 20초, 조합마다 1회). 시간 단위 ms"><table>
 <caption>파티 의뢰 부하(2026-12-26, 봇 48 + 반납 6, 측정 20초, 조합마다 1회). 시간 단위 ms</caption>
 <tr><th scope="col">실행기</th><th scope="col">배치</th><th scope="col">틱 p50 / p99</th><th scope="col">B p50 / p99</th><th scope="col">처치</th><th scope="col">반납 성공 / 실패</th></tr>

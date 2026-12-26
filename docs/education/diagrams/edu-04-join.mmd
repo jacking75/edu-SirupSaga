@@ -21,11 +21,11 @@ sequenceDiagram
   B->>G: Authenticate {ticket}
   G->>A: POST /internal/<br/>tickets/consume<br/>(HMAC 서명)
   A->>D: 입장권을 한 번만 소비
-  A-->>G: 신원·channelId·<br/>admissionId<br/>(실패하면 세션 거절)
+  A-->>G: 신원·channelId·<br/>admissionId<br/>(거절: GameNode가<br/>ticket_rejected)
   opt Coordinator를 설정한 분산 구성
     G->>W: POST /internal/<br/>routes/admission
     W-->>G: 담당 GameNode 주소
-    G->>N: 대상 노드 연결에서 Hello 다시 보냄
+    G->>N: 대상 Host·Port가 다르면<br/>그 연결에서 Hello 다시 보냄
   end
   G->>N: NodeEnvelope(Authenticate)
   N->>D: lease 획득·캐릭터·자산 조회 (worker, 결과는 다음 0에서 적용)

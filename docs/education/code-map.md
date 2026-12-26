@@ -7,7 +7,7 @@
 | # | 구간 | 타입·메서드 | 실행 주체 | 실패와 책임자 |
 |---:|---|---|---|---|
 | 1 | 입력 → 의도 | `ControlSystem.attack` → `CombatStore.attack` → `commands.attackUse` | 브라우저 main thread | 간격·중복은 클라이언트가 먼저 거르지만 판정은 서버가 한다 |
-| 2 | 입장권 발급 | `POST /api/admissions` → `GameRepository.IssueTicketAsync` | API 요청 thread | 채널이 없으면 `channel_required`. 브라우저 로비가 오류를 보여 준다 |
+| 2 | 입장권 발급 | `POST /api/game-tickets`(`/api/admissions`도 같은 처리) → `GameRepository.IssueTicketAsync` | API 요청 thread | 채널이 없으면 `channel_required`. 브라우저 로비가 오류를 보여 준다 |
 | 3 | 접속과 인증 | `GatewaySession.RunAsync` → `AdmissionApi.ConsumeAsync` → API `/internal/tickets/consume` | Gateway 연결 task, API | 입장권은 한 번만 쓴다. 거절되면 Gateway는 신원 없이 `Authenticate`를 넘기고 GameNode가 `ticket_rejected`를 돌려준다 |
 | 4 | 중계 | `NodeRelay.Send` → `NodeLane.Send` → `NodeLane.SendLoop` | 세션 task → lane 송신 task | `Send`가 `false`면 `GatewaySession`이 처리한다. 쓰기가 5초를 넘으면 lane이 연결을 버리고 1초 뒤 다시 맺는다. 그 lane의 세션은 닫힌다 |
 | 5 | 노드 수신 | `NodeListener` → `FrameRuntime.TryEnqueue` | 노드의 연결 task | 한도 초과면 `NodeListener`가 그 세션만 끊는다. 전체 대기열이 차 종료 알림까지 못 넣으면 연결을 닫는다 |
@@ -16,7 +16,7 @@
 | 8 | 계산 | `StaticGraph` → `StepCombat` → `CombatSystem.Attack` | worker(섹션 의존 순서), B | 거절은 결과 코드다. 예외는 틱 루프를 멈추고 모든 연결을 끊는다 |
 | 9 | 게시 | `PublishCombat`, `PublishViewSnapshot` | 틱 thread, C | — |
 | 10 | 보상 저장 | `AdminCombat` → `IoCompletionBridge.Begin` → `CombatRepository.CommitKillRewardAsync` → `ApplyAsset` | 0에서 요청, worker 저장, 다음 0에서 적용 | 결과가 모호하면 같은 `KillRewardId`로 조회한 뒤 재시도한다 |
-| 11 | 출력 | `FrameRuntime.Deliver` → `CollectCombatOutputs` → `Peer.Outbound` → `NodeListener.SendAsync` | D의 worker, 노드 송신 task | 인코딩할 수 없는 메시지는 로그를 남긴다 |
+| 11 | 출력 | `FrameRuntime.Deliver` → `CollectCombatOutputs` → `Peer.Outbound` → `NodeListener.SendAsync` | D의 worker, 노드 송신 task | 인코딩할 수 없는 메시지는 로그를 남기고 예외를 다시 던져 틱 루프가 멈추고 모든 연결이 끊긴다. 노드 송신 큐가 차면 그 Gateway 연결 전체를 끊는다 |
 | 12 | 브라우저 반영 | `NodeRelay.Receive` → `GatewaySession.SendAsync` → `decodeAttackResult` → `CombatStore.attackResult` | lane 수신 task, Gateway 송신 task, 브라우저 | Gateway 출력 큐(256개·512 KiB)가 차면 그 세션만 끊는다. 늦은 세대의 응답은 버린다 |
 
 ## 읽는 순서
