@@ -144,6 +144,25 @@ dotnet run --project tools/SirupSaga.PracticeClient -- graph --layout spread</co
 <note at="Release(command);">세션마다 대기 중인 패킷 수와 바이트를 세고 있다. 꺼냈으니 그 세션의 몫을 돌려준다(3장).</note>
 </excerpt>
 
+<h3 id="one-loop">종이에 먼저 돌려 보는 두 번의 공격</h3>
+<p>한 번에 한 명씩 계산하는 루프에서 시작한다. 몬스터 HP는 8이고 A와 B가 각각 5를 때린다. 아래는 순서를 보려는 C# 예시다. 실제 전투에서는 <a href="06-combat.html">6장</a>의 검사를 더 거친다.</p>
+<pre tabindex="0"><code>int hp = 8;
+foreach (int damage in new[] { 5, 5 })
+{
+    int before = hp;
+    hp = Math.Max(0, before - damage);
+    if (before &gt; 0 &amp;&amp; hp == 0) Console.WriteLine("처치");
+}</code></pre>
+<p>읽는 값에 밑줄을 긋고 쓰는 값에 동그라미를 친다. 공격자의 피해량은 따로 읽지만 두 작업 모두 <code>hp</code>를 읽고 쓴다. A가 쓰기 전에 B도 읽으면 마지막 값은 얼마일까?</p>
+<details><summary>두 가지 실행 순서를 겹쳐 본다</summary>
+<table>
+<tr><th>순서</th><th>한 번에 한 명</th><th>둘 다 먼저 읽은 경우</th></tr>
+<tr><td>1</td><td>A가 8을 읽는다</td><td>A가 8을 읽는다</td></tr>
+<tr><td>2</td><td>A가 3을 쓴다</td><td>B도 8을 읽는다</td></tr>
+<tr><td>3</td><td>B가 3을 읽는다</td><td>A가 3을 쓴다</td></tr>
+<tr><td>4</td><td>B가 0을 쓴다. 처치 1회</td><td>B도 3을 쓴다. 처치 0회</td></tr>
+</table>
+<p>각자 뺄셈은 맞게 했다. 문제는 B가 읽은 8이 이미 낡았다는 점이다. 두 작업 사이에 ‘A가 쓴 뒤 B가 읽는다’는 화살표를 그리면 해결된다. 서로 다른 몬스터를 때릴 때는 드롭 목록처럼 함께 쓰는 값이 더 있는지도 살핀다.</p></details>
 <h2 id="race">같은 값을 두 thread가 쓰면</h2>
 <p>왜 굳이 페이즈를 나누는가? 공격 두 건을 worker 두 개가 <strong>동시에</strong> 처리한다고 가정해 보자. 몬스터의 HP는 30이고 두 공격은 각각 20 피해다. 코드의 <code>target.Hp -= damage</code>는 한 줄이지만 CPU에게는 "읽기 → 빼기 → 쓰기" 세 동작이다. 아래는 일어날 수 있는 순서 하나를 그린 것이며, 실제로 실행해 관찰한 결과가 아니다.</p>
 <figure class="stepper">

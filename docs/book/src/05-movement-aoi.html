@@ -43,13 +43,13 @@
 </sequence>
 
 <h2 id="setup">선행 개념과 실행 상태</h2>
+<p>이 장부터 시작하면 <a href="index.html#first-run">처음 준비</a>까지 마친다. 아래 명령은 기존 실습 DB를 유지한다.</p>
 <aside class="easy">
 <p><strong>서버 권위</strong>는 "점수판은 심판만 고친다"는 규칙이다. 선수(클라이언트)는 "공을 찼다"고 말할 수 있지만 "골이 들어갔다"고 정할 수 없다. <strong>예측</strong>은 심판의 판정을 기다리는 동안 선수가 먼저 몸을 움직이는 것이다. 판정이 다르면 선수가 자기 동작을 고친다. <strong>AOI</strong>는 "내 눈에 보일 만한 선수의 소식만 듣는다"는 것이다.</p>
 </aside>
 <p>4장의 틱 페이즈를 안다고 가정한다. 이동은 B에서 계산하고 C에서 게시하고 D에서 보낸다. 실습 서버를 띄우고 브라우저 창 두 개로 1장처럼 같은 맵에 들어간다.</p>
 <pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/reset-practice-db.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1
 npm.cmd --prefix client run dev      # 별도 터미널. 브라우저로 볼 때 필요하다</code></pre>
 
@@ -137,6 +137,18 @@ npm.cmd --prefix client run dev      # 별도 터미널. 브라우저로 볼 때
 
 <h3 id="predict-client">클라이언트는 보낸 입력을 버리지 않는다</h3>
 <p>여기부터는 브라우저 쪽이다. 1장에서 본 "서버 위치에서 다시 시작해 남은 입력을 얹는" 코드의 앞뒤를 모두 본다. 클라이언트는 입력을 보내면서 서버의 C# 물리를 옮긴 TypeScript 함수로 자기 캐릭터를 먼저 움직이고, 아직 확인받지 못한 입력을 목록에 남긴다. 서버의 확인(<code>MoveAck</code>)이 오면 <strong>서버 상태에서 다시 시작해</strong> 남은 입력을 차례로 재실행한다.</p>
+<h3 id="three-inputs">확인이 한 박자 늦으면 몇 칸을 다시 걸을까?</h3>
+<p>계산을 위해 평지에서 오른쪽 입력 한 번에 4px씩 움직인다고 단순화한다. 출발점은 x = 100이다. 세 번 눌렀는데 첫 번째 입력에 대한 서버 답은 x = 103이다. 화면을 바로 103으로 옮기면 두 걸음이 사라진다.</p>
+<table>
+<caption>예시 좌표(px) · ‘남은 입력’은 다시 계산할 목록이다</caption>
+<tr><th>도착 순서</th><th>서버가 확인한 번호와 x</th><th>남은 입력</th><th>새 예측 x</th></tr>
+<tr><td>11번 전송</td><td>10번 · 100</td><td>11</td><td>104</td></tr>
+<tr><td>12번 전송</td><td>10번 · 100</td><td>11, 12</td><td>108</td></tr>
+<tr><td>13번 전송</td><td>10번 · 100</td><td>11, 12, 13</td><td>112</td></tr>
+<tr><td>첫 확인 도착</td><td>11번 · 103</td><td>12, 13</td><td>103 + 8 = 111</td></tr>
+<tr><td>다음 확인 도착</td><td>12번 · 107</td><td>13</td><td>107 + 4 = 111</td></tr>
+</table>
+<p>첫 확인 때 서버 좌표와 이전 예측은 9px 차이지만, 남은 두 걸음을 다시 계산하면 보정은 왼쪽 1px뿐이다. 아래 그림은 두 걸음을 더 보낸 뒤 12번까지 확인받은 경우다.</p>
 <figure class="stepper">
 <figcaption data-figure>보정의 다섯 단계. 입력 번호는 예를 든 것이다.</figcaption>
 <div class="diagram-wrap" tabindex="0">

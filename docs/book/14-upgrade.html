@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14장. 어제의 캐릭터로 접속하기 · 한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</title>
+<link rel="stylesheet" href="book.css">
+<script src="book.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header>
+<a href="index.html">한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</a>
+<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다" aria-label="1장 두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권" aria-label="2장 캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행" aria-label="3장 패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권" aria-label="4장 한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계" aria-label="5장 보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격" aria-label="6장 마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답" aria-label="7장 사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵" aria-label="8장 주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서" aria-label="9장 느린 틱을 찾아서">9</a></li><li><a href="10-collection.html" title="숲 마을의 작은 부탁" aria-label="10장 숲 마을의 작은 부탁">10</a></li><li><a href="11-room.html" title="둘이 걷는 방" aria-label="11장 둘이 걷는 방">11</a></li><li><a href="12-pressure.html" title="한 사람만 느릴 때" aria-label="12장 한 사람만 느릴 때">12</a></li><li><a href="13-exchange.html" title="둘이 동의한 거래" aria-label="13장 둘이 동의한 거래">13</a></li><li><a href="14-upgrade.html" aria-current="page" title="어제의 캐릭터로 접속하기" aria-label="14장 어제의 캐릭터로 접속하기">14</a></li><li><a href="15-report.html" title="사라진 아이템을 찾습니다" aria-label="15장 사라진 아이템을 찾습니다">15</a></li><li><a href="16-party.html" title="두 사람이 모으고 한 사람이 건넨다" aria-label="16장 두 사람이 모으고 한 사람이 건넨다">16</a></li></ol></nav>
+</header>
+<main id="main">
+<h1>14장. 어제의 캐릭터로 접속하기</h1>
+<p class="meta">예상 95분 · <a href="index.html#toc">시간 산정 기준</a> · 2부 · 개정판 실습</p>
+<p class="lead">어제 껍질 두 개를 내고 포션 한 개를 받았다. 오늘부터는 세 개를 내고 두 개를 받는다. 어제의 성공 응답이 오늘 도착했다. 가방과 영수증을 새 규칙으로 다시 계산해도 될까?</p>
+<nav class="toc" aria-label="이 장의 차례"><b>이 장의 차례</b><ol><li><a href="#two">구조와 규칙에 각각 번호를 붙인다</a></li><li><a href="#start">어제의 파일을 닫고 다시 연다</a></li><li><a href="#stop">열을 추가한 직후 전원을 끈다면</a></li><li><a href="#receipt">어제 번호로 온 요청과 오늘의 새 요청</a></li><li><a href="#real">게임 서버는 어떤 파일을 이미 실행했는지 어떻게 알까?</a></li><li><a href="#fixture">빈 DB만으로 찾지 못하는 결함</a></li><li><a href="#timer">어제 시작한 회복이 오늘도 유효할까?</a></li><li><a href="#rehearse">이전 버전의 캐릭터로 입장해 본다</a></li><li><a href="#plan">배포 전날 남길 표</a></li></ol></nav>
+
+
+<h2 id="two"><span class="section-no">14.1</span> 구조와 규칙에 각각 번호를 붙인다</h2>
+<p>이번 연습은 규칙이 바뀌는 반복 반납 상점이다. <a href="10-collection.html">10장의 한 번만 받는 의뢰</a>와 분리해 실험한다. 사용자가 거래할 때마다 가방과 영수증을 한꺼번에 저장하던 상점이 오늘부터 영수증에 규칙 번호도 남긴다.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="같은 숫자 2의 서로 다른 의미"><table><caption>같은 숫자 2의 서로 다른 의미</caption>
+<tr><th scope="col">번호</th><th scope="col">무엇을 말하나</th><th scope="col">질문</th></tr>
+<tr><td>구조 2</td><td>영수증에 Rule 열이 있다</td><td>이 열을 읽을 수 있나?</td></tr>
+<tr><td>규칙 2</td><td>재료 3개와 보상 2개</td><td>새 주문에 얼마를 줄까?</td></tr>
+<tr><td>가방 버전 2</td><td>두 번째 상태라는 약속</td><td>어느 화면이 더 최근인가?</td></tr>
+</table></div>
+<p><dfn id="term-1">구조 버전</dfn>은 DB가 어떤 모양인지 알려 주는 번호다. 구조 2가 된 뒤에도 어제 영수증은 규칙 1로 남는다. 오늘부터 보상이 늘었다고 어제 거래를 고치면 당시 알려 준 결과와 실제 지급 내역이 어긋난다. 새 번호가 생길 때마다 과거에 확정한 사실과 앞으로 할 계산을 나눈다.</p>
+
+<h2 id="start"><span class="section-no">14.2</span> 어제의 파일을 닫고 다시 연다</h2>
+<pre><code>dotnet run --file docs/book/labs/Upgrade.cs</code></pre>
+<a href="labs/Upgrade.cs">전체 예제</a>는 매번 임시 폴더에 고유한 SQLite 파일을 만든다. 한 실행 안에서만 같은 파일을 닫았다가 다시 연다. 첫 실행은 패키지를 복원한다. 게임 DB를 열지 않는다.
+<pre><code>구조 1, Rule 열 0개
+구조 1, Rule 열 0개
+구조 2, Rule 열 1개
+1/37 이전 규칙 1, 보상 1
+2/37 신규 규칙 2, 보상 2
+2/37 이전 규칙 2, 보상 2
+가방 일치 · 영수증 2건</code></pre>
+<p>첫 줄이 두 번 보이는 까닭을 코드에서 찾는다. ‘이전 규칙 2’라는 마지막 문장의 ‘이전’은 이 주문이 이미 처리됐다는 뜻이다. 규칙 번호 자체가 반드시 작아야 하는 것은 아니다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/Upgrade.cs">docs/book/labs/Upgrade.cs</a> 1–19행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="1">#:package Microsoft.Data.Sqlite@10.0.13</span>
+<span class="line" data-ln="2"><span class="k">using</span> Microsoft.Data.Sqlite;</span>
+<span class="line" data-ln="3"></span>
+<span class="line" data-ln="4"><span class="c">// 매 실행마다 독립된 파일에서 시작한다. 같은 파일을 닫았다가 다시 연다.</span></span>
+<span class="line" data-ln="5"><span class="k">var</span> path = Path.Combine(Path.GetTempPath(), $<span class="s">&quot;upgrade-{Guid.NewGuid():N}.sqlite&quot;</span>);</span>
+<span class="line" data-ln="6">SqliteConnection Open()</span>
+<span class="line" data-ln="7">{</span>
+<span class="line noted" data-n1 data-ln="❶ 8">    <span class="k">var</span> db = <span class="k">new</span> SqliteConnection($<span class="s">&quot;Data Source={path};Pooling=False&quot;</span>);</span>
+<span class="line" data-ln="9">    db.Open();</span>
+<span class="line" data-ln="10">    <span class="k">return</span> db;</span>
+<span class="line" data-ln="11">}</span>
+<span class="line" data-ln="12"></span>
+<span class="line" data-ln="13"><span class="k">static</span> <span class="k">long</span> Run(SqliteConnection db, <span class="k">string</span> sql, SqliteTransaction? transaction = <span class="k">null</span>)</span>
+<span class="line" data-ln="14">{</span>
+<span class="line" data-ln="15">    <span class="k">using</span> <span class="k">var</span> cmd = db.CreateCommand();</span>
+<span class="line" data-ln="16">    cmd.Transaction = transaction;</span>
+<span class="line" data-ln="17">    cmd.CommandText = sql;</span>
+<span class="line" data-ln="18">    <span class="k">return</span> Convert.ToInt64(cmd.ExecuteScalar());</span>
+<span class="line" data-ln="19">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 연결을 재사용하지 않게 하고 같은 파일을 다시 연다. SQL과 함께 트랜잭션을 넘기는 위치도 읽어 둔다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/Upgrade.cs">docs/book/labs/Upgrade.cs</a> 21–32행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="21"><span class="k">using</span> (<span class="k">var</span> old = Open())</span>
+<span class="line" data-ln="22">{</span>
+<span class="line" data-ln="23">    Run(old, <span class="s">&quot;&quot;</span>&quot;</span>
+<span class="line" data-ln="24">        CREATE TABLE Bag (Owner INTEGER PRIMARY KEY, Shells INTEGER NOT NULL,</span>
+<span class="line" data-ln="25">                          Potions INTEGER NOT NULL);</span>
+<span class="line" data-ln="26">        CREATE TABLE Receipt (Owner INTEGER, Op INTEGER, Award INTEGER,</span>
+<span class="line noted" data-n1 data-ln="❶ 27">                              PRIMARY KEY (Owner, Op));</span>
+<span class="line" data-ln="28">        INSERT INTO Bag VALUES (1, 4, 1), (2, 3, 0);</span>
+<span class="line" data-ln="29">        INSERT INTO Receipt VALUES (1, 37, 1);</span>
+<span class="line" data-ln="30">        PRAGMA user_version=1;</span>
+<span class="line" data-ln="31">        <span class="s">&quot;&quot;</span>&quot;);</span>
+<span class="line" data-ln="32">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 두 사람 모두 37번을 쓸 수 있다. 이 예제에서는 캐릭터와 번호 한 쌍으로 요청을 구별한다. 명령은 한 종류뿐이다.</li></ol></figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="첫 번째 연결을 닫는 순간의 자료"><table><caption>첫 번째 연결을 닫는 순간의 자료</caption>
+<tr><th scope="col">주인</th><th scope="col">껍질</th><th scope="col">포션</th><th scope="col">영수증</th></tr>
+<tr><td>1번</td><td>4</td><td>1</td><td>37번에 한 개 지급</td></tr>
+<tr><td>2번</td><td>3</td><td>0</td><td>없음</td></tr>
+</table></div>
+<details><summary>첫째 사람의 껍질을 어제 반납한 두 개만큼 더 줄여서 2개로 적어야 할까?</summary><p>시작 표는 거래를 마친 뒤의 잔액이다. 가방이 이미 반영한 사건을 영수증에서 찾아 다시 빼면 중복 차감이다.</p></details>
+
+<h2 id="stop"><span class="section-no">14.3</span> 열을 추가한 직후 전원을 끈다면</h2>
+<p>정확히 어느 지점에서 멈출지 고른다. 열을 붙인 뒤, 버전을 올리기 전이다. 실습에서는 메서드를 일찍 끝내 커밋하지 않은 트랜잭션을 정리한다. 이 방법으로 실제 정전이나 디스크 손상을 재현할 수는 없다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/Upgrade.cs">docs/book/labs/Upgrade.cs</a> 34–45행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="34"><span class="k">void</span> Migrate(<span class="k">bool</span> interrupt)</span>
+<span class="line" data-ln="35">{</span>
+<span class="line" data-ln="36">    <span class="k">using</span> <span class="k">var</span> db = Open();</span>
+<span class="line" data-ln="37">    <span class="k">using</span> <span class="k">var</span> tx = db.BeginTransaction();</span>
+<span class="line" data-ln="38">    <span class="k">var</span> version = Run(db, <span class="s">&quot;PRAGMA user_version&quot;</span>, tx);</span>
+<span class="line" data-ln="39">    <span class="k">if</span> (version == 2) <span class="k">return</span>;</span>
+<span class="line" data-ln="40">    <span class="k">if</span> (version != 1) <span class="k">throw</span> <span class="k">new</span> InvalidOperationException(<span class="s">&quot;알 수 없는 버전&quot;</span>);</span>
+<span class="line" data-ln="41">    Run(db, <span class="s">&quot;ALTER TABLE Receipt ADD COLUMN Rule INTEGER NOT NULL DEFAULT 1&quot;</span>, tx);</span>
+<span class="line noted" data-n1 data-ln="❶ 42">    <span class="k">if</span> (interrupt) <span class="k">return</span>; <span class="c">// 커밋하지 않은 채 범위를 벗어난다.</span></span>
+<span class="line" data-ln="43">    Run(db, <span class="s">&quot;PRAGMA user_version=2&quot;</span>, tx);</span>
+<span class="line" data-ln="44">    tx.Commit();</span>
+<span class="line" data-ln="45">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 호출자가 중단을 요청하면 커밋에 닿지 않는다. using 범위를 벗어나면서 변경을 롤백한다. 구조 변경과 버전 갱신이 같은 tx를 사용한다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/Upgrade.cs">docs/book/labs/Upgrade.cs</a> 47–54행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="47"><span class="k">void</span> Inspect()</span>
+<span class="line" data-ln="48">{</span>
+<span class="line" data-ln="49">    <span class="k">using</span> <span class="k">var</span> db = Open();</span>
+<span class="line" data-ln="50">    <span class="k">var</span> version = Run(db, <span class="s">&quot;PRAGMA user_version&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 51">    <span class="k">var</span> count = Run(db, <span class="s">&quot;SELECT count(*) FROM pragma_table_info('Receipt') WHERE name='Rule'&quot;</span>);</span>
+<span class="line" data-ln="52">    Console.WriteLine($<span class="s">&quot;구조 {version}, Rule 열 {count}개&quot;</span>);</span>
+<span class="line" data-ln="53">    <span class="k">if</span> (version != count + 1) <span class="k">throw</span> <span class="k">new</span> Exception(<span class="s">&quot;중간 상태가 보인다&quot;</span>);</span>
+<span class="line" data-ln="54">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 버전 번호만 읽어서는 실제 열이 있는지 알 수 없다. 새 연결에서 둘을 따로 조회한다.</li></ol></figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="조합 네 개로 복구 가능성을 판단한다"><table><caption>조합 네 개로 복구 가능성을 판단한다</caption>
+<tr><th scope="col">구조 번호</th><th scope="col">Rule 열</th><th scope="col">해석</th></tr>
+<tr><td>1</td><td>없다</td><td>기존 상태. 이전을 다시 시작한다</td></tr>
+<tr><td>1</td><td>있다</td><td>번호만 뒤처졌을 수 있다. 열 정의와 기존 값부터 대조한다</td></tr>
+<tr><td>2</td><td>없다</td><td>새 코드가 읽을 수 없다. 쓰기를 열기 전에 멈춘다</td></tr>
+<tr><td>2</td><td>있다</td><td>겉모양은 맞는다. 과거 보상과 키도 검사한다</td></tr>
+</table></div>
+<h3>열에 기본값을 준 이유</h3>
+<p>기존 행에는 Rule이라는 값이 없다. 여기서는 모든 기존 영수증이 규칙 1에서 나왔다는 자료가 있으므로 1을 채울 수 있다. 그동안 규칙이 세 번 바뀌었고 어느 시기에 결제했는지 기록도 없다면 같은 기본값을 일괄 적용할 수 없다. 확정한 보상은 보존하고 분류가 불가능한 행을 별도로 표시한다.</p>
+<details><summary>새 영수증을 넣을 때 Rule을 생략해도 될까?</summary><p>생략하면 기본값 1이 들어갈 수 있다. 새 버전의 쓰기 경로는 2를 명시해야 한다. 이전 서버가 여전히 살아 있다면 같은 테이블에 어떤 버전으로 쓸지도 함께 정한다.</p></details>
+
+<h2 id="receipt"><span class="section-no">14.4</span> 어제 번호로 온 요청과 오늘의 새 요청</h2>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/Upgrade.cs">docs/book/labs/Upgrade.cs</a> 56–73행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="56"><span class="c">// 명령 한 종류뿐인 반납 실습이다. 규칙 2는 껍질 3개에 포션 2개를 준다.</span></span>
+<span class="line" data-ln="57"><span class="k">void</span> Exchange(<span class="k">int</span> owner, <span class="k">int</span> op)</span>
+<span class="line" data-ln="58">{</span>
+<span class="line" data-ln="59">    <span class="k">using</span> <span class="k">var</span> db = Open();</span>
+<span class="line" data-ln="60">    <span class="k">using</span> <span class="k">var</span> tx = db.BeginTransaction();</span>
+<span class="line" data-ln="61">    <span class="k">using</span> <span class="k">var</span> cmd = db.CreateCommand();</span>
+<span class="line" data-ln="62">    cmd.Transaction = tx;</span>
+<span class="line" data-ln="63">    cmd.Parameters.AddWithValue(<span class="s">&quot;$owner&quot;</span>, owner);</span>
+<span class="line" data-ln="64">    cmd.Parameters.AddWithValue(<span class="s">&quot;$op&quot;</span>, op);</span>
+<span class="line" data-ln="65">    cmd.CommandText = <span class="s">&quot;SELECT Rule, Award FROM Receipt WHERE Owner=$owner AND Op=$op&quot;</span>;</span>
+<span class="line" data-ln="66">    <span class="k">using</span> (<span class="k">var</span> previous = cmd.ExecuteReader())</span>
+<span class="line" data-ln="67">    {</span>
+<span class="line noted" data-n1 data-ln="❶ 68">        <span class="k">if</span> (previous.Read())</span>
+<span class="line" data-ln="69">        {</span>
+<span class="line" data-ln="70">            Console.WriteLine($<span class="s">&quot;{owner}/{op} 이전 규칙 {previous.GetInt32(0)}, 보상 {previous.GetInt32(1)}&quot;</span>);</span>
+<span class="line" data-ln="71">            <span class="k">return</span>;</span>
+<span class="line" data-ln="72">        }</span>
+<span class="line" data-ln="73">    }</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 현재 가방의 조건을 검사하기 전에 그 사람의 같은 번호를 찾는다. 이미 처리했다면 당시의 규칙과 실제 지급량을 돌려준다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/Upgrade.cs">docs/book/labs/Upgrade.cs</a> 75–84행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="75">    cmd.CommandText = <span class="s">&quot;&quot;</span>&quot;</span>
+<span class="line" data-ln="76">        UPDATE Bag SET Shells=Shells-3, Potions=Potions+2</span>
+<span class="line noted" data-n1 data-ln="❶ 77">        WHERE Owner=$owner AND Shells&gt;=3</span>
+<span class="line" data-ln="78">        <span class="s">&quot;&quot;</span>&quot;;</span>
+<span class="line" data-ln="79">    <span class="k">if</span> (cmd.ExecuteNonQuery() != 1) <span class="k">throw</span> <span class="k">new</span> Exception(<span class="s">&quot;재료 부족&quot;</span>);</span>
+<span class="line" data-ln="80">    cmd.CommandText = <span class="s">&quot;INSERT INTO Receipt VALUES ($owner, $op, 2, 2)&quot;</span>;</span>
+<span class="line" data-ln="81">    cmd.ExecuteNonQuery();</span>
+<span class="line" data-ln="82">    tx.Commit();</span>
+<span class="line" data-ln="83">    Console.WriteLine($<span class="s">&quot;{owner}/{op} 신규 규칙 2, 보상 2&quot;</span>);</span>
+<span class="line" data-ln="84">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 새 거래는 현재 조건으로 차감과 지급을 수행한다. 영수증에는 이번 거래에 사용한 규칙 2를 명시한다. 커밋되지 않으면 둘 다 남지 않는다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/Upgrade.cs">docs/book/labs/Upgrade.cs</a> 86–100행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="86">Inspect();</span>
+<span class="line" data-ln="87">Migrate(<span class="k">true</span>);</span>
+<span class="line" data-ln="88">Inspect();</span>
+<span class="line" data-ln="89">Migrate(<span class="k">false</span>);</span>
+<span class="line" data-ln="90">Migrate(<span class="k">false</span>);</span>
+<span class="line" data-ln="91">Inspect();</span>
+<span class="line noted" data-n1 data-ln="❶ 92">Exchange(1, 37);</span>
+<span class="line" data-ln="93">Exchange(2, 37);</span>
+<span class="line" data-ln="94">Exchange(2, 37);</span>
+<span class="line" data-ln="95"><span class="k">using</span> <span class="k">var</span> final = Open();</span>
+<span class="line" data-ln="96"><span class="k">if</span> (Run(final, <span class="s">&quot;SELECT count(*) FROM Receipt&quot;</span>) != 2 ||</span>
+<span class="line" data-ln="97">    Run(final, <span class="s">&quot;SELECT count(*) FROM Bag WHERE Owner=1 AND Shells=4 AND Potions=1&quot;</span>) != 1 ||</span>
+<span class="line" data-ln="98">    Run(final, <span class="s">&quot;SELECT count(*) FROM Bag WHERE Owner=2 AND Shells=0 AND Potions=2&quot;</span>) != 1)</span>
+<span class="line" data-ln="99">    <span class="k">throw</span> <span class="k">new</span> Exception(<span class="s">&quot;기존 보상이나 새 지급 횟수가 달라졌다&quot;</span>);</span>
+<span class="line" data-ln="100">Console.WriteLine(<span class="s">&quot;가방 일치 · 영수증 2건&quot;</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 구조 이전의 재실행과 주문의 재실행을 따로 확인한다. 마지막에는 결과 문자열에 의존하지 않고 두 사람의 가방과 전체 영수증 수를 다시 읽는다.</li></ol></figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="손으로 확인하는 세 번의 호출"><table><caption>손으로 확인하는 세 번의 호출</caption>
+<tr><th scope="col">입력</th><th scope="col">찾은 영수증</th><th scope="col">껍질 변화</th><th scope="col">포션 변화</th></tr>
+<tr><td>1번의 37</td><td>규칙 1</td><td>0</td><td>0</td></tr>
+<tr><td>2번의 37</td><td>없음</td><td>−3</td><td>+2</td></tr>
+<tr><td>2번의 37 재시도</td><td>규칙 2</td><td>0</td><td>0</td></tr>
+</table></div>
+<p>둘째 사람은 마지막 시점에 껍질이 없다. 그때 재료부터 검사했다면 성공했던 주문의 재시도에 ‘재료 부족’이라고 답한다. 가방 최종값이 같아도 사용자에게 돌려주는 결과가 다르다.</p>
+<h3>꼭 한 군데만 바꾸는 실험</h3>
+<p>복사본에서 두 번째 <code>Migrate(false)</code>를 한 번 더 넣는다. 그 뒤 <code>Exchange(2, 37)</code>도 한 번 더 넣는다. 구조 번호 2와 영수증 2건이 유지되면 두 종류의 반복에 각각 대응했다. 이제 조회 조건의 Owner를 지웠다고 가정하고 어느 검사가 실패하는지 예측한다.</p>
+<details><summary>키를 줄이면 무엇이 사라지는가?</summary><p>두 번째 사람이 첫 번째 사람의 37을 자신의 주문으로 오인한다. 껍질 3개와 포션 0개가 남고 새 영수증도 없다. 한 사람만 테스트하면 이 오류를 잡을 수 없다.</p></details>
+
+<h2 id="real"><span class="section-no">14.5</span> 게임 서버는 어떤 파일을 이미 실행했는지 어떻게 알까?</h2>
+<p>실제 서버는 예제의 user_version 하나로 작업을 관리하지 않는다. <code>SirupSchemaVersions</code>에서 적용한 번호와 그때의 SQL 내용을 구분할 값을 읽는다. 아래 코드를 세 번의 실행으로 나눠 읽는다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/GameSchemaMigrator.cs">src/Server/SirupSaga.Persistence/GameSchemaMigrator.cs</a> 11–28행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="11"><span class="k">public</span> <span class="k">sealed</span> <span class="k">class</span> GameSchemaMigrator(IDbSessionFactory sessions)</span>
+<span class="line" data-ln="12">{</span>
+<span class="line" data-ln="13">    <span class="k">public</span> <span class="k">async</span> Task&lt;<span class="k">int</span>&gt; MigrateAsync(CancellationToken ct = <span class="k">default</span>)</span>
+<span class="line" data-ln="14">    {</span>
+<span class="line" data-ln="15">        <span class="k">await</span> <span class="k">using</span> <span class="k">var</span> session = <span class="k">await</span> sessions.OpenAsync(ct).ConfigureAwait(<span class="k">false</span>);</span>
+<span class="line" data-ln="16">        <span class="k">var</span> mysql = sessions.Provider.Name == <span class="s">&quot;mysql&quot;</span>;</span>
+<span class="line" data-ln="17">        <span class="k">var</span> lockName = <span class="s">&quot;sirupsaga-schema-&quot;</span> + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(session.Connection.Database)))[..24];</span>
+<span class="line" data-ln="18">        <span class="k">if</span> (mysql &amp;&amp; <span class="k">await</span> ScalarAsync(session, <span class="s">&quot;SELECT GET_LOCK(@name,30)&quot;</span>, <span class="k">new</span> { name = lockName }, <span class="k">null</span>, ct) != 1)</span>
+<span class="line" data-ln="19">            <span class="k">throw</span> <span class="k">new</span> PersistenceException(<span class="s">&quot;migration_busy&quot;</span>);</span>
+<span class="line" data-ln="20">        <span class="k">try</span></span>
+<span class="line" data-ln="21">        {</span>
+<span class="line" data-ln="22">            <span class="k">await</span> ExecuteAsync(session, mysql</span>
+<span class="line noted" data-n1 data-ln="❶ 23">                ? <span class="s">&quot;CREATE TABLE IF NOT EXISTS SirupSchemaVersions (Version INT PRIMARY KEY, Checksum CHAR(64) NOT NULL, AppliedAt BIGINT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4&quot;</span></span>
+<span class="line" data-ln="24">                : <span class="s">&quot;CREATE TABLE IF NOT EXISTS SirupSchemaVersions (Version INTEGER PRIMARY KEY, Checksum TEXT NOT NULL, AppliedAt INTEGER NOT NULL)&quot;</span>, <span class="k">null</span>, <span class="k">null</span>, ct);</span>
+<span class="line" data-ln="25">            <span class="k">var</span> assembly = <span class="k">typeof</span>(GameSchemaMigrator).Assembly;</span>
+<span class="line" data-ln="26">            <span class="k">var</span> scripts = assembly.GetManifestResourceNames().Where(name =&gt; name.EndsWith($<span class="s">&quot;.{sessions.Provider.Name}.sql&quot;</span>, StringComparison.Ordinal)).Order().ToArray();</span>
+<span class="line" data-ln="27">            <span class="k">var</span> applied = 0;</span>
+<span class="line" data-ln="28">            <span class="k">foreach</span> (<span class="k">var</span> name <span class="k">in</span> scripts)</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 저장소 종류에 따라 버전 표를 준비한다. 여러 이전 작업이 같은 시점에 시작할 때 어떤 잠금을 쓰는지도 살핀다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/GameSchemaMigrator.cs">src/Server/SirupSaga.Persistence/GameSchemaMigrator.cs</a> 29–44행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="29">{</span>
+<span class="line" data-ln="30">    <span class="k">var</span> stem = name[(name.IndexOf(<span class="s">&quot;.Migrations.&quot;</span>, StringComparison.Ordinal) + 12)..];</span>
+<span class="line" data-ln="31">    <span class="k">var</span> version = <span class="k">int</span>.Parse(stem[..stem.IndexOf(<span class="s">'_'</span>)], System.Globalization.CultureInfo.InvariantCulture);</span>
+<span class="line" data-ln="32">    <span class="k">await</span> <span class="k">using</span> <span class="k">var</span> stream = assembly.GetManifestResourceStream(name)!;</span>
+<span class="line" data-ln="33">    <span class="k">using</span> <span class="k">var</span> reader = <span class="k">new</span> StreamReader(stream);</span>
+<span class="line" data-ln="34">    <span class="k">var</span> sql = <span class="k">await</span> reader.ReadToEndAsync(ct);</span>
+<span class="line" data-ln="35">    <span class="k">var</span> checksum = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(sql)));</span>
+<span class="line" data-ln="36">    DbTransaction? transaction = mysql ? <span class="k">null</span> : <span class="k">await</span> session.Connection.BeginTransactionAsync(ct);</span>
+<span class="line" data-ln="37">    <span class="k">try</span></span>
+<span class="line" data-ln="38">    {</span>
+<span class="line" data-ln="39">        <span class="k">var</span> existing = <span class="k">await</span> ReadAsync(session, <span class="s">&quot;SELECT Checksum FROM SirupSchemaVersions WHERE Version=@version&quot;</span>, <span class="k">new</span> { version }, transaction, ct);</span>
+<span class="line" data-ln="40">        <span class="k">if</span> (existing.Count &gt; 0)</span>
+<span class="line" data-ln="41">        {</span>
+<span class="line noted" data-n1 data-ln="❶ 42">            <span class="k">if</span> (existing[0].Text(<span class="s">&quot;Checksum&quot;</span>) != checksum) <span class="k">throw</span> <span class="k">new</span> PersistenceException(<span class="s">&quot;migration_checksum_mismatch&quot;</span>);</span>
+<span class="line" data-ln="43">        }</span>
+<span class="line" data-ln="44">        <span class="k">else</span></span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 파일 이름에서 버전을 읽고 SQL로부터 비교값을 만든다. 같은 버전인데 내용이 달라진 경우를 적용 완료로 넘기지 않는다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/GameSchemaMigrator.cs">src/Server/SirupSaga.Persistence/GameSchemaMigrator.cs</a> 45–62행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="45">                    {</span>
+<span class="line" data-ln="46">                        <span class="k">await</span> ExecuteAsync(session, sql, <span class="k">null</span>, transaction, ct);</span>
+<span class="line" data-ln="47">                        <span class="k">await</span> ExecuteAsync(session, <span class="s">&quot;INSERT INTO SirupSchemaVersions(Version,Checksum,AppliedAt) VALUES(@version,@checksum,@now)&quot;</span>, <span class="k">new</span> { version, checksum, now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() }, transaction, ct);</span>
+<span class="line" data-ln="48">                        applied++;</span>
+<span class="line" data-ln="49">                    }</span>
+<span class="line noted" data-n1 data-ln="❶ 50">                    <span class="k">if</span> (transaction <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>) <span class="k">await</span> transaction.CommitAsync(ct);</span>
+<span class="line" data-ln="51">                }</span>
+<span class="line" data-ln="52">                <span class="k">finally</span> { <span class="k">if</span> (transaction <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>) <span class="k">await</span> transaction.DisposeAsync(); }</span>
+<span class="line" data-ln="53">            }</span>
+<span class="line" data-ln="54">            <span class="k">return</span> applied;</span>
+<span class="line" data-ln="55">        }</span>
+<span class="line" data-ln="56">        <span class="k">finally</span></span>
+<span class="line" data-ln="57">        {</span>
+<span class="line" data-ln="58">            <span class="k">if</span> (mysql &amp;&amp; session.Connection.State == System.Data.ConnectionState.Open)</span>
+<span class="line" data-ln="59">                <span class="k">await</span> ScalarAsync(session, <span class="s">&quot;SELECT RELEASE_LOCK(@name)&quot;</span>, <span class="k">new</span> { name = lockName }, <span class="k">null</span>, CancellationToken.None);</span>
+<span class="line" data-ln="60">        }</span>
+<span class="line" data-ln="61">    }</span>
+<span class="line" data-ln="62">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 처음 적용한 SQL과 그 이력을 기록한다. SQLite는 각 스크립트의 트랜잭션을 끝낸다. MySQL에서는 이 코드의 transaction이 null이므로 같은 중단 실험의 결과를 그대로 적용할 수 없다.</li></ol></figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="같은 버전을 세 번 만난다"><table><caption>같은 버전을 세 번 만난다</caption>
+<tr><th scope="col">이력</th><th scope="col">현재 파일</th><th scope="col">할 일</th></tr>
+<tr><td>없음</td><td>새 번호</td><td>실행하고 이력을 쓴다</td></tr>
+<tr><td>있음</td><td>내용 같음</td><td>다음 번호로 간다</td></tr>
+<tr><td>있음</td><td>내용 다름</td><td>어느 파일이 배포됐는지 조사한다</td></tr>
+</table></div>
+<h3>문장 하나와 전체 이전은 다르다</h3>
+<p>가령 10번, 11번, 12번 중 11번을 실행하다 멈췄다. 10번이 이미 커밋되었다면 10번까지 되돌아가야 할 이유는 없다. 11번의 실제 결과와 기록을 조사한 뒤에야 12번을 적용할 수 있다. 특히 트랜잭션으로 감싸지 않은 경로에서는 일부 문장만 실행된 경우를 검토한다.</p>
+<details><summary>이미 적용한 SQL 파일에서 오타를 발견했다. 같은 번호의 파일을 고치면 될까?</summary><p>어느 DB가 어느 내용으로 만들어졌는지부터 확인한다. 배포된 이력을 보존하고 새로운 번호로 필요한 변경을 추가한다. 비교값만 덮어써서 두 DB가 같은 상태처럼 보이게 하면 안 된다.</p></details>
+
+<h2 id="fixture"><span class="section-no">14.6</span> 빈 DB만으로 찾지 못하는 결함</h2>
+<pre><code>dotnet run --project tools/SirupSaga.DbTool -- verify-sqlite</code></pre>
+<p>여기서 쓰는 명령은 검사용 SQLite를 준비한다. 검증 전용 도구가 예전 구조를 만드는 과정에는 테이블과 열을 제거하는 작업도 있다. 개인 데이터에 조각을 복사해 실행하지 않는다. 아래 코드는 시험의 시작 조건을 확인하기 위한 읽기 자료다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.DbTool/Program.cs">tools/SirupSaga.DbTool/Program.cs</a> 122–146행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="122"><span class="k">internal</span> <span class="k">static</span> <span class="k">async</span> Task RunAsync(GameRepository repository, IDbSessionFactory sessions)</span>
+<span class="line" data-ln="123">{</span>
+<span class="line" data-ln="124">    <span class="k">int</span> migrationCount = <span class="k">typeof</span>(GameSchemaMigrator).Assembly.GetManifestResourceNames().Count(n =&gt; n.EndsWith($<span class="s">&quot;.{sessions.Provider.Name}.sql&quot;</span>, StringComparison.Ordinal));</span>
+<span class="line" data-ln="125">    Check(<span class="k">await</span> repository.MigrateAsync() == migrationCount, <span class="s">&quot;migration_first&quot;</span>);</span>
+<span class="line" data-ln="126">    Check(<span class="k">await</span> repository.MigrateAsync() == 0, <span class="s">&quot;migration_repeat&quot;</span>);</span>
+<span class="line" data-ln="127">    <span class="k">await</span> Sql(sessions, <span class="s">&quot;UPDATE Channels SET Capacity=1 WHERE ChannelId=1&quot;</span>);</span>
+<span class="line" data-ln="128">    <span class="k">var</span> suffix = Guid.NewGuid().ToString(<span class="s">&quot;N&quot;</span>)[..10];</span>
+<span class="line" data-ln="129">    <span class="k">var</span> password = Convert.ToHexString(RandomNumberGenerator.GetBytes(12));</span>
+<span class="line" data-ln="130">    <span class="k">await</span> Reject(() =&gt; repository.RegisterAsync(<span class="s">&quot;eula&quot;</span> + suffix, password, <span class="k">false</span>), <span class="s">&quot;eula_required&quot;</span>);</span>
+<span class="line" data-ln="131">    <span class="k">var</span> accounts = <span class="k">new</span> List&lt;AccountView&gt;();</span>
+<span class="line" data-ln="132">    <span class="k">var</span> logins = <span class="k">new</span> List&lt;LoginResult&gt;();</span>
+<span class="line" data-ln="133">    <span class="k">var</span> characters = <span class="k">new</span> List&lt;CharacterView&gt;();</span>
+<span class="line" data-ln="134">    <span class="k">for</span> (<span class="k">var</span> index = 0; index &lt; 3; index++)</span>
+<span class="line" data-ln="135">    {</span>
+<span class="line" data-ln="136">        <span class="k">var</span> username = <span class="s">&quot;qa&quot;</span> + suffix + index;</span>
+<span class="line" data-ln="137">        <span class="k">var</span> account = <span class="k">await</span> repository.RegisterAsync(username, password, <span class="k">true</span>, index == 0 ? <span class="s">&quot;1234&quot;</span> : <span class="k">null</span>);</span>
+<span class="line" data-ln="138">        accounts.Add(account);</span>
+<span class="line" data-ln="139">        logins.Add(<span class="k">await</span> repository.LoginAsync(username, password, index == 0 ? <span class="s">&quot;1234&quot;</span> : <span class="k">null</span>));</span>
+<span class="line" data-ln="140">        characters.Add(<span class="k">await</span> repository.CreateCharacterAsync(account.AccountId, <span class="s">&quot;char&quot;</span> + suffix + index, 1, <span class="k">new</span> Appearance()));</span>
+<span class="line" data-ln="141">    }</span>
+<span class="line" data-ln="142">    <span class="c">// Reconstruct the unchanged v1 shape with real accounts/characters and</span></span>
+<span class="line" data-ln="143">    <span class="c">// apply every later migration. Real characters catch upgrade data loss.</span></span>
+<span class="line noted" data-n1 data-ln="❶ 144">    <span class="k">await</span> MigrationUpgradeFixture.RestoreVersionOneAsync(sessions);</span>
+<span class="line" data-ln="145">    Check(<span class="k">await</span> repository.MigrateAsync() == migrationCount - 1, <span class="s">&quot;migration_v1_to_latest&quot;</span>);</span>
+<span class="line" data-ln="146">    Check((<span class="k">await</span> repository.GetCharacterAsync(characters[0].CharacterId))!.State.FixedX <span class="k">is</span> <span class="k">null</span>, <span class="s">&quot;migration_v1_nullable_position&quot;</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 처음 적용한 건수, 반복했을 때의 0건, 기존 자료를 남겨 두고 1번에서 올라갈 때의 건수를 비교한다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.DbTool/MigrationUpgradeFixture.cs">tools/SirupSaga.DbTool/MigrationUpgradeFixture.cs</a> 6–29행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="6"><span class="c">// 구성하고 production migrator의 전체 재적용과 데이터 보존을 검사한다.</span></span>
+<span class="line" data-ln="7"><span class="k">internal</span> <span class="k">static</span> <span class="k">class</span> MigrationUpgradeFixture</span>
+<span class="line" data-ln="8">{</span>
+<span class="line" data-ln="9">    <span class="k">public</span> <span class="k">static</span> <span class="k">async</span> Task RestoreVersionOneAsync(IDbSessionFactory sessions)</span>
+<span class="line" data-ln="10">    {</span>
+<span class="line" data-ln="11">        <span class="k">var</span> assembly=<span class="k">typeof</span>(GameSchemaMigrator).Assembly;</span>
+<span class="line" data-ln="12">        <span class="k">var</span> names=assembly.GetManifestResourceNames().Where(name=&gt;name.EndsWith($<span class="s">&quot;.{sessions.Provider.Name}.sql&quot;</span>,StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToArray();</span>
+<span class="line" data-ln="13">        <span class="k">var</span> scripts=<span class="k">new</span> List&lt;<span class="k">string</span>&gt;();</span>
+<span class="line" data-ln="14">        <span class="k">foreach</span>(<span class="k">var</span> name <span class="k">in</span> names)</span>
+<span class="line" data-ln="15">        {</span>
+<span class="line" data-ln="16">            <span class="k">await</span> <span class="k">using</span> <span class="k">var</span> stream=assembly.GetManifestResourceStream(name)!;</span>
+<span class="line" data-ln="17">            <span class="k">using</span> <span class="k">var</span> reader=<span class="k">new</span> StreamReader(stream);scripts.Add(<span class="k">await</span> reader.ReadToEndAsync());</span>
+<span class="line" data-ln="18">        }</span>
+<span class="line" data-ln="19">        <span class="k">if</span>(scripts.Count==0)<span class="k">throw</span> <span class="k">new</span> PersistenceException(<span class="s">&quot;verification_migration_resources_missing&quot;</span>);</span>
+<span class="line" data-ln="20">        <span class="k">var</span> create=<span class="k">new</span> Regex(@<span class="s">&quot;\bCREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?&lt;table&gt;[A-Za-z_][A-Za-z0-9_]*)&quot;</span>,RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);</span>
+<span class="line" data-ln="21">        <span class="k">var</span> alter=<span class="k">new</span> Regex(@<span class="s">&quot;\bALTER\s+TABLE\s+(?&lt;table&gt;[A-Za-z_][A-Za-z0-9_]*)\s+(?&lt;changes&gt;[^;]+);&quot;</span>,RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);</span>
+<span class="line" data-ln="22">        <span class="k">var</span> added=<span class="k">new</span> Regex(@<span class="s">&quot;\bADD\s+COLUMN\s+(?&lt;column&gt;[A-Za-z_][A-Za-z0-9_]*)&quot;</span>,RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);</span>
+<span class="line" data-ln="23">        <span class="k">var</span> original=create.Matches(scripts[0]).Select(match=&gt;match.Groups[<span class="s">&quot;table&quot;</span>].Value).ToHashSet(StringComparer.OrdinalIgnoreCase);</span>
+<span class="line" data-ln="24">        <span class="k">await</span> <span class="k">using</span> <span class="k">var</span> session=<span class="k">await</span> sessions.OpenAsync(CancellationToken.None);</span>
+<span class="line noted" data-n1 data-ln="❶ 25">        <span class="k">var</span> owned=session.Connection.Database;</span>
+<span class="line" data-ln="26">        <span class="k">bool</span> isolated=sessions.Provider.Name==<span class="s">&quot;mysql&quot;</span></span>
+<span class="line" data-ln="27">            ?owned.StartsWith(<span class="s">&quot;sirupsaga_verify_&quot;</span>,StringComparison.Ordinal)&amp;&amp;owned.Length==33</span>
+<span class="line" data-ln="28">            :Path.GetFileName(Path.GetDirectoryName(Path.GetFullPath(session.Connection.DataSource)))==<span class="s">&quot;SirupSagaVerification&quot;</span>&amp;&amp;Guid.TryParseExact(Path.GetFileNameWithoutExtension(session.Connection.DataSource),<span class="s">&quot;N&quot;</span>,<span class="k">out</span> _);</span>
+<span class="line" data-ln="29">        <span class="k">if</span>(!isolated)<span class="k">throw</span> <span class="k">new</span> PersistenceException(<span class="s">&quot;verification_migration_database_not_owned&quot;</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 어떤 시험용 DB에서만 동작하도록 제한하는지 찾는다. 옛 스키마를 만드는 이 도구는 운영 데이터의 되돌리기 명령으로 쓸 수 없다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.DbTool/MigrationUpgradeFixture.cs">tools/SirupSaga.DbTool/MigrationUpgradeFixture.cs</a> 30–46행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="30">        <span class="k">async</span> Task Execute(<span class="k">string</span> sql)</span>
+<span class="line" data-ln="31">        {<span class="k">await</span> <span class="k">using</span> <span class="k">var</span> command=session.Connection.CreateCommand();command.CommandText=sql;<span class="k">await</span> command.ExecuteNonQueryAsync();}</span>
+<span class="line noted" data-n1 data-ln="❶ 32">        <span class="k">foreach</span>(<span class="k">var</span> script <span class="k">in</span> scripts.Skip(1).Reverse())</span>
+<span class="line" data-ln="33">            <span class="k">foreach</span>(<span class="k">var</span> match <span class="k">in</span> create.Matches(script).Reverse())</span>
+<span class="line" data-ln="34">            {</span>
+<span class="line" data-ln="35">                <span class="k">var</span> table=match.Groups[<span class="s">&quot;table&quot;</span>].Value;</span>
+<span class="line" data-ln="36">                <span class="k">if</span>(original.Contains(table))<span class="k">throw</span> <span class="k">new</span> PersistenceException(<span class="s">&quot;verification_migration_recreates_base_table&quot;</span>);</span>
+<span class="line" data-ln="37">                <span class="k">await</span> Execute(<span class="s">&quot;DROP TABLE &quot;</span>+table);</span>
+<span class="line" data-ln="38">            }</span>
+<span class="line" data-ln="39">        <span class="k">foreach</span>(<span class="k">var</span> script <span class="k">in</span> scripts.Skip(1).Reverse())</span>
+<span class="line" data-ln="40">            <span class="k">foreach</span>(<span class="k">var</span> match <span class="k">in</span> alter.Matches(script).Reverse())</span>
+<span class="line" data-ln="41">                <span class="k">if</span>(original.Contains(match.Groups[<span class="s">&quot;table&quot;</span>].Value))</span>
+<span class="line" data-ln="42">                    <span class="k">foreach</span>(<span class="k">var</span> column <span class="k">in</span> added.Matches(match.Groups[<span class="s">&quot;changes&quot;</span>].Value).Reverse())</span>
+<span class="line" data-ln="43">                        <span class="k">await</span> Execute(<span class="s">&quot;ALTER TABLE &quot;</span>+match.Groups[<span class="s">&quot;table&quot;</span>].Value+<span class="s">&quot; DROP COLUMN &quot;</span>+column.Groups[<span class="s">&quot;column&quot;</span>].Value);</span>
+<span class="line" data-ln="44">        <span class="k">await</span> Execute(<span class="s">&quot;DELETE FROM SirupSchemaVersions WHERE Version&gt;1&quot;</span>);</span>
+<span class="line" data-ln="45">    }</span>
+<span class="line" data-ln="46">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 나중에 더한 구조부터 거슬러 올라간다. 현재 파일에서 유도한 옛 구조라는 한계가 있으므로 실제 과거 배포본의 모든 변형을 보장하지는 않는다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.DbTool/Program.cs">tools/SirupSaga.DbTool/Program.cs</a> 147–162행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="147"><span class="k">await</span> Reject(() =&gt; repository.RegisterAsync(accounts[0].Username.ToUpperInvariant(), password, <span class="k">true</span>), <span class="s">&quot;account_exists&quot;</span>);</span>
+<span class="line" data-ln="148"><span class="k">await</span> Reject(() =&gt; repository.LoginAsync(accounts[0].Username, password, <span class="s">&quot;9999&quot;</span>), <span class="s">&quot;invalid_credentials&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 149">Check(<span class="k">await</span> repository.GetSessionAsync(<span class="s">&quot;&quot;</span>) <span class="k">is</span> <span class="k">null</span>, <span class="s">&quot;empty_session&quot;</span>);</span>
+<span class="line" data-ln="150">Check((<span class="k">await</span> repository.GetSessionAsync(logins[0].SessionToken))?.AccountId == accounts[0].AccountId, <span class="s">&quot;session_lookup&quot;</span>);</span>
+<span class="line" data-ln="151"><span class="k">await</span> Reject(() =&gt; repository.CreateCharacterAsync(accounts[0].AccountId, <span class="s">&quot;bad&quot;</span> + suffix, 1, <span class="k">new</span> Appearance(Hair: 999999)), <span class="s">&quot;appearance_not_allowed&quot;</span>);</span>
+<span class="line" data-ln="152"><span class="k">await</span> Reject(() =&gt; repository.CreateCharacterAsync(accounts[1].AccountId, characters[0].Name.ToUpperInvariant(), 1, <span class="k">new</span> Appearance()), <span class="s">&quot;character_name_exists&quot;</span>);</span>
+<span class="line" data-ln="153"><span class="k">await</span> Reject(() =&gt; repository.IssueTicketAsync(accounts[0].AccountId, 1, characters[0].CharacterId, <span class="k">null</span>), <span class="s">&quot;channel_required&quot;</span>);</span>
+<span class="line" data-ln="154"><span class="k">await</span> Reject(() =&gt; repository.IssueTicketAsync(accounts[0].AccountId, 1, characters[0].CharacterId, 3), <span class="s">&quot;channel_closed&quot;</span>);</span>
+<span class="line" data-ln="155"><span class="k">await</span> Reject(() =&gt; repository.IssueTicketAsync(accounts[1].AccountId, 1, characters[0].CharacterId, 1), <span class="s">&quot;character_not_found&quot;</span>);</span>
+<span class="line" data-ln="156"><span class="k">var</span> races = <span class="k">await</span> Task.WhenAll(Enumerable.Range(0, 2).Select(<span class="k">async</span> index =&gt;</span>
+<span class="line" data-ln="157">{</span>
+<span class="line" data-ln="158">    <span class="k">try</span> { <span class="k">return</span> (Ticket: <span class="k">await</span> repository.IssueTicketAsync(accounts[index].AccountId, 1, characters[index].CharacterId, 1), Error: <span class="s">&quot;&quot;</span>); }</span>
+<span class="line" data-ln="159">    <span class="k">catch</span> (PersistenceException error) { <span class="k">return</span> (Ticket: (TicketResult?)<span class="k">null</span>, Error: error.Code); }</span>
+<span class="line" data-ln="160">}));</span>
+<span class="line" data-ln="161">Check(races.Count(result =&gt; result.Ticket <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>) == 1 &amp;&amp; races.Count(result =&gt; result.Error == <span class="s">&quot;channel_full&quot;</span>) == 1, <span class="s">&quot;capacity_race&quot;</span>);</span>
+<span class="line" data-ln="162"><span class="k">var</span> ticket = races.Single(result =&gt; result.Ticket <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>).Ticket!;</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 예전에 만든 사용자로 계속 작업할 수 있어야 한다. 버전 표의 행 수만 맞고 기존 자료를 읽지 못하면 실패다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.DbTool/Program.cs">tools/SirupSaga.DbTool/Program.cs</a> 194–213행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="194">Check((<span class="k">await</span> restarted.GetCharacterAsync(ticket.CharacterId))!.State == saved, <span class="s">&quot;restart_state&quot;</span>);</span>
+<span class="line" data-ln="195"><span class="k">var</span> relogin = <span class="k">await</span> restarted.LoginAsync(accounts[winner].Username, password, winner == 0 ? <span class="s">&quot;1234&quot;</span> : <span class="k">null</span>);</span>
+<span class="line" data-ln="196"><span class="k">var</span> second = <span class="k">await</span> restarted.IssueTicketAsync(accounts[winner].AccountId, 1, ticket.CharacterId, 2);</span>
+<span class="line" data-ln="197"><span class="k">await</span> restarted.ConsumeTicketAsync(second.Ticket, 2);</span>
+<span class="line" data-ln="198"><span class="k">var</span> secondLease = <span class="k">await</span> restarted.ActivateAdmissionAsync(second.AdmissionId, <span class="s">&quot;node-two&quot;</span>);</span>
+<span class="line" data-ln="199">Check(secondLease.OwnerEpoch == lease.OwnerEpoch + 1 &amp;&amp; secondLease.ChannelId == 2, <span class="s">&quot;epoch_and_channel_reentry&quot;</span>);</span>
+<span class="line" data-ln="200"><span class="k">await</span> Reject(() =&gt; restarted.SaveCheckpointAsync(ticket.CharacterId, lease.OwnerEpoch, saved, Guid.NewGuid().ToString()), <span class="s">&quot;lease_lost&quot;</span>);</span>
+<span class="line" data-ln="201"><span class="k">await</span> restarted.SaveAndReleaseAsync(ticket.CharacterId, secondLease.OwnerEpoch, saved, Guid.NewGuid().ToString());</span>
+<span class="line" data-ln="202"><span class="k">var</span> pending = <span class="k">await</span> restarted.IssueTicketAsync(accounts[winner].AccountId, 1, ticket.CharacterId, 1);</span>
+<span class="line" data-ln="203"><span class="k">await</span> Sql(sessions, <span class="s">&quot;UPDATE ChannelAdmissions SET ExpiresAt=0 WHERE State='pending'&quot;</span>);</span>
+<span class="line" data-ln="204"><span class="k">await</span> restarted.CleanupExpiredAsync();</span>
+<span class="line" data-ln="205"><span class="k">await</span> Reject(() =&gt; restarted.ConsumeTicketAsync(pending.Ticket, 1), <span class="s">&quot;ticket_invalid_or_consumed&quot;</span>);</span>
+<span class="line" data-ln="206">Check((<span class="k">await</span> restarted.GetChannelsAsync(1)).All(channel =&gt; channel.Population == 0), <span class="s">&quot;expired_reservation_release&quot;</span>);</span>
+<span class="line" data-ln="207"><span class="k">await</span> restarted.DeleteCharacterAsync(accounts[winner].AccountId, ticket.CharacterId);</span>
+<span class="line" data-ln="208">Check(<span class="k">await</span> restarted.GetCharacterAsync(ticket.CharacterId) <span class="k">is</span> <span class="k">null</span>, <span class="s">&quot;inactive_delete&quot;</span>);</span>
+<span class="line" data-ln="209"><span class="k">var</span> repeated = <span class="k">await</span> restarted.LoginAsync(accounts[winner].Username, password, winner == 0 ? <span class="s">&quot;1234&quot;</span> : <span class="k">null</span>);</span>
+<span class="line" data-ln="210">Check(<span class="k">await</span> restarted.GetSessionAsync(relogin.SessionToken) <span class="k">is</span> <span class="k">null</span> &amp;&amp; <span class="k">await</span> restarted.GetSessionAsync(repeated.SessionToken) <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>, <span class="s">&quot;single_account_session&quot;</span>);</span>
+<span class="line" data-ln="211"><span class="k">await</span> Sql(sessions, <span class="s">&quot;UPDATE SirupSchemaVersions SET Checksum='tampered' WHERE Version=1&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 212"><span class="k">await</span> Reject(() =&gt; restarted.MigrateAsync(), <span class="s">&quot;migration_checksum_mismatch&quot;</span>);</span>
+<span class="line" data-ln="213">Console.WriteLine($<span class="s">&quot;DB 검증 PASS ({sessions.Provider.Name}): migration/체크섬/EULA·PIN/인증/appearance/권한/정원경합/ticket binding·단일소비/epoch/저장receipt/로그아웃fencing/재시작/예약만료/삭제다.&quot;</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 마지막에는 일부러 이력을 어긋나게 해 차이를 감지하는지 살핀다. 실패를 기대한 검사이므로 예외를 올바르게 잡으면 전체 검사는 통과한다.</li></ol></figure>
+
+<h2 id="timer"><span class="section-no">14.7</span> 어제 시작한 회복이 오늘도 유효할까?</h2>
+<p>거래 영수증은 과거에 지급한 사실이다. 반면 10초 뒤 체력을 더할 타이머는 그때 효과를 적용하라는 미래의 약속이다. 게임의 능력 규칙이 달라졌다면 같은 의미를 유지하는지 별도로 판단해야 한다.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="현재 게임에서 서로 다르게 읽을 자료"><table><caption>현재 게임에서 서로 다르게 읽을 자료</caption>
+<tr><th scope="col">자료</th><th scope="col">확인할 속성</th><th scope="col">판단</th></tr>
+<tr><td>확정한 지급</td><td>주인과 요청, 실제 결과</td><td>역사적 결과를 유지</td></tr>
+<tr><td>일시 강화 효과</td><td>적용한 규칙 버전</td><td>오래된 효과 정리 대상</td></tr>
+<tr><td>회복 타이머</td><td>저장한 적용 정보</td><td>현재 규칙과 비교</td></tr>
+<tr><td>새 능력 요청</td><td>요청의 규칙 버전</td><td>현재와 일치해야 실행</td></tr>
+</table></div>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/AbilityStateRepository.cs">src/Server/SirupSaga.Persistence/AbilityStateRepository.cs</a> 12–31행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="12"><span class="k">private</span> <span class="k">static</span> <span class="k">async</span> Task&lt;AbilitySnapshot&gt; ReadAbilityState(DbSession s,DbTransaction tx,<span class="k">string</span> characterId,CancellationToken ct)</span>
+<span class="line" data-ln="13">{</span>
+<span class="line" data-ln="14">    <span class="k">var</span> header=<span class="k">await</span> ReadAsync(s,<span class="s">&quot;SELECT SkillRevision,EffectRevision,LastCastSequence FROM CharacterAbilities WHERE CharacterId=@characterId&quot;</span>,<span class="k">new</span>{characterId},tx,ct);</span>
+<span class="line" data-ln="15">    Require(header.Count==1,<span class="s">&quot;ability_state_missing&quot;</span>);</span>
+<span class="line" data-ln="16">    <span class="k">var</span> skills=<span class="k">await</span> ReadAsync(s,<span class="s">&quot;SELECT SkillId,Level FROM CharacterSkills WHERE CharacterId=@characterId ORDER BY SkillId&quot;</span>,<span class="k">new</span>{characterId},tx,ct);</span>
+<span class="line" data-ln="17">    <span class="k">var</span> cooldowns=<span class="k">await</span> ReadAsync(s,<span class="s">&quot;SELECT SkillId,ReadyAt,OperationId FROM CharacterSkillCooldowns WHERE CharacterId=@characterId ORDER BY SkillId&quot;</span>,<span class="k">new</span>{characterId},tx,ct);</span>
+<span class="line" data-ln="18">    <span class="k">var</span> buffs=<span class="k">await</span> ReadAsync(s,<span class="s">&quot;SELECT * FROM CharacterBuffs WHERE CharacterId=@characterId ORDER BY StackGroup,InstanceId&quot;</span>,<span class="k">new</span>{characterId},tx,ct);</span>
+<span class="line noted" data-n1 data-ln="❶ 19">    <span class="k">var</span> timers=<span class="k">await</span> ReadAsync(s,<span class="s">&quot;SELECT SkillId,AppliedJson FROM CharacterRecoveryTimers WHERE CharacterId=@characterId ORDER BY SkillId&quot;</span>,<span class="k">new</span>{characterId},tx,ct);</span>
+<span class="line" data-ln="20">    <span class="k">var</span> ailments=<span class="k">await</span> ReadAsync(s,<span class="s">&quot;SELECT MobSkillId,AppliedJson FROM CharacterAilments WHERE CharacterId=@characterId ORDER BY MobSkillId&quot;</span>,<span class="k">new</span>{characterId},tx,ct);</span>
+<span class="line" data-ln="21">    Require(skills.Count&lt;=1024 &amp;&amp; cooldowns.Count&lt;=1024 &amp;&amp; buffs.Count&lt;=128,<span class="s">&quot;ability_state_capacity&quot;</span>);</span>
+<span class="line" data-ln="22">    <span class="k">var</span> applied=buffs.Select(row=&gt;</span>
+<span class="line" data-ln="23">    {</span>
+<span class="line" data-ln="24">        <span class="k">var</span> buff=JsonSerializer.Deserialize&lt;AbilityBuff&gt;(row.Text(<span class="s">&quot;AppliedJson&quot;</span>))??<span class="k">throw</span> <span class="k">new</span> PersistenceException(<span class="s">&quot;ability_buff_invalid&quot;</span>);</span>
+<span class="line" data-ln="25">        Require(buff.InstanceId.ToString(<span class="s">&quot;N&quot;</span>)==row.Text(<span class="s">&quot;InstanceId&quot;</span>) &amp;&amp; Id(buff.SourceCharacterId)==row.Text(<span class="s">&quot;SourceCharacterId&quot;</span>) &amp;&amp;</span>
+<span class="line" data-ln="26">            buff.SkillId==row.Int(<span class="s">&quot;SkillId&quot;</span>) &amp;&amp; buff.Level==row.Int(<span class="s">&quot;Level&quot;</span>) &amp;&amp; buff.StackGroup==row.Text(<span class="s">&quot;StackGroup&quot;</span>) &amp;&amp;</span>
+<span class="line" data-ln="27">            buff.StartedAt==row.Long(<span class="s">&quot;StartedAt&quot;</span>) &amp;&amp; buff.ExpiresAt==row.Long(<span class="s">&quot;ExpiresAt&quot;</span>) &amp;&amp;</span>
+<span class="line" data-ln="28">            buff.OperationId.ToString(<span class="s">&quot;N&quot;</span>)==row.Text(<span class="s">&quot;OperationId&quot;</span>) &amp;&amp; buff.RulesVersion==row.Text(<span class="s">&quot;RulesVersion&quot;</span>),<span class="s">&quot;ability_buff_identity&quot;</span>);</span>
+<span class="line" data-ln="29">        <span class="k">return</span> buff;</span>
+<span class="line" data-ln="30">    }).ToArray();</span>
+<span class="line" data-ln="31">    <span class="k">return</span> <span class="k">new</span>(header[0].Long(<span class="s">&quot;SkillRevision&quot;</span>),header[0].Long(<span class="s">&quot;EffectRevision&quot;</span>),header[0].Long(<span class="s">&quot;LastCastSequence&quot;</span>),</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 강화와 타이머, 상태 이상을 각각 읽는다. 표의 키와 직렬화한 내용에 중복된 식별자가 일치해야 한다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/AbilityStateRepository.cs">src/Server/SirupSaga.Persistence/AbilityStateRepository.cs</a> 32–60행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="32">        skills.Select(r=&gt;<span class="k">new</span> LearnedAbility(r.Int(<span class="s">&quot;SkillId&quot;</span>),r.Int(<span class="s">&quot;Level&quot;</span>))).ToArray(),</span>
+<span class="line" data-ln="33">        cooldowns.Select(r=&gt;<span class="k">new</span> AbilityCooldown(r.Int(<span class="s">&quot;SkillId&quot;</span>),r.Long(<span class="s">&quot;ReadyAt&quot;</span>),Guid.Parse(r.Text(<span class="s">&quot;OperationId&quot;</span>)))).ToArray(),applied,</span>
+<span class="line" data-ln="34">        timers.Select(row=&gt;</span>
+<span class="line" data-ln="35">        {</span>
+<span class="line" data-ln="36">            <span class="k">var</span> timer=JsonSerializer.Deserialize&lt;AbilityRecoveryTimer&gt;(row.Text(<span class="s">&quot;AppliedJson&quot;</span>))??<span class="k">throw</span> <span class="k">new</span> PersistenceException(<span class="s">&quot;ability_recovery_timer_invalid&quot;</span>);</span>
+<span class="line" data-ln="37">            Require(timer.SkillId==row.Int(<span class="s">&quot;SkillId&quot;</span>),<span class="s">&quot;ability_recovery_timer_identity&quot;</span>);<span class="k">return</span> timer;</span>
+<span class="line" data-ln="38">        }).ToArray(),ailments.Select(row=&gt;</span>
+<span class="line" data-ln="39">        {</span>
+<span class="line" data-ln="40">            <span class="k">var</span> ailment=JsonSerializer.Deserialize&lt;PlayerAilment&gt;(row.Text(<span class="s">&quot;AppliedJson&quot;</span>))??<span class="k">throw</span> <span class="k">new</span> PersistenceException(<span class="s">&quot;player_ailment_invalid&quot;</span>);</span>
+<span class="line" data-ln="41">            Require(ailment.MobSkillId==row.Int(<span class="s">&quot;MobSkillId&quot;</span>),<span class="s">&quot;player_ailment_identity&quot;</span>);<span class="k">return</span> ailment;</span>
+<span class="line" data-ln="42">        }).ToArray());</span>
+<span class="line" data-ln="43">}</span>
+<span class="line" data-ln="44"></span>
+<span class="line" data-ln="45"><span class="c">// buff·회복 타이머·상태이상은 만든 규칙 버전에서만 유효한 일시 효과다. 콘텐츠 갱신으로 버전이 바뀐 행이</span></span>
+<span class="line" data-ln="46"><span class="c">// 남아 있으면 검증이 거절해 캐릭터가 입장할 수 없다. 여기서는 그런 행만 골라낸다.</span></span>
+<span class="line" data-ln="47"><span class="k">private</span> <span class="k">async</span> Task&lt;List&lt;(<span class="k">string</span> Table,<span class="k">string</span> Column,<span class="k">object</span> Key)&gt;&gt; StaleEffects(DbSession s,DbTransaction tx,<span class="k">string</span> characterId,CancellationToken ct)</span>
+<span class="line" data-ln="48">{</span>
+<span class="line" data-ln="49">    <span class="k">var</span> stale=<span class="k">new</span> List&lt;(<span class="k">string</span>,<span class="k">string</span>,<span class="k">object</span>)&gt;();</span>
+<span class="line noted" data-n1 data-ln="❶ 50">    <span class="k">if</span>(abilityRules <span class="k">is</span> <span class="k">not</span> {Version:<span class="k">var</span> current})<span class="k">return</span> stale;</span>
+<span class="line" data-ln="51">    <span class="k">foreach</span>(<span class="k">var</span> row <span class="k">in</span> <span class="k">await</span> ReadAsync(s,<span class="s">&quot;SELECT InstanceId FROM CharacterBuffs WHERE CharacterId=@characterId AND RulesVersion&lt;&gt;@current&quot;</span>,<span class="k">new</span>{characterId,current},tx,ct))</span>
+<span class="line" data-ln="52">        stale.Add((<span class="s">&quot;CharacterBuffs&quot;</span>,<span class="s">&quot;InstanceId&quot;</span>,row.Text(<span class="s">&quot;InstanceId&quot;</span>)));</span>
+<span class="line" data-ln="53">    <span class="k">foreach</span>(<span class="k">var</span> row <span class="k">in</span> <span class="k">await</span> ReadAsync(s,<span class="s">&quot;SELECT SkillId,AppliedJson FROM CharacterRecoveryTimers WHERE CharacterId=@characterId&quot;</span>,<span class="k">new</span>{characterId},tx,ct))</span>
+<span class="line" data-ln="54">        <span class="k">if</span>(JsonSerializer.Deserialize&lt;AbilityRecoveryTimer&gt;(row.Text(<span class="s">&quot;AppliedJson&quot;</span>))?.RulesVersion!=current)</span>
+<span class="line" data-ln="55">            stale.Add((<span class="s">&quot;CharacterRecoveryTimers&quot;</span>,<span class="s">&quot;SkillId&quot;</span>,row.Int(<span class="s">&quot;SkillId&quot;</span>)));</span>
+<span class="line" data-ln="56">    <span class="k">foreach</span>(<span class="k">var</span> row <span class="k">in</span> <span class="k">await</span> ReadAsync(s,<span class="s">&quot;SELECT MobSkillId,AppliedJson FROM CharacterAilments WHERE CharacterId=@characterId&quot;</span>,<span class="k">new</span>{characterId},tx,ct))</span>
+<span class="line" data-ln="57">        <span class="k">if</span>(JsonSerializer.Deserialize&lt;PlayerAilment&gt;(row.Text(<span class="s">&quot;AppliedJson&quot;</span>))?.RulesVersion!=current)</span>
+<span class="line" data-ln="58">            stale.Add((<span class="s">&quot;CharacterAilments&quot;</span>,<span class="s">&quot;MobSkillId&quot;</span>,row.Int(<span class="s">&quot;MobSkillId&quot;</span>)));</span>
+<span class="line" data-ln="59">    <span class="k">return</span> stale;</span>
+<span class="line" data-ln="60">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 예전 규칙을 찾아낼 때 별도 열로 저장한 값도 있고 AppliedJson 안에서 읽는 값도 있다. 한 표만 검색하면 빠지는 경우다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/AbilityStateRepository.cs">src/Server/SirupSaga.Persistence/AbilityStateRepository.cs</a> 63–87행 · 개정판</figcaption><pre tabindex="0"><code><span class="line noted" data-n1 data-ln="❶ 63"><span class="k">private</span> <span class="k">async</span> Task RetireStaleEffects(DbSession s,DbTransaction tx,<span class="k">string</span> characterId,InventorySnapshot inventory,CancellationToken ct)</span>
+<span class="line" data-ln="64">{</span>
+<span class="line" data-ln="65">    <span class="k">var</span> stale=<span class="k">await</span> StaleEffects(s,tx,characterId,ct);</span>
+<span class="line" data-ln="66">    <span class="k">if</span>(stale.Count==0)<span class="k">return</span>;</span>
+<span class="line" data-ln="67">    <span class="k">foreach</span>(<span class="k">var</span> (table,column,key) <span class="k">in</span> stale)</span>
+<span class="line" data-ln="68">        <span class="k">await</span> ExecuteAsync(s,$<span class="s">&quot;DELETE FROM {table} WHERE CharacterId=@characterId AND {column}=@key&quot;</span>,<span class="k">new</span>{characterId,key},tx,ct);</span>
+<span class="line" data-ln="69">    Require(<span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;UPDATE CharacterAbilities SET EffectRevision=EffectRevision+1 WHERE CharacterId=@characterId&quot;</span>,<span class="k">new</span>{characterId},tx,ct)==1,<span class="s">&quot;ability_state_missing&quot;</span>);</span>
+<span class="line" data-ln="70">    <span class="k">var</span> state=Character((<span class="k">await</span> SelectAsync(s,<span class="k">new</span> Query(<span class="s">&quot;Characters&quot;</span>).Where(<span class="s">&quot;CharacterId&quot;</span>,characterId),tx,ct)).Single()).State;</span>
+<span class="line" data-ln="71">    <span class="k">var</span> vitals=ClampAbilityVitals(<span class="k">new</span>(BaseStats(state),Vitals(state),inventory,state.Mesos,<span class="k">await</span> ReadAbilityState(s,tx,characterId,ct)));</span>
+<span class="line" data-ln="72">    <span class="k">if</span>(vitals!=Vitals(state))<span class="k">await</span> WriteVitals(s,tx,characterId,vitals,ct);</span>
+<span class="line" data-ln="73">}</span>
+<span class="line" data-ln="74"></span>
+<span class="line" data-ln="75"><span class="k">private</span> <span class="k">async</span> Task&lt;AbilityCharacterSnapshot&gt; ReadAbilityCharacter(DbSession s,DbTransaction tx,<span class="k">string</span> characterId,AbilityRules rules,CancellationToken ct)</span>
+<span class="line" data-ln="76">{</span>
+<span class="line" data-ln="77">    <span class="k">var</span> rows=<span class="k">await</span> SelectAsync(s,<span class="k">new</span> Query(<span class="s">&quot;Characters&quot;</span>).Where(<span class="s">&quot;CharacterId&quot;</span>,characterId),tx,ct);</span>
+<span class="line" data-ln="78">    Require(rows.Count==1,<span class="s">&quot;character_not_found&quot;</span>); <span class="k">var</span> state=Character(rows[0]).State;</span>
+<span class="line" data-ln="79">    <span class="k">var</span> headers=<span class="k">await</span> SelectAsync(s,<span class="k">new</span> Query(<span class="s">&quot;InventoryState&quot;</span>).Where(<span class="s">&quot;CharacterId&quot;</span>,characterId),tx,ct);</span>
+<span class="line" data-ln="80">    Require(headers.Count==1 &amp;&amp; headers[0].Int(<span class="s">&quot;Imported&quot;</span>)==1,<span class="s">&quot;inventory_import_required&quot;</span>);</span>
+<span class="line" data-ln="81">    <span class="k">var</span> h=headers[0]; <span class="k">var</span> items=<span class="k">await</span> SelectAsync(s,<span class="k">new</span> Query(<span class="s">&quot;InventoryItems&quot;</span>).Where(<span class="s">&quot;CharacterId&quot;</span>,characterId).OrderBy(<span class="s">&quot;Category&quot;</span>).OrderBy(<span class="s">&quot;Slot&quot;</span>),tx,ct);</span>
+<span class="line" data-ln="82">    <span class="k">var</span> inventory=<span class="k">new</span> InventorySnapshot(h.Long(<span class="s">&quot;Revision&quot;</span>),<span class="k">new</span>(h.Int(<span class="s">&quot;Equipment&quot;</span>),h.Int(<span class="s">&quot;UseCapacity&quot;</span>),h.Int(<span class="s">&quot;Setup&quot;</span>),h.Int(<span class="s">&quot;Etc&quot;</span>),h.Int(<span class="s">&quot;Cash&quot;</span>)),items.Select(Item).ToArray());</span>
+<span class="line" data-ln="83">    Items.Validate(inventory); <span class="k">var</span> ability=<span class="k">await</span> ReadAbilityState(s,tx,characterId,ct);</span>
+<span class="line" data-ln="84">    <span class="k">var</span> combined=<span class="k">new</span> AbilityCharacterState(BaseStats(state),Vitals(state),inventory,state.Mesos,ability);</span>
+<span class="line" data-ln="85">    rules.ValidateCharacterState(combined);</span>
+<span class="line" data-ln="86">    <span class="k">return</span> <span class="k">new</span>(<span class="k">new</span>(state,rules.EffectiveStats(combined),inventory,ability),ability);</span>
+<span class="line" data-ln="87">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 정리할 것이 없을 때와 있을 때를 나눈다. 효과가 사라진 뒤 현재 체력과 한도가 여전히 맞는지도 확인한다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/AbilityStateRepository.cs">src/Server/SirupSaga.Persistence/AbilityStateRepository.cs</a> 91–118행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="91">        Require(after.SkillRevision&gt;=before.SkillRevision &amp;&amp; after.EffectRevision&gt;=before.EffectRevision &amp;&amp;</span>
+<span class="line" data-ln="92">            after.LastCastSequence&gt;=before.LastCastSequence &amp;&amp; after.LastCastSequence&lt;=9_000_000_000_000,<span class="s">&quot;ability_revision_conflict&quot;</span>);</span>
+<span class="line" data-ln="93">        Require(after.Skills.Length&lt;=1024 &amp;&amp; after.Cooldowns.Length&lt;=1024 &amp;&amp; after.Buffs.Length&lt;=128,<span class="s">&quot;ability_state_capacity&quot;</span>);</span>
+<span class="line" data-ln="94">        <span class="c">// 순수 계산의 결과와 old captured header 둘 다 확인한다. FinalSave는 이 helper를 호출하지 않는다.</span></span>
+<span class="line" data-ln="95">        Require(<span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;UPDATE CharacterAbilities SET SkillRevision=@skillRevision,EffectRevision=@effectRevision,LastCastSequence=@sequence WHERE CharacterId=@characterId AND SkillRevision=@oldSkill AND EffectRevision=@oldEffect AND LastCastSequence=@oldSequence&quot;</span>,</span>
+<span class="line" data-ln="96">            <span class="k">new</span>{characterId,skillRevision=after.SkillRevision,effectRevision=after.EffectRevision,sequence=after.LastCastSequence,oldSkill=before.SkillRevision,oldEffect=before.EffectRevision,oldSequence=before.LastCastSequence},tx,ct)==1,<span class="s">&quot;ability_revision_conflict&quot;</span>);</span>
+<span class="line" data-ln="97">        <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;DELETE FROM CharacterSkills WHERE CharacterId=@characterId&quot;</span>,<span class="k">new</span>{characterId},tx,ct);</span>
+<span class="line" data-ln="98">        <span class="k">foreach</span>(<span class="k">var</span> skill <span class="k">in</span> after.Skills.OrderBy(v=&gt;v.SkillId))</span>
+<span class="line" data-ln="99">            <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;INSERT INTO CharacterSkills(CharacterId,SkillId,Level) VALUES(@characterId,@skillId,@level)&quot;</span>,<span class="k">new</span>{characterId,skillId=skill.SkillId,level=skill.Level},tx,ct);</span>
+<span class="line" data-ln="100">        <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;DELETE FROM CharacterSkillCooldowns WHERE CharacterId=@characterId&quot;</span>,<span class="k">new</span>{characterId},tx,ct);</span>
+<span class="line" data-ln="101">        <span class="k">foreach</span>(<span class="k">var</span> cooldown <span class="k">in</span> after.Cooldowns.OrderBy(v=&gt;v.SkillId))</span>
+<span class="line" data-ln="102">            <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;INSERT INTO CharacterSkillCooldowns(CharacterId,SkillId,ReadyAt,OperationId) VALUES(@characterId,@skillId,@readyAt,@operationId)&quot;</span>,</span>
+<span class="line" data-ln="103">                <span class="k">new</span>{characterId,skillId=cooldown.SkillId,readyAt=cooldown.ReadyAt,operationId=cooldown.OperationId.ToString(<span class="s">&quot;N&quot;</span>)},tx,ct);</span>
+<span class="line" data-ln="104">        <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;DELETE FROM CharacterBuffs WHERE CharacterId=@characterId&quot;</span>,<span class="k">new</span>{characterId},tx,ct);</span>
+<span class="line" data-ln="105">        <span class="k">foreach</span>(<span class="k">var</span> buff <span class="k">in</span> after.Buffs.OrderBy(v=&gt;v.StackGroup).ThenBy(v=&gt;v.InstanceId))</span>
+<span class="line" data-ln="106">            <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;INSERT INTO CharacterBuffs(CharacterId,InstanceId,SourceCharacterId,SkillId,Level,StackGroup,StartedAt,ExpiresAt,OperationId,RulesVersion,AppliedJson) VALUES(@characterId,@instanceId,@source,@skillId,@level,@group,@startedAt,@expiresAt,@operationId,@version,@applied)&quot;</span>,</span>
+<span class="line" data-ln="107">                <span class="k">new</span>{characterId,instanceId=buff.InstanceId.ToString(<span class="s">&quot;N&quot;</span>),source=Id(buff.SourceCharacterId),skillId=buff.SkillId,level=buff.Level,group=buff.StackGroup,</span>
+<span class="line" data-ln="108">                    startedAt=buff.StartedAt,expiresAt=buff.ExpiresAt,operationId=buff.OperationId.ToString(<span class="s">&quot;N&quot;</span>),version=buff.RulesVersion,applied=JsonSerializer.Serialize(buff)},tx,ct);</span>
+<span class="line" data-ln="109">        <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;DELETE FROM CharacterRecoveryTimers WHERE CharacterId=@characterId&quot;</span>,<span class="k">new</span>{characterId},tx,ct);</span>
+<span class="line" data-ln="110">        <span class="k">foreach</span>(<span class="k">var</span> timer <span class="k">in</span> (after.RecoveryTimers??[]).OrderBy(timer=&gt;timer.SkillId))</span>
+<span class="line noted" data-n1 data-ln="❶ 111">            <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;INSERT INTO CharacterRecoveryTimers(CharacterId,SkillId,AppliedJson) VALUES(@characterId,@skillId,@applied)&quot;</span>,</span>
+<span class="line" data-ln="112">                <span class="k">new</span>{characterId,skillId=timer.SkillId,applied=JsonSerializer.Serialize(timer)},tx,ct);</span>
+<span class="line" data-ln="113">        <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;DELETE FROM CharacterAilments WHERE CharacterId=@characterId&quot;</span>,<span class="k">new</span>{characterId},tx,ct);</span>
+<span class="line" data-ln="114">        <span class="k">foreach</span>(<span class="k">var</span> ailment <span class="k">in</span> after.Ailments??[])</span>
+<span class="line" data-ln="115">            <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;INSERT INTO CharacterAilments(CharacterId,MobSkillId,AppliedJson) VALUES(@characterId,@skillId,@applied)&quot;</span>,</span>
+<span class="line" data-ln="116">                <span class="k">new</span>{characterId,skillId=ailment.MobSkillId,applied=JsonSerializer.Serialize(ailment)},tx,ct);</span>
+<span class="line" data-ln="117">    }</span>
+<span class="line" data-ln="118">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 다시 저장할 때 어느 값이 열로, 어느 값이 직렬화된 내용으로 남는지 읽는다. 초기 로딩뿐 아니라 다음 재입장까지 살펴야 하는 이유다.</li></ol></figure>
+<h3>과거 영수증을 찾는 전용 경로와 새 실행을 구별한다</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/AbilityExecutionRepository.cs">src/Server/SirupSaga.Persistence/AbilityExecutionRepository.cs</a> 9–28행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="9"><span class="k">public</span> <span class="k">async</span> Task&lt;AbilityOperationReceipt&gt; ExecuteAbilityAsync(AbilityOperationCommand command,CancellationToken ct=<span class="k">default</span>)</span>
+<span class="line" data-ln="10">{</span>
+<span class="line" data-ln="11">    AbilityRules.ValidateIntent(command.Intent); ValidateLocation(command.Location);</span>
+<span class="line" data-ln="12">    Require(command.RandomSeed!=Guid.Empty &amp;&amp; command.BaselineId&gt;0 &amp;&amp; command.SessionGeneration&gt;0 &amp;&amp;</span>
+<span class="line" data-ln="13">        command.ContentHash.Length==64 &amp;&amp; command.ContentHash.All(char.IsAsciiHexDigit) &amp;&amp; command.ProjectileItemId&gt;=0,<span class="s">&quot;invalid_ability_work&quot;</span>);</span>
+<span class="line" data-ln="14">    command=command <span class="k">with</span>{Owner=Normalize(command.Owner),PartyTargets=command.PartyTargets?.Select(p=&gt;p <span class="k">with</span>{Owner=Normalize(p.Owner)}).OrderBy(p=&gt;p.Owner.CharacterId,StringComparer.Ordinal).ToArray()}; <span class="k">var</span> rules=Abilities;</span>
+<span class="line noted" data-n1 data-ln="❶ 15">    Require(command.RulesVersion==rules.Version,<span class="s">&quot;ability_rules_mismatch&quot;</span>);</span>
+<span class="line" data-ln="16">    <span class="k">try</span></span>
+<span class="line" data-ln="17">    {</span>
+<span class="line" data-ln="18">        <span class="k">return</span> <span class="k">await</span> TransactionAsync(<span class="k">async</span>(s,tx,now,token)=&gt;</span>
+<span class="line" data-ln="19">        {</span>
+<span class="line" data-ln="20">            <span class="k">var</span> receipt=<span class="k">await</span> ReadAbilityReceipt(s,tx,command.Owner.CharacterId,command.Intent,token);</span>
+<span class="line" data-ln="21">            <span class="k">if</span>(receipt <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)<span class="k">return</span> receipt;</span>
+<span class="line" data-ln="22">            <span class="k">await</span> LockAbilityParty(s,tx,command,now,token);</span>
+<span class="line" data-ln="23">            receipt=<span class="k">await</span> ReadAbilityReceipt(s,tx,command.Owner.CharacterId,command.Intent,token);</span>
+<span class="line" data-ln="24">            <span class="k">if</span>(receipt <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)<span class="k">return</span> receipt;</span>
+<span class="line" data-ln="25">            <span class="k">var</span> prepared=<span class="k">await</span> PrepareAbilityExpiry(s,tx,command,rules,token);</span>
+<span class="line" data-ln="26">            <span class="k">var</span> work=prepared.WorkState;</span>
+<span class="line" data-ln="27">            <span class="k">long</span> gmAuthorityUntil=command.Intent.SkillId&gt;=5001000?</span>
+<span class="line" data-ln="28">                <span class="k">await</span> LockSkillAuthority(s,tx,command.Owner.CharacterId,now,token):<span class="k">long</span>.MaxValue;</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 실제 능력 실행은 현재 규칙과 맞는지를 먼저 확인한다. 장 앞의 작은 상점처럼 모든 종류의 재실행이 예전 버전을 받아 주리라고 가정할 수 없다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/AbilityOperationRepository.cs">src/Server/SirupSaga.Persistence/AbilityOperationRepository.cs</a> 66–90행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="66"><span class="k">private</span> <span class="k">async</span> Task&lt;AbilityOperationReceipt&gt; CommitAbilityMutation(DbSession s,DbTransaction tx,AbilityOperationCommand command,</span>
+<span class="line" data-ln="67">    AbilityMutation mutation,AbilityRules rules,CancellationToken ct)</span>
+<span class="line" data-ln="68">{</span>
+<span class="line" data-ln="69">    <span class="c">// caller의 original-ID receipt 재조회와 sorted owner row lock 뒤, Pure Plan이</span></span>
+<span class="line" data-ln="70">    <span class="c">// 같은 TX의 expiry+operation을 계산한 결과만 받는다. SQL/network effect를 Plan 안에서 수행하지 않는다.</span></span>
+<span class="line" data-ln="71">    <span class="k">var</span> owner=Normalize(command.Owner); <span class="k">var</span> characterId=owner.CharacterId; <span class="k">var</span> before=mutation.Before; <span class="k">var</span> after=mutation.After;</span>
+<span class="line" data-ln="72">    Require(command.Intent.OperationId!=Guid.Empty &amp;&amp; command.RandomSeed!=Guid.Empty &amp;&amp; command.BaselineId&gt;0 &amp;&amp; command.SessionGeneration&gt;0,<span class="s">&quot;invalid_ability_work&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 73">    Require(command.RulesVersion==rules.Version,<span class="s">&quot;ability_rules_mismatch&quot;</span>);</span>
+<span class="line" data-ln="74">    <span class="k">if</span>(mutation.RuntimeEffect <span class="k">is</span> { } effect)</span>
+<span class="line" data-ln="75">    {</span>
+<span class="line" data-ln="76">        Require(mutation.Accepted &amp;&amp; command.Intent.Action==AbilityAction.Cast &amp;&amp;</span>
+<span class="line" data-ln="77">            effect.OperationId==command.Intent.OperationId &amp;&amp; effect.CastSequence==command.Intent.CastSequence &amp;&amp;</span>
+<span class="line" data-ln="78">            effect.SkillId==command.Intent.SkillId &amp;&amp; effect.Location==command.Location &amp;&amp;</span>
+<span class="line" data-ln="79">            effect.BaselineId==command.BaselineId &amp;&amp; effect.SessionGeneration==command.SessionGeneration &amp;&amp;</span>
+<span class="line" data-ln="80">            effect.OwnerEpoch==owner.OwnerEpoch &amp;&amp; effect.RandomSeed==command.RandomSeed &amp;&amp; effect.InstanceId!=Guid.Empty &amp;&amp;</span>
+<span class="line" data-ln="81">            effect.StartedAt&gt;0 &amp;&amp; (effect.ExpiresAt==0 || effect.ExpiresAt&gt;effect.StartedAt) &amp;&amp;</span>
+<span class="line" data-ln="82">            before.Abilities.Skills.Any(v=&gt;v.SkillId==effect.SkillId &amp;&amp; v.Level==effect.SkillLevel) &amp;&amp;</span>
+<span class="line" data-ln="83">            rules.Definition(effect.SkillId).Effect==effect.Effect,<span class="s">&quot;ability_effect_work_mismatch&quot;</span>);</span>
+<span class="line" data-ln="84">    }</span>
+<span class="line" data-ln="85">    Require(command.Intent.ExpectedStatsRevision==before.Assets.BaseState.StatsRevision &amp;&amp;</span>
+<span class="line" data-ln="86">        command.Intent.ExpectedInventoryRevision==before.Assets.Inventory.Revision &amp;&amp;</span>
+<span class="line" data-ln="87">        command.Intent.ExpectedSkillRevision==before.Abilities.SkillRevision &amp;&amp;</span>
+<span class="line" data-ln="88">        command.Intent.ExpectedEffectRevision==before.Abilities.EffectRevision,<span class="s">&quot;ability_revision_conflict&quot;</span>);</span>
+<span class="line" data-ln="89">    <span class="k">var</span> effective=rules.EffectiveStats(after); Items.Validate(after.Inventory);</span>
+<span class="line" data-ln="90">    <span class="k">await</span> ValidateCombatOwner(s,tx,<span class="k">await</span> NowAsync(s,tx,ct),owner,command.Location,ct);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 계산을 끝냈을 때 적용할 규칙과 캐릭터의 기준 상태를 다시 확인한다. 예전 계산 결과가 새 규칙 위에 들어갈 위험을 짚는다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/AbilityOperationRepository.cs">src/Server/SirupSaga.Persistence/AbilityOperationRepository.cs</a> 103–118행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="103">        Require(<span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;UPDATE InventoryState SET Revision=Revision WHERE CharacterId=@characterId AND Revision=@oldRevision&quot;</span>,</span>
+<span class="line" data-ln="104">            <span class="k">new</span>{characterId,oldRevision=before.Assets.Inventory.Revision},tx,ct)==1,<span class="s">&quot;inventory_revision_conflict&quot;</span>);</span>
+<span class="line" data-ln="105">        <span class="k">await</span> WriteInventory(s,tx,characterId,after.Inventory,ct);</span>
+<span class="line" data-ln="106">    }</span>
+<span class="line" data-ln="107">    <span class="k">await</span> WriteAbilityState(s,tx,characterId,before.Abilities,after.Abilities,ct);</span>
+<span class="line" data-ln="108">    <span class="k">var</span> current=<span class="k">await</span> ReadAbilityCharacter(s,tx,characterId,rules,ct);</span>
+<span class="line" data-ln="109">    <span class="k">var</span> result=<span class="k">new</span> AbilityOperationReceipt(command.Intent.OperationId,command.Intent.Action,mutation.Accepted,mutation.Code,AbilitySemanticHash(characterId,command.Intent),current,mutation.RuntimeEffect,mutation.PartyCharacters);</span>
+<span class="line" data-ln="110">    <span class="k">var</span> now=<span class="k">await</span> NowAsync(s,tx,ct);</span>
+<span class="line noted" data-n1 data-ln="❶ 111">    <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;INSERT INTO AbilityOperations(OperationId,CharacterId,Kind,Action,RequestHash,WorkHash,Accepted,ResultJson,WorkJson,CreatedAt) VALUES(@id,@characterId,'command',@action,@hash,@workHash,@accepted,@result,@work,@now)&quot;</span>,</span>
+<span class="line" data-ln="112">        <span class="k">new</span>{id=command.Intent.OperationId.ToString(<span class="s">&quot;N&quot;</span>),characterId,action=(<span class="k">int</span>)command.Intent.Action,hash=result.RequestHash,workHash=CombatHash(command),accepted=result.Accepted?1:0,</span>
+<span class="line" data-ln="113">            result=JsonSerializer.Serialize(result),work=JsonSerializer.Serialize(command),now},tx,ct);</span>
+<span class="line" data-ln="114">    now=<span class="k">await</span> NowAsync(s,tx,ct);</span>
+<span class="line" data-ln="115">    <span class="k">foreach</span>(<span class="k">var</span> item <span class="k">in</span> mutation.CapturedAffectedItems)Require(item.ExpiresAt==0 || item.ExpiresAt&gt;now,<span class="s">&quot;item_expired&quot;</span>);</span>
+<span class="line" data-ln="116">    <span class="k">await</span> ValidateCombatOwner(s,tx,now,owner,command.Location,ct);</span>
+<span class="line" data-ln="117">    <span class="k">return</span> result;</span>
+<span class="line" data-ln="118">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 확정한 결과가 남는 곳을 찾는다. 효과의 수명이 끝나는 것과 과거 실행 기록을 지우는 일은 별개다.</li></ol></figure>
+
+<h2 id="rehearse"><span class="section-no">14.8</span> 이전 버전의 캐릭터로 입장해 본다</h2>
+<p>1장의 개인 자료와 분리된 개발용 SQLite 실습 서버를 사용한다. 다음 시나리오는 새 실습 캐릭터의 저장된 타이머를 일부러 바꾼다. 실행 전후에 다른 실습이 같은 캐릭터를 소유하지 않는지 확인한다.</p>
+<pre><code>dotnet run --project tools/SirupSaga.PracticeClient -- rules-update</code></pre>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.PracticeClient/FaultScenarios.cs">tools/SirupSaga.PracticeClient/FaultScenarios.cs</a> 196–216행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="196"><span class="k">public</span> <span class="k">static</span> <span class="k">async</span> Task&lt;<span class="k">bool</span>&gt; RulesUpdateAsync(Lab lab)</span>
+<span class="line" data-ln="197">{</span>
+<span class="line" data-ln="198">    <span class="k">var</span> report = <span class="k">new</span> Report(<span class="s">&quot;능력 규칙 갱신 뒤 재입장&quot;</span>);</span>
+<span class="line" data-ln="199">    <span class="k">var</span> first = <span class="k">await</span> lab.JoinAsync(<span class="s">&quot;ru&quot;</span>, 1, player =&gt; lab.SqlAsync(<span class="s">&quot;UPDATE Characters SET Hp=10, Mp=10 WHERE CharacterId=@id&quot;</span>, <span class="k">false</span>,</span>
+<span class="line" data-ln="200">        (<span class="s">&quot;id&quot;</span>, Guid.Parse(player.Character.CharacterId).ToString(<span class="s">&quot;N&quot;</span>))));</span>
+<span class="line" data-ln="201">    <span class="k">var</span> id = Guid.Parse(first.Player.Character.CharacterId).ToString(<span class="s">&quot;N&quot;</span>);</span>
+<span class="line" data-ln="202">    <span class="k">var</span> clock = Stopwatch.StartNew();</span>
+<span class="line" data-ln="203">    <span class="k">long</span> timers = 0;</span>
+<span class="line" data-ln="204">    <span class="k">while</span> (clock.Elapsed.TotalSeconds &lt; 30 &amp;&amp; (timers = <span class="k">await</span> lab.SqlAsync(<span class="s">&quot;SELECT COUNT(*) FROM CharacterRecoveryTimers WHERE CharacterId=@id&quot;</span>, <span class="k">true</span>, (<span class="s">&quot;id&quot;</span>, id))) == 0)</span>
+<span class="line" data-ln="205">        <span class="k">await</span> Task.Delay(200);</span>
+<span class="line" data-ln="206">    report.Row(<span class="s">&quot;HP가 낮은 캐릭터가 서 있기&quot;</span>, <span class="s">&quot;회복 타이머 저장&quot;</span>, $<span class="s">&quot;타이머 {timers}개&quot;</span>, timers &gt; 0);</span>
+<span class="line" data-ln="207">    <span class="k">var</span> second = lab.NewPlayer();</span>
+<span class="line" data-ln="208">    <span class="k">await</span> second.SignIn(first.Player);</span>
+<span class="line" data-ln="209">    <span class="k">await</span> first.DisposeAsync();</span>
+<span class="line" data-ln="210">    <span class="c">// 앞 접속의 저장이 끝난 뒤에 저장된 행을 바꾼다.</span></span>
+<span class="line" data-ln="211">    <span class="k">var</span> ticket = <span class="k">await</span> second.TicketAfterRelease(1);</span>
+<span class="line" data-ln="212">    <span class="k">var</span> previous = <span class="k">new</span> <span class="k">string</span>(<span class="s">'0'</span>, lab.Content.Abilities.Version.Length);</span>
+<span class="line noted" data-n1 data-ln="❶ 213">    <span class="k">await</span> lab.SqlAsync(<span class="s">&quot;UPDATE CharacterRecoveryTimers SET AppliedJson=REPLACE(AppliedJson,@old,@new) WHERE CharacterId=@id&quot;</span>, <span class="k">false</span>,</span>
+<span class="line" data-ln="214">        (<span class="s">&quot;old&quot;</span>, lab.Content.Abilities.Version), (<span class="s">&quot;new&quot;</span>, previous), (<span class="s">&quot;id&quot;</span>, id));</span>
+<span class="line" data-ln="215">    <span class="k">long</span> changed = <span class="k">await</span> lab.SqlAsync(<span class="s">&quot;SELECT COUNT(*) FROM CharacterRecoveryTimers WHERE CharacterId=@id AND instr(AppliedJson,@new)&gt;0&quot;</span>, <span class="k">true</span>, (<span class="s">&quot;new&quot;</span>, previous), (<span class="s">&quot;id&quot;</span>, id));</span>
+<span class="line" data-ln="216">    report.Row(<span class="s">&quot;저장된 타이머의 규칙 버전을 이전 값으로 변경&quot;</span>, <span class="s">&quot;콘텐츠 갱신과 같은 상태&quot;</span>, $<span class="s">&quot;버전이 바뀐 타이머 {changed}개&quot;</span>, changed &gt; 0);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 첫 접속이 저장을 마친 뒤 기존 타이머의 버전을 다르게 만든다. 바뀐 타이머가 0개라면 새 접속이 성공해도 원하는 조건을 시험하지 못했다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.PracticeClient/FaultScenarios.cs">tools/SirupSaga.PracticeClient/FaultScenarios.cs</a> 217–231행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="217">        <span class="k">string</span> observed;</span>
+<span class="line" data-ln="218">        <span class="k">bool</span> entered;</span>
+<span class="line" data-ln="219">        <span class="k">try</span></span>
+<span class="line" data-ln="220">        {</span>
+<span class="line noted" data-n1 data-ln="❶ 221">            <span class="k">await</span> second.Authenticate(lab.Content, ticket);</span>
+<span class="line" data-ln="222">            entered = <span class="k">true</span>;</span>
+<span class="line" data-ln="223">            observed = $<span class="s">&quot;맵 {second.Map.MapId} 입장&quot;</span>;</span>
+<span class="line" data-ln="224">        }</span>
+<span class="line" data-ln="225">        <span class="k">catch</span> (Exception error) <span class="k">when</span> (error <span class="k">is</span> PersistenceException or InvalidOperationException) { entered = <span class="k">false</span>; observed = error.Message; }</span>
+<span class="line" data-ln="226">        report.Row(<span class="s">&quot;같은 캐릭터로 다시 입장&quot;</span>, <span class="s">&quot;입장&quot;</span>, observed, entered);</span>
+<span class="line" data-ln="227">        <span class="k">await</span> second.DisposeAsync();</span>
+<span class="line" data-ln="228">        report.Save(lab, <span class="s">&quot;fault-rules-update.md&quot;</span>);</span>
+<span class="line" data-ln="229">        <span class="k">return</span> !report.Failed;</span>
+<span class="line" data-ln="230">    }</span>
+<span class="line" data-ln="231">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 같은 캐릭터가 맵에 들어갔는지 별도로 적는다. 보고서는 fault-rules-update.md다. 타이머의 실제 회복량을 이전과 비교하는 검사는 이 코드에 없다.</li></ol></figure>
+
+<h2 id="plan"><span class="section-no">14.9</span> 배포 전날 남길 표</h2>
+<p>실제 이전에 앞서 복사본으로 아래 표를 채운다. ‘되돌린다’는 말만 쓰면 누가 어떤 파일로 어떤 행까지 되돌릴지 알 수 없다.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="이전 계획서 예시"><table><caption>이전 계획서 예시</caption>
+<tr><th scope="col">관찰 시점</th><th scope="col">남길 자료</th><th scope="col">멈출 조건</th></tr>
+<tr><td>시작 전</td><td>기존 행 수, 두 캐릭터의 잔액, 과거 영수증</td><td>복사본에서 옛 상태를 복원하지 못함</td></tr>
+<tr><td>한 파일 적용 후</td><td>버전 이력, 열 정의, 과거 값</td><td>이력과 실제 구조가 다름</td></tr>
+<tr><td>재시작 후</td><td>추가 적용 수, 같은 요청의 응답</td><td>같은 주문의 재지급</td></tr>
+<tr><td>재입장 후</td><td>가방, 임시 효과, 새 주문</td><td>기존 캐릭터가 입장 불가</td></tr>
+</table></div>
+<details><summary>마지막 과제 · 새 주문까지 이미 들어온 뒤 옛 파일로 돌아가면 무엇을 잃는가?</summary><p>복사한 시점 이후의 새 지급과 소비가 빠진다. 그 구간의 쓰기를 어떻게 보존할지 결정하기 전에는 단순 파일 교체를 복구안으로 확정할 수 없다. 새 쓰기를 멈추고 차이를 확인한 뒤 앞으로 고칠 수 있는 변경인지 검토한다.</p></details>
+
+</main>
+<footer>
+<nav aria-label="이전·다음"><a rel="prev" href="13-exchange.html">이전: 둘이 동의한 거래</a><a rel="next" href="15-report.html">다음: 사라진 아이템을 찾습니다</a></nav>
+<p><a href="index.html">목차</a> · <a href="design-guide.html">설계 참고서</a> · <a href="glossary.html">용어집</a> · <a href="keyword-index.html">찾아보기</a> · <a href="errata.html">정오표</a> · <a href="notices.html">고지</a></p>
+</footer>
+</body>
+</html>

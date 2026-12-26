@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11장. 둘이 걷는 방 · 한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</title>
+<link rel="stylesheet" href="book.css">
+<script src="book.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header>
+<a href="index.html">한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</a>
+<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다" aria-label="1장 두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권" aria-label="2장 캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행" aria-label="3장 패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권" aria-label="4장 한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계" aria-label="5장 보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격" aria-label="6장 마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답" aria-label="7장 사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵" aria-label="8장 주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서" aria-label="9장 느린 틱을 찾아서">9</a></li><li><a href="10-collection.html" title="숲 마을의 작은 부탁" aria-label="10장 숲 마을의 작은 부탁">10</a></li><li><a href="11-room.html" aria-current="page" title="둘이 걷는 방" aria-label="11장 둘이 걷는 방">11</a></li><li><a href="12-pressure.html" title="한 사람만 느릴 때" aria-label="12장 한 사람만 느릴 때">12</a></li><li><a href="13-exchange.html" title="둘이 동의한 거래" aria-label="13장 둘이 동의한 거래">13</a></li><li><a href="14-upgrade.html" title="어제의 캐릭터로 접속하기" aria-label="14장 어제의 캐릭터로 접속하기">14</a></li><li><a href="15-report.html" title="사라진 아이템을 찾습니다" aria-label="15장 사라진 아이템을 찾습니다">15</a></li><li><a href="16-party.html" title="두 사람이 모으고 한 사람이 건넨다" aria-label="16장 두 사람이 모으고 한 사람이 건넨다">16</a></li></ol></nav>
+</header>
+<main id="main">
+<h1>11장. 둘이 걷는 방</h1>
+<p class="meta">예상 105분 · <a href="index.html#toc">시간 산정 기준</a> · 2부 · 개정판 실습</p>
+<p class="lead">두 창을 나란히 두고 오른쪽 창에서 왼쪽 화살표를 누른다. 왼쪽 창의 상대도 따라온다. 이 움직임을 설명하는 데 필요한 서버부터 빈 폴더에 만든다.</p>
+<nav class="toc" aria-label="이 장의 차례"><b>이 장의 차례</b><ol><li><a href="#run">눈으로 확인할 약속 세 가지</a></li><li><a href="#empty">비어 있는 서버에서 출발한다</a></li><li><a href="#entry">연결 두 개가 같은 방을 얻는 이유</a></li><li><a href="#input">한 글자만 받는 이유</a></li><li><a href="#box">한 사람에게 두 개의 보관함을 준다</a></li><li><a href="#tick">방의 시간을 만든다</a></li><li><a href="#page">흰 페이지에 두 사람을 올린다</a></li><li><a href="#compare">같은 길을 완성 서버에서 찾는다</a></li><li><a href="#change">혼자 고쳐 보기</a></li></ol></nav>
+
+
+<h2 id="run"><span class="section-no">11.1</span> 눈으로 확인할 약속 세 가지</h2>
+<p>실습에는 .NET 11과 브라우저만 쓴다. 게임 서버를 켜지 않아도 된다. 완성본을 먼저 실행하고 그 뒤에 새 폴더에서 한 부분씩 옮긴다. 터미널에서 저장소 루트를 기준으로 실행한다.</p>
+<pre><code>dotnet run --project docs/book/labs/SmallRoom</code></pre>
+<p>주소창에 <code>http://127.0.0.1:25049/</code>를 입력한다. 첫 창에 ‘현재 1명’이 뜬 뒤 같은 주소를 새 창에 연다. 두 창이 서로 가리지 않게 놓는다.</p>
+<figure class="lab-view"><img src="figures/small-room.png" alt="위아래 두 줄에 서로 다른 모양으로 나와 상대가 표시된다"><figcaption><span class="tag">그림 11-1</span> 실제 두 창 중 둘째 창이다. ●와 ◆로 자신과 상대를 구분한다. 아래쪽 숫자는 서버가 보낸 원본 좌표다.</figcaption></figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="처음 실행한 서버에서 확인할 값"><table><caption>처음 실행한 서버에서 확인할 값</caption>
+<tr><th scope="col">행동</th><th scope="col">첫째 창</th><th scope="col">둘째 창</th></tr>
+<tr><td>새 창 입장</td><td>나 1, 상대 2</td><td>상대 1, 나 2</td></tr>
+<tr><td>둘째 창에서 왼쪽 누르기</td><td>2번의 수가 줄어든다</td><td>내 수가 줄어든다</td></tr>
+<tr><td>키를 떼고 기다리기</td><td>2번 좌표가 멈춘다</td><td>같은 값에서 멈춘다</td></tr>
+<tr><td>첫째 창 닫기</td><td>연결이 끊긴다</td><td>2번만 남는다</td></tr>
+</table></div>
+<p>화면 아래 틱 번호가 계속 바뀌는데 좌표가 같다면 정지 상태를 잘 받고 있다. 틱도 멈췄다면 연결 상태부터 본다. 두 창에서 동시에 화면을 읽기 어려우면 키를 뗀 뒤 숫자 쌍만 비교한다.</p>
+
+<h2 id="empty"><span class="section-no">11.2</span> 비어 있는 서버에서 출발한다</h2>
+<p>완성본은 Ctrl+C로 종료한다. 같은 포트를 쓰는 두 프로그램을 동시에 띄울 수 없다. 아래 명령은 <strong>새 작업 폴더</strong>에 실행한다. 기본 템플릿이 만드는 Program.cs의 내용을 아래 순서대로 교체한다.</p>
+<pre><code>dotnet new web -n MyRoom -f net11.0 --no-https
+Set-Location MyRoom
+New-Item -ItemType Directory wwwroot</code></pre>
+<a href="labs/SmallRoom/SmallRoom.csproj">완성본 프로젝트 파일</a>을 연다. Web SDK가 HTTP와 WebSocket을 담당한다. 게임의 DB나 콘텐츠에 의존하지 않는다.
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/SmallRoom/SmallRoom.csproj">docs/book/labs/SmallRoom/SmallRoom.csproj</a> 1–7행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="1">&lt;Project Sdk=<span class="s">&quot;Microsoft.NET.Sdk.Web&quot;</span>&gt;</span>
+<span class="line" data-ln="2">  &lt;PropertyGroup&gt;</span>
+<span class="line noted" data-n1 data-ln="❶ 3">    &lt;TargetFramework&gt;net11.0&lt;/TargetFramework&gt;</span>
+<span class="line" data-ln="4">    &lt;Nullable&gt;enable&lt;/Nullable&gt;</span>
+<span class="line" data-ln="5">    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;</span>
+<span class="line" data-ln="6">  &lt;/PropertyGroup&gt;</span>
+<span class="line" data-ln="7">&lt;/Project&gt;</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 프로젝트가 사용할 런타임을 확인한다. 이 실습에서는 패키지를 더 설치하지 않는다.</li></ol></figure>
+<h3>첫 실행에서는 글자 한 줄만 돌려준다</h3>
+<pre><code>var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.UseUrls(&quot;http://127.0.0.1:25049&quot;);
+var app = builder.Build();
+app.MapGet(&quot;/&quot;, () =&gt; &quot;방 준비 중&quot;);
+await app.RunAsync();</code></pre>
+<pre><code>dotnet run --no-launch-profile</code></pre>
+<p>‘방 준비 중’이 보이면 브라우저와 서버 사이의 첫 길이 열렸다. 페이지를 다시 불러올 때마다 요청이 끝난다. 매초 스무 번씩 상대 위치를 묻는 대신 연결 하나를 열어 둔다. Ctrl+C로 멈추고 다음 조각부터 <a href="labs/SmallRoom/Program.cs">완성본 Program.cs</a> 순서대로 이어 붙인다. 줄 번호는 옮기지 않는다.</p>
+
+<h2 id="entry"><span class="section-no">11.3</span> 연결 두 개가 같은 방을 얻는 이유</h2>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/SmallRoom/Program.cs">docs/book/labs/SmallRoom/Program.cs</a> 1–20행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="1"><span class="k">using</span> System.Net.WebSockets;</span>
+<span class="line" data-ln="2"><span class="k">using</span> System.Text;</span>
+<span class="line" data-ln="3"><span class="k">using</span> System.Threading.Channels;</span>
+<span class="line" data-ln="4"></span>
+<span class="line" data-ln="5"><span class="k">var</span> builder = WebApplication.CreateBuilder(args);</span>
+<span class="line" data-ln="6">builder.WebHost.UseUrls(<span class="s">&quot;http://127.0.0.1:25049&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 7"><span class="k">var</span> room = <span class="k">new</span> Room();</span>
+<span class="line" data-ln="8">builder.Services.AddHostedService(_ =&gt; room);</span>
+<span class="line" data-ln="9"><span class="k">var</span> app = builder.Build();</span>
+<span class="line" data-ln="10">app.UseWebSockets();</span>
+<span class="line" data-ln="11">app.UseDefaultFiles();</span>
+<span class="line" data-ln="12">app.UseStaticFiles();</span>
+<span class="line" data-ln="13">app.Map(<span class="s">&quot;/room&quot;</span>, <span class="k">async</span> (HttpContext http) =&gt;</span>
+<span class="line" data-ln="14">{</span>
+<span class="line" data-ln="15">    <span class="k">if</span> (!http.WebSockets.IsWebSocketRequest ||</span>
+<span class="line" data-ln="16">        http.Request.Headers.Origin != <span class="s">&quot;http://127.0.0.1:25049&quot;</span>)</span>
+<span class="line" data-ln="17">    {</span>
+<span class="line" data-ln="18">        http.Response.StatusCode = 400;</span>
+<span class="line" data-ln="19">        <span class="k">return</span>;</span>
+<span class="line" data-ln="20">    }</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 방을 한 번만 만든다. 이 줄이 요청 처리 함수 안에 있다면 두 사람이 각각 빈 방을 얻는다. 서버가 주기적으로 실행할 작업에도 같은 방을 등록한다.</li></ol></figure>
+<p>주소의 <code>/</code>에는 정적 파일을, <code>/room</code>에는 연결을 여는 요청을 보낸다. 브라우저 주소를 localhost로 바꿔 적으면 출처 문자열이 달라진다. 주소가 열리는데 ‘연결 종료’만 보이면 주소창에서 숫자 주소를 먼저 확인한다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/SmallRoom/Program.cs">docs/book/labs/SmallRoom/Program.cs</a> 22–49행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="22">    <span class="k">using</span> <span class="k">var</span> socket = <span class="k">await</span> http.WebSockets.AcceptWebSocketAsync();</span>
+<span class="line" data-ln="23">    <span class="k">using</span> <span class="k">var</span> stop = CancellationTokenSource.CreateLinkedTokenSource(</span>
+<span class="line" data-ln="24">        http.RequestAborted, app.Lifetime.ApplicationStopping);</span>
+<span class="line" data-ln="25">    <span class="k">var</span> player = <span class="k">new</span> Player();</span>
+<span class="line" data-ln="26">    <span class="k">await</span> room.Enter(player, stop.Token);</span>
+<span class="line" data-ln="27">    <span class="k">try</span></span>
+<span class="line" data-ln="28">    {</span>
+<span class="line" data-ln="29">        <span class="k">var</span> read = Receive(socket, player, stop.Token);</span>
+<span class="line" data-ln="30">        <span class="k">var</span> write = Send(socket, player, stop.Token);</span>
+<span class="line noted" data-n1 data-ln="❶ 31">        <span class="k">var</span> first = <span class="k">await</span> Task.WhenAny(read, write);</span>
+<span class="line" data-ln="32">        <span class="c">// 만석 안내를 전송한 쪽이 끝나면 브라우저의 닫기 응답을 잠깐 기다린다.</span></span>
+<span class="line" data-ln="33">        <span class="k">if</span> (first == write &amp;&amp; write.IsCompletedSuccessfully)</span>
+<span class="line" data-ln="34">        {</span>
+<span class="line" data-ln="35">            stop.CancelAfter(TimeSpan.FromSeconds(2));</span>
+<span class="line" data-ln="36">            <span class="k">await</span> socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, <span class="s">&quot;full&quot;</span>, stop.Token);</span>
+<span class="line" data-ln="37">            <span class="k">await</span> read;</span>
+<span class="line" data-ln="38">        }</span>
+<span class="line" data-ln="39">        stop.Cancel();</span>
+<span class="line" data-ln="40">        <span class="k">await</span> Task.WhenAll(read, write);</span>
+<span class="line" data-ln="41">    }</span>
+<span class="line" data-ln="42">    <span class="k">catch</span> (OperationCanceledException) <span class="k">when</span> (stop.IsCancellationRequested) { }</span>
+<span class="line" data-ln="43">    <span class="k">catch</span> (WebSocketException) { <span class="c">/* 탭을 갑자기 닫아도 아래에서 퇴장한다. */</span> }</span>
+<span class="line" data-ln="44">    <span class="k">finally</span></span>
+<span class="line" data-ln="45">    {</span>
+<span class="line" data-ln="46">        player.Leave();</span>
+<span class="line" data-ln="47">    }</span>
+<span class="line" data-ln="48">});</span>
+<span class="line" data-ln="49"><span class="k">await</span> app.RunAsync();</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 한 연결에서 읽기와 쓰기를 함께 시작한다. 한쪽이 끝났을 때 다른 쪽을 정리해야 마지막 퇴장 표시까지 도착한다.</li></ol></figure>
+<h3>만석 안내가 사라진 사건</h3>
+<p>처음 만든 버전에서는 세 번째 창으로 ‘full’을 보낸 직후 수신 작업을 취소했다. 실제 브라우저에서는 안내가 나타나지 않았다. 이제 송신이 정상 종료된 경우 닫기 프레임을 보내고 상대의 응답을 잠시 기다린다. 두 창이 움직이는 시험만으로는 잡지 못한 실패였다.</p>
+<details><summary>상대가 끝까지 대답하지 않으면 방 전체가 2초 동안 멈출까?</summary><p>기다리는 곳은 해당 HTTP 요청의 작업이다. 방은 별도 작업에서 계속 돈다. 두 사람이 걷는 도중에 셋째 창을 열어 아래쪽 틱이 증가하는지 확인한다.</p></details>
+
+<h2 id="input"><span class="section-no">11.4</span> 한 글자만 받는 이유</h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="클라이언트가 보낼 수 있는 값"><table><caption>클라이언트가 보낼 수 있는 값</caption>
+<tr><th scope="col">문자</th><th scope="col">뜻</th><th scope="col">틱마다 더할 값</th></tr>
+<tr><td>L</td><td>왼쪽을 누르고 있다</td><td>−2</td></tr>
+<tr><td>R</td><td>오른쪽을 누르고 있다</td><td>+2</td></tr>
+<tr><td>S</td><td>놓았다</td><td>0</td></tr>
+</table></div>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/SmallRoom/Program.cs">docs/book/labs/SmallRoom/Program.cs</a> 51–69행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="51"><span class="k">static</span> <span class="k">async</span> Task Receive(WebSocket socket, Player player, CancellationToken token)</span>
+<span class="line" data-ln="52">{</span>
+<span class="line" data-ln="53">    <span class="k">var</span> one = <span class="k">new</span> <span class="k">byte</span>[1];</span>
+<span class="line" data-ln="54">    <span class="k">while</span> (!token.IsCancellationRequested)</span>
+<span class="line" data-ln="55">    {</span>
+<span class="line" data-ln="56">        <span class="k">var</span> message = <span class="k">await</span> socket.ReceiveAsync(one.AsMemory(), token);</span>
+<span class="line" data-ln="57">        <span class="k">if</span> (message.MessageType != WebSocketMessageType.Text ||</span>
+<span class="line noted" data-n1 data-ln="❶ 58">            !message.EndOfMessage || message.Count != 1) <span class="k">return</span>;</span>
+<span class="line" data-ln="59">        <span class="k">int</span> direction = (char)one[0] <span class="k">switch</span></span>
+<span class="line" data-ln="60">        {</span>
+<span class="line" data-ln="61">            <span class="s">'L'</span> =&gt; -1,</span>
+<span class="line" data-ln="62">            <span class="s">'R'</span> =&gt; 1,</span>
+<span class="line" data-ln="63">            <span class="s">'S'</span> =&gt; 0,</span>
+<span class="line" data-ln="64">            _ =&gt; 2</span>
+<span class="line" data-ln="65">        };</span>
+<span class="line" data-ln="66">        <span class="k">if</span> (direction == 2) <span class="k">return</span>;</span>
+<span class="line" data-ln="67">        player.Input.Writer.TryWrite(direction);</span>
+<span class="line" data-ln="68">    }</span>
+<span class="line" data-ln="69">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 딱 한 바이트로 끝난 텍스트만 다룬다. 두 글자와 분할된 메시지, 임의의 다른 문자를 받으면 수신을 끝낸다.</li></ol></figure>
+<p>오른쪽으로 한 번 가라는 명령과 오른쪽을 누르고 있다는 상태는 다르다. 첫 의미라면 R을 세 번 보냈을 때 세 칸을 가야 한다. 여기서는 세 번 받아도 마지막 방향이 R일 뿐이다. 이동량은 그 상태가 이어진 틱 수에 따라 달라진다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/SmallRoom/Program.cs">docs/book/labs/SmallRoom/Program.cs</a> 71–75행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="71"><span class="k">static</span> <span class="k">async</span> Task Send(WebSocket socket, Player player, CancellationToken token)</span>
+<span class="line" data-ln="72">{</span>
+<span class="line" data-ln="73">    <span class="k">await</span> <span class="k">foreach</span> (<span class="k">var</span> body <span class="k">in</span> player.Frames.Reader.ReadAllAsync(token))</span>
+<span class="line noted" data-n1 data-ln="❶ 74">        <span class="k">await</span> socket.SendAsync(body.AsMemory(), WebSocketMessageType.Text, <span class="k">true</span>, token);</span>
+<span class="line" data-ln="75">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 쓰기는 한 작업에서 순서대로 수행한다. 소켓이 한동안 막혀 있어도 방의 다음 계산은 이 await와 독립적으로 진행한다.</li></ol></figure>
+
+<h2 id="box"><span class="section-no">11.5</span> 한 사람에게 두 개의 보관함을 준다</h2>
+<ol class="flow"><li><b>수신 작업</b>방향을 쓴다</li><li><b>방</b>방향을 읽고 좌표를 계산한다</li><li><b>송신 작업</b>완성된 화면을 읽는다</li></ol>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/SmallRoom/Program.cs">docs/book/labs/SmallRoom/Program.cs</a> 77–98행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="77"><span class="k">sealed</span> <span class="k">class</span> Player</span>
+<span class="line" data-ln="78">{</span>
+<span class="line" data-ln="79">    <span class="c">// 방향과 전체 화면은 각각 가장 최근 값 하나로 대체할 수 있다.</span></span>
+<span class="line" data-ln="80">    <span class="k">public</span> <span class="k">readonly</span> Channel&lt;<span class="k">int</span>&gt; Input = Latest&lt;<span class="k">int</span>&gt;();</span>
+<span class="line" data-ln="81">    <span class="k">public</span> <span class="k">readonly</span> Channel&lt;<span class="k">byte</span>[]&gt; Frames = Latest&lt;<span class="k">byte</span>[]&gt;();</span>
+<span class="line" data-ln="82">    <span class="k">private</span> <span class="k">static</span> Channel&lt;T&gt; Latest&lt;T&gt;() =&gt;</span>
+<span class="line" data-ln="83">        Channel.CreateBounded&lt;T&gt;(<span class="k">new</span> BoundedChannelOptions(1)</span>
+<span class="line" data-ln="84">        {</span>
+<span class="line" data-ln="85">            SingleReader = <span class="k">true</span>,</span>
+<span class="line" data-ln="86">            SingleWriter = <span class="k">true</span>,</span>
+<span class="line noted" data-n1 data-ln="❶ 87">            FullMode = BoundedChannelFullMode.DropOldest</span>
+<span class="line" data-ln="88">        });</span>
+<span class="line" data-ln="89"></span>
+<span class="line" data-ln="90">    <span class="k">public</span> <span class="k">bool</span> Left =&gt; Volatile.Read(<span class="k">ref</span> left) != 0;</span>
+<span class="line" data-ln="91">    <span class="k">private</span> <span class="k">int</span> left;</span>
+<span class="line" data-ln="92">    <span class="k">public</span> <span class="k">void</span> Leave() =&gt; Interlocked.Exchange(<span class="k">ref</span> left, 1);</span>
+<span class="line" data-ln="93"></span>
+<span class="line" data-ln="94">    <span class="c">// 아래 세 필드는 방을 돌리는 작업만 읽고 쓴다.</span></span>
+<span class="line" data-ln="95">    <span class="k">public</span> <span class="k">int</span> Id;</span>
+<span class="line" data-ln="96">    <span class="k">public</span> <span class="k">int</span> X;</span>
+<span class="line" data-ln="97">    <span class="k">public</span> <span class="k">int</span> Direction;</span>
+<span class="line" data-ln="98">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 이 <dfn id="term-1">입력 큐</dfn>와 출력 큐는 각각 한 자리다. 이미 보관 중인 값이 있으면 더 최근 값만 남긴다. 좌표와 방향 필드를 바꿀 권한은 방에 있다.</li></ol></figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="틱 8과 9 사이에 짧게 눌렀다 놓는다"><table><caption>틱 8과 9 사이에 짧게 눌렀다 놓는다</caption>
+<tr><th scope="col">시각</th><th scope="col">사건</th><th scope="col">대기 중</th><th scope="col">좌표</th></tr>
+<tr><td>0ms</td><td>틱 8 종료</td><td>없음</td><td>25</td></tr>
+<tr><td>10ms</td><td>R 도착</td><td>R</td><td>25</td></tr>
+<tr><td>30ms</td><td>S 도착</td><td>S</td><td>25</td></tr>
+<tr><td>50ms</td><td>틱 9 실행</td><td>없음</td><td>25</td></tr>
+</table></div>
+<details><summary>화살표를 아주 짧게 누르면 왜 움직이지 않을까?</summary><p>한 틱도 오른쪽을 누른 상태로 지나지 않았다. 짧은 탭도 한 번의 행동으로 인정하려면 별도로 순서가 있는 이벤트를 보낸다. 같은 방식으로 공격이나 구매를 덮어쓰면 행동이 사라진다.</p></details>
+
+<h2 id="tick"><span class="section-no">11.6</span> 방의 시간을 만든다</h2>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/SmallRoom/Program.cs">docs/book/labs/SmallRoom/Program.cs</a> 100–114행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="100"><span class="k">sealed</span> <span class="k">class</span> Room : BackgroundService</span>
+<span class="line" data-ln="101">{</span>
+<span class="line" data-ln="102">    <span class="k">private</span> <span class="k">readonly</span> Channel&lt;Player&gt; arrivals = Channel.CreateBounded&lt;Player&gt;(8);</span>
+<span class="line" data-ln="103">    <span class="k">private</span> <span class="k">readonly</span> List&lt;Player&gt; players = [];</span>
+<span class="line" data-ln="104">    <span class="k">private</span> <span class="k">int</span> serial;</span>
+<span class="line" data-ln="105">    <span class="k">private</span> <span class="k">long</span> tick;</span>
+<span class="line" data-ln="106"></span>
+<span class="line" data-ln="107">    <span class="k">public</span> ValueTask Enter(Player player, CancellationToken token) =&gt;</span>
+<span class="line" data-ln="108">        arrivals.Writer.WriteAsync(player, token);</span>
+<span class="line" data-ln="109"></span>
+<span class="line" data-ln="110">    <span class="k">protected</span> <span class="k">override</span> <span class="k">async</span> Task ExecuteAsync(CancellationToken token)</span>
+<span class="line" data-ln="111">    {</span>
+<span class="line noted" data-n1 data-ln="❶ 112">        <span class="k">using</span> <span class="k">var</span> timer = <span class="k">new</span> PeriodicTimer(TimeSpan.FromMilliseconds(50));</span>
+<span class="line" data-ln="113">        <span class="k">while</span> (<span class="k">await</span> timer.WaitForNextTickAsync(token)) Step();</span>
+<span class="line" data-ln="114">    }</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 접속 대기열은 여덟 자리다. 실제 입장 정원은 아래에서 별도로 제한한다. 50ms는 다음 실행을 기다리는 간격이며 운영체제가 지연될 수 있다.</li></ol></figure>
+<h3>세 사람이 같은 순간 들어온다</h3>
+<p>첫째가 도착하자마자 소켓에서 인원수를 읽고, 둘째와 셋째도 각각 그 값을 읽는 모습을 그려 본다. 모두 빈자리라고 판단할 수 있다. 어느 두 명을 넣을지는 대기열을 꺼내는 한 곳에서 정한다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/SmallRoom/Program.cs">docs/book/labs/SmallRoom/Program.cs</a> 116–133행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="116"><span class="k">private</span> <span class="k">void</span> Step()</span>
+<span class="line" data-ln="117">{</span>
+<span class="line" data-ln="118">    ++tick;</span>
+<span class="line" data-ln="119">    players.RemoveAll(player =&gt; player.Left);</span>
+<span class="line" data-ln="120">    <span class="k">for</span> (<span class="k">int</span> i = 0; i &lt; 8 &amp;&amp; arrivals.Reader.TryRead(<span class="k">out</span> <span class="k">var</span> newcomer); i++)</span>
+<span class="line" data-ln="121">    {</span>
+<span class="line" data-ln="122">        <span class="k">if</span> (newcomer.Left) <span class="k">continue</span>;</span>
+<span class="line noted" data-n1 data-ln="❶ 123">        <span class="k">if</span> (players.Count &gt;= 2)</span>
+<span class="line" data-ln="124">        {</span>
+<span class="line" data-ln="125">            newcomer.Frames.Writer.TryWrite(<span class="s">&quot;full&quot;</span>u8.ToArray());</span>
+<span class="line" data-ln="126">            newcomer.Frames.Writer.Complete();</span>
+<span class="line" data-ln="127">            <span class="k">continue</span>;</span>
+<span class="line" data-ln="128">        }</span>
+<span class="line" data-ln="129">        newcomer.Id = ++serial;</span>
+<span class="line" data-ln="130">        newcomer.X = players.Count == 0 ? 25 : 75;</span>
+<span class="line" data-ln="131">        players.Add(newcomer);</span>
+<span class="line" data-ln="132">    }</span>
+<span class="line" data-ln="133">    <span class="k">if</span> (players.Count == 0) <span class="k">return</span>;</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 떠난 사람을 먼저 빼고 대기열 순서대로 처리한다. 아직 빈자리가 없으면 좌표를 주지 않고 만석 안내로 송신을 마친다.</li></ol></figure>
+<p>세 번째 창을 연다. 안내를 읽고 첫 창을 닫는다. 둘째 창에서 ‘현재 1명’을 확인한 다음 셋째 창을 새로 고친다. 새 사람은 떠난 사람의 번호를 물려받지 않는다. 단, 서버를 다시 시작하면 번호도 처음부터다.</p>
+<h3>같은 틱의 화면을 만든다</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/SmallRoom/Program.cs">docs/book/labs/SmallRoom/Program.cs</a> 135–148행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="135">        <span class="k">foreach</span> (<span class="k">var</span> player <span class="k">in</span> players)</span>
+<span class="line" data-ln="136">        {</span>
+<span class="line" data-ln="137">            <span class="k">if</span> (player.Input.Reader.TryRead(<span class="k">out</span> <span class="k">int</span> direction))</span>
+<span class="line" data-ln="138">                player.Direction = direction;</span>
+<span class="line" data-ln="139">            player.X = Math.Clamp(player.X + player.Direction * 2, 0, 100);</span>
+<span class="line" data-ln="140">        }</span>
+<span class="line noted" data-n1 data-ln="❶ 141">        <span class="k">string</span> positions = <span class="k">string</span>.Join(<span class="s">&quot; &quot;</span>, players.Select(p =&gt; $<span class="s">&quot;{p.Id},{p.X}&quot;</span>));</span>
+<span class="line" data-ln="142">        <span class="k">foreach</span> (<span class="k">var</span> player <span class="k">in</span> players)</span>
+<span class="line" data-ln="143">        {</span>
+<span class="line" data-ln="144">            <span class="k">var</span> packet = Encoding.UTF8.GetBytes($<span class="s">&quot;{tick} {player.Id} {positions}&quot;</span>);</span>
+<span class="line" data-ln="145">            player.Frames.Writer.TryWrite(packet);</span>
+<span class="line" data-ln="146">        }</span>
+<span class="line" data-ln="147">    }</span>
+<span class="line" data-ln="148">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 모든 사람을 먼저 움직이고 그 결과로 한 줄을 만든다. 이 줄을 조립하는 위치를 첫 반복문 안으로 옮기면 한 사람만 움직인 중간 장면이 섞일 수 있다.</li></ol></figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="1번은 오른쪽, 2번은 왼쪽으로 간다"><table><caption>1번은 오른쪽, 2번은 왼쪽으로 간다</caption>
+<tr><th scope="col">틱</th><th scope="col">1번</th><th scope="col">2번</th><th scope="col">그 틱이 읽은 입력</th></tr>
+<tr><td>20</td><td>25</td><td>75</td><td>둘 다 정지</td></tr>
+<tr><td>21</td><td>27</td><td>73</td><td>R과 L</td></tr>
+<tr><td>22</td><td>29</td><td>71</td><td>새 입력 없음</td></tr>
+<tr><td>23</td><td>29</td><td>69</td><td>1번만 S</td></tr>
+</table></div>
+<p>틱 23의 두 문장을 손으로 만든다. 공백은 틱, 나, 인물 목록을 구분한다. 쉼표는 번호와 좌표를 묶는다.</p>
+<pre><code>23 1 1,29 2,69
+23 2 1,29 2,69</code></pre>
+<p>둘째 칸만 다르다. 내 번호를 읽은 다음 같은 위치 목록에서 누구를 ●로 그릴지 결정할 수 있다.</p>
+
+<h2 id="page"><span class="section-no">11.7</span> 흰 페이지에 두 사람을 올린다</h2>
+<p>이제 <a href="labs/SmallRoom/wwwroot/index.html">wwwroot/index.html</a>을 작성한다. 앞의 서버를 켠 뒤라면 파일을 저장하고 새로 고친다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/SmallRoom/wwwroot/index.html">docs/book/labs/SmallRoom/wwwroot/index.html</a> 1–20행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="1">&lt;!doctype html&gt;</span>
+<span class="line" data-ln="2">&lt;html lang=<span class="s">&quot;ko&quot;</span>&gt;</span>
+<span class="line" data-ln="3">&lt;meta charset=<span class="s">&quot;utf-8&quot;</span>&gt;</span>
+<span class="line" data-ln="4">&lt;meta name=<span class="s">&quot;viewport&quot;</span> content=<span class="s">&quot;width=device-width,initial-scale=1&quot;</span>&gt;</span>
+<span class="line" data-ln="5">&lt;title&gt;둘이 걷는 방&lt;/title&gt;</span>
+<span class="line" data-ln="6">&lt;style&gt;</span>
+<span class="line" data-ln="7">body {max-width:42rem;margin:10vh auto;padding:1.2rem;font:18px/1.7 system-ui;color:#173346}</span>
+<span class="line" data-ln="8">#road {margin:2rem 2rem 1rem;border-bottom:3px solid #9ab2c3}</span>
+<span class="line" data-ln="9">.track {height:4rem;position:relative}</span>
+<span class="line noted" data-n1 data-ln="❶ 10">.person {position:absolute;transform:translateX(-50%);white-space:nowrap;font-weight:bold;color:#805123}</span>
+<span class="line" data-ln="11">.me {color:#00655b}</span>
+<span class="line" data-ln="12">button {font:inherit;padding:.5rem 1rem;touch-action:none}</span>
+<span class="line" data-ln="13">&lt;/style&gt;</span>
+<span class="line" data-ln="14">&lt;h1&gt;둘이 걷는 방&lt;/h1&gt;</span>
+<span class="line" data-ln="15">&lt;p&gt;창을 하나 더 연다. 방향키나 아래 단추를 누르고 있으면 내 번호가 움직인다.&lt;/p&gt;</span>
+<span class="line" data-ln="16">&lt;div id=<span class="s">&quot;road&quot;</span>&gt;&lt;/div&gt;</span>
+<span class="line" data-ln="17">&lt;p id=<span class="s">&quot;status&quot;</span> role=<span class="s">&quot;status&quot;</span>&gt;연결 중&lt;/p&gt;</span>
+<span class="line" data-ln="18">&lt;button data-key=<span class="s">&quot;L&quot;</span>&gt;← 왼쪽&lt;/button&gt;</span>
+<span class="line" data-ln="19">&lt;button data-key=<span class="s">&quot;R&quot;</span>&gt;오른쪽 →&lt;/button&gt;</span>
+<span class="line" data-ln="20">&lt;p id=<span class="s">&quot;numbers&quot;</span>&gt;&lt;/p&gt;</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 사람마다 한 줄을 준다. 둘 다 50에 도착해도 표식이 겹치지 않는다. 왼쪽 기준점을 글자의 가운데로 옮겨 끝에서도 읽을 수 있다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/SmallRoom/wwwroot/index.html">docs/book/labs/SmallRoom/wwwroot/index.html</a> 21–42행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="21">&lt;script&gt;</span>
+<span class="line" data-ln="22">const socket = new WebSocket(<span class="s">&quot;ws://&quot;</span> + location.host + <span class="s">&quot;/room&quot;</span>);</span>
+<span class="line" data-ln="23">const statusText = document.querySelector(<span class="s">&quot;#status&quot;</span>);</span>
+<span class="line" data-ln="24">const road = document.querySelector(<span class="s">&quot;#road&quot;</span>);</span>
+<span class="line" data-ln="25">const numbers = document.querySelector(<span class="s">&quot;#numbers&quot;</span>);</span>
+<span class="line" data-ln="26">let held = <span class="s">&quot;S&quot;</span>;</span>
+<span class="line" data-ln="27">function input(key) {</span>
+<span class="line" data-ln="28">  if (socket.readyState !== WebSocket.OPEN || key === held) return;</span>
+<span class="line" data-ln="29">  held = key;</span>
+<span class="line" data-ln="30">  socket.send(key);</span>
+<span class="line" data-ln="31">}</span>
+<span class="line" data-ln="32">const keys = { ArrowLeft: <span class="s">&quot;L&quot;</span>, ArrowRight: <span class="s">&quot;R&quot;</span> };</span>
+<span class="line" data-ln="33">window.onkeydown = e =&gt; { if (!e.repeat &amp;&amp; keys[e.key]) input(keys[e.key]); };</span>
+<span class="line" data-ln="34">window.onkeyup = e =&gt; { if (keys[e.key] === held) input(<span class="s">&quot;S&quot;</span>); };</span>
+<span class="line noted" data-n1 data-ln="❶ 35">window.onblur = () =&gt; input(<span class="s">&quot;S&quot;</span>);</span>
+<span class="line" data-ln="36">for (const button of document.querySelectorAll(<span class="s">&quot;button&quot;</span>)) {</span>
+<span class="line" data-ln="37">  button.onpointerdown = e =&gt; {</span>
+<span class="line" data-ln="38">    button.setPointerCapture(e.pointerId);</span>
+<span class="line" data-ln="39">    input(button.dataset.key);</span>
+<span class="line" data-ln="40">  };</span>
+<span class="line" data-ln="41">  button.onlostpointercapture = () =&gt; input(<span class="s">&quot;S&quot;</span>);</span>
+<span class="line" data-ln="42">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 키를 누른 채 다른 창을 클릭해 본다. 포커스를 잃는 순간 정지를 보내야 키를 뗀 이벤트를 잃어도 계속 걷지 않는다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/SmallRoom/wwwroot/index.html">docs/book/labs/SmallRoom/wwwroot/index.html</a> 44–71행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="44">let full = false;</span>
+<span class="line" data-ln="45">socket.onmessage = e =&gt; {</span>
+<span class="line" data-ln="46">  if (e.data === <span class="s">&quot;full&quot;</span>) {</span>
+<span class="line" data-ln="47">    full = true;</span>
+<span class="line" data-ln="48">    statusText.textContent = <span class="s">&quot;두 자리 모두 사용 중이다. 한 창을 닫은 뒤 새로고침한다.&quot;</span>;</span>
+<span class="line" data-ln="49">    return;</span>
+<span class="line" data-ln="50">  }</span>
+<span class="line noted" data-n1 data-ln="❶ 51">  const [tick, me, ...pairs] = e.data.split(<span class="s">&quot; &quot;</span>);</span>
+<span class="line" data-ln="52">  statusText.textContent = <span class="s">&quot;내 번호 &quot;</span> + me + <span class="s">&quot; · 현재 &quot;</span> + pairs.length + <span class="s">&quot;명&quot;</span>;</span>
+<span class="line" data-ln="53">  numbers.textContent = <span class="s">&quot;틱 &quot;</span> + tick + <span class="s">&quot; · 번호와 좌표 &quot;</span> + pairs.join(<span class="s">&quot; / &quot;</span>);</span>
+<span class="line" data-ln="54">  const tracks = pairs.map(pair =&gt; {</span>
+<span class="line" data-ln="55">    const [id, x] = pair.split(<span class="s">&quot;,&quot;</span>);</span>
+<span class="line" data-ln="56">    const track = document.createElement(<span class="s">&quot;div&quot;</span>);</span>
+<span class="line" data-ln="57">    const marker = document.createElement(<span class="s">&quot;span&quot;</span>);</span>
+<span class="line" data-ln="58">    track.className = <span class="s">&quot;track&quot;</span>;</span>
+<span class="line" data-ln="59">    marker.className = id === me ? <span class="s">&quot;person me&quot;</span> : <span class="s">&quot;person&quot;</span>;</span>
+<span class="line" data-ln="60">    marker.textContent = (id === me ? <span class="s">&quot;● 나 &quot;</span> : <span class="s">&quot;◆ 상대 &quot;</span>) + id;</span>
+<span class="line" data-ln="61">    marker.style.left = x + <span class="s">&quot;%&quot;</span>;</span>
+<span class="line" data-ln="62">    track.append(marker);</span>
+<span class="line" data-ln="63">    return track;</span>
+<span class="line" data-ln="64">  });</span>
+<span class="line" data-ln="65">  road.replaceChildren(...tracks);</span>
+<span class="line" data-ln="66">};</span>
+<span class="line" data-ln="67">socket.onclose = () =&gt; {</span>
+<span class="line" data-ln="68">  if (!full) statusText.textContent = <span class="s">&quot;연결 종료 · 새로고침해 다시 들어간다.&quot;</span>;</span>
+<span class="line" data-ln="69">};</span>
+<span class="line" data-ln="70">&lt;/script&gt;</span>
+<span class="line" data-ln="71">&lt;/html&gt;</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 공백으로 나눈 뒤 첫 두 값만 꺼내고 나머지를 목록으로 받는다. 도착한 화면에 없는 사람은 새 목록에 그리지 않는다.</li></ol></figure>
+<details><summary>왜 CSS의 left에 29px 대신 29%를 붙일까?</summary><p>좌표는 길 전체의 100분율이다. 두 창의 폭을 다르게 만들어 본다. 왼쪽에서 떨어진 픽셀 수는 달라도 같은 길의 같은 지점에 있다.</p></details>
+
+<h2 id="compare"><span class="section-no">11.8</span> 같은 길을 완성 서버에서 찾는다</h2>
+<p>이제 작은 방을 덮고 실제 게임 소스에서 네 개의 경계를 찾는다. 코드를 옮겨 적을 필요는 없다. 각 경계 옆에 작은 방에 없던 실패를 하나씩 적는다.</p>
+<h3>① 패킷을 받는 도중 끊기면</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Gateway/GatewaySession.cs">src/Server/SirupSaga.Gateway/GatewaySession.cs</a> 96–123행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="96"><span class="k">public</span> <span class="k">async</span> Task RunAsync()</span>
+<span class="line" data-ln="97">{</span>
+<span class="line" data-ln="98">    relay.Add(<span class="k">this</span>);</span>
+<span class="line" data-ln="99">    Task sender = SendAsync();</span>
+<span class="line" data-ln="100">    <span class="k">using</span> <span class="k">var</span> first = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token, _helloDeadline.Token);</span>
+<span class="line" data-ln="101">    <span class="k">byte</span>[] buffer = <span class="k">new</span> <span class="k">byte</span>[65536];</span>
+<span class="line" data-ln="102">    <span class="k">long</span> windowStart = Environment.TickCount64;</span>
+<span class="line" data-ln="103">    <span class="k">int</span> packets = 0, bytes = 0;</span>
+<span class="line" data-ln="104">    <span class="k">try</span></span>
+<span class="line" data-ln="105">    {</span>
+<span class="line" data-ln="106">        <span class="k">bool</span> helloSent = <span class="k">false</span>;</span>
+<span class="line" data-ln="107">        <span class="k">while</span> (!_stop.IsCancellationRequested)</span>
+<span class="line" data-ln="108">        {</span>
+<span class="line" data-ln="109">            <span class="k">int</span> length = 0;</span>
+<span class="line" data-ln="110">            ValueWebSocketReceiveResult result;</span>
+<span class="line" data-ln="111">            <span class="k">do</span></span>
+<span class="line" data-ln="112">            {</span>
+<span class="line" data-ln="113">                <span class="k">if</span> (length == buffer.Length) <span class="k">throw</span> <span class="k">new</span> InvalidDataException(<span class="s">&quot;Message too large&quot;</span>);</span>
+<span class="line" data-ln="114">                result = <span class="k">await</span> socket.ReceiveAsync(buffer.AsMemory(length), Volatile.Read(<span class="k">ref</span> _active) == 0 ? first.Token : _stop.Token);</span>
+<span class="line" data-ln="115">                <span class="k">if</span> (result.MessageType == WebSocketMessageType.Close) <span class="k">return</span>;</span>
+<span class="line" data-ln="116">                <span class="k">if</span> (result.MessageType != WebSocketMessageType.Binary) <span class="k">throw</span> <span class="k">new</span> InvalidDataException(<span class="s">&quot;Binary message required&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 117">                length += result.Count;</span>
+<span class="line" data-ln="118">            } <span class="k">while</span> (!result.EndOfMessage);</span>
+<span class="line" data-ln="119">            <span class="k">var</span> header = PacketCodec.ReadHeader(buffer.AsSpan(0, length));</span>
+<span class="line" data-ln="120">            <span class="k">if</span> (header.Sequence == 0 || header.Sequence &lt;= _sequence) <span class="k">throw</span> <span class="k">new</span> InvalidDataException(<span class="s">&quot;Sequence must increase&quot;</span>);</span>
+<span class="line" data-ln="121">            _sequence = header.Sequence;</span>
+<span class="line" data-ln="122">            <span class="k">if</span>(header.PacketId==PacketId.Hello)_hello=buffer.AsSpan(0,length).ToArray();</span>
+<span class="line" data-ln="123">            TraceAttack(<span class="s">&quot;G1.ws-recv&quot;</span>,Generation,buffer.AsSpan(0,length));</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 게임은 한 번 읽은 조각이 메시지 전체라고 가정하지 않는다. 조각을 모은 길이와 패킷 순번을 각각 확인한다.</li></ol></figure>
+<h3>② 접속한 노드가 바뀌면</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Gateway/NodeRelay.cs">src/Server/SirupSaga.Gateway/NodeRelay.cs</a> 25–59행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="25"><span class="k">public</span> <span class="k">void</span> Add(GatewaySession session)</span>
+<span class="line" data-ln="26">{</span>
+<span class="line" data-ln="27">    _sessions.TryAdd(session.Id, session);</span>
+<span class="line" data-ln="28">    <span class="k">lock</span> (_laneLock)</span>
+<span class="line" data-ln="29">    {</span>
+<span class="line" data-ln="30">        <span class="k">var</span> lane = _default?.Connected == <span class="k">true</span> ? _default : _lanes.Values.Select(v =&gt; v.Lane).FirstOrDefault(v =&gt; v.Connected);</span>
+<span class="line" data-ln="31">        <span class="c">// 연결된 lane이 없으면 route를 두지 않는다. 그러면 Send가 false를 돌려준다.</span></span>
+<span class="line" data-ln="32">        <span class="k">if</span> (lane <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>) _routes[session.Id] = lane;</span>
+<span class="line" data-ln="33">    }</span>
+<span class="line" data-ln="34">}</span>
+<span class="line" data-ln="35"></span>
+<span class="line" data-ln="36"><span class="k">public</span> <span class="k">void</span> Remove(GatewaySession session)</span>
+<span class="line" data-ln="37">{</span>
+<span class="line" data-ln="38">    _sessions.TryRemove(session.Id, <span class="k">out</span> _);</span>
+<span class="line" data-ln="39">    <span class="c">// 빈 packet은 &quot;이 세션이 끝났다&quot;는 알림이다. 큐가 포화면 알림이 빠질 수 있다.</span></span>
+<span class="line noted" data-n1 data-ln="❶ 40">    <span class="k">if</span> (_routes.TryRemove(session.Id, <span class="k">out</span> <span class="k">var</span> lane)) lane.Send(Envelope(session, []));</span>
+<span class="line" data-ln="41">    <span class="k">if</span> (_bootstrap.TryRemove(session.Id, <span class="k">out</span> <span class="k">var</span> waiter)) waiter.TrySetCanceled();</span>
+<span class="line" data-ln="42">}</span>
+<span class="line" data-ln="43"></span>
+<span class="line" data-ln="44"><span class="c">// GameNode는 봉투의 값을 믿고 세션을 만든다. 값은 브라우저 입력이 아니라 Gateway가 확인한 admission에서 온다.</span></span>
+<span class="line" data-ln="45"><span class="k">private</span> NodeEnvelope Envelope(GatewaySession session, <span class="k">byte</span>[] packet)</span>
+<span class="line" data-ln="46">{</span>
+<span class="line" data-ln="47">    <span class="k">var</span> identity = session.Identity;</span>
+<span class="line" data-ln="48">    <span class="k">return</span> <span class="k">new</span>()</span>
+<span class="line" data-ln="49">    {</span>
+<span class="line" data-ln="50">        SessionId = session.Id, GatewayId = GatewayId, SessionGeneration = session.Generation,</span>
+<span class="line" data-ln="51">        CharacterOwnerEpoch = identity?.OwnerEpoch ?? 0, RouteEpoch = identity?.RouteEpoch ?? 0, Packet = packet,</span>
+<span class="line" data-ln="52">        CharacterId = identity?.CharacterId ?? Guid.Empty, AdmissionId = identity?.AdmissionId ?? Guid.Empty,</span>
+<span class="line" data-ln="53">        WorldId = identity?.WorldId ?? 0, ChannelId = identity?.ChannelId ?? 0, AdmissionExpiresAt = identity?.ExpiresAt ?? 0</span>
+<span class="line" data-ln="54">    };</span>
+<span class="line" data-ln="55">}</span>
+<span class="line" data-ln="56"></span>
+<span class="line" data-ln="57"><span class="c">// false의 처리는 호출자(GatewaySession) 책임이다.</span></span>
+<span class="line" data-ln="58"><span class="k">public</span> <span class="k">bool</span> Send(GatewaySession session, <span class="k">byte</span>[] packet) =&gt;</span>
+<span class="line" data-ln="59">    _routes.TryGetValue(session.Id, <span class="k">out</span> <span class="k">var</span> lane) &amp;&amp; lane.Send(Envelope(session, packet));</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 연결 하나에 캐릭터와 경로 정보가 붙는다. 작은 방에서는 같은 프로세스의 Player 참조를 큐에 넣어 그 대상을 가리킬 수 있었다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Gateway/NodeRelay.cs">src/Server/SirupSaga.Gateway/NodeRelay.cs</a> 74–101행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="74"><span class="k">public</span> <span class="k">async</span> Task BindNodeAsync(GatewaySession session, <span class="k">string</span> nodeId, <span class="k">string</span> host, <span class="k">int</span> port, <span class="k">byte</span>[] hello, CancellationToken token, <span class="k">bool</span> force = <span class="k">false</span>)</span>
+<span class="line" data-ln="75">{</span>
+<span class="line" data-ln="76">    _routes.TryGetValue(session.Id, <span class="k">out</span> <span class="k">var</span> previous);</span>
+<span class="line" data-ln="77">    <span class="k">bool</span> sameEndpoint = previous <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> &amp;&amp; previous.Endpoint.Host == host &amp;&amp; previous.Endpoint.TcpPort == port;</span>
+<span class="line" data-ln="78">    <span class="k">if</span> (sameEndpoint &amp;&amp; !force) <span class="k">return</span>;</span>
+<span class="line" data-ln="79">    <span class="c">// 같은 노드의 instance 인계는 한 TCP stream의 종료→Hello 순서를 유지한다.</span></span>
+<span class="line" data-ln="80">    <span class="c">// default/실제 node ID가 다른 lane을 만들면 Hello가 종료보다 먼저 도착한다.</span></span>
+<span class="line" data-ln="81">    <span class="k">var</span> next = sameEndpoint ? previous! : Lane(<span class="k">new</span>(nodeId, host, port));</span>
+<span class="line" data-ln="82">    <span class="k">using</span> <span class="k">var</span> deadline = CancellationTokenSource.CreateLinkedTokenSource(token);</span>
+<span class="line" data-ln="83">    deadline.CancelAfter(TimeSpan.FromSeconds(5));</span>
+<span class="line" data-ln="84">    <span class="k">while</span> (!next.Connected) <span class="k">await</span> Task.Delay(20, deadline.Token);</span>
+<span class="line" data-ln="85">    <span class="k">var</span> waiter = <span class="k">new</span> TaskCompletionSource&lt;<span class="k">bool</span>&gt;(TaskCreationOptions.RunContinuationsAsynchronously);</span>
+<span class="line" data-ln="86">    <span class="k">if</span> (!_bootstrap.TryAdd(session.Id, waiter)) <span class="k">throw</span> <span class="k">new</span> InvalidDataException(<span class="s">&quot;Node route switch already pending&quot;</span>);</span>
+<span class="line" data-ln="87">    <span class="c">// route를 먼저 바꿔야 이전 lane의 늦은 응답이 Receive에서 버려진다.</span></span>
+<span class="line" data-ln="88">    _routes[session.Id] = next;</span>
+<span class="line" data-ln="89">    previous?.Send(Envelope(session, []));</span>
+<span class="line" data-ln="90">    <span class="k">try</span></span>
+<span class="line" data-ln="91">    {</span>
+<span class="line" data-ln="92">        <span class="c">// 새 노드에게는 처음 접속이므로 Hello의 순번(offset 8)을 1로 되돌린다.</span></span>
+<span class="line" data-ln="93">        <span class="k">var</span> initial = (<span class="k">byte</span>[])hello.Clone();</span>
+<span class="line" data-ln="94">        BinaryPrimitives.WriteUInt32LittleEndian(initial.AsSpan(8), 1);</span>
+<span class="line" data-ln="95">        <span class="k">if</span> (!next.Send(Envelope(session, initial))) <span class="k">throw</span> <span class="k">new</span> InvalidDataException(<span class="s">&quot;Node bootstrap queue saturated&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 96">        <span class="k">if</span> (!<span class="k">await</span> waiter.Task.WaitAsync(deadline.Token)) <span class="k">throw</span> <span class="k">new</span> InvalidDataException(<span class="s">&quot;Node rejected protocol bootstrap&quot;</span>);</span>
+<span class="line" data-ln="97">    }</span>
+<span class="line" data-ln="98">    <span class="k">finally</span> { _bootstrap.TryRemove(session.Id, <span class="k">out</span> _); }</span>
+<span class="line" data-ln="99">}</span>
+<span class="line" data-ln="100"></span>
+<span class="line" data-ln="101"><span class="c">// lane의 수신 task에서 실행한다. 던지는 예외는 그 lane의 연결을 끊는다.</span></span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 새 노드가 준비되기를 기다릴 때의 기한을 찾는다. 방 하나만 있을 때에는 이 대기 단계 자체가 없다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Gateway/NodeRelay.cs">src/Server/SirupSaga.Gateway/NodeRelay.cs</a> 102–126행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="102"><span class="k">private</span> <span class="k">void</span> Receive(NodeLane lane, NodeEnvelope envelope)</span>
+<span class="line" data-ln="103">{</span>
+<span class="line" data-ln="104">    <span class="k">if</span> (envelope.GatewayId != GatewayId) <span class="k">throw</span> <span class="k">new</span> InvalidDataException(<span class="s">&quot;Gateway binding mismatch&quot;</span>);</span>
+<span class="line" data-ln="105">    <span class="c">// 이전 route나 이전 연결 세대의 늦은 응답은 조용히 버린다.</span></span>
+<span class="line" data-ln="106">    <span class="k">if</span> (!_routes.TryGetValue(envelope.SessionId, <span class="k">out</span> <span class="k">var</span> current) || current != lane</span>
+<span class="line" data-ln="107">        || !_sessions.TryGetValue(envelope.SessionId, <span class="k">out</span> <span class="k">var</span> session) || envelope.SessionGeneration != session.Generation) <span class="k">return</span>;</span>
+<span class="line noted" data-n1 data-ln="❶ 108">    <span class="k">if</span> (_bootstrap.TryGetValue(envelope.SessionId, <span class="k">out</span> <span class="k">var</span> waiter))</span>
+<span class="line" data-ln="109">    {</span>
+<span class="line" data-ln="110">        <span class="k">if</span> (envelope.Packet.Length == 0) { waiter.TrySetResult(<span class="k">false</span>); <span class="k">return</span>; }</span>
+<span class="line" data-ln="111">        <span class="k">var</span> header = PacketCodec.ReadHeader(envelope.Packet);</span>
+<span class="line" data-ln="112">        <span class="k">if</span> (header.PacketId == PacketId.HelloResult) { waiter.TrySetResult(((HelloResult)PacketCodec.Decode(envelope.Packet).Body).Accepted); <span class="k">return</span>; }</span>
+<span class="line" data-ln="113">        <span class="k">if</span> (header.PacketId == PacketId.ProtocolError) { waiter.TrySetResult(<span class="k">false</span>); <span class="k">return</span>; }</span>
+<span class="line" data-ln="114">    }</span>
+<span class="line" data-ln="115">    session.Receive(envelope);</span>
+<span class="line" data-ln="116">}</span>
+<span class="line" data-ln="117"></span>
+<span class="line" data-ln="118"><span class="c">// 끊긴 lane의 세션은 이어 붙이지 않고 닫는다. 브라우저가 다시 접속해 저장된 상태에서 시작한다.</span></span>
+<span class="line" data-ln="119"><span class="k">private</span> <span class="k">void</span> Disconnected(NodeLane lane)</span>
+<span class="line" data-ln="120">{</span>
+<span class="line" data-ln="121">    <span class="k">foreach</span> (<span class="k">var</span> route <span class="k">in</span> _routes.Where(v =&gt; v.Value == lane))</span>
+<span class="line" data-ln="122">    {</span>
+<span class="line" data-ln="123">        <span class="k">if</span> (_sessions.TryGetValue(route.Key, <span class="k">out</span> <span class="k">var</span> session)) session.Abort();</span>
+<span class="line" data-ln="124">        <span class="k">if</span> (_bootstrap.TryRemove(route.Key, <span class="k">out</span> <span class="k">var</span> waiter)) waiter.TrySetResult(<span class="k">false</span>);</span>
+<span class="line" data-ln="125">    }</span>
+<span class="line" data-ln="126">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 이미 지나간 경로의 응답이 뒤늦게 도착할 수 있다. 방에서 퇴장한 번호를 바로 재사용하지 않았던 이유와 연결해 본다.</li></ol></figure>
+<h3>③ 한 명이 계속 입력하면</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 116–142행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="116"><span class="k">public</span> <span class="k">bool</span> TryEnqueue(NodeCommand value)</span>
+<span class="line" data-ln="117">{</span>
+<span class="line" data-ln="118">    <span class="c">// Reserve per-session packet and byte capacity before adding to the</span></span>
+<span class="line" data-ln="119">    <span class="c">// multi-producer inbox.</span></span>
+<span class="line" data-ln="120">    <span class="k">var</span> key = value.Envelope.SessionId;</span>
+<span class="line" data-ln="121">    <span class="k">int</span> length = value.Envelope.Packet.Length;</span>
+<span class="line" data-ln="122">    <span class="k">while</span> (<span class="k">true</span>)</span>
+<span class="line" data-ln="123">    {</span>
+<span class="line" data-ln="124">        <span class="k">var</span> old = _reservations.GetOrAdd(key, (0, 0));</span>
+<span class="line" data-ln="125">        <span class="k">var</span> next = (old.Count + 1, old.Bytes + length);</span>
+<span class="line noted" data-n1 data-ln="❶ 126">        <span class="k">if</span> (length &gt; 0 &amp;&amp; (next.Item1 &gt; 256 || next.Item2 &gt; 256 * 1024)) <span class="k">return</span> <span class="k">false</span>;</span>
+<span class="line" data-ln="127">        <span class="k">if</span> (_reservations.TryUpdate(key, next, old)) <span class="k">break</span>;</span>
+<span class="line" data-ln="128">    }</span>
+<span class="line" data-ln="129">    <span class="k">if</span> (_input.TryEnqueue(value)) <span class="k">return</span> <span class="k">true</span>;</span>
+<span class="line" data-ln="130">    Release(value);</span>
+<span class="line" data-ln="131">    <span class="k">return</span> <span class="k">false</span>;</span>
+<span class="line" data-ln="132">}</span>
+<span class="line" data-ln="133"><span class="c">// 주기 조회를 세션마다 다른 위상에 둔다. now + period로 정하면 한 번 밀려 같은 틱에 시작한 조회들이 계속 함께 돌아</span></span>
+<span class="line" data-ln="134"><span class="c">// SQLite의 단일 writer 앞에 몰린다. 반환값은 now + period/2 이상 now + period*3/2 미만이다.</span></span>
+<span class="line" data-ln="135"><span class="k">private</span> <span class="k">static</span> <span class="k">long</span> NextPollAt(Guid sessionId, <span class="k">long</span> now, <span class="k">long</span> period)</span>
+<span class="line" data-ln="136">{</span>
+<span class="line" data-ln="137">    <span class="k">long</span> phase = (<span class="k">uint</span>)sessionId.GetHashCode() % period;</span>
+<span class="line" data-ln="138">    <span class="k">return</span> (now + period / 2 - phase + period - 1) / period * period + phase;</span>
+<span class="line" data-ln="139">}</span>
+<span class="line" data-ln="140"><span class="k">private</span> <span class="k">void</span> Release(NodeCommand value) =&gt; _reservations.AddOrUpdate(value.Envelope.SessionId,</span>
+<span class="line" data-ln="141">    (0, 0), (_, old) =&gt; (old.Count - 1, old.Bytes - value.Envelope.Packet.Length));</span>
+<span class="line" data-ln="142"><span class="k">public</span> <span class="k">void</span> PeerClosed(Guid peerId) =&gt; _closed.Enqueue(peerId);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 한 사람의 대기 건수와 크기를 추적한다. 큐에 들어가지 못한 요청을 계속 계산에 포함하지 않도록 되돌리는 줄도 짚는다.</li></ol></figure>
+<h3>④ 한 번의 Step이 여러 작업으로 나뉘면</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 144–171행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="144"><span class="c">// 모두 끝나기를 기다리고 다음 페이즈로 넘어간다.</span></span>
+<span class="line" data-ln="145"><span class="k">protected</span> <span class="k">override</span> Task ExecuteAsync(CancellationToken stoppingToken)</span>
+<span class="line" data-ln="146">{</span>
+<span class="line" data-ln="147">    <span class="k">return</span> Task.Factory.StartNew(() =&gt; Loop(stoppingToken), stoppingToken, TaskCreationOptions.LongRunning, TaskScheduler.Default);</span>
+<span class="line" data-ln="148">}</span>
+<span class="line" data-ln="149"><span class="k">private</span> <span class="k">void</span> Loop(CancellationToken token)</span>
+<span class="line" data-ln="150">{</span>
+<span class="line" data-ln="151">    <span class="k">try</span></span>
+<span class="line" data-ln="152">    {</span>
+<span class="line" data-ln="153">        <span class="c">// 다음 틱 시각을 누적해서 정한다. 대기가 늦게 깨어나도(Windows 기본 해상도 약 15.6ms) 평균 주기는 50ms다.</span></span>
+<span class="line" data-ln="154">        <span class="k">long</span> period = Stopwatch.Frequency / 20, due = Stopwatch.GetTimestamp();</span>
+<span class="line" data-ln="155">        <span class="k">while</span> (!token.IsCancellationRequested)</span>
+<span class="line" data-ln="156">        {</span>
+<span class="line" data-ln="157">            <span class="k">long</span> start = Stopwatch.GetTimestamp();</span>
+<span class="line" data-ln="158">            <span class="k">long</span> allocated = _profile ? GC.GetTotalAllocatedBytes(<span class="k">false</span>) : 0;</span>
+<span class="line" data-ln="159">            <span class="k">int</span>[] gc = _profile ? [GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2)] : [];</span>
+<span class="line" data-ln="160">            ++_tick;</span>
+<span class="line" data-ln="161">            <span class="c">// 0: 외부에서 온 것(DB 완료, 입력, 연결 종료)을 상태에 반영하는 유일한 지점이다.</span></span>
+<span class="line" data-ln="162">            CurrentPhase = LogicPhase.Admin;</span>
+<span class="line" data-ln="163">            Admin();</span>
+<span class="line" data-ln="164">            <span class="k">long</span> admin = Stopwatch.GetTimestamp();</span>
+<span class="line" data-ln="165">            <span class="c">// A: 공간에 속하지 않는 작업. 같은 세션을 쓰는 작업끼리만 순서가 생긴다.</span></span>
+<span class="line" data-ln="166">            CurrentPhase = LogicPhase.NonSpatial;</span>
+<span class="line" data-ln="167">            _latch.Reset();</span>
+<span class="line" data-ln="168">            RunMapAbilities();</span>
+<span class="line" data-ln="169">            <span class="k">foreach</span> (<span class="k">var</span> work <span class="k">in</span> _pings)</span>
+<span class="line" data-ln="170">                ExclusiveTask.Run(_ =&gt; ProcessPing(work.Session, work.Ping, work.Request), <span class="k">null</span>, _latch, work.Session);</span>
+<span class="line noted" data-n1 data-ln="❶ 171">            _latch.CloseAndWait();</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 방에서 앞 반복문이 끝난 뒤 다음 반복문을 시작했다. 여러 작업이 나눠 실행할 때는 이전 작업이 끝난 사실을 따로 확인해야 한다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">src/Server/SirupSaga.GameNode/FrameRuntime.cs</a> 172–205행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="172">    _latch.ThrowIfFaulted();</span>
+<span class="line" data-ln="173">    <span class="k">long</span> nonSpatial = Stopwatch.GetTimestamp();</span>
+<span class="line" data-ln="174">    StartSpatialProfile();</span>
+<span class="line" data-ln="175">    <span class="c">// B: section 의존 그래프. Frame:Mode=Single은 이 단계만 순차로 바꾼다.</span></span>
+<span class="line" data-ln="176">    CurrentPhase = LogicPhase.Spatial;</span>
+<span class="line" data-ln="177">    <span class="k">if</span> (_single) _spatial.RunFrameSingleThreaded(); <span class="k">else</span> _spatial.RunFrame();</span>
+<span class="line" data-ln="178">    <span class="k">long</span> spatial = Stopwatch.GetTimestamp();</span>
+<span class="line" data-ln="179">    <span class="c">// C: B가 끝난 뒤 section을 넘는 변화(이동, 섹션 소속, 조회용 view)를 한 thread가 게시한다.</span></span>
+<span class="line" data-ln="180">    CurrentPhase = LogicPhase.Migrate;</span>
+<span class="line" data-ln="181">    PublishNpcWarps();</span>
+<span class="line" data-ln="182">    PublishMovement();</span>
+<span class="line" data-ln="183">    PublishCombat();</span>
+<span class="line" data-ln="184">    PublishBossPhases();</span>
+<span class="line" data-ln="185">    PublishAbilities();</span>
+<span class="line" data-ln="186">    PublishNpcAppearance();</span>
+<span class="line" data-ln="187">    PublishPresentation();</span>
+<span class="line" data-ln="188">    _world.PublishViewSnapshot();</span>
+<span class="line" data-ln="189">    <span class="k">long</span> migrate = Stopwatch.GetTimestamp();</span>
+<span class="line" data-ln="190">    <span class="c">// D: 게시된 view는 읽기만 하고, 세션별 출력은 각자 만든다.</span></span>
+<span class="line noted" data-n1 data-ln="❶ 191">    CurrentPhase = LogicPhase.Deliver;</span>
+<span class="line" data-ln="192">    Parallel.ForEach(_sessions.Values, Deliver);</span>
+<span class="line" data-ln="193">    <span class="k">long</span> deliver = Stopwatch.GetTimestamp();</span>
+<span class="line" data-ln="194">    MeasureFrame(start, admin, nonSpatial, spatial, migrate, deliver, allocated, gc);</span>
+<span class="line" data-ln="195">    CurrentPhase = LogicPhase.Idle;</span>
+<span class="line" data-ln="196">    <span class="k">double</span> elapsed = Stopwatch.GetElapsedTime(start).TotalMilliseconds;</span>
+<span class="line" data-ln="197">    <span class="k">var</span> old = Status;</span>
+<span class="line" data-ln="198">    Volatile.Write(<span class="k">ref</span> _status, <span class="k">new</span>(_tick, _sessions.Count, old.Mode, old.Frames + 1,</span>
+<span class="line" data-ln="199">        old.Overruns + (elapsed &gt; 50 ? 1 : 0), elapsed, <span class="k">null</span>, _sourceHeartbeatDeferrals, _world.MapCount, _world.SectionCount));</span>
+<span class="line" data-ln="200">    <span class="c">// 한 주기 넘게 밀리면 놓친 틱을 버린다. 몰아서 실행하지 않는다.</span></span>
+<span class="line" data-ln="201">    due += period;</span>
+<span class="line" data-ln="202">    <span class="k">long</span> now = Stopwatch.GetTimestamp();</span>
+<span class="line" data-ln="203">    <span class="k">if</span> (now - due &gt; period) due = now;</span>
+<span class="line" data-ln="204">    <span class="k">else</span> <span class="k">if</span> (due &gt; now) token.WaitHandle.WaitOne(Stopwatch.GetElapsedTime(now, due));</span>
+<span class="line" data-ln="205">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 서로 영향을 주는 계산과 결과 전송 준비가 분리되어 있다. 실제 전송이 끝나는 시각을 틱의 종료 시각으로 읽지 않는다.</li></ol></figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="작은 방에 아직 필요 없는 구성"><table><caption>작은 방에 아직 필요 없는 구성</caption>
+<tr><th scope="col">생략한 것</th><th scope="col">지금 가능한 이유</th><th scope="col">다시 필요해지는 조건</th></tr>
+<tr><td>입장권</td><td>로컬의 임시 번호</td><td>저장한 캐릭터로 재접속</td></tr>
+<tr><td>노드 경로</td><td>방 하나를 직접 참조</td><td>방이 다른 프로세스로 이동</td></tr>
+<tr><td>시야 계산</td><td>모두 두 명</td><td>가까운 상대에게만 보냄</td></tr>
+<tr><td>영수증</td><td>좌표만 공지</td><td>가방이나 돈이 바뀜</td></tr>
+</table></div>
+
+<h2 id="change"><span class="section-no">11.9</span> 혼자 고쳐 보기</h2>
+<p>속도를 올리고 싶은 독자는 2를 4로 바꾼 뒤 같은 횟수만큼 틱을 센다. 25에서 오른쪽으로 5틱이면 45다. 99에서 한 틱이면 100이다. 눈으로 빠르게 보이는지는 판정 기준으로 쓰지 않는다.</p>
+<details><summary>둘째가 남은 상태로 첫째가 나가고 새 사람이 오면 둘 다 75에서 시작할 수 있다. 어떻게 빈 출발점을 고를까?</summary><p>현재 코드는 인원수가 하나면 75를 준다. 남은 사람의 현재 좌표를 읽고 50 이상이면 25, 아니면 75를 고르면 두 후보 중 더 먼 곳을 얻는다. 아무도 없을 때 첫 좌표는 그대로 둔다. 두 창의 번호가 달라도 같은 위치 목록을 받는지 다시 본다.</p></details>
+<p>마지막 실험으로 한 창의 수신이 늦어진다고 생각한다. 다음 장에서는 이 방에서 허용한 ‘마지막 값만 남기기’를 구매 응답에 적용하면 무슨 일이 생기는지 계산한다.</p>
+
+</main>
+<footer>
+<nav aria-label="이전·다음"><a rel="prev" href="10-collection.html">이전: 숲 마을의 작은 부탁</a><a rel="next" href="12-pressure.html">다음: 한 사람만 느릴 때</a></nav>
+<p><a href="index.html">목차</a> · <a href="design-guide.html">설계 참고서</a> · <a href="glossary.html">용어집</a> · <a href="keyword-index.html">찾아보기</a> · <a href="errata.html">정오표</a> · <a href="notices.html">고지</a></p>
+</footer>
+</body>
+</html>

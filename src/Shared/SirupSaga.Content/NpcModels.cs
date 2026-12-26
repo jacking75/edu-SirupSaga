@@ -16,7 +16,8 @@ public sealed record NpcConversation(Guid ConversationId, int NpcId, string Scri
 public sealed record NpcAppearance(int Skin, int Face, int Hair, int Gender, long Revision);
 public sealed record QuestKillCount(int MobId, int Count);
 public sealed record NpcQuestDefinition(int QuestId, int MinimumLevel, QuestKillCount[] RequiredKills,
-    string EvidenceStatus, string[] Missing);
+    string EvidenceStatus, string[] Missing, string? Name = null, NpcCollectionGoal? Collection = null);
+public sealed record NpcCollectionGoal(int NpcId, int ItemId, int Quantity, int RewardItemId, int RewardQuantity);
 public sealed record NpcCraftMaterial(int ItemId, int Quantity);
 public sealed record NpcCraftRecipe(int Group, int Index, int ItemId, int OutputQuantity, long Price,
     NpcCraftMaterial[] Materials, int MinimumQuantity, int MaximumQuantity, string EvidenceStatus);

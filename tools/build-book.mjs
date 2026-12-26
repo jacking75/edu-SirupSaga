@@ -2,6 +2,7 @@
 // 코드 발췌는 저장소 파일에서 직접 읽고, 내부 링크·그림·발췌 기준이 없으면 실패한다.
 //   node tools/build-book.mjs          생성
 //   node tools/build-book.mjs --check  생성물이 최신인지 검사(쓰지 않는다)
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
@@ -51,14 +52,19 @@ function excerpt(attributes, inner, page) {
   const src = get("src"), from = get("from")?.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">"), count = Number(get("lines") ?? 0);
   const path = src && join(root, src);
   if (!path || !existsSync(path)) { problems.push(`${page}: 발췌 파일이 없다: ${src}`); return ""; }
-  excerpted.add(src);
+  const revision = get("start") !== undefined;
+  if (!revision) excerpted.add(src);
   const lines = readFileSync(path, "utf8").replace(/^﻿/, "").split(/\r?\n/);
-  const start = lines.findIndex(line => line.includes(from));
+  const start = revision ? Number(get("start")) - 1 : lines.findIndex(line => line.includes(from));
   if (start < 0 || !count) { problems.push(`${page}: 발췌 기준이 없다: ${src} "${from}"`); return ""; }
   const selected = lines.slice(start, start + count);
+  // 개정판은 기준 커밋에 없는 실습과 변경한 게임 파일도 인용한다.
+  if (revision && (selected.length !== count ||
+      createHash("sha256").update(selected.join("\n")).digest("hex").slice(0, 16) !== get("digest")))
+    problems.push(`${page}: 개정판 발췌와 해설을 다시 확인한다: ${src} ${start + 1}행`);
   const indent = Math.min(...selected.filter(l => l.trim()).map(l => l.length - l.trimStart().length));
   const code = selected.map(l => l.slice(indent)).join("\n");
-  const language = src.endsWith(".cs") ? "cs" : /\.(ts|mjs)$/.test(src) ? "ts" : src.endsWith(".ps1") ? "ps" : "text";
+  const language = src.endsWith(".cs") ? "cs" : /\.(tsx?|mjs)$/.test(src) ? "ts" : src.endsWith(".ps1") ? "ps" : "text";
   const omit = get("omit") ? ` · 생략: ${escape(get("omit"))}` : "";
   const notes = [...inner.matchAll(/<note at="([^"]*)">([\s\S]*?)<\/note>/g)].map(([, at, text]) => {
     const needle = at.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
@@ -76,7 +82,7 @@ function excerpt(attributes, inner, page) {
     return `<span class="line${marked.length ? " noted" : ""}"${marked.map(k => ` data-n${k + 1}`).join("")} data-ln="${gutter}">${prefix}${html}${"</span>".repeat(open.length)}</span>`;
   }).join("\n");
   const explained = notes.length ? `<ol class="notes">${notes.map((n, k) => `<li data-n="${k + 1}"><b class="mark" aria-hidden="true">${circled[k]}</b> ${n.text}</li>`).join("")}</ol>` : "";
-  return `<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../${src}">${src}</a> ${selected.length === 1 ? start + 1 : `${start + 1}–${start + selected.length}`}행 · 기준 <code>${meta.baseCommit}</code>${omit}</figcaption><pre tabindex="0"><code>${rows}</code></pre>${explained}</figure>`;
+  return `<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../${src}">${src}</a> ${selected.length === 1 ? start + 1 : `${start + 1}–${start + selected.length}`}행 · ${revision ? "개정판" : `기준 <code>${meta.baseCommit}</code>`}${omit}</figcaption><pre tabindex="0"><code>${rows}</code></pre>${explained}</figure>`;
 }
 
 // <sequence title="그림 제목" actors="브라우저|Gateway|GameNode">
@@ -115,19 +121,27 @@ function sequence(attributes, inner, page) {
 
 const pages = meta.pages;
 const chapters = pages.filter(p => p.chapter);
+const [title, subtitle] = meta.title.split(" — ");
 const index = new Map(); // 찾아보기: 용어 -> [page, id]
 
-function render(page, position) {
+function render(page) {
   let body = readFileSync(join(sourceDir, page.file), "utf8").replace(/^﻿/, "");
+  // 짧은 명령은 한 지면에 두고 긴 예제는 다음 쪽으로 이어진다.
+  body = body.replace(/<pre tabindex="0"><code>([\s\S]*?)<\/code><\/pre>/g, (block, code) =>
+    code.split("\n").length <= 5 ? block.replace("<pre ", '<pre class="short-code" ') : block);
   body = body.replace(/<excerpt\s([^>]*)>([\s\S]*?)<\/excerpt>/g, (_, a, inner) => excerpt(a, inner, page.file));
   body = body.replace(/<sequence\s([^>]*)>([\s\S]*?)<\/sequence>/g, (_, a, inner) => sequence(a, inner, page.file));
   let figure = 0;
   body = body.replace(/<figcaption data-figure>/g, () => `<figcaption><span class="tag">그림 ${page.chapter ?? "부록"}-${++figure}</span> `);
-  let term = 0;
-  body = body.replace(/<dfn>([^<]+)<\/dfn>/g, (_, name) => {
+  let term = 0, section = 0;
+  body = body.replace(/<h2 id="[^"]+">|<dfn>([^<]+)<\/dfn>/g, (markup, name) => {
+    if (!name) {
+      section++;
+      return page.chapter ? `${markup}<span class="section-no">${page.chapter}.${section}</span> ` : markup;
+    }
     const id = `term-${++term}`;
     if (!index.has(name)) index.set(name, []);
-    index.get(name).push({ page, id });
+    index.get(name).push({ page, id, section });
     return `<dfn id="${id}">${name}</dfn>`;
   });
   // 화면 낭독기가 제목 칸의 방향을 알도록, 값 칸이 없는 줄은 열 제목, 있는 줄은 행 제목으로 표시한다.
@@ -140,13 +154,14 @@ function render(page, position) {
     return `<div class="table-wrap" role="region" tabindex="0" aria-label="${caption ?? `표 ${table}`}">${markup}</div>`;
   });
 
-  const order = pages.indexOf(page);
+  const lead = page.chapter ? /^<p class="lead">.*?<\/p>/.exec(body)?.[0] ?? "" : "";
+  body = body.slice(lead.length);
   const previous = chapters[chapters.indexOf(page) - 1] ?? (page.chapter === 1 ? pages[0] : undefined);
   // 용어집·정오표 같은 부록에는 "다음 장"이 없다.
   const next = page.file === "index.html" ? chapters[0] : page.chapter ? chapters[chapters.indexOf(page) + 1] : undefined;
   const link = (p, label, rel) => p ? `<a rel="${rel}" href="${p.file}">${label}: ${escape(p.title)}</a>` : "<span></span>";
   const contents = [...body.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)]
-    .map(([, id, text]) => `<li><a href="#${id}">${text.replace(/<[^>]+>/g, "")}</a></li>`).join("");
+    .map(([, id, text]) => `<li><a href="#${id}">${text.replace(/^<span class="section-no">.*?<\/span> /, "").replace(/<[^>]+>/g, "")}</a></li>`).join("");
   const heading = page.chapter ? `${page.chapter}장. ${page.title}` : page.title;
   return `<!doctype html>
 <html lang="ko">
@@ -164,9 +179,9 @@ function render(page, position) {
 <nav aria-label="장 목록"><ol>${chapters.map(c => `<li><a href="${c.file}"${c === page ? ' aria-current="page"' : ""} title="${escape(c.title)}" aria-label="${c.chapter}장 ${escape(c.title)}">${c.chapter}</a></li>`).join("")}</ol></nav>
 </header>
 <main id="main">
-<h1>${escape(heading)}</h1>
-${page.minutes ? `<p class="meta">예상 시간 ${page.minutes}분(추정, 사람의 소요 시간은 재지 않았다) · 기준 커밋 <code>${meta.baseCommit}</code></p>` : ""}
-${contents && page.chapter ? `<nav class="toc" aria-label="이 장의 차례"><ol>${contents}</ol></nav>` : ""}
+<h1>${page.file === "index.html" ? escape(title) + (subtitle ? `<small>${escape(subtitle)}</small>` : "") : escape(heading)}</h1>
+${page.minutes ? `<p class="meta">예상 ${page.minutes}분 · <a href="index.html#toc">시간 산정 기준</a> · ${page.chapter >= 10 ? "2부 · 개정판 실습" : `1부 · 기준 <code>${meta.baseCommit}</code>`}</p>` : ""}
+${lead ? lead + "\n" : ""}${contents && page.chapter ? `<nav class="toc" aria-label="이 장의 차례"><b>이 장의 차례</b><ol>${contents}</ol></nav>` : ""}
 ${body}
 </main>
 <footer>
@@ -184,10 +199,10 @@ for (const page of pages.filter(p => p.file !== "keyword-index.html")) outputs.s
 const indexPage = pages.find(p => p.file === "keyword-index.html");
 if (indexPage) {
   const items = [...index.entries()].sort((a, b) => a[0].localeCompare(b[0], "ko"))
-    .map(([name, hits]) => `<li>${escape(name)}: ${hits.map(h => `<a href="${h.page.file}#${h.id}">${h.page.chapter ? h.page.chapter + "장" : escape(h.page.title)}</a>`).join(", ")}</li>`);
+    .map(([name, hits]) => `<li>${escape(name)}　${hits.map(h => `<a href="${h.page.file}#${h.id}">${h.page.chapter ? h.page.chapter + "장 " + h.section + "절" : escape(h.page.title)}</a>`).join(", ")}</li>`);
   // 다른 쪽에서 모은 용어를 본문의 <!--index--> 자리에 넣는다.
   const template = render(indexPage);
-  outputs.set(indexPage.file, template.replace("<!--index-->", `<ul>${items.join("")}</ul>`));
+  outputs.set(indexPage.file, template.replace("<!--index-->", `<ul class="terms">${items.join("")}</ul>`));
 }
 
 // 발췌 파일이 기준 커밋과 같아야 줄 번호와 "기준 커밋" 표시가 참이다. git 정보가 없는 배포 묶음에서는 건너뛰고 결과에 적는다.

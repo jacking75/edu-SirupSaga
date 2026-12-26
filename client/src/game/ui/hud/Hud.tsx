@@ -19,7 +19,7 @@ import { MenuButtons, type MenuActions } from "./MenuButtons";
 import { MinimapPanel } from "./MinimapPanel";
 import { NoticeTicker } from "./NoticeTicker";
 import { invitationNotifications, NotifierColumn, type Notification } from "./NotifierColumn";
-import { QuestHelper, questLines, type QuestRule } from "./QuestHelper";
+import { QuestHelper, questLines, availableQuests, type QuestRule } from "./QuestHelper";
 import { QuickSlots } from "./QuickSlots";
 import { StatusPanel } from "./StatusPanel";
 import { ChatBalloons, InvitePopup, PartyHpBars } from "./SocialHud";
@@ -105,7 +105,7 @@ export function Hud({ app }: { app: App }) {
   const respond = (action: SocialAction, invitationId: string) => { if (!state.social.submit(action, { invitationId })) ui.toasts.notice("busy"); };
   const notifications: Notification[] = invitationNotifications(social.full, characterId, respond, (x, y, title, accept, decline) =>
     ui.menu.show(x, y, [{ label: "수락", action: accept }, { label: "거절", action: decline }], title));
-  const available = stats ? questRules.filter(rule => rule.minimumLevel <= stats.level && !quests.some(quest => quest.questId === rule.questId)).length : 0;
+  const available = stats ? availableQuests(quests, questRules, stats.level).length : 0;
   if (available > 0) notifications.push({ id: "quest-available", kind: "quest", label: `받을 수 있는 퀘스트 ${available}개`, activate: () => openWindow("quests") });
   // 반환함(CL20): 받을 아이템·메소가 있으면 알린다
   useStore(state.economy);
@@ -116,7 +116,7 @@ export function Hud({ app }: { app: App }) {
   const unresolved = recovering ? pendingAssets(state) : [];
   useEffect(() => { if (recovering && unresolved.length === 0 && inventory.displayed) setRecovering(false); });
   if (unresolved.length > 0) notifications.unshift({ id: "pending", kind: "pending", label: `처리 결과 확인 중: ${unresolved.join(", ")}`, activate: () => ui.toasts.show(`이전 작업(${unresolved.join(", ")})의 처리 결과를 서버에 확인하고 있습니다.`) });
-  const lines = questLines(quests, questRules, id => client.content.mob(id)?.name as string | undefined);
+  const lines = questLines(quests, questRules, id => client.content.mob(id)?.name as string | undefined, inventory.displayed, id => client.content.itemName(id));
   const cancelBuff = (buff: AbilityBuff) => {
     if (!state.ability.submit(AbilityAction.CancelBuff, 0, buff.skillId, 0, 0, [], buff.instanceId)) ui.toasts.notice("busy");
   };

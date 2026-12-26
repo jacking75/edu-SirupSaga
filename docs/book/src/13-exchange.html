@@ -1,0 +1,99 @@
+<p class="lead">가람은 장비 한 벌과 50,000메소를 올렸다. 나래는 포션 두 개와 500메소를 올렸다. 둘이 확인을 마친 뒤 잔액을 더해 보니 250메소가 모자란다. 버그인지 판단하려면 두 사람의 가방 밖에 있는 돈도 세어야 한다.</p>
+
+<h2 id="ledger">두 지갑 사이에 한 칸을 더 그린다</h2>
+<p>두 사람은 각각 10,000,000메소로 시작한다. 가람은 A, 나래는 B로 적는다. 거래가 끝나기 전에 올려놓은 물건을 다른 곳에 팔지 못하도록 잠시 떼어 보관한다. 이 임시 보관을 <dfn>에스크로</dfn>라고 한다.</p>
+<table><caption>진행 중인 거래의 잔액표</caption>
+<tr><th>때</th><th>A 지갑</th><th>B 지갑</th><th>보관</th><th>수수료</th></tr>
+<tr><td>처음</td><td>10,000,000</td><td>10,000,000</td><td>0</td><td>0</td></tr>
+<tr><td>A 제안</td><td>9,950,000</td><td>10,000,000</td><td>50,000</td><td>0</td></tr>
+<tr><td>B 제안</td><td>9,950,000</td><td>9,999,500</td><td>50,500</td><td>0</td></tr>
+<tr><td>A만 확인</td><td>9,950,000</td><td>9,999,500</td><td>50,500</td><td>0</td></tr>
+<tr><td>둘 다 확인</td><td>9,950,500</td><td>10,049,250</td><td>0</td><td>250</td></tr>
+</table>
+<p>매 행의 네 칸을 합하면 20,000,000이다. 취소한 돈이 아직 반환함에 있으면 그 금액도 더한다. 이 식은 표의 두 사람 사이에서 다른 수입이나 소비가 없을 때만 성립한다.</p>
+<h3>수수료는 어느 돈에서 떼는가?</h3>
+<excerpt src="src/Server/SirupSaga.Persistence/GameEconomyContracts.cs" start="41" lines="12" digest="668ac834a02534f5"><note at="amount*basis">보내는 한 방향의 금액에 비율을 곱하고 정수로 나눈다. 두 사람이 내놓은 돈을 합해 한 번에 계산하면 다른 답이 나온다.</note></excerpt>
+<p>가람이 올린 50,000에는 9,950을 곱하고 10,000으로 나눠 49,750이 남는다. 나래가 올린 500은 전액이 남는다. 나래의 마지막 지갑은 9,999,500 + 49,750이다.</p>
+<details><summary>49,999를 보내다가 1을 더 보냈다. 받는 쪽에서 얼마 늘어나는가?</summary><p>49,999에서 49,750으로 249만큼 줄어든다. 구간에 따라 전체 금액에 적용하는 비율이 바뀐다. 구간 경계의 수령액을 화면에서 먼저 알려 줄 이유다.</p></details>
+
+<h2 id="run">독립된 두 캐릭터로 검산한다</h2>
+<p>저장소 루트에서 실행한다. 게임 클라이언트를 띄우지 않아도 된다. 이 장의 숫자는 다음 검사에서 두 사람이 실제로 교환하는 값이다. 입력을 바꿔 보려면 별도 복사본에서 한다.</p>
+<pre><code>dotnet run --project tools/SirupSaga.EconomyDbChecks</code></pre>
+<p>기본 실행은 <code>artifacts/economy-db-checks</code>에 별도 SQLite 파일을 만든다. 끝에서 <code>Economy DB sqlite PASS</code>를 확인한다. 여러 시나리오가 함께 돈다. 실패하면 마지막 문장보다 먼저 나온 검사 이름을 찾는다.</p>
+<excerpt src="tools/SirupSaga.EconomyDbChecks/Checks.cs" start="19" lines="26" digest="8f4cf646e2721adf"><note at="LoadAssetCharacterAsync">캐릭터를 만드는 준비와 실제 시점의 자산을 읽는 부분을 구별한다. 같은 계정의 다른 화면을 두 사람으로 세면 안 된다.</note></excerpt>
+<excerpt src="tools/SirupSaga.EconomyDbChecks/Checks.cs" start="45" lines="17" digest="cb6d7ccf4c26a4c9"><note at="new EconomyIntent">한 번의 작업을 조립하는 함수와 조립한 작업을 실행하는 함수를 나눴다. 이 틈에 다른 사람이 먼저 행동하는 상황을 만들 수 있다.</note></excerpt>
+<excerpt src="tools/SirupSaga.EconomyDbChecks/Checks.cs" start="62" lines="22" digest="d2dfaa5e38cd1f5d"><note at="trade_net_and_full_gear_identity">마지막 확인을 중복 실행해도 잔액은 위 표와 같아야 한다. 장비는 종류가 같은 새 물건으로 바뀌지 않았는지 능력치와 강화 수치까지 비교한다.</note></excerpt>
+
+<h2 id="agree">초대와 마지막 확인 사이의 네 문턱</h2>
+<ol class="flow"><li><b>초대</b>상대가 맞는가</li><li><b>제안</b>무엇을 맡겼는가</li><li><b>잠금</b>내용을 고정했는가</li><li><b>확인</b>두 사람 모두 동의했는가</li></ol>
+<p>두 역할을 번갈아 해 본다. 먼저 A가 장비를 올리고 B가 살핀다. 이제 A가 잠근다. B가 메소를 1만큼 더 올리면 A가 본 내용과 달라진다. 현재 규칙은 한 명이라도 잠그면 그 거래의 추가 제안을 막는다. 바꾸고 싶다면 취소하고 다시 시작한다.</p>
+<excerpt src="src/Server/SirupSaga.Persistence/GameEconomyContracts.cs" start="5" lines="20" digest="06c04e589ede4894"><note at="EconomyOffer">작업 ID와 거래 ID를 구분한다. 하나의 거래에 초대, 수락, 제안, 잠금, 확인이라는 여러 작업이 들어간다. 잠금과 확인 표시는 참가자마다 있다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs" start="34" lines="16" digest="ace6f1c3a219bd26"><note at="TradeInvite">같은 사람이 이미 열린 거래에 끼어 있는지 검사한다. 초대 대상이 정확히 일치해야 수락할 수 있다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs" start="50" lines="16" digest="b43d81c078ca8e2c"><note at="PlanDrop">물건을 맡기면 가방에서 빠진 결과와 맡겨 둔 물건을 함께 얻는다. 가방의 포션 다섯 개 가운데 두 개를 올리면 남은 세 개와 맡긴 두 개가 된다.</note></excerpt>
+<table><caption>서로 다르게 보일 수 있는 잠금과 확인</caption>
+<tr><th>A</th><th>B</th><th>허용할 행동</th></tr>
+<tr><td>제안 중</td><td>제안 중</td><td>추가 제안 가능</td></tr>
+<tr><td>잠금</td><td>제안 중</td><td>B도 잠그거나 거래 취소</td></tr>
+<tr><td>잠금</td><td>잠금</td><td>각자 확인 가능</td></tr>
+<tr><td>확인</td><td>잠금</td><td>B가 확인하면 최종 계산</td></tr>
+<tr><td>확인</td><td>확인</td><td>지급에 성공하면 종료</td></tr>
+</table>
+<excerpt src="src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs" start="66" lines="14" digest="56c42d51c24e5c09"><note at="trade_both_locks_required">거래 한 줄의 Locked를 읽는 것만으로 두 사람의 잠금을 알 수 없다. 각 제안의 잠금 표시를 전부 확인한다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs" start="80" lines="20" digest="9c145a4d0ef64ffa"><note at="setFee">상대가 받을 물건과 순수령액을 계산하고 둘 다 가능할 때 보관 목록을 비운다. 첫 확인 뒤에는 아직 지급하지 않는다.</note></excerpt>
+<details><summary>장비 ID 두 개의 합이 같으면 아이템 보존을 증명했을까?</summary><p>예를 들어 1과 4가 2와 3으로 바뀌어도 합은 5다. 장비마다 실제 인스턴스 ID의 출현 횟수를 센다. 겹쳐 담는 포션은 종류와 속성이 같은 묶음별 수량도 센다.</p></details>
+
+<h2 id="stale">내가 본 뒤에 무엇이 바뀌었나</h2>
+<p>옆에서 C와 D도 거래를 시작했다. A가 화면을 살피는 동안 C가 20메소를 올렸다. 같은 월드 전체에 번호가 하나라면 이 움직임만으로도 A가 읽은 번호는 오래된다. 그런데 A가 다시 확인해야 할 것은 B의 제안이다.</p>
+<table><caption>버전 10의 거래를 본 A가 잠금을 보낸다</caption>
+<tr><th>그사이 일어난 일</th><th>화면에서 달라진 의미</th><th>판정</th></tr>
+<tr><td>C가 D에게 제안</td><td>내 거래 그대로</td><td>진행 가능</td></tr>
+<tr><td>B가 같은 내용 잠금</td><td>상대도 고정</td><td>함께 잠금 가능</td></tr>
+<tr><td>B가 금액 추가</td><td>내가 읽은 조건이 바뀜</td><td>새 제안 다시 읽기</td></tr>
+</table>
+<excerpt src="src/Server/SirupSaga.Persistence/EconomyRepository.cs" start="28" lines="19" digest="37dda87b402b291b"><note at="EconomyTargetChangedAt">대상의 변경 시점을 찍고 어떤 대상의 버전을 볼지 고른다. 잠금 요청과 제안 내용의 변화가 어떤 관계인지 읽는다.</note></excerpt>
+<excerpt src="tools/SirupSaga.EconomyDbChecks/Checks.cs" start="108" lines="13" digest="f606f0f3ad06587a"><note at="staleLock">먼저 만든 요청을 잠깐 보관했다가 상대 제안을 바꾼 뒤 실행한다. 별도의 두 거래, 같은 거래의 두 잠금, 보지 못한 변경을 구분하는 세 부분이다.</note></excerpt>
+<h3>사용자가 누르는 잠금과 DB가 거는 잠금</h3>
+<p><dfn>거래 잠금</dfn>은 ‘지금 본 제안을 고정한다’는 게임 규칙이다. DB 잠금은 여러 요청이 같은 상태를 동시에 고치지 않게 순서를 정하는 수단이다. 사람이 고민하는 내내 DB 트랜잭션을 열어 둘 필요는 없다.</p>
+<excerpt src="src/Server/SirupSaga.Persistence/EconomyRepository.cs" start="98" lines="15" digest="a7ac1727b0c9cd2c"><note at="LockEconomyWorld">참가자 순서를 정하고 월드의 경제 상태를 잠근 뒤 영수증을 다시 찾는다. 바깥의 첫 조회 직후 다른 작업이 먼저 끝났을 수 있다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.Persistence/EconomyRepository.cs" start="113" lines="31" digest="d1942f1f50db014d"><note at="required.Add(trade.A)">거래에 꼭 필요한 두 사람을 기존 거래에서 찾는다. 요청자가 보낸 참가자 목록만 믿으면 상대를 빠뜨린 변경이 가능해진다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.Persistence/EconomyRepository.cs" start="144" lines="26" digest="8d46625c43734f6d"><note at="catch(InventoryException">변경 계획을 만들기 전에 현재 상태를 비교한다. 계획 도중 가방 부족이 나면 승인 경로를 타지 않아야 한다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.Persistence/EconomyRepository.cs" start="170" lines="32" digest="704ba135d79fc532"><note at="if(fee&gt;0)">바뀐 자산과 수수료, 작업의 처리 기록이 어느 범위에서 함께 확정되는지 읽는다. 중간 계산의 성공과 DB의 확정을 구분한다.</note></excerpt>
+
+<h2 id="space">마지막 한 칸을 누가 먼저 썼을까?</h2>
+<p>둘이 장비를 바꾸기로 했다. 위탁할 때 비었던 가방의 마지막 한 칸이 거래 도중 다른 물건으로 찼다. A에게 줄 장비는 들어가지만 B에게 줄 장비가 들어가지 않는다. A의 변경만 남기면 한쪽은 손해를 본다.</p>
+<excerpt src="tools/SirupSaga.EconomyDbChecks/Checks.cs" start="85" lines="12" digest="7a65ed68084dadc0"><note at="fullbag_prevents_atomic_commit">검사는 제안 이후에 가방 상태를 바꾼다. 최종 확인 실패 시 한쪽만 지급되지 않았는지 살피고 취소와 반환까지 이어 간다.</note></excerpt>
+<table><caption>실패와 취소를 구분한다</caption>
+<tr><th>시점</th><th>상대 가방</th><th>위탁 물건의 위치</th></tr>
+<tr><td>마지막 확인 전</td><td>여유가 없을 수 있다</td><td>거래에 보관</td></tr>
+<tr><td>지급 계획 실패</td><td>그대로</td><td>거래에 남는다</td></tr>
+<tr><td>취소 성공</td><td>받을 수 있는 것만 복귀</td><td>나머지는 반환함</td></tr>
+</table>
+<excerpt src="src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs" start="11" lines="23" digest="25fd791c456d2cde"><note at="returns.Add">직접 취소하여 돌려줄 때 가방에 들어가지 않는 물건의 목적지를 찾는다. 돌려주는 단계에서 또 가방 부족이 날 수 있다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs" start="118" lines="20" digest="bb1f07996148f23a"><note at="ClaimReturn">반환함에서 가져가는 작업도 별도 요청이다. 다른 사람이 맡긴 물건을 찾아갈 수 없는지 소유자를 확인한다.</note></excerpt>
+<details><summary>취소할 때 빈자리가 생길 때까지 확인 창을 닫지 못하게 하면 어떻게 될까?</summary><p>이미 접속이 끊긴 사람은 공간을 만들 수 없다. 일단 누구에게 돌아갈 것인지 저장하고 나중에 자리를 비운 뒤 찾아가게 해야 한다.</p></details>
+
+<h2 id="leave">한 명이 마지막 순간 떠난다</h2>
+<sequence title="먼저 확정된 사건으로 갈리는 결과" actors="A|저장소|B">
+  1>2 | 첫 확인 | B의 확인이 남았다. 위탁 물건을 그대로 둔다.
+  3>2 | 퇴장 처리 | 아직 끝나지 않은 거래를 취소하고 반환할 주인을 남긴다.
+  1>2 | 늦은 요청 | 끝난 거래를 다시 확정할 수 없다.
+  2-->1 | 새 상태 | 내 가방과 반환함을 함께 읽는다.
+</sequence>
+<p>반대로 마지막 확인이 먼저 확정되었다면 이미 두 사람의 재산이 바뀌었다. 뒤늦은 퇴장이 이 거래를 다시 돌려주면 재산이 복제된다. ‘마지막 패킷을 먼저 보냈다’는 설명보다 저장된 최종 상태가 중요하다.</p>
+<excerpt src="src/Server/SirupSaga.GameNode/FrameEconomy.cs" start="103" lines="17" digest="6a041101321a8148"><note at="EnsureEconomyLeave">퇴장 정리도 완료 통지를 기다리는 작업이다. 세션이 아직 같은지 확인한 뒤 반영한다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.Persistence/EconomyLifecycleRepository.cs" start="11" lines="19" digest="21a688b9e4ca08be"><note at="ReturnEconomyEscrow">떠나는 사람이 관련된 미완료 거래를 좁힌다. 상대방의 오래된 캐릭터 전체를 덮어쓰지 않고 반환할 몫을 남긴다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.Persistence/EconomyLifecycleRepository.cs" start="30" lines="37" digest="9353987d6212d6fd"><note at="cancelTrade">정상 퇴장 호출을 놓칠 수도 있다. 복구가 고른 거래와 반환 물건을 만드는 함수를 연결한다. 한 번 취소한 거래가 다시 선택되는지도 확인한다.</note></excerpt>
+<excerpt src="tools/SirupSaga.EconomyDbChecks/Checks.cs" start="122" lines="14" digest="6652dee44694aa25"><note at="leave_escrow_mesos_return_once">123메소를 맡기고 퇴장 정리를 두 번 한다. 기대하는 반환은 한 건이다. 아래의 345메소는 별도 거래에서 소유 기한을 잃는 경우다.</note></excerpt>
+
+<h2 id="screen">상대 창이 늦게 바뀐다면</h2>
+<p>서버와 브라우저에서는 같은 거래의 번호를 어디에 담을까? DB 결과를 읽은 뒤 전송하고 나머지 참가자의 화면까지 갱신하는 길을 따라간다.</p>
+<excerpt src="src/Server/SirupSaga.GameNode/FrameEconomy.cs" start="30" lines="29" digest="56a0ba5b32412bd4"><note at="ExecuteEconomyAndLoadAsync">참가자를 모아 변경에 필요한 정보를 넘긴다. 다른 자산 작업과 겹칠 때 무엇을 보류하거나 거절하는지 찾는다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.GameNode/FrameEconomy.cs" start="66" lines="37" digest="fc2a5ccfcc833111"><note at="ApplyAssetCharacter">작업 결과가 돌아오면 참가자별로 바뀐 자산을 찾아 적용한다. 내 요청에 대한 답과 상대방이 받을 상태 갱신은 서로 역할이 다르다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.GameNode/FrameEconomy.cs" start="121" lines="31" digest="e84614cef6b0c9a7"><note at="Guid.NewGuid">한 번에 보내지 못한 목록을 나눌 때 어느 묶음의 일부인지 식별할 번호를 붙인다.</note></excerpt>
+<excerpt src="client/src/game/state/stores/EconomyStore.ts" start="63" lines="36" digest="21329055ab251b6d"><note at="assembly.chunks.size">브라우저는 같은 묶음의 조각을 다 모은 뒤 전체 개수를 대조한다. 일부만 받은 중간에 거래가 사라졌다고 그리지 않는다.</note></excerpt>
+<excerpt src="client/src/game/state/stores/EconomyStore.ts" start="101" lines="43" digest="e121dc34dfdd75eb"><note at="pending: intent">사용자가 버튼을 한 번 눌렀을 때의 의도를 보관한다. 다른 거래의 결과가 돌아오면 그 의도를 지워도 될지 판단한다.</note></excerpt>
+
+<h2 id="exercise">검토자가 남길 한 장</h2>
+<p>시작 잔액을 바꾸지 않고 A의 제안만 100,000으로 바꾼다. 검사 복사본에서 제안 금액과 기대 잔액을 짝으로 바꾼다. 나래의 가방을 일부러 가득 채운 별도 경우도 계산한다.</p>
+<details><summary>먼저 계산한 다음 정답을 대조한다.</summary><p>가람은 9,900,500, 나래는 10,098,500, 수수료는 1,000이다. 합은 여전히 20,000,000이다. 가방 때문에 지급에 실패했다면 수수료가 아직 발생하면 안 된다. 취소 후 반환함까지 합해 각자의 원래 몫이 돌아왔는지 다시 센다.</p></details>
+<p>최종 보고에 장비의 출발지와 도착지, 양방향 순수령액, 수수료, 취소 후 반환함 주인을 적는다. 총액이 맞아도 장비가 다른 사람에게 갔다면 실패다.</p>

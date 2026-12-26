@@ -36,6 +36,7 @@ public sealed partial class NpcRules
                 d.Kind is "unported" or "shop" or "storage" or "roger" or "stylist-vip" or "stylist-random" or "taxi" or "taxi-vip" or "craft" or "job-advancement" or "event" or "event-reward" or "dialogue" or "dialogue-appearance" or "dialogue-exchange" or "dialogue-stateful" or "taxi-custom" or "guild" or "repair-missing" or "repair-shop" or "repair-noop" or "pet-training" or "training" or "training-partial" or "training-timed" &&
                 d.Shop.Length <= 128 && d.Shop.All(v => v.ItemId > 0 && v.Price is >= 0 and <= int.MaxValue &&
                     (v.UnitPrice is null or >= 0)), "invalid_npc_definition");
+        collection = LoadCollectionQuest();
         foreach (var definition in definitions.Values.Where(value => IsDialogue(value))) ValidateDialogue(definition);
         foreach (var definition in definitions.Values.Where(value => value.Kind == "taxi-custom")) ValidateTaxiProgram(definition);
         foreach (var definition in definitions.Values.Where(value => value.Kind is "repair-missing" or "repair-shop" or "repair-noop")) ValidateRepairProgram(definition);
@@ -227,6 +228,8 @@ public sealed partial class NpcRules
                 (state, storage) = Storage(intent, state, storage!, NewId, now); effect = true; break;
             case "roger":
                 (next, state, changes, effect) = Roger(next, intent, state, NewId, nextInt, now); break;
+            case "craft" when next.NodeKey == "collection" || next.NodeKey == "menu" && intent.Choice == CollectionChoice:
+                (next, state, changes, effect) = AdvanceCollection(next, intent, state, NewId, nextInt, now); break;
             case "craft":
                 (next, state, effect) = Craft(next, intent, state, NewId, nextInt, now); break;
             case "job-advancement":
@@ -492,8 +495,19 @@ public sealed partial class NpcRules
                 case "storage": text = "같은 계정의 캐릭터가 공유하는 창고다. 아이템 능력치와 만료를 보존한다.";
                     actions = [NpcAction.StoreItem, NpcAction.WithdrawItem, NpcAction.StoreMesos, NpcAction.WithdrawMesos]; break;
                 case "craft":
+                    if (conversation.NodeKey == "collection")
+                    {
+                        (text, actions) = RenderCollection(character);
+                        break;
+                    }
                     text="제작할 종류와 아이템을 선택한다.";
-                    if (conversation.NodeKey=="menu") { actions=[NpcAction.Choose]; choices=[new(0,"장갑 제작"),new(1,"장갑 업그레이드"),new(2,"재료 제작")]; }
+                    if (conversation.NodeKey=="menu")
+                    {
+                        actions=[NpcAction.Choose];
+                        choices=[new(0,"장갑 제작"),new(1,"장갑 업그레이드"),new(2,"재료 제작")];
+                        if (CanOfferCollection(d.NpcId, character))
+                            choices = [..choices, new(CollectionChoice, $"[퀘스트] {collection!.Name}")];
+                    }
                     else if (conversation.NodeKey=="recipes") { actions=[NpcAction.Choose]; int group=conversation.History.Last(v=>v.NodeKey=="menu").Choice; choices=Recipes.Where(v=>v.Group==group).Select(v=>new NpcChoice(v.Index,$"제작 아이템 {v.ItemId}",v.ItemId)).ToArray(); }
                     else
                     {

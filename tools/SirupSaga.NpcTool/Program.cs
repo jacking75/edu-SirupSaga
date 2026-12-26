@@ -117,6 +117,28 @@ Check(string.Concat(longMarkup.Select(v=>v.Text))==longText && longMarkup.All(v=
     "긴 한글과 surrogate pair의 대화는 wire 문자열 상한 안에서 손실 없이 분할한다");
 Fails(()=>NpcRules.ParseMarkup(string.Concat(Enumerable.Repeat("#b",129))),"npc_markup_nodes_limit");
 var materials = items.PlanGrant(blank,4000018,10,Guid.NewGuid,_=>0,1000).Snapshot with {Capacity=new(24,24,24,1,24)};
+// 조합식과 달리 재료가 남아도 같은 캐릭터는 다시 보상받지 못한다.
+NpcConversation CollectionDialog(NpcCharacterState player) =>
+    Step(rules.Open(1022004, Guid.NewGuid(), player, null, 1000).Conversation, player, NpcAction.Choose, 3).NextConversation;
+var carrying = state with { Inventory = items.PlanGrant(blank, 4000019, 4, Guid.NewGuid, _=>0, 1000).Snapshot };
+var collecting = Step(CollectionDialog(carrying), carrying, NpcAction.QuestStart).Character;
+var abandoned = Step(CollectionDialog(collecting), collecting, NpcAction.QuestForfeit).Character;
+Check(abandoned.Inventory.Items.Single().Quantity == 4 && abandoned.Quests.Quests.Single().Status == 0, "포기하면 재료를 보존한다");
+var restarted = Step(CollectionDialog(abandoned), abandoned, NpcAction.QuestStart).Character;
+var packed = restarted with { Inventory = items.PlanGrant(occupied, 4000019, 4, Guid.NewGuid, _=>0, 1000).Snapshot };
+Fails(()=>Step(CollectionDialog(packed), packed, NpcAction.QuestComplete), "inventory_full");
+Check(packed.Inventory.Items.Single(i=>i.ItemId==4000019).Quantity == 4 && packed.Quests.Quests.Single().Status == 1,
+    "보상 칸 부족으로 실패한 반납은 재료와 진행을 보존한다");
+var handedIn = Step(CollectionDialog(restarted), restarted, NpcAction.QuestComplete).Character;
+Check(handedIn.Inventory.Items.Single(i=>i.ItemId==4000019).Quantity == 2 &&
+    handedIn.Inventory.Items.Single(i=>i.ItemId==2000000).Quantity == 1 && handedIn.Quests.Quests.Single().Status == 2,
+    "수락 전 껍질을 반납해 포션과 완료 상태를 함께 얻는다");
+Fails(()=>CollectionDialog(handedIn), "quest_start_invalid");
+// 대화에서 수량을 확인한 뒤 재료를 소비해도 이전 완료 버튼으로 반납할 수 없다.
+var readyDialog = CollectionDialog(restarted);
+var shortOfShells = restarted with { Inventory = items.PlanGrant(blank, 4000019, 1, Guid.NewGuid, _=>0, 1000).Snapshot };
+Fails(()=>Step(readyDialog, shortOfShells, NpcAction.QuestComplete), "npc_action_forbidden");
+
 var crafter = state with {Inventory=materials};
 var smith = rules.Open(1022004,Guid.NewGuid(),crafter,null,1000).Conversation;
 var recipes = Step(smith,crafter,NpcAction.Choose,2).NextConversation;

@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16장. 두 사람이 모으고 한 사람이 건넨다 · 한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</title>
+<link rel="stylesheet" href="book.css">
+<script src="book.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header>
+<a href="index.html">한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</a>
+<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다" aria-label="1장 두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권" aria-label="2장 캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행" aria-label="3장 패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권" aria-label="4장 한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계" aria-label="5장 보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격" aria-label="6장 마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답" aria-label="7장 사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵" aria-label="8장 주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서" aria-label="9장 느린 틱을 찾아서">9</a></li><li><a href="10-collection.html" title="숲 마을의 작은 부탁" aria-label="10장 숲 마을의 작은 부탁">10</a></li><li><a href="11-room.html" title="둘이 걷는 방" aria-label="11장 둘이 걷는 방">11</a></li><li><a href="12-pressure.html" title="한 사람만 느릴 때" aria-label="12장 한 사람만 느릴 때">12</a></li><li><a href="13-exchange.html" title="둘이 동의한 거래" aria-label="13장 둘이 동의한 거래">13</a></li><li><a href="14-upgrade.html" title="어제의 캐릭터로 접속하기" aria-label="14장 어제의 캐릭터로 접속하기">14</a></li><li><a href="15-report.html" title="사라진 아이템을 찾습니다" aria-label="15장 사라진 아이템을 찾습니다">15</a></li><li><a href="16-party.html" aria-current="page" title="두 사람이 모으고 한 사람이 건넨다" aria-label="16장 두 사람이 모으고 한 사람이 건넨다">16</a></li></ol></nav>
+</header>
+<main id="main">
+<h1>16장. 두 사람이 모으고 한 사람이 건넨다</h1>
+<p class="meta">예상 110분 · <a href="index.html#toc">시간 산정 기준</a> · 2부 · 개정판 실습</p>
+<p class="lead">두 사람이 함께 모은 전리품을 한 명이 반납한다. 요구는 이 한 문장뿐이다. 아래 해설을 닫고 가람과 나래가 한 개씩 주운 순간부터 그림을 그린다. 둘 중 한 사람이 나가면 그림의 화살표는 어디를 향할까?</p>
+<nav class="toc" aria-label="이 장의 차례"><b>이 장의 차례</b><ol><li><a href="#brief">먼저 내 규칙을 쓴다</a></li><li><a href="#scope">사냥과 공동 반납의 경계를 긋는다</a></li><li><a href="#run">끝이 다른 두 명령</a></li><li><a href="#schema">출처를 잃지 않는 최소 저장 구조</a></li><li><a href="#repeat">이미 거절한 요청은 지금도 거절인가?</a></li><li><a href="#exit">먼저 나간 사람이 있으면</a></li><li><a href="#commit">반납을 먼저 처리했다면</a></li><li><a href="#game">실제 두 캐릭터를 움직이는 실습과 맞춰 보기</a></li><li><a href="#review">이제 다른 팀의 설계를 읽는다</a></li></ol></nav>
+
+
+<h2 id="brief"><span class="section-no">16.1</span> 먼저 내 규칙을 쓴다</h2>
+<strong>제출할 것</strong>은 결정표 한 장, 성공과 탈퇴를 재현하는 명령 두 줄, 재접속 뒤 두 가방의 내용이다. 누가 어떤 물건을 내고 어떤 보상을 받는지 제삼자가 이 자료만으로 계산할 수 있어야 한다.
+<div class="table-wrap" role="region" tabindex="0" aria-label="결정표를 복사해 마지막 칸을 채운다"><table><caption>결정표를 복사해 마지막 칸을 채운다</caption>
+<tr><th scope="col">상황</th><th scope="col">가능한 선택</th><th scope="col">내가 고른 규칙과 근거</th></tr>
+<tr><td>A가 두 개를 주웠다</td><td>혼자 모두 내기 또는 각자 하나씩</td><td>　</td></tr>
+<tr><td>B가 잠시 끊겼다</td><td>계속 보관 또는 기한 뒤 반환</td><td>　</td></tr>
+<tr><td>B가 탈퇴했다</td><td>즉시 반환 또는 다른 멤버 승계</td><td>　</td></tr>
+<tr><td>A만 완료를 눌렀다</td><td>대표 보상 또는 전원 보상</td><td>　</td></tr>
+<tr><td>같은 요청이 다시 왔다</td><td>이전 결과를 어디서 찾을까?</td><td>　</td></tr>
+</table></div>
+<details><summary>두 사람이 먼저 합의해야 하는 최소 조건을 본다.</summary><p>대표에게 넘기는 것인지 공동 보관에 맡기는 것인지, 맡긴 순간 누가 처분할 수 있는지, 어느 순간부터 취소할 수 없는지를 정한다. 내 규칙이 아래 예제와 달라도 결과를 끝까지 설명할 수 있으면 된다.</p></details>
+
+<h2 id="scope"><span class="section-no">16.2</span> 사냥과 공동 반납의 경계를 긋는다</h2>
+<a href="07-persistence.html#handin">7장의 실습</a>에서는 두 사람이 파티로 사냥하고 한 명이 줍고 제작한다. <a href="10-collection.html">10장의 의뢰</a>는 캐릭터 한 명의 가방을 본다. 이번 장의 새 예제는 <b>각자 하나씩 이미 주웠다는 시점</b>에서 출발한다. 그룹 공동 반납은 책의 독립 프로그램에서만 동작한다.
+<ol class="flow"><li><b>각자 가방</b>A 하나, B 하나</li><li><b>공동 보관</b>출처 A와 B를 유지</li><li><b>대표 반납</b>A만 요청 가능</li><li><b>보상</b>둘에게 하나씩</li></ol>
+<p>예제에서 파티는 한 팀뿐이고 의뢰도 한 번뿐이다. 두 사람이 껍질을 하나씩 맡겨야 한다. 두 개가 모여도 자동으로 완료하지 않는다. 동료가 끊겼을 때는 맡긴 상태를 유지한다. 명시적으로 팀에서 나가면 완료 전에는 모두에게 돌려준다. 이미 완료한 뒤에는 반납을 되돌리지 않는다.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="‘나간다’라는 말을 세 가지로 나눈다"><table><caption>‘나간다’라는 말을 세 가지로 나눈다</caption>
+<tr><th scope="col">사건</th><th scope="col">가방과 공동 보관</th><th scope="col">이후 권한</th></tr>
+<tr><td>브라우저 닫기</td><td>그대로</td><td>돌아와 같은 사람으로 조회</td></tr>
+<tr><td>파티 탈퇴 먼저</td><td>맡긴 주인에게 반환</td><td>탈퇴한 사람의 추가 기여 거절</td></tr>
+<tr><td>완료 뒤 탈퇴 시도</td><td>이미 지급한 포션 유지</td><td>이 예제에서는 의뢰 처리 종료</td></tr>
+</table></div>
+<p>한 가지 한계가 있다. 예제에는 잠시 끊긴 파티원이 영원히 돌아오지 않는 경우의 자동 만료가 없다. 실제 서비스라면 남은 사람이 취소할 수 있는지, 취소 후 오프라인 소유자의 물건을 어디로 보낼지 정해야 한다.</p>
+
+<h2 id="run"><span class="section-no">16.3</span> 끝이 다른 두 명령</h2>
+<pre><code>dotnet run --file docs/book/labs/Together.cs
+dotnet run --file docs/book/labs/Together.cs -- leave</code></pre>
+<a href="labs/Together.cs">Together.cs</a>는 명령마다 새 임시 SQLite 파일을 만든다. 첫 명령에서는 대표가 반납을 마친다. 둘째 명령에서는 동료가 먼저 나간다. 출력의 ‘가방’은 남아 있는 껍질 수다. 각 동작 뒤에 다른 연결로 두 사람의 행을 읽는다.
+<div class="table-wrap" role="region" tabindex="0" aria-label="같은 장면에서 갈라지는 마지막 두 줄"><table><caption>같은 장면에서 갈라지는 마지막 두 줄</caption>
+<tr><th scope="col">실행</th><th scope="col">A의 가방·보관·포션</th><th scope="col">B의 가방·보관·포션</th></tr>
+<tr><td>기여 직후</td><td>0 · 1 · 0</td><td>0 · 1 · 0</td></tr>
+<tr><td>대표가 먼저 완료</td><td>0 · 0 · 1</td><td>0 · 0 · 1</td></tr>
+<tr><td>동료가 먼저 탈퇴</td><td>1 · 0 · 0</td><td>1 · 0 · 0</td></tr>
+</table></div>
+<details><summary>A의 가방만 보면 어떤 두 장면이 똑같은가?</summary><p>보관 직후와 완료 직후 모두 A의 껍질은 0개다. 보관과 보상까지 봐야 한다. 거기에 B의 결과를 더해야 한 사람만 받는 오류를 찾을 수 있다.</p></details>
+
+<h2 id="schema"><span class="section-no">16.4</span> 출처를 잃지 않는 최소 저장 구조</h2>
+<p><dfn id="term-1">공동 보관</dfn>을 맡은 상자에 ‘2개’만 기록하면 취소 때 누구에게 몇 개씩 돌려야 할지 알 수 없다. 이 예제는 한 사람의 기여가 하나로 정해져 있어 각자의 행에 맡긴 개수를 둔다. 멤버마다 더 많이 낼 수 있거나 여러 종류를 받으면 항목별 기록이 필요하다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/Together.cs">docs/book/labs/Together.cs</a> 1–32행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="1">#:package Microsoft.Data.Sqlite@10.0.13</span>
+<span class="line" data-ln="2"><span class="k">using</span> Microsoft.Data.Sqlite;</span>
+<span class="line" data-ln="3"></span>
+<span class="line" data-ln="4"><span class="c">// 단일 파티와 한 번뿐인 의뢰. A는 대표, B는 동료다.</span></span>
+<span class="line" data-ln="5"><span class="c">// 첫 장면에서 두 사람은 각자 껍질 하나를 주웠다.</span></span>
+<span class="line" data-ln="6"><span class="k">var</span> file = Path.Combine(Path.GetTempPath(), $<span class="s">&quot;team-{Guid.NewGuid():N}.sqlite&quot;</span>);</span>
+<span class="line" data-ln="7">SqliteConnection Open()</span>
+<span class="line" data-ln="8">{</span>
+<span class="line" data-ln="9">    <span class="k">var</span> db = <span class="k">new</span> SqliteConnection($<span class="s">&quot;Data Source={file};Pooling=False&quot;</span>);</span>
+<span class="line" data-ln="10">    db.Open();</span>
+<span class="line" data-ln="11">    <span class="k">return</span> db;</span>
+<span class="line" data-ln="12">}</span>
+<span class="line" data-ln="13"></span>
+<span class="line" data-ln="14"><span class="k">using</span> (<span class="k">var</span> db = Open())</span>
+<span class="line" data-ln="15">{</span>
+<span class="line" data-ln="16">    <span class="k">using</span> <span class="k">var</span> cmd = db.CreateCommand();</span>
+<span class="line" data-ln="17">    cmd.CommandText = <span class="s">&quot;&quot;</span>&quot;</span>
+<span class="line noted" data-n1 data-ln="❶ 18">        CREATE TABLE Member(</span>
+<span class="line" data-ln="19">            Name TEXT PRIMARY KEY,</span>
+<span class="line" data-ln="20">            Inside INTEGER NOT NULL,</span>
+<span class="line" data-ln="21">            Shell INTEGER NOT NULL CHECK(Shell&gt;=0),</span>
+<span class="line" data-ln="22">            Held INTEGER NOT NULL CHECK(Held IN (0,1)),</span>
+<span class="line" data-ln="23">            Potion INTEGER NOT NULL CHECK(Potion IN (0,1))</span>
+<span class="line" data-ln="24">        );</span>
+<span class="line" data-ln="25">        INSERT INTO Member VALUES (<span class="s">'A'</span>,1,1,0,0),(<span class="s">'B'</span>,1,1,0,0);</span>
+<span class="line" data-ln="26">        CREATE TABLE Delivery(Id INTEGER PRIMARY KEY CHECK(Id=1), Op INTEGER NOT NULL);</span>
+<span class="line" data-ln="27">        CREATE TABLE Reply(</span>
+<span class="line" data-ln="28">            Name TEXT, Op INTEGER, Action TEXT, Result TEXT,</span>
+<span class="line" data-ln="29">            PRIMARY KEY(Name, Op)</span>
+<span class="line" data-ln="30">        );</span>
+<span class="line" data-ln="31">        <span class="s">&quot;&quot;</span>&quot;;</span>
+<span class="line" data-ln="32">    cmd.ExecuteNonQuery();</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 각자의 Shell과 Held를 분리한다. 완료는 Delivery에 한 행만 가능하고 명령에 대한 응답은 Reply에 여러 건이 남는다.</li></ol></figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="각 키가 지키는 약속"><table><caption>각 키가 지키는 약속</caption>
+<tr><th scope="col">키</th><th scope="col">허용하는 것</th><th scope="col">막는 것</th></tr>
+<tr><td>Member.Name</td><td>A와 B가 각각 참여</td><td>A의 상태가 두 줄로 갈라짐</td></tr>
+<tr><td>Delivery.Id = 1</td><td>팀의 한 번 완료</td><td>새 번호로 또 완료</td></tr>
+<tr><td>Reply의 Name과 Op</td><td>A의 1번과 B의 1번</td><td>같은 사람의 같은 요청을 두 번 기록</td></tr>
+</table></div>
+<details><summary>다른 파티도 동시에 참가하려면 키를 어떻게 확장할까?</summary><p>매번 다른 의뢰 인스턴스 번호를 둔다. 완료는 그 번호로 한 번만, 기여는 그 번호와 캐릭터별로 기록한다. 대표가 바뀌어도 완료 키를 바꾸지 않는다. 파티 ID를 나중에 재사용할 수 있다면 파티 ID 하나로는 부족하다.</p></details>
+
+<h2 id="repeat"><span class="section-no">16.5</span> 이미 거절한 요청은 지금도 거절인가?</h2>
+<p>A가 먼저 하나를 맡기고 2번으로 반납을 시도한다. B의 몫이 비어 있어 거절된다. B가 하나를 맡긴 뒤 A가 2번을 다시 보낸다. 조건은 좋아졌지만 같은 요청에 대한 답은 여전히 ‘조건 부족’이다. 지금의 조건으로 다시 시도하려면 새 행동으로 3번을 보낸다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/Together.cs">docs/book/labs/Together.cs</a> 35–48행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="35"><span class="k">string</span> Act(<span class="k">string</span> name, <span class="k">int</span> op, <span class="k">string</span> action)</span>
+<span class="line" data-ln="36">{</span>
+<span class="line" data-ln="37">    <span class="k">using</span> <span class="k">var</span> db = Open();</span>
+<span class="line" data-ln="38">    <span class="k">using</span> <span class="k">var</span> tx = db.BeginTransaction();</span>
+<span class="line" data-ln="39">    <span class="k">using</span> <span class="k">var</span> cmd = db.CreateCommand();</span>
+<span class="line" data-ln="40">    cmd.Transaction = tx;</span>
+<span class="line" data-ln="41">    cmd.Parameters.AddWithValue(<span class="s">&quot;$who&quot;</span>, name);</span>
+<span class="line" data-ln="42">    cmd.Parameters.AddWithValue(<span class="s">&quot;$op&quot;</span>, op);</span>
+<span class="line" data-ln="43">    cmd.Parameters.AddWithValue(<span class="s">&quot;$action&quot;</span>, action);</span>
+<span class="line" data-ln="44"></span>
+<span class="line" data-ln="45">    cmd.CommandText = <span class="s">&quot;SELECT Action,Result FROM Reply WHERE Name=$who AND Op=$op&quot;</span>;</span>
+<span class="line" data-ln="46">    <span class="k">using</span> (<span class="k">var</span> reader = cmd.ExecuteReader())</span>
+<span class="line" data-ln="47">        <span class="k">if</span> (reader.Read())</span>
+<span class="line noted" data-n1 data-ln="❶ 48">            <span class="k">return</span> reader.GetString(0) == action ? reader.GetString(1) : <span class="s">&quot;번호 충돌&quot;</span>;</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 같은 사람이 같은 번호를 다른 행동에 돌려 쓰면 번호 충돌로 응답한다. 이전 작업에 대한 조회가 현재의 권한과 수량 검사보다 앞선다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/Together.cs">docs/book/labs/Together.cs</a> 50–60행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="50"><span class="k">bool</span> Exists(<span class="k">string</span> sql)</span>
+<span class="line" data-ln="51">{</span>
+<span class="line" data-ln="52">    cmd.CommandText = sql;</span>
+<span class="line" data-ln="53">    <span class="k">return</span> cmd.ExecuteScalar() <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>;</span>
+<span class="line" data-ln="54">}</span>
+<span class="line" data-ln="55"></span>
+<span class="line" data-ln="56"><span class="k">int</span> Change(<span class="k">string</span> sql)</span>
+<span class="line" data-ln="57">{</span>
+<span class="line" data-ln="58">    cmd.CommandText = sql;</span>
+<span class="line noted" data-n1 data-ln="❶ 59">    <span class="k">return</span> cmd.ExecuteNonQuery();</span>
+<span class="line" data-ln="60">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 조회와 변경이 같은 연결, 같은 트랜잭션에서 실행된다. 조건과 맞아 실제로 바뀐 행이 몇 개인지도 호출자에게 돌려준다.</li></ol></figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="운영 기록에서 혼동하기 쉬운 번호"><table><caption>운영 기록에서 혼동하기 쉬운 번호</caption>
+<tr><th scope="col">사람</th><th scope="col">번호</th><th scope="col">행동</th><th scope="col">결과</th></tr>
+<tr><td>A</td><td>1</td><td>맡김</td><td>보관</td></tr>
+<tr><td>A</td><td>2</td><td>반납</td><td>조건 부족</td></tr>
+<tr><td>B</td><td>1</td><td>맡김</td><td>보관</td></tr>
+<tr><td>B</td><td>2</td><td>반납</td><td>권한 없음</td></tr>
+<tr><td>A</td><td>2</td><td>다시 전송</td><td>과거의 조건 부족</td></tr>
+</table></div>
+
+<h2 id="exit"><span class="section-no">16.6</span> 먼저 나간 사람이 있으면</h2>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/Together.cs">docs/book/labs/Together.cs</a> 62–79행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="62"><span class="k">string</span> Plan()</span>
+<span class="line" data-ln="63">{</span>
+<span class="line" data-ln="64">    <span class="k">if</span> (Exists(<span class="s">&quot;SELECT 1 FROM Delivery&quot;</span>)) <span class="k">return</span> <span class="s">&quot;이미 완료&quot;</span>;</span>
+<span class="line" data-ln="65">    <span class="k">if</span> (!Exists(<span class="s">&quot;SELECT 1 FROM Member WHERE Name=$who AND Inside=1&quot;</span>)) <span class="k">return</span> <span class="s">&quot;참가자 아님&quot;</span>;</span>
+<span class="line" data-ln="66">    <span class="k">if</span> (action == <span class="s">&quot;맡김&quot;</span>)</span>
+<span class="line" data-ln="67">    {</span>
+<span class="line" data-ln="68">        <span class="k">int</span> count = Change(<span class="s">&quot;&quot;</span>&quot;</span>
+<span class="line" data-ln="69">            UPDATE Member SET Shell=Shell-1,Held=1</span>
+<span class="line" data-ln="70">            WHERE Name=$who AND Held=0 AND Shell&gt;=1</span>
+<span class="line" data-ln="71">            <span class="s">&quot;&quot;</span>&quot;);</span>
+<span class="line" data-ln="72">        <span class="k">return</span> count == 1 ? <span class="s">&quot;보관&quot;</span> : <span class="s">&quot;기여 불가&quot;</span>;</span>
+<span class="line" data-ln="73">    }</span>
+<span class="line" data-ln="74">    <span class="k">if</span> (action == <span class="s">&quot;탈퇴&quot;</span>)</span>
+<span class="line" data-ln="75">    {</span>
+<span class="line noted" data-n1 data-ln="❶ 76">        Change(<span class="s">&quot;UPDATE Member SET Shell=Shell+Held,Held=0&quot;</span>);</span>
+<span class="line" data-ln="77">        Change(<span class="s">&quot;UPDATE Member SET Inside=0 WHERE Name=$who&quot;</span>);</span>
+<span class="line" data-ln="78">        <span class="k">return</span> <span class="s">&quot;전원 반환&quot;</span>;</span>
+<span class="line" data-ln="79">    }</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 맡기기는 한 사람의 행만 바꾼다. 탈퇴 처리는 모든 행에서 각자 맡긴 몫을 각자에게 돌린 뒤 탈퇴자의 참가 표시만 내린다.</li></ol></figure>
+<p>먼저 맡긴 A에게만 1이 들어 있고 B는 아직 맡기지 않은 순간 B가 나갔다고 해 보자. A는 0 + 1로 하나를 되찾고, B는 1 + 0으로 원래 하나를 갖는다. 반환 수량을 무조건 1로 두면 B는 두 개를 갖게 된다.</p>
+<details><summary>반환 명령의 응답이 사라지면 어떻게 될까?</summary><p>같은 요청은 이전 응답에서 끝난다. 새 번호로 다시 탈퇴해도 이미 팀에 없으므로 진행하지 않는다. 이전에 보관했던 수량도 0으로 바뀌었다.</p></details>
+
+<h2 id="commit"><span class="section-no">16.7</span> 반납을 먼저 처리했다면</h2>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/Together.cs">docs/book/labs/Together.cs</a> 80–93행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="80">        <span class="k">if</span> (action != <span class="s">&quot;반납&quot;</span> || name != <span class="s">&quot;A&quot;</span>) <span class="k">return</span> <span class="s">&quot;권한 없음&quot;</span>;</span>
+<span class="line" data-ln="81">        <span class="k">if</span> (Exists(<span class="s">&quot;SELECT 1 FROM Member WHERE Held=0 OR Inside=0&quot;</span>)) <span class="k">return</span> <span class="s">&quot;조건 부족&quot;</span>;</span>
+<span class="line noted" data-n1 data-ln="❶ 82">        Change(<span class="s">&quot;INSERT INTO Delivery VALUES (1,$op)&quot;</span>);</span>
+<span class="line" data-ln="83">        <span class="k">if</span> (Change(<span class="s">&quot;UPDATE Member SET Held=0,Potion=Potion+1&quot;</span>) != 2)</span>
+<span class="line" data-ln="84">            <span class="k">throw</span> <span class="k">new</span> Exception(<span class="s">&quot;참가자 수 불일치&quot;</span>);</span>
+<span class="line" data-ln="85">        <span class="k">return</span> <span class="s">&quot;두 명 지급&quot;</span>;</span>
+<span class="line" data-ln="86">    }</span>
+<span class="line" data-ln="87"></span>
+<span class="line" data-ln="88">    <span class="k">string</span> result = Plan();</span>
+<span class="line" data-ln="89">    cmd.Parameters.AddWithValue(<span class="s">&quot;$result&quot;</span>, result);</span>
+<span class="line" data-ln="90">    Change(<span class="s">&quot;INSERT INTO Reply VALUES ($who,$op,$action,$result)&quot;</span>);</span>
+<span class="line" data-ln="91">    tx.Commit();</span>
+<span class="line" data-ln="92">    <span class="k">return</span> result;</span>
+<span class="line" data-ln="93">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 대표 권한, 전원 참가와 기여를 확인한다. 완료 표시와 두 사람의 지급, 요청의 답이 한 번에 확정된다. 지급 대상이 둘이 아니면 예외로 끝난다.</li></ol></figure>
+<figure class="stepper"><figcaption><span class="tag">그림 16-1</span> 완료 응답을 잃은 뒤</figcaption><div class="diagram-wrap" tabindex="0"><svg class="diagram" viewBox="0 0 570 328" style="min-width:456px;max-width:570px" role="img" aria-labelledby="seq-17"><title id="seq-17">완료 응답을 잃은 뒤. 순서는 아래 목록과 같다.</title><rect class="box" x="12" y="6" width="166" height="32" rx="6"/><text x="95" y="27" text-anchor="middle">대표 A</text><line class="life" x1="95" y1="38" x2="95" y2="322"/><rect class="box" x="202" y="6" width="166" height="32" rx="6"/><text x="285" y="27" text-anchor="middle">공동 기록</text><line class="life" x1="285" y1="38" x2="285" y2="322"/><rect class="box" x="392" y="6" width="166" height="32" rx="6"/><text x="475" y="27" text-anchor="middle">동료 B</text><line class="life" x1="475" y1="38" x2="475" y2="322"/><g data-step="1"><path class="arrow" d="M95 86 H279"/><path class="tip" d="M285 86 l-10 -5 v10 z"/><text class="label" x="190" y="78" text-anchor="middle">1. A의 3번</text></g><g data-step="2"><path class="arrow" d="M285 124 h36 v18 h-30"/><path class="tip" d="M285 142 l10 -5 v10 z"/><text class="label" x="331" y="135" text-anchor="start">2. 완료 확정</text></g><g data-step="3"><path class="arrow" d="M475 190 H291"/><path class="tip" d="M285 190 l10 -5 v10 z"/><text class="label" x="380" y="182" text-anchor="middle">3. 재접속 조회</text></g><g data-step="4"><path class="arrow" d="M95 242 H279"/><path class="tip" d="M285 242 l-10 -5 v10 z"/><text class="label" x="190" y="234" text-anchor="middle">4. A의 3번 재전송</text></g><g data-step="5"><path class="arrow" d="M95 294 H279"/><path class="tip" d="M285 294 l-10 -5 v10 z"/><text class="label" x="190" y="286" text-anchor="middle">5. A의 4번</text></g></svg></div><ol><li><strong>대표 A → 공동 기록: A의 3번.</strong> 두 사람의 기여를 확인하고 두 가방을 바꾼다.</li><li><strong>공동 기록: 완료 확정.</strong> 반납 한 건과 지급 두 건이 같은 결과로 남는다.</li><li><strong>동료 B → 공동 기록: 재접속 조회.</strong> B도 자신의 포션을 읽을 수 있다.</li><li><strong>대표 A → 공동 기록: A의 3번 재전송.</strong> 기록한 답을 돌려준다. 다시 지급하지 않는다.</li><li><strong>대표 A → 공동 기록: A의 4번.</strong> 다른 요청이라도 완료 표시 때문에 지급할 수 없다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/Together.cs">docs/book/labs/Together.cs</a> 95–116행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="95"><span class="k">void</span> Show()</span>
+<span class="line" data-ln="96">{</span>
+<span class="line" data-ln="97">    <span class="k">using</span> <span class="k">var</span> db = Open();</span>
+<span class="line" data-ln="98">    <span class="k">using</span> <span class="k">var</span> cmd = db.CreateCommand();</span>
+<span class="line" data-ln="99">    cmd.CommandText = <span class="s">&quot;&quot;</span>&quot;</span>
+<span class="line" data-ln="100">        SELECT Name,Shell,Held,Potion,(SELECT count(*) FROM Delivery)</span>
+<span class="line" data-ln="101">        FROM Member ORDER BY Name</span>
+<span class="line" data-ln="102">        <span class="s">&quot;&quot;</span>&quot;;</span>
+<span class="line" data-ln="103">    <span class="k">using</span> <span class="k">var</span> rows = cmd.ExecuteReader();</span>
+<span class="line" data-ln="104">    <span class="k">int</span> total = 0;</span>
+<span class="line" data-ln="105">    <span class="k">while</span> (rows.Read())</span>
+<span class="line" data-ln="106">    {</span>
+<span class="line" data-ln="107">        <span class="k">var</span> name = rows.GetString(0);</span>
+<span class="line" data-ln="108">        <span class="k">var</span> shell = rows.GetInt32(1);</span>
+<span class="line" data-ln="109">        <span class="k">var</span> held = rows.GetInt32(2);</span>
+<span class="line" data-ln="110">        <span class="k">var</span> potion = rows.GetInt32(3);</span>
+<span class="line noted" data-n1 data-ln="❶ 111">        <span class="k">if</span> (potion != rows.GetInt32(4)) <span class="k">throw</span> <span class="k">new</span> Exception(<span class="s">&quot;한 사람만 지급됨&quot;</span>);</span>
+<span class="line" data-ln="112">        total += shell + held + potion;</span>
+<span class="line" data-ln="113">        Console.WriteLine($<span class="s">&quot;{name} · 가방 {shell} · 보관 {held} · 포션 {potion}&quot;</span>);</span>
+<span class="line" data-ln="114">    }</span>
+<span class="line" data-ln="115">    <span class="k">if</span> (total != 2) <span class="k">throw</span> <span class="k">new</span> Exception(<span class="s">&quot;총량 오류&quot;</span>);</span>
+<span class="line" data-ln="116">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 두 사람 모두 포션을 받았는지 완료 행의 수와 비교한다. 총량 검사 하나로는 누가 받았는지까지 알기 어렵다.</li></ol></figure>
+<p>이 규칙에서는 껍질 하나가 포션 하나로 바뀌므로 ‘가방 속 껍질 + 맡긴 껍질 + 받은 포션’이 두 사람 합계 2다. 10장처럼 껍질 두 개당 포션 하나라면 식이 달라진다. 포션에 가중치 2를 곱해야 한다. 소비를 허용하면 이미 사용한 수도 따로 더한다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../docs/book/labs/Together.cs">docs/book/labs/Together.cs</a> 118–145행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="118"><span class="k">void</span> Expect(<span class="k">string</span> name, <span class="k">int</span> op, <span class="k">string</span> action, <span class="k">string</span> expected)</span>
+<span class="line" data-ln="119">{</span>
+<span class="line" data-ln="120">    <span class="k">var</span> result = Act(name, op, action);</span>
+<span class="line" data-ln="121">    Console.WriteLine($<span class="s">&quot;{name} {op} {action} → {result}&quot;</span>);</span>
+<span class="line" data-ln="122">    <span class="k">if</span> (result != expected) <span class="k">throw</span> <span class="k">new</span> Exception($<span class="s">&quot;기대 결과는 {expected}&quot;</span>);</span>
+<span class="line" data-ln="123">    Show();</span>
+<span class="line" data-ln="124">}</span>
+<span class="line" data-ln="125"></span>
+<span class="line" data-ln="126">Expect(<span class="s">&quot;A&quot;</span>, 1, <span class="s">&quot;맡김&quot;</span>, <span class="s">&quot;보관&quot;</span>);</span>
+<span class="line" data-ln="127">Expect(<span class="s">&quot;A&quot;</span>, 2, <span class="s">&quot;반납&quot;</span>, <span class="s">&quot;조건 부족&quot;</span>);</span>
+<span class="line" data-ln="128">Expect(<span class="s">&quot;B&quot;</span>, 1, <span class="s">&quot;맡김&quot;</span>, <span class="s">&quot;보관&quot;</span>);</span>
+<span class="line" data-ln="129">Expect(<span class="s">&quot;B&quot;</span>, 2, <span class="s">&quot;반납&quot;</span>, <span class="s">&quot;권한 없음&quot;</span>);</span>
+<span class="line" data-ln="130">Expect(<span class="s">&quot;A&quot;</span>, 2, <span class="s">&quot;반납&quot;</span>, <span class="s">&quot;조건 부족&quot;</span>); <span class="c">// 과거 거절은 그대로다.</span></span>
+<span class="line" data-ln="131"><span class="k">if</span> (args.Contains(<span class="s">&quot;leave&quot;</span>))</span>
+<span class="line" data-ln="132">{</span>
+<span class="line" data-ln="133">    Expect(<span class="s">&quot;B&quot;</span>, 3, <span class="s">&quot;탈퇴&quot;</span>, <span class="s">&quot;전원 반환&quot;</span>);</span>
+<span class="line" data-ln="134">    Expect(<span class="s">&quot;A&quot;</span>, 3, <span class="s">&quot;반납&quot;</span>, <span class="s">&quot;조건 부족&quot;</span>);</span>
+<span class="line" data-ln="135">    Expect(<span class="s">&quot;B&quot;</span>, 4, <span class="s">&quot;맡김&quot;</span>, <span class="s">&quot;참가자 아님&quot;</span>);</span>
+<span class="line" data-ln="136">}</span>
+<span class="line" data-ln="137"><span class="k">else</span></span>
+<span class="line" data-ln="138">{</span>
+<span class="line noted" data-n1 data-ln="❶ 139">    _ = Act(<span class="s">&quot;A&quot;</span>, 3, <span class="s">&quot;반납&quot;</span>); <span class="c">// 응답을 사용하지 않는다.</span></span>
+<span class="line" data-ln="140">    Show(); <span class="c">// 새 연결에서 확인한다.</span></span>
+<span class="line" data-ln="141">    Expect(<span class="s">&quot;A&quot;</span>, 3, <span class="s">&quot;반납&quot;</span>, <span class="s">&quot;두 명 지급&quot;</span>);</span>
+<span class="line" data-ln="142">    Expect(<span class="s">&quot;A&quot;</span>, 3, <span class="s">&quot;탈퇴&quot;</span>, <span class="s">&quot;번호 충돌&quot;</span>);</span>
+<span class="line" data-ln="143">    Expect(<span class="s">&quot;A&quot;</span>, 4, <span class="s">&quot;반납&quot;</span>, <span class="s">&quot;이미 완료&quot;</span>);</span>
+<span class="line" data-ln="144">    Expect(<span class="s">&quot;B&quot;</span>, 3, <span class="s">&quot;탈퇴&quot;</span>, <span class="s">&quot;이미 완료&quot;</span>);</span>
+<span class="line" data-ln="145">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 실행 결과를 일부러 사용하지 않고 다음 연결을 연다. 이것은 응답을 사용하지 못하는 상황의 모형이다. 웹소켓을 실제로 끊는 실험은 아래 게임 경로를 쓴다.</li></ol></figure>
+
+<h2 id="game"><span class="section-no">16.8</span> 실제 두 캐릭터를 움직이는 실습과 맞춰 보기</h2>
+<a href="07-persistence.html#handin">7장의 반복 반납용 콘텐츠와 별도 실습 DB</a>를 준비한다. 아래는 그 콘텐츠를 생성한 뒤 해당 실습 서버만 띄우는 순서다. 이미 실행 중인 다른 콘텐츠의 서버와 섞지 않는다. 이 경로는 기존 사냥과 제작을 확인한다. 공동 보관을 추가한 서버가 필요하지 않다.
+<pre><code>node tools/exercises/collect-handin.mjs --out .runtime/exercise/collect
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -ContentRoot .runtime/exercise/collect
+dotnet run --project tools/SirupSaga.PracticeClient -- handin --cut-ms 30</code></pre>
+<h3>① 같은 파티에 실제로 들어왔는가?</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.PracticeClient/HandinScenario.cs">tools/SirupSaga.PracticeClient/HandinScenario.cs</a> 22–45행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="22">    report.AppendLine($<span class="s">&quot;| {step} | {expected} | {observed}{(pass ? &quot;</span><span class="s">&quot; : &quot;</span> (**불일치**)<span class="s">&quot;)} |&quot;</span>);</span>
+<span class="line" data-ln="23">    Console.WriteLine($<span class="s">&quot;{(pass ? &quot;</span>PASS<span class="s">&quot; : &quot;</span>FAIL<span class="s">&quot;)} {step}: {observed}&quot;</span>);</span>
+<span class="line" data-ln="24">}</span>
+<span class="line" data-ln="25"></span>
+<span class="line" data-ln="26"><span class="c">// 사망은 이 실습의 대상이 아니다. 긴 사냥 동안 접촉 피해로 죽지 않도록 HP를 올려 둔다.</span></span>
+<span class="line" data-ln="27">Task Sturdy(Player player) =&gt; lab.SqlAsync(<span class="s">&quot;UPDATE Characters SET Hp=5000,MaxHp=5000 WHERE CharacterId=@id&quot;</span>, <span class="k">false</span>,</span>
+<span class="line" data-ln="28">    (<span class="s">&quot;id&quot;</span>, Guid.Parse(player.Character.CharacterId).ToString(<span class="s">&quot;N&quot;</span>)));</span>
+<span class="line" data-ln="29"><span class="k">await</span> <span class="k">using</span> <span class="k">var</span> a = <span class="k">await</span> lab.JoinAsync(<span class="s">&quot;ha&quot;</span>, 1, Sturdy, 900);</span>
+<span class="line" data-ln="30"><span class="k">await</span> <span class="k">using</span> <span class="k">var</span> b = <span class="k">await</span> lab.JoinAsync(<span class="s">&quot;hb&quot;</span>, 1, Sturdy, 900);</span>
+<span class="line" data-ln="31"><span class="k">var</span> aId = Guid.Parse(a.Player.Character.CharacterId);</span>
+<span class="line" data-ln="32"><span class="k">var</span> bId = Guid.Parse(b.Player.Character.CharacterId);</span>
+<span class="line" data-ln="33"></span>
+<span class="line" data-ln="34"><span class="c">// 1. 파티</span></span>
+<span class="line" data-ln="35"><span class="k">await</span> SocialAsync(a.Player, <span class="k">new</span> SocialIntent { OperationId = Guid.NewGuid(), Action = 4, ExpectedRevision = Revision(a.Player) });</span>
+<span class="line noted" data-n1 data-ln="❶ 36"><span class="k">var</span> party = <span class="k">await</span> a.Player.Wait&lt;SocialFull&gt;(s =&gt; s.PartyId != Guid.Empty);</span>
+<span class="line" data-ln="37">a.Player.Social = party;</span>
+<span class="line" data-ln="38"><span class="k">await</span> SocialAsync(a.Player, <span class="k">new</span> SocialIntent { OperationId = Guid.NewGuid(), Action = 5, TargetName = b.Player.Character.Name, ExpectedRevision = party.Revision });</span>
+<span class="line" data-ln="39"><span class="k">var</span> invited = <span class="k">await</span> b.Player.Wait&lt;SocialFull&gt;(s =&gt; s.Invitations.Any(i =&gt; i.ToCharacterId == bId &amp;&amp; i.PartyId == party.PartyId));</span>
+<span class="line" data-ln="40">b.Player.Social = invited;</span>
+<span class="line" data-ln="41"><span class="k">await</span> SocialAsync(b.Player, <span class="k">new</span> SocialIntent { OperationId = Guid.NewGuid(), Action = 6, InvitationId = invited.Invitations.First(i =&gt; i.PartyId == party.PartyId).InvitationId, ExpectedRevision = invited.Revision });</span>
+<span class="line" data-ln="42"><span class="k">var</span> joined = <span class="k">await</span> b.Player.Wait&lt;SocialFull&gt;(s =&gt; s.PartyId == party.PartyId &amp;&amp; s.PartyMembers.Length == 2);</span>
+<span class="line" data-ln="43">Row(<span class="s">&quot;A가 파티를 만들고 B를 초대, B 수락&quot;</span>, <span class="s">&quot;파티 2명&quot;</span>, $<span class="s">&quot;{joined.PartyMembers.Length}명&quot;</span>, joined.PartyMembers.Length == 2);</span>
+<span class="line" data-ln="44"><span class="c">// A의 GameNode가 파티 투영을 새로 읽을 때까지 기다린다(1초 주기).</span></span>
+<span class="line" data-ln="45"><span class="k">await</span> Task.Delay(1500);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 두 캐릭터를 준비하고 초대와 가입 결과를 읽는다. 초대를 보냈다는 사실과 실제 멤버 목록에 들어왔다는 사실을 나눈다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.PracticeClient/HandinScenario.cs">tools/SirupSaga.PracticeClient/HandinScenario.cs</a> 185–201행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="185"><span class="k">private</span> <span class="k">static</span> <span class="k">long</span> Revision(Player player) =&gt; player.Seen.OfType&lt;SocialFull&gt;().LastOrDefault()?.Revision ?? player.Social.Revision;</span>
+<span class="line" data-ln="186"></span>
+<span class="line" data-ln="187"><span class="k">private</span> <span class="k">static</span> <span class="k">async</span> Task SocialAsync(Player player, SocialIntent intent)</span>
+<span class="line" data-ln="188">{</span>
+<span class="line noted" data-n1 data-ln="❶ 189">    <span class="k">await</span> player.Send(PacketId.SocialUse, player.Use(intent));</span>
+<span class="line" data-ln="190">    <span class="k">var</span> result = <span class="k">await</span> player.Wait&lt;SocialResult&gt;(r =&gt; r.OperationId == intent.OperationId &amp;&amp; r.Code != <span class="s">&quot;Pending&quot;</span>);</span>
+<span class="line" data-ln="191">    <span class="k">if</span> (!result.Accepted) <span class="k">throw</span> <span class="k">new</span> PersistenceException(<span class="s">&quot;social_&quot;</span> + result.Code);</span>
+<span class="line" data-ln="192">}</span>
+<span class="line" data-ln="193"></span>
+<span class="line" data-ln="194"><span class="c">// 레벨이 오르면 Exp 열은 줄어든다. 지난 레벨의 요구량을 더한 누적값으로 센다.</span></span>
+<span class="line" data-ln="195"><span class="k">private</span> <span class="k">static</span> <span class="k">async</span> Task&lt;<span class="k">long</span>&gt; Exp(Lab lab, Guid id)</span>
+<span class="line" data-ln="196">{</span>
+<span class="line" data-ln="197">    <span class="k">long</span> level = <span class="k">await</span> lab.SqlAsync(<span class="s">&quot;SELECT Level FROM Characters WHERE CharacterId=@id&quot;</span>, <span class="k">true</span>, (<span class="s">&quot;id&quot;</span>, id.ToString(<span class="s">&quot;N&quot;</span>)));</span>
+<span class="line" data-ln="198">    <span class="k">long</span> total = <span class="k">await</span> lab.SqlAsync(<span class="s">&quot;SELECT Exp FROM Characters WHERE CharacterId=@id&quot;</span>, <span class="k">true</span>, (<span class="s">&quot;id&quot;</span>, id.ToString(<span class="s">&quot;N&quot;</span>)));</span>
+<span class="line" data-ln="199">    <span class="k">for</span> (<span class="k">int</span> passed = 1; passed &lt; level; passed++) total += lab.Content.Combat.ExpToNext(passed);</span>
+<span class="line" data-ln="200">    <span class="k">return</span> total;</span>
+<span class="line" data-ln="201">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 파티를 바꾸는 요청과 경험치를 조회하는 기준을 찾는다. 파티가 공유한 경험치만으로 가방 속 물건의 주인을 판단할 수 없다.</li></ol></figure>
+<h3>② 어느 가방에 들어갔는가?</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.PracticeClient/HandinScenario.cs">tools/SirupSaga.PracticeClient/HandinScenario.cs</a> 48–68행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="48"><span class="k">long</span> expA = <span class="k">await</span> Exp(lab, aId), expB = <span class="k">await</span> Exp(lab, bId);</span>
+<span class="line" data-ln="49"><span class="k">int</span> kills = 0, shells = 0;</span>
+<span class="line" data-ln="50"><span class="k">var</span> clock = Stopwatch.StartNew();</span>
+<span class="line" data-ln="51"><span class="k">while</span> (shells &lt; ShellsNeeded &amp;&amp; clock.Elapsed.TotalSeconds &lt; 600)</span>
+<span class="line" data-ln="52">{</span>
+<span class="line" data-ln="53">    <span class="k">var</span> mob = <span class="k">await</span> WaitMonsterAsync(a);</span>
+<span class="line" data-ln="54">    <span class="k">if</span> (!<span class="k">await</span> a.ApproachAsync((mob.Slot, mob.Generation), 20, 80)) <span class="k">continue</span>;</span>
+<span class="line" data-ln="55">    <span class="k">bool</span> killed = <span class="k">false</span>;</span>
+<span class="line" data-ln="56">    <span class="k">for</span> (<span class="k">int</span> swing = 0; swing &lt; 12 &amp;&amp; !killed; swing++)</span>
+<span class="line" data-ln="57">    {</span>
+<span class="line" data-ln="58">        <span class="k">await</span> a.ApproachAsync((mob.Slot, mob.Generation), 20, 80);</span>
+<span class="line" data-ln="59">        <span class="k">var</span> attack = a.Attack((mob.Slot, mob.Generation));</span>
+<span class="line noted" data-n1 data-ln="❶ 60">        <span class="k">await</span> a.Player.Send(PacketId.AttackUse, attack);</span>
+<span class="line" data-ln="61">        <span class="k">var</span> result = <span class="k">await</span> a.Player.Wait&lt;AttackResult&gt;(r =&gt; r.AttackId == attack.AttackId);</span>
+<span class="line" data-ln="62">        killed = result.Killed || result.Code <span class="k">is</span> <span class="s">&quot;TargetDead&quot;</span> or <span class="s">&quot;StaleTarget&quot;</span>;</span>
+<span class="line" data-ln="63">        <span class="k">await</span> Task.Delay(550);</span>
+<span class="line" data-ln="64">    }</span>
+<span class="line" data-ln="65">    <span class="k">if</span> (!killed) <span class="k">continue</span>;</span>
+<span class="line" data-ln="66">    kills++;</span>
+<span class="line" data-ln="67">    <span class="k">await</span> Task.Delay(1200);</span>
+<span class="line" data-ln="68">    a.Refresh();</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 누가 공격했는지, 목표가 어느 개체였는지 확인한다. 쓰러뜨린 수와 필요한 껍질 개수는 같은 숫자일 필요가 없다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.PracticeClient/HandinScenario.cs">tools/SirupSaga.PracticeClient/HandinScenario.cs</a> 69–87행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="69">    <span class="k">var</span> drops = a.Player.Seen.OfType&lt;CombatFull&gt;().LastOrDefault()?.Drops ?? [];</span>
+<span class="line" data-ln="70">    <span class="k">foreach</span> (<span class="k">var</span> drop <span class="k">in</span> drops.Where(d =&gt; !d.IsMesos &amp;&amp; d.ItemId == Shell &amp;&amp; d.OwnerCharacterId == aId))</span>
+<span class="line" data-ln="71">    {</span>
+<span class="line" data-ln="72">        <span class="k">if</span> (!<span class="k">await</span> a.WalkToAsync(drop.X, 20)) <span class="k">continue</span>;</span>
+<span class="line noted" data-n1 data-ln="❶ 73">        <span class="k">var</span> pickup = <span class="k">new</span> DropPickup</span>
+<span class="line" data-ln="74">        {</span>
+<span class="line" data-ln="75">            OperationId = Guid.NewGuid(), DropId = drop.DropId, MapId = a.Player.Map.MapId, BaselineId = a.Player.Map.BaselineId,</span>
+<span class="line" data-ln="76">            SessionGeneration = a.Player.Auth.SessionGeneration, OwnerEpoch = a.Player.Map.OwnerEpoch</span>
+<span class="line" data-ln="77">        };</span>
+<span class="line" data-ln="78">        <span class="k">await</span> a.Player.Send(PacketId.DropPickup, pickup);</span>
+<span class="line" data-ln="79">        <span class="k">var</span> picked = <span class="k">await</span> a.Player.Wait&lt;PickupResult&gt;(r =&gt; r.OperationId == pickup.OperationId &amp;&amp; r.Status != <span class="s">&quot;Pending&quot;</span>);</span>
+<span class="line" data-ln="80">        <span class="k">if</span> (picked.Accepted) shells++;</span>
+<span class="line" data-ln="81">    }</span>
+<span class="line" data-ln="82">    Console.WriteLine($<span class="s">&quot;  처치 {kills}회, 껍질 {shells}개 ({clock.Elapsed.TotalSeconds:0}초)&quot;</span>);</span>
+<span class="line" data-ln="83">}</span>
+<span class="line" data-ln="84"><span class="k">long</span> gainA = <span class="k">await</span> Exp(lab, aId) - expA, gainB = <span class="k">await</span> Exp(lab, bId) - expB;</span>
+<span class="line" data-ln="85">Row($<span class="s">&quot;달팽이 {kills}마리 처치&quot;</span>, $<span class="s">&quot;EXP 총 {kills * 3}을 파티가 나눔&quot;</span>, $<span class="s">&quot;A +{gainA}, B +{gainB}&quot;</span>, gainA + gainB == kills * 3 &amp;&amp; gainB &gt; 0);</span>
+<span class="line" data-ln="86">Row(<span class="s">&quot;껍질 줍기&quot;</span>, $<span class="s">&quot;{ShellsNeeded}개 이상&quot;</span>, $<span class="s">&quot;{shells}개&quot;</span>, shells &gt;= ShellsNeeded);</span>
+<span class="line" data-ln="87"><span class="k">if</span> (shells &lt; ShellsNeeded) <span class="k">return</span> Finish(lab, report, <span class="k">false</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 줍기 요청의 송신자는 A다. 동료도 아이템을 받았다고 가정하면 여기에서 잘못된 그림을 그리게 된다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.PracticeClient/HandinScenario.cs">tools/SirupSaga.PracticeClient/HandinScenario.cs</a> 203–229행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="203">    <span class="k">private</span> <span class="k">static</span> <span class="k">async</span> Task&lt;ActorView&gt; WaitMonsterAsync(Bot bot)</span>
+<span class="line" data-ln="204">    {</span>
+<span class="line" data-ln="205">        <span class="k">var</span> clock = Stopwatch.StartNew();</span>
+<span class="line" data-ln="206">        <span class="k">while</span> (clock.Elapsed.TotalSeconds &lt; 30)</span>
+<span class="line" data-ln="207">        {</span>
+<span class="line" data-ln="208">            bot.Refresh();</span>
+<span class="line" data-ln="209">            <span class="k">if</span> (bot.NearestMonster() <span class="k">is</span> { } monster) <span class="k">return</span> monster;</span>
+<span class="line noted" data-n1 data-ln="❶ 210">            <span class="c">// 다시 나타난 몬스터는 ActorSpawn으로 온다.</span></span>
+<span class="line" data-ln="211">            <span class="k">await</span> Task.Delay(200);</span>
+<span class="line" data-ln="212">        }</span>
+<span class="line" data-ln="213">        <span class="k">throw</span> <span class="k">new</span> InvalidOperationException(<span class="s">&quot;몬스터가 다시 나타나지 않았다.&quot;</span>);</span>
+<span class="line" data-ln="214">    }</span>
+<span class="line" data-ln="215"></span>
+<span class="line" data-ln="216">    <span class="k">private</span> <span class="k">static</span> <span class="k">async</span> Task&lt;List&lt;ActorView&gt;&gt; SnapshotAsync(Player player)</span>
+<span class="line" data-ln="217">    {</span>
+<span class="line" data-ln="218">        <span class="k">var</span> actors = <span class="k">new</span> List&lt;ActorView&gt;();</span>
+<span class="line" data-ln="219">        <span class="k">for</span> (<span class="k">int</span> chunk = 0; chunk &lt; player.Map.ChunkCount; chunk++)</span>
+<span class="line" data-ln="220">            actors.AddRange((<span class="k">await</span> player.Wait&lt;SnapshotChunk&gt;(s =&gt; s.SnapshotId == player.Map.SnapshotId)).Actors);</span>
+<span class="line" data-ln="221">        <span class="k">return</span> actors;</span>
+<span class="line" data-ln="222">    }</span>
+<span class="line" data-ln="223"></span>
+<span class="line" data-ln="224">    <span class="k">private</span> <span class="k">static</span> <span class="k">async</span> Task&lt;NpcResult&gt; NpcAsync(Player player, Guid operation) =&gt;</span>
+<span class="line" data-ln="225">        <span class="k">await</span> player.Wait&lt;NpcResult&gt;(r =&gt; r.OperationId == operation &amp;&amp; r.Status != <span class="s">&quot;Pending&quot;</span> &amp;&amp; r.Code != <span class="s">&quot;Pending&quot;</span>);</span>
+<span class="line" data-ln="226"></span>
+<span class="line" data-ln="227">    <span class="k">private</span> <span class="k">static</span> Dictionary&lt;<span class="k">int</span>, <span class="k">long</span>&gt; Count(InventoryFull inventory) =&gt;</span>
+<span class="line" data-ln="228">        inventory.Items.GroupBy(i =&gt; i.ItemId).ToDictionary(g =&gt; g.Key, g =&gt; g.Sum(i =&gt; (<span class="k">long</span>)i.Quantity));</span>
+<span class="line" data-ln="229">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 새로 나타난 몬스터와 이전 개체를 구분한다. 마지막 Count는 칸마다 나뉜 같은 종류의 수량을 모아 본다.</li></ol></figure>
+<h3>③ 파티 처치 수를 기여 수로 복사해도 될까?</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/QuestKillCreditRepository.cs">src/Server/SirupSaga.Persistence/QuestKillCreditRepository.cs</a> 13–33행 · 개정판</figcaption><pre tabindex="0"><code><span class="line noted" data-n1 data-ln="❶ 13"><span class="c">// Quest 2 remains source-accurate: an empty RequiredMobKills gives no credit.</span></span>
+<span class="line" data-ln="14"><span class="k">private</span> <span class="k">async</span> Task&lt;NpcQuestSnapshot?&gt; ApplyQuestKillCredits(DbSession s,DbTransaction tx,<span class="k">string</span> killId,<span class="k">string</span> characterId,<span class="k">int</span> mobId,NpcRules rules,CancellationToken ct)</span>
+<span class="line" data-ln="15">{</span>
+<span class="line" data-ln="16">    <span class="k">var</span> active=<span class="k">await</span> SelectAsync(s,<span class="k">new</span> Query(<span class="s">&quot;CharacterQuests&quot;</span>).Where(<span class="s">&quot;CharacterId&quot;</span>,characterId).Where(<span class="s">&quot;Status&quot;</span>,1).OrderBy(<span class="s">&quot;QuestId&quot;</span>),tx,ct);</span>
+<span class="line" data-ln="17">    <span class="k">bool</span> changed=<span class="k">false</span>;</span>
+<span class="line" data-ln="18">    <span class="k">long</span> revision=0;</span>
+<span class="line" data-ln="19">    <span class="k">foreach</span>(<span class="k">var</span> quest <span class="k">in</span> active)</span>
+<span class="line" data-ln="20">    {</span>
+<span class="line" data-ln="21">        <span class="k">var</span> requirements=rules.RequiredMobKills(quest.Int(<span class="s">&quot;QuestId&quot;</span>));</span>
+<span class="line" data-ln="22">        Require(requirements.Length&lt;=32&amp;&amp;requirements.All(k=&gt;k.MobId&gt;0&amp;&amp;k.Count&gt;0)&amp;&amp;requirements.Select(k=&gt;k.MobId).Distinct().Count()==requirements.Length,<span class="s">&quot;invalid_quest_kill_requirements&quot;</span>);</span>
+<span class="line" data-ln="23">        <span class="k">var</span> target=requirements.FirstOrDefault(k=&gt;k.MobId==mobId);</span>
+<span class="line" data-ln="24">        <span class="k">if</span>(target <span class="k">is</span> <span class="k">null</span>)<span class="k">continue</span>;</span>
+<span class="line" data-ln="25">        <span class="k">var</span> generation=quest.Long(<span class="s">&quot;Generation&quot;</span>);</span>
+<span class="line" data-ln="26">        <span class="c">// The uniqueness key intentionally excludes generation. An old kill</span></span>
+<span class="line" data-ln="27">        <span class="c">// cannot award another count after forfeit/restart of the quest.</span></span>
+<span class="line" data-ln="28">        <span class="k">string</span> insert=sessions.Provider.Name==<span class="s">&quot;mysql&quot;</span>?<span class="s">&quot;INSERT IGNORE&quot;</span>:<span class="s">&quot;INSERT OR IGNORE&quot;</span>;</span>
+<span class="line" data-ln="29">        <span class="k">int</span> credited=<span class="k">await</span> ExecuteAsync(s,$<span class="s">&quot;{insert} INTO QuestKillCredits(KillRewardId,CharacterId,QuestId,Generation,MobId) SELECT @killId,@characterId,@questId,@generation,@mobId WHERE EXISTS(SELECT 1 FROM CharacterQuests WHERE CharacterId=@characterId AND QuestId=@questId AND Status=1 AND Generation=@generation)&quot;</span>,</span>
+<span class="line" data-ln="30">            <span class="k">new</span>{killId,characterId,questId=quest.Int(<span class="s">&quot;QuestId&quot;</span>),generation,mobId},tx,ct);</span>
+<span class="line" data-ln="31">        <span class="k">if</span>(credited==0)<span class="k">continue</span>;</span>
+<span class="line" data-ln="32">        <span class="k">var</span> previous=(<span class="k">await</span> SelectAsync(s,<span class="k">new</span> Query(<span class="s">&quot;CharacterQuestKills&quot;</span>).Where(<span class="s">&quot;CharacterId&quot;</span>,characterId).Where(<span class="s">&quot;QuestId&quot;</span>,quest.Int(<span class="s">&quot;QuestId&quot;</span>)).Where(<span class="s">&quot;MobId&quot;</span>,mobId),tx,ct)).SingleOrDefault();</span>
+<span class="line" data-ln="33">        <span class="k">int</span> count=previous?.Int(<span class="s">&quot;Count&quot;</span>)??0;</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 처치 목표가 있는 퀘스트에서 같은 처치의 반영을 중복하지 않게 하는 경로다. 수집 의뢰의 목표 목록은 비어 있다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/QuestKillCreditRepository.cs">src/Server/SirupSaga.Persistence/QuestKillCreditRepository.cs</a> 34–53행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="34">            Require(count&gt;=0,<span class="s">&quot;invalid_quest_kill_count&quot;</span>);</span>
+<span class="line" data-ln="35">            <span class="k">if</span>(count&gt;=target.Count)<span class="k">continue</span>;</span>
+<span class="line" data-ln="36">            <span class="k">if</span>(!changed)</span>
+<span class="line" data-ln="37">            {</span>
+<span class="line" data-ln="38">                <span class="k">await</span> ExecuteAsync(s,$<span class="s">&quot;{insert} INTO NpcCharacterMetadata(CharacterId) VALUES(@characterId)&quot;</span>,<span class="k">new</span>{characterId},tx,ct);</span>
+<span class="line" data-ln="39">                revision=(<span class="k">await</span> SelectAsync(s,<span class="k">new</span> Query(<span class="s">&quot;NpcCharacterMetadata&quot;</span>).Where(<span class="s">&quot;CharacterId&quot;</span>,characterId),tx,ct)).Single().Long(<span class="s">&quot;QuestRevision&quot;</span>);</span>
+<span class="line" data-ln="40">                Require(revision&lt;<span class="k">long</span>.MaxValue,<span class="s">&quot;quest_revision_overflow&quot;</span>);</span>
+<span class="line" data-ln="41">            }</span>
+<span class="line" data-ln="42">            <span class="k">if</span>(previous <span class="k">is</span> <span class="k">null</span>)</span>
+<span class="line noted" data-n1 data-ln="❶ 43">                <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;INSERT INTO CharacterQuestKills(CharacterId,QuestId,MobId,Count) VALUES(@characterId,@questId,@mobId,1)&quot;</span>,<span class="k">new</span>{characterId,questId=quest.Int(<span class="s">&quot;QuestId&quot;</span>),mobId},tx,ct);</span>
+<span class="line" data-ln="44">            <span class="k">else</span></span>
+<span class="line" data-ln="45">                Require(<span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;UPDATE CharacterQuestKills SET Count=@next WHERE CharacterId=@characterId AND QuestId=@questId AND MobId=@mobId AND Count=@expected AND EXISTS(SELECT 1 FROM CharacterQuests WHERE CharacterId=@characterId AND QuestId=@questId AND Status=1 AND Generation=@generation)&quot;</span>,</span>
+<span class="line" data-ln="46">                    <span class="k">new</span>{characterId,questId=quest.Int(<span class="s">&quot;QuestId&quot;</span>),mobId,next=count+1,expected=count,generation},tx,ct)==1,<span class="s">&quot;quest_generation_conflict&quot;</span>);</span>
+<span class="line" data-ln="47">            changed=<span class="k">true</span>;</span>
+<span class="line" data-ln="48">        }</span>
+<span class="line" data-ln="49">        <span class="k">if</span>(!changed)<span class="k">return</span> <span class="k">null</span>;</span>
+<span class="line" data-ln="50">        Require(<span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;UPDATE NpcCharacterMetadata SET QuestRevision=QuestRevision+1 WHERE CharacterId=@characterId AND QuestRevision=@expected&quot;</span>,<span class="k">new</span>{characterId,expected=revision},tx,ct)==1,<span class="s">&quot;quest_revision_conflict&quot;</span>);</span>
+<span class="line" data-ln="51">        <span class="k">return</span> (<span class="k">await</span> ReadNpcCharacter(s,tx,characterId,ct)).Quests;</span>
+<span class="line" data-ln="52">    }</span>
+<span class="line" data-ln="53">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 처치 기록의 변경은 가방에서 껍질 하나를 맡겼다는 증거가 아니다. 공동 보관을 실제 게임에 붙이면 기여 작업에 별도 식별자가 필요하다.</li></ol></figure>
+<h3>④ 대화 메뉴의 3번은 어느 3번인가?</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.PracticeClient/HandinScenario.cs">tools/SirupSaga.PracticeClient/HandinScenario.cs</a> 89–110행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="89"><span class="c">// 3. NPC 앞으로 이동. 사다리를 오르는 대신 접속을 끊고 저장 위치를 옮긴다(실습 도구에서만).</span></span>
+<span class="line" data-ln="90"><span class="k">await</span> a.Player.DisposeAsync();</span>
+<span class="line" data-ln="91"><span class="k">var</span> again = lab.NewPlayer(900);</span>
+<span class="line" data-ln="92"><span class="k">await</span> again.SignIn(a.Player);</span>
+<span class="line" data-ln="93"><span class="k">var</span> ticket = <span class="k">await</span> again.TicketAfterRelease(1);</span>
+<span class="line" data-ln="94"><span class="k">await</span> lab.PlaceAsync(again, 100000000, 440, 100);</span>
+<span class="line" data-ln="95"><span class="k">await</span> again.Authenticate(lab.Content, ticket);</span>
+<span class="line" data-ln="96"><span class="k">var</span> actors = <span class="k">await</span> SnapshotAsync(again);</span>
+<span class="line" data-ln="97"><span class="k">var</span> npc = actors.First(v =&gt; v.ContentId.Contains(<span class="s">&quot;1022004&quot;</span>, StringComparison.Ordinal));</span>
+<span class="line noted" data-n1 data-ln="❶ 98"><span class="k">await</span> again.RequestAssets();</span>
+<span class="line" data-ln="99"><span class="k">var</span> before = Count(again.Inventory);</span>
+<span class="line" data-ln="100"><span class="k">long</span> potionsBefore = before.GetValueOrDefault(Reward), shellsBefore = before.GetValueOrDefault(Shell);</span>
+<span class="line" data-ln="101">Row(<span class="s">&quot;NPC 앞에서 다시 접속&quot;</span>, <span class="s">&quot;저장된 껍질이 그대로&quot;</span>, $<span class="s">&quot;껍질 {shellsBefore}, 포션 {potionsBefore}&quot;</span>, shellsBefore &gt;= ShellsNeeded);</span>
+<span class="line" data-ln="102"></span>
+<span class="line" data-ln="103"><span class="c">// 4. 반납 대화</span></span>
+<span class="line" data-ln="104"><span class="k">var</span> open = <span class="k">new</span> NpcOpen</span>
+<span class="line" data-ln="105">{</span>
+<span class="line" data-ln="106">    Intent = <span class="k">new</span> NpcOpenIntent { OperationId = Guid.NewGuid(), ActorSlot = npc.Slot, ActorGeneration = npc.Generation },</span>
+<span class="line" data-ln="107">    MapId = again.Map.MapId, BaselineId = again.Map.BaselineId, SessionGeneration = again.Auth.SessionGeneration, OwnerEpoch = again.Map.OwnerEpoch</span>
+<span class="line" data-ln="108">};</span>
+<span class="line" data-ln="109"><span class="k">await</span> again.Send(PacketId.NpcOpen, open);</span>
+<span class="line" data-ln="110"><span class="k">var</span> reply = <span class="k">await</span> NpcAsync(again, open.Intent.OperationId);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 다시 접속해 제작 전 가방을 확인하고 장인을 찾는다. 비교 기준은 사냥 직후의 추측 대신 현재 가방에서 얻는다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.PracticeClient/HandinScenario.cs">tools/SirupSaga.PracticeClient/HandinScenario.cs</a> 111–127행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="111">Row(<span class="s">&quot;제작 NPC와 대화 열기&quot;</span>, <span class="s">&quot;Accepted&quot;</span>, reply.Code, reply.Accepted);</span>
+<span class="line" data-ln="112">NpcUse Step(<span class="k">int</span> action, <span class="k">int</span> choice = 0, <span class="k">long</span> number = 0) =&gt; <span class="k">new</span>()</span>
+<span class="line" data-ln="113">{</span>
+<span class="line" data-ln="114">    Intent = <span class="k">new</span> NpcInputIntent</span>
+<span class="line" data-ln="115">    {</span>
+<span class="line" data-ln="116">        OperationId = Guid.NewGuid(), ConversationId = reply.ConversationId, ExpectedStepId = reply.StepId, Action = action,</span>
+<span class="line" data-ln="117">        Choice = choice, Number = number, ExpectedInventoryRevision = again.Inventory.Revision</span>
+<span class="line" data-ln="118">    },</span>
+<span class="line" data-ln="119">    MapId = again.Map.MapId, BaselineId = again.Map.BaselineId, SessionGeneration = again.Auth.SessionGeneration, OwnerEpoch = again.Map.OwnerEpoch</span>
+<span class="line" data-ln="120">};</span>
+<span class="line noted" data-n1 data-ln="❶ 121"><span class="k">foreach</span> (<span class="k">var</span> (label, action, choice, number) <span class="k">in</span> <span class="k">new</span>[] { (<span class="s">&quot;기타 제작 선택&quot;</span>, Choose, 2, 0), (<span class="s">&quot;껍질 반납 조합식 선택&quot;</span>, Choose, 3, 0), (<span class="s">&quot;수량 1 입력&quot;</span>, Number, 0, 1) })</span>
+<span class="line" data-ln="122">{</span>
+<span class="line" data-ln="123">    <span class="k">var</span> use = Step(action, choice, number);</span>
+<span class="line" data-ln="124">    <span class="k">await</span> again.Send(PacketId.NpcUse, use);</span>
+<span class="line" data-ln="125">    reply = <span class="k">await</span> NpcAsync(again, use.Intent.OperationId);</span>
+<span class="line" data-ln="126">    Row(label, <span class="s">&quot;Accepted&quot;</span>, reply.Code, reply.Accepted);</span>
+<span class="line" data-ln="127">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 먼저 제작 메뉴 2를 거친 다음 조합식 3을 고른다. 10장에서 장인의 첫 화면에서 고른 의뢰 3과 다른 경로다.</li></ol></figure>
+<h3>⑤ 같은 반납을 다시 보내면</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.PracticeClient/HandinScenario.cs">tools/SirupSaga.PracticeClient/HandinScenario.cs</a> 129–145행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="129"><span class="c">// 5. 확인을 보내고 응답을 읽기 전에 연결을 끊는다.</span></span>
+<span class="line" data-ln="130"><span class="k">var</span> confirm = Step(Yes);</span>
+<span class="line" data-ln="131"><span class="k">await</span> again.Send(PacketId.NpcUse, confirm);</span>
+<span class="line" data-ln="132"><span class="c">// 반납 확인을 보낸 뒤 이 시간이 지나면 끊는다. 짧으면 커밋 앞, 길면 커밋 뒤가 된다.</span></span>
+<span class="line" data-ln="133"><span class="k">await</span> Task.Delay(cutMs);</span>
+<span class="line" data-ln="134"><span class="k">await</span> again.DisposeAsync();</span>
+<span class="line" data-ln="135"><span class="k">var</span> moved = lab.NewPlayer(900);</span>
+<span class="line" data-ln="136"><span class="k">await</span> moved.SignIn(a.Player);</span>
+<span class="line noted" data-n1 data-ln="❶ 137"><span class="k">await</span> moved.Authenticate(lab.Content, <span class="k">await</span> moved.TicketAfterRelease(2));</span>
+<span class="line" data-ln="138"><span class="k">await</span> moved.RequestAssets();</span>
+<span class="line" data-ln="139"><span class="k">var</span> after = Count(moved.Inventory);</span>
+<span class="line" data-ln="140"><span class="k">var</span> operation = confirm.Intent.OperationId.ToString(<span class="s">&quot;N&quot;</span>);</span>
+<span class="line" data-ln="141"><span class="k">long</span> receipts = <span class="k">await</span> lab.SqlAsync(<span class="s">&quot;SELECT COUNT(*) FROM NpcOperations WHERE OperationId=@id&quot;</span>, <span class="k">true</span>, (<span class="s">&quot;id&quot;</span>, operation));</span>
+<span class="line" data-ln="142"><span class="k">bool</span> committed = receipts == 1;</span>
+<span class="line" data-ln="143">Row(<span class="s">&quot;확인 직후 연결 끊기 → 채널 2로 재접속&quot;</span>, <span class="s">&quot;반납이 전부 반영되었거나 전혀 반영되지 않음&quot;</span>,</span>
+<span class="line" data-ln="144">    $<span class="s">&quot;영수증 {receipts}, 껍질 {after.GetValueOrDefault(Shell)}, 포션 {after.GetValueOrDefault(Reward)}&quot;</span>,</span>
+<span class="line" data-ln="145">    receipts &lt;= 1 &amp;&amp; after.GetValueOrDefault(Shell) == shellsBefore - (committed ? ShellsNeeded : 0) &amp;&amp; after.GetValueOrDefault(Reward) == potionsBefore + (committed ? 1 : 0));</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 실제로 응답을 기다리지 않고 연결을 닫은 뒤 채널 2로 들어간다. 30ms는 끊기 전 대기 시간이며 DB 확정 시각을 고정하지 않는다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.PracticeClient/HandinScenario.cs">tools/SirupSaga.PracticeClient/HandinScenario.cs</a> 147–175행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="147"><span class="c">// 6. 같은 요청을 같은 OperationId로 다시 보낸다.</span></span>
+<span class="line" data-ln="148"><span class="k">var</span> resend = <span class="k">new</span> NpcUse</span>
+<span class="line" data-ln="149">{</span>
+<span class="line noted" data-n1 data-ln="❶ 150">    Intent = confirm.Intent, MapId = moved.Map.MapId, BaselineId = moved.Map.BaselineId,</span>
+<span class="line" data-ln="151">    SessionGeneration = moved.Auth.SessionGeneration, OwnerEpoch = moved.Map.OwnerEpoch</span>
+<span class="line" data-ln="152">};</span>
+<span class="line" data-ln="153"><span class="k">await</span> moved.Send(PacketId.NpcUse, resend);</span>
+<span class="line" data-ln="154"><span class="k">var</span> replayed = <span class="k">await</span> NpcAsync(moved, confirm.Intent.OperationId);</span>
+<span class="line" data-ln="155">moved.Discard();</span>
+<span class="line" data-ln="156"><span class="c">// 서버는 InventoryRequest를 접속마다 1초에 한 번만 받고 나머지는 응답 없이 버린다.</span></span>
+<span class="line" data-ln="157"><span class="k">await</span> Task.Delay(1100);</span>
+<span class="line" data-ln="158"><span class="k">await</span> moved.RequestAssets();</span>
+<span class="line" data-ln="159"><span class="k">var</span> final = Count(moved.Inventory);</span>
+<span class="line" data-ln="160"><span class="k">long</span> finalReceipts = <span class="k">await</span> lab.SqlAsync(<span class="s">&quot;SELECT COUNT(*) FROM NpcOperations WHERE OperationId=@id&quot;</span>, <span class="k">true</span>, (<span class="s">&quot;id&quot;</span>, operation));</span>
+<span class="line" data-ln="161">Row(<span class="s">&quot;같은 OperationId로 다시 보내기&quot;</span>, <span class="s">&quot;보상이 두 번 지급되지 않음&quot;</span>,</span>
+<span class="line" data-ln="162">    $<span class="s">&quot;{replayed.Code}, 영수증 {finalReceipts}, 껍질 {final.GetValueOrDefault(Shell)}, 포션 {final.GetValueOrDefault(Reward)}&quot;</span>,</span>
+<span class="line" data-ln="163">    finalReceipts &lt;= 1 &amp;&amp; final.GetValueOrDefault(Reward) &lt;= potionsBefore + 1 &amp;&amp; final.GetValueOrDefault(Shell) &gt;= shellsBefore - ShellsNeeded);</span>
+<span class="line" data-ln="164"></span>
+<span class="line" data-ln="165"><span class="c">// 7. 결과를 모를 때 클라이언트가 확인하는 요청이다. 아무것도 다시 적용하지 않고 영수증을 돌려준다.</span></span>
+<span class="line" data-ln="166"><span class="k">await</span> moved.Send(PacketId.NpcQuery, <span class="k">new</span> NpcQuery</span>
+<span class="line" data-ln="167">{</span>
+<span class="line" data-ln="168">    Intent = confirm.Intent, MapId = moved.Map.MapId, BaselineId = moved.Map.BaselineId,</span>
+<span class="line" data-ln="169">    SessionGeneration = moved.Auth.SessionGeneration, OwnerEpoch = moved.Map.OwnerEpoch</span>
+<span class="line" data-ln="170">});</span>
+<span class="line" data-ln="171"><span class="k">var</span> queried = <span class="k">await</span> NpcAsync(moved, confirm.Intent.OperationId);</span>
+<span class="line" data-ln="172">Row(<span class="s">&quot;NpcQuery로 결과 확인&quot;</span>, <span class="s">&quot;영수증이 있으면 Committed, 없으면 NotFound&quot;</span>, $<span class="s">&quot;{queried.Status} ({queried.Code})&quot;</span>,</span>
+<span class="line" data-ln="173">    queried.Status == (finalReceipts == 1 ? <span class="s">&quot;Committed&quot;</span> : <span class="s">&quot;NotFound&quot;</span>));</span>
+<span class="line" data-ln="174"><span class="k">await</span> moved.DisposeAsync();</span>
+<span class="line" data-ln="175"><span class="k">return</span> Finish(lab, report, ok);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 새 연결의 경로와 소유 정보는 바꾸되 명령 자체는 유지한다. 새 반납을 하나 더 요청하는 경우와 이 줄이 어떻게 달라질지 적는다.</li></ol></figure>
+<p>실습 뒤에는 전용 서버를 종료한다. 기본 콘텐츠로 돌아갈 때는 <code>-ContentRoot</code>를 빼고 다시 시작한다.</p>
+<pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1</code></pre>
+
+<h2 id="review"><span class="section-no">16.9</span> 이제 다른 팀의 설계를 읽는다</h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="상대가 제출한 프로그램을 깨뜨려 볼 순서"><table><caption>상대가 제출한 프로그램을 깨뜨려 볼 순서</caption>
+<tr><th scope="col">조작</th><th scope="col">확인할 사실</th></tr>
+<tr><td>A만 두 번 맡긴다</td><td>B의 몫이 채워지지 않는다</td></tr>
+<tr><td>B가 대표를 대신해 반납한다</td><td>규칙에서 허용한 주체인지 본다</td></tr>
+<tr><td>둘 다 맡긴 뒤 B가 탈퇴한다</td><td>보관함이 비고 출처별 수량이 돌아간다</td></tr>
+<tr><td>A의 완료 직후 응답을 버린다</td><td>같은 번호는 같은 결과와 같은 두 가방을 보인다</td></tr>
+<tr><td>새 번호로 반납한다</td><td>보상이 늘지 않는다</td></tr>
+<tr><td>A의 완료 후 B가 나간다</td><td>껍질과 포션을 동시에 갖지 않는다</td></tr>
+</table></div>
+<h3>독립 변형 · 대표가 바뀌었다</h3>
+<p>대표 권한을 A에게 고정한 조건을 찾아 저장된 대표 값으로 바꾼다. 두 사람이 모두 맡긴 뒤 B에게 권한을 넘긴다. 예전 대표의 새 요청, 새 대표의 반납, 예전 대표가 보낸 과거 요청의 조회를 차례로 실행한다.</p>
+<details><summary>채점 기준을 연다.</summary><p>권한 이전 뒤 새로 온 A의 반납은 거절한다. B가 성공하면 두 사람이 정한 보상이 딱 한 번 남는다. 권한 이전 전의 A가 이미 확정해 둔 요청은 여전히 그때의 결과로 읽혀야 한다. 대표가 달라져도 같은 파티의 완료 행은 하나다.</p></details>
+<p>한 사람이 공격을 시작한 순간에서 출발해 두 사람의 가방을 맞추는 곳까지 왔다. 새 기능을 설계할 때도 화면에 보일 마지막 한 줄을 먼저 적어 본다. 그 줄이 옳다는 것을 다시 접속한 두 사람에게 어떤 기록으로 설명할 수 있는가?</p>
+
+</main>
+<footer>
+<nav aria-label="이전·다음"><a rel="prev" href="15-report.html">이전: 사라진 아이템을 찾습니다</a><span></span></nav>
+<p><a href="index.html">목차</a> · <a href="design-guide.html">설계 참고서</a> · <a href="glossary.html">용어집</a> · <a href="keyword-index.html">찾아보기</a> · <a href="errata.html">정오표</a> · <a href="notices.html">고지</a></p>
+</footer>
+</body>
+</html>

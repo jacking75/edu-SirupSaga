@@ -40,7 +40,7 @@ internal sealed class Lab
         if (Environment.GetEnvironmentVariable("Database__ConnectionString") is not null || Environment.GetEnvironmentVariable("Database__Provider") is not null)
             throw new InvalidOperationException("Database__ 환경 변수가 설정돼 있다. 이 도구는 실습 DB만 사용한다. 새 창에서 실행한다.");
         var database = Path.Combine(root, ".runtime", "sirupsaga-p02.sqlite");
-        if (!File.Exists(database)) throw new InvalidOperationException("실습 DB가 없다. tools/reset-practice-db.ps1과 tools/start-local.ps1을 먼저 실행한다.");
+        if (!File.Exists(database)) throw new InvalidOperationException("실습 DB가 없다. docs/book/index.html의 처음 준비에서 --migrate로 DB를 준비한 뒤 tools/start-local.ps1을 실행한다.");
         return new DbOptions { AutoMigrate = false, ConnectionString = "Data Source=" + database };
     }
 

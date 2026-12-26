@@ -11,22 +11,23 @@
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header>
 <a href="index.html">한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</a>
-<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다" aria-label="1장 두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권" aria-label="2장 캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행" aria-label="3장 패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권" aria-label="4장 한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계" aria-label="5장 보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격" aria-label="6장 마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답" aria-label="7장 사라진 응답">7</a></li><li><a href="08-handoff.html" aria-current="page" title="주인이 바뀌는 맵" aria-label="8장 주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서" aria-label="9장 느린 틱을 찾아서">9</a></li></ol></nav>
+<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다" aria-label="1장 두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권" aria-label="2장 캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행" aria-label="3장 패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권" aria-label="4장 한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계" aria-label="5장 보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격" aria-label="6장 마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답" aria-label="7장 사라진 응답">7</a></li><li><a href="08-handoff.html" aria-current="page" title="주인이 바뀌는 맵" aria-label="8장 주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서" aria-label="9장 느린 틱을 찾아서">9</a></li><li><a href="10-collection.html" title="숲 마을의 작은 부탁" aria-label="10장 숲 마을의 작은 부탁">10</a></li><li><a href="11-room.html" title="둘이 걷는 방" aria-label="11장 둘이 걷는 방">11</a></li><li><a href="12-pressure.html" title="한 사람만 느릴 때" aria-label="12장 한 사람만 느릴 때">12</a></li><li><a href="13-exchange.html" title="둘이 동의한 거래" aria-label="13장 둘이 동의한 거래">13</a></li><li><a href="14-upgrade.html" title="어제의 캐릭터로 접속하기" aria-label="14장 어제의 캐릭터로 접속하기">14</a></li><li><a href="15-report.html" title="사라진 아이템을 찾습니다" aria-label="15장 사라진 아이템을 찾습니다">15</a></li><li><a href="16-party.html" title="두 사람이 모으고 한 사람이 건넨다" aria-label="16장 두 사람이 모으고 한 사람이 건넨다">16</a></li></ol></nav>
 </header>
 <main id="main">
 <h1>8장. 주인이 바뀌는 맵</h1>
-<p class="meta">예상 시간 90분(추정, 사람의 소요 시간은 재지 않았다) · 기준 커밋 <code>866ec080</code></p>
-<nav class="toc" aria-label="이 장의 차례"><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#overview">한눈에 보는 그림</a></li><li><a href="#words">먼저 알아둘 것: 주인, 기한, 번호</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#read">실제 코드 읽기</a></li><li><a href="#fail">실패 재현</a></li><li><a href="#fix">수정과 대안 비교</a></li><li><a href="#task">독립 과제와 해설</a></li><li><a href="#check">스스로 확인</a></li></ol></nav>
+<p class="meta">예상 90분 · <a href="index.html#toc">시간 산정 기준</a> · 1부 · 기준 <code>866ec080</code></p>
 <p class="lead">채널 2로 옮기는 중에 원래 서버가 멈췄다. 새 서버도 "내가 주인"이라 하고, 잠시 뒤 되살아난 옛 서버도 "아직 내 캐릭터"라며 저장한다. 둘 다 저장에 성공하면 무슨 일이 생길까?</p>
+<nav class="toc" aria-label="이 장의 차례"><b>이 장의 차례</b><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#overview">한눈에 보는 그림</a></li><li><a href="#words">먼저 알아둘 것: 주인, 기한, 번호</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#read">실제 코드 읽기</a></li><li><a href="#fail">실패 재현</a></li><li><a href="#case">언제까지 같은 사고인가</a></li><li><a href="#after-owner">주인이 넘어간 뒤 대상이 사라졌다면</a></li><li><a href="#superseded">먼저 들어온 새 접속이 있다</a></li><li><a href="#fix">수정과 대안 비교</a></li><li><a href="#task">독립 과제와 해설</a></li><li><a href="#check">스스로 확인</a></li></ol></nav>
 
-<h2 id="goal">사건과 학습 목표</h2>
+
+<h2 id="goal"><span class="section-no">8.1</span> 사건과 학습 목표</h2>
 <ul>
 <li>캐릭터의 주인을 한 곳으로 유지하는 <dfn id="term-1">lease</dfn>(기한이 있는 소유권)와 <dfn id="term-2">epoch</dfn>(소유권이 바뀔 때마다 커지는 번호)의 역할을 설명한다.</li>
 <li><dfn id="term-3">인계</dfn>(캐릭터의 주인 서버를 바꾸는 절차)의 네 상태와, 어느 시점까지 취소할 수 있는지 말한다.</li>
 <li>단계마다 장애를 넣고 "누가 쓸 수 있는가"를 표로 확인한다.</li>
 </ul>
 
-<h2 id="overview">한눈에 보는 그림</h2>
+<h2 id="overview"><span class="section-no">8.2</span> 한눈에 보는 그림</h2>
 <p>서버가 여러 대여도 규칙은 하나다. <strong>맵 하나, 캐릭터 하나의 주인은 한 순간에 한 <dfn id="term-4">노드</dfn></strong>(GameNode 프로세스)이고, 누가 주인인지는 서버의 기억이 아니라 DB에 적혀 있다. 이 저장소의 분산 구성에서는 노드 A가 채널 1, 노드 B가 채널 2의 맵을 맡는다. 그래서 "채널을 옮긴다"는 곧 "캐릭터의 주인 노드를 바꾼다"이다. 분산 구성에서는 맵 포탈 이동도 같은 인계 절차를 지난다.</p>
 <p>그림의 <strong>World</strong>는 게임을 계산하지 않는다. 인계의 커밋, 만료된 인계의 정리, 죽은 노드의 복구처럼 한 곳에서 결정해야 하는 일을 맡는 조정(coordinator) 서버다.</p>
 <figure class="stepper">
@@ -52,7 +53,7 @@
 </ol>
 </figure>
 
-<h2 id="words">먼저 알아둘 것: 주인, 기한, 번호</h2>
+<h2 id="words"><span class="section-no">8.3</span> 먼저 알아둘 것: 주인, 기한, 번호</h2>
 <aside class="easy">
 <p><strong>lease</strong>는 도서관의 대출과 같다. 빌린 사람(주인)과 반납 기한이 장부(DB)에 적혀 있고, 계속 쓰려면 기한 전에 연장해야 한다. 연장하지 못한 사람(죽거나 멈춘 서버)은 시간이 지나면 저절로 자격을 잃는다. <strong>epoch</strong>는 대출증의 일련번호다. 주인이 바뀔 때마다 번호가 올라가므로, 옛 번호를 내밀면 창구에서 바로 거절한다.</p>
 </aside>
@@ -110,7 +111,7 @@
 <p>"SQL 한 문장이면 안전하다"까지만 기억하면 위험하다. 조건에서 읽는 <strong>다른 표의 행</strong>(<code>CharacterLeases</code>)까지 저절로 잠기는지는 DB와 격리 수준(동시에 도는 트랜잭션끼리 서로의 변경을 어디까지 보게 할지 정하는 설정)에 따라 다르다. 이 코드는 두 가지를 더 한다. 저장을 시작할 때 그 캐릭터의 <code>Characters</code> 행을 먼저 잠그고(<code>UPDATE Characters SET Revision=Revision</code>), 주인을 넘기는 인계 커밋도 같은 행을 먼저 잠그므로 둘은 차례로 실행된다. 그리고 커밋 직전에 lease를 한 번 더 확인한다.</p>
 </aside>
 <p>78행의 조건 부분만 줄을 나눠 옮기면 이렇다.</p>
-<pre tabindex="0"><code>WHERE CharacterId=@characterId AND AdmissionId IS NOT NULL
+<pre class="short-code" tabindex="0"><code>WHERE CharacterId=@characterId AND AdmissionId IS NOT NULL
   AND EXISTS(SELECT 1 FROM CharacterLeases
              WHERE CharacterId=@characterId
                AND OwnerEpoch=@ownerEpoch      -- 내 번호가 지금 번호인가
@@ -165,21 +166,21 @@
 <span class="line noted" data-n2 data-ln="❷ 250">            CloseSocketSession(active);</span>
 <span class="line" data-ln="251">        }</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 틱 thread는 DB를 부르지 않는다. 다른 서비스가 게시한 lease 사본만 읽고, 기한이 지났으면 <code>null</code>이 온다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 계속 계산하면 화면에는 진행되는 것처럼 보이지만 저장할 수 없는 가짜 진행이 된다. 끊는 편이 낫다.</li></ol></figure>
 
-<h2 id="setup">선행 개념과 실행 상태</h2>
+<h2 id="setup"><span class="section-no">8.4</span> 선행 개념과 실행 상태</h2>
+<p>이 장부터 시작하면 <a href="index.html#first-run">처음 준비</a>까지 마친다. 아래 명령은 로컬 실습과 같은 SQLite 파일을 쓴다. 분산 서버를 띄워도 기존 데이터는 남는다. <a href="#fail">장애 검사 도구</a>는 별도 DB를 쓴다.</p>
 <p>2장의 입장권·경로와 7장의 트랜잭션·영수증을 안다고 가정한다. 분산 구성은 API, Gateway, World(coordinator), GameNode 두 개로 돈다.</p>
-<pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
+<pre class="short-code" tabindex="0"><code># 실행: PowerShell, 저장소 루트
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/reset-practice-db.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-distributed.ps1</code></pre>
 
-<h2 id="predict">예상해 보기</h2>
+<h2 id="predict"><span class="section-no">8.5</span> 예상해 보기</h2>
 <ol>
 <li>원본 서버가 "옮겨도 좋다"는 커밋 직후 응답을 잃으면, 다시 시도할 때 인계가 두 번 일어날까?</li>
 <li>되살아난 옛 서버의 저장은 무엇이 거절하는가: World의 연락인가, DB의 조건인가?</li>
 <li>World가 잠깐 멈추면 이미 사냥 중인 사람도 멈출까?</li>
 </ol>
 
-<h2 id="read">실제 코드 읽기</h2>
+<h2 id="read"><span class="section-no">8.6</span> 실제 코드 읽기</h2>
 <h3 id="states">네 상태</h3>
 <p>인계는 한 번에 끝나지 않는다. 진행 상황을 DB의 <code>CharacterTransfers</code> 한 행에 남겨, 중간에 누가 죽어도 "어디까지 갔는지" 알 수 있게 한다. 상태 이름은 <code>Prepared → TargetReady → OwnerTransferred → Activated</code>이고, 앞의 두 상태만 <code>Cancelled</code>로 되돌릴 수 있다.</p>
 <figure>
@@ -255,7 +256,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-distributed.ps1<
 <span class="line" data-ln="113"><span class="k">await</span> ValidateCombatOwner(s, tx, <span class="k">await</span> NowAsync(s, tx, token), c.Source, c.SourceMap.Location, token, allowTransfer: <span class="k">true</span>);</span>
 <span class="line noted" data-n3 data-ln="❸ 114">Require(<span class="k">await</span> ScalarAsync(s, <span class="s">&quot;SELECT COUNT(*) FROM CharacterLeases WHERE CharacterId=@character AND OwnerNodeId=@owner AND OwnerEpoch=@epoch AND LeaseUntil&gt;@now&quot;</span>, <span class="k">new</span> { character = c.Source.CharacterId, owner = c.Source.NodeId, epoch = c.Source.OwnerEpoch, now }, tx, token) == 1, <span class="s">&quot;lease_lost&quot;</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 이미 커밋된 인계를 다시 커밋해도 아무것도 쓰지 않는다. 응답을 잃은 호출자가 마음 놓고 다시 부를 수 있는 이유다(<strong>멱등</strong>).</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 대상 확인을 건너뛴 커밋과 만료된 커밋을 막는다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 원본이 아직 주인인지 본다. 잠금을 기다리는 동안 lease가 끝났을 수 있어, 코드는 잠금 뒤에 DB 시각을 다시 읽는다.</li></ol></figure>
 <figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/DistributedTransferRepository.cs">src/Server/SirupSaga.Persistence/DistributedTransferRepository.cs</a> 134행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line noted" data-n1 data-ln="❶ 134">Require(<span class="k">await</span> ExecuteAsync(s, <span class="s">&quot;UPDATE CharacterLeases SET OwnerNodeId=@target,OwnerEpoch=OwnerEpoch+1,LeaseUntil=@until,Revision=Revision+1 WHERE CharacterId=@character AND OwnerNodeId=@source AND OwnerEpoch=@epoch AND LeaseUntil&gt;@now&quot;</span>, <span class="k">new</span> { target = r.TargetMap.Owner.OwnerId, until = leaseUntil, character = c.Source.CharacterId, source = c.Source.NodeId, epoch = c.Source.OwnerEpoch, now }, tx, token) == 1, <span class="s">&quot;lease_lost&quot;</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 바꾸기 전 주인·epoch·기한이 모두 맞을 때만 새 주인과 다음 번호를 쓴다. 비교와 교체가 한 문장이다.</li></ol></figure>
-<pre tabindex="0"><code>-- 134행의 SQL만 줄을 나눠 옮긴 것
+<pre class="short-code" tabindex="0"><code>-- 134행의 SQL만 줄을 나눠 옮긴 것
 UPDATE CharacterLeases
    SET OwnerNodeId=@target, OwnerEpoch=OwnerEpoch+1, LeaseUntil=@until, Revision=Revision+1
  WHERE CharacterId=@character
@@ -321,17 +322,262 @@ UPDATE CharacterLeases
 </ol>
 </details>
 
-<h2 id="fail">실패 재현</h2>
+<h2 id="fail"><span class="section-no">8.7</span> 실패 재현</h2>
 <p><code>tools/SirupSaga.DistributedRuntimeChecks</code>는 다섯 프로세스를 직접 띄워 원본·대상 종료, 커밋 응답 지연, coordinator 재시작, Gateway 종료를 주입한다. 서비스 산출물을 따로 빌드해 둔다.</p>
-<pre tabindex="0"><code># 실행: PowerShell, 저장소 루트. 실습 서버를 끈 상태에서
+<pre class="short-code" tabindex="0"><code># 실행: PowerShell, 저장소 루트. 실습 서버를 끈 상태에서
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
-dotnet build SirupSaga.slnx --artifacts-path .runtime/p11-process
-dotnet run --no-build --artifacts-path .runtime/p11-process --project tools/SirupSaga.DistributedRuntimeChecks -- --routes --crashes</code></pre>
+dotnet build SirupSaga.slnx --artifacts-path .runtime/p11-process -p:UseAppHost=false
+$check = '.runtime/p11-process/bin/SirupSaga.DistributedRuntimeChecks/debug/SirupSaga.DistributedRuntimeChecks.dll'
+dotnet $check --routes --crashes</code></pre>
 <p>옵션은 <code>--crashes</code>, <code>--routes</code>, <code>--commit-response-hold</code>, <code>--supersession</code>, <code>--instances</code>, <code>--database-outage</code>이고 <code>mysql</code>을 앞에 주면 MySQL을 쓴다. 이 저장소를 정리한 환경의 실행 결과와 실행하지 못한 조합은 저장소의 <a href="../education/verification.md">검증 기록</a>에 있다.</p>
 <p>출력의 <code>Runtime checkpoint:</code> 줄이 어디까지 통과했는지 알려 준다. 위의 선택 그림에서 상황을 하나 고르고, 그 줄이 나오기 전에 DB의 주인이 누구여야 하는지 먼저 적어 본 뒤 <code>Checks.cs</code>의 <code>Check(...)</code>와 비교한다.</p>
 
-<h2 id="fix">수정과 대안 비교</h2>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 4"><table>
+<h3 id="checkpoint">장애 한 건을 끝까지 읽기 · 준비 직후 원본 종료</h3>
+<p><a href="../../tools/SirupSaga.DistributedRuntimeChecks/Checks.cs">Checks.cs의 PrecommitCrash</a>는 대상이 준비된 순간 커밋 요청을 붙잡고 원본을 종료한다. 아래는 검사 코드가 요구하는 값이다. 별도 SQLite 파일을 쓰는 검사이며 브라우저를 직접 촬영한 기록은 없다.</p>
+<pre class="short-code" tabindex="0"><code>Runtime checkpoint: actual TargetReady source crash/expiry rollback/new incarnation/explicit source reentry/assets</code></pre>
+<div class="table-wrap" role="region" tabindex="0" aria-label="같은 TransferId를 세 번 조회한다. 대기 수는 월드 1 전체의 합이다."><table>
+<caption>같은 TransferId를 세 번 조회한다. 대기 수는 월드 1 전체의 합이다.</caption>
+<tr><th scope="col">언제 읽나</th><th scope="col">인계 행 / 대기 수</th><th scope="col">누가 쓸 수 있나</th></tr>
+<tr><td>① 커밋 직전</td><td>TargetReady / 1</td><td>주인은 원본이다. 인계 중이라 입력은 동결되고 대상은 아직 쓸 수 없다.</td></tr>
+<tr><td>② 원본 종료 후 복구가 취소를 기록한 뒤</td><td>Cancelled / 0</td><td>원본 프로세스는 사라졌고 대상에 권한이 넘어가지 않았다.</td></tr>
+<tr><td>③ 1채널을 다시 골라 입장</td><td>Cancelled / 0</td><td>다시 뜬 원본에 이전보다 큰 epoch로 입장한다. 옛 세대의 쓰기는 거절된다.</td></tr>
+</table></div>
+<p>②에서 HP 37과 메소 123456, 같은 아이템과 버프의 식별자가 DB에 남았는지 검사한다. ③에서 클라이언트가 받은 맵의 채널은 1이고 원본 노드의 세션은 하나다. 화면에서 비교한다면 채널 번호와 가방을 따로 본다.</p>
+<aside class="easy"><p>기한이 10.0초라면 9.0초에 멈춰 11.0초에 돌아온 요청은 이미 늦었다. 복구 작업이 11.5초에 실행된다고 가정하면 그 사이 0.5초 동안 읽히는 상태는 여전히 <code>TargetReady</code>일 수 있다. <strong>커밋할 수 없는 시점과 취소를 기록하는 시점이 다르다.</strong></p></aside>
+<details><summary>심화 · 소유권이 넘어간 뒤 새로 로그인했다. 뒤늦게 옛 인계를 재개하면?</summary>
+<p>기존 캐릭터 임대가 만료된 후 새 접속이 더 큰 epoch로 자리를 얻었다고 하자. <a href="../../src/Server/SirupSaga.Persistence/DistributedSupersessionRepository.cs">새 접속의 우선권 기록</a>은 같은 트랜잭션에서 옛 인계 ID와 새 입장 ID를 연결한다. 옛 행이 <code>OwnerTransferred</code>여도 이 기록이 있으면 옛 인계를 다시 활성화할 수 없다. 정상 경로의 네 상태만 읽으면 놓치는 경우다.</p></details>
+
+<h2 id="case"><span class="section-no">8.8</span> 언제까지 같은 사고인가</h2>
+<p>게임 접속이 끊겼다가 돌아왔다. 같은 맵, 같은 캐릭터라도 처음 움직이던 서버가 그대로 살아난 것인지, 새 주인이 자리를 얻은 것인지는 화면만으로 가리기 어렵다. 하나의 인계 ID를 사건 번호로 사용하고, 접속 자격이 바뀔 때마다 별도 행을 쓴다.</p>
+<h3>한 줄을 두 번 관찰한다</h3>
+<p>실습 검사에서 원본 종료를 만드는 함수는 두 번 호출된다. 첫 번째는 대상이 준비를 보고하기 전, 두 번째는 커밋 요청이 통과하기 전이다. 종료하는 프로세스는 같다. 종료하기 전에 멈춰 세운 요청이 다르다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.DistributedRuntimeChecks/Checks.cs">tools/SirupSaga.DistributedRuntimeChecks/Checks.cs</a> 165–177행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="165"><span class="k">await</span> PrecommitCrash(<span class="s">&quot;Prepared&quot;</span>,services.TargetProxy,<span class="s">&quot;/internal/transfers/ready&quot;</span>);</span>
+<span class="line" data-ln="166"><span class="k">await</span> PrecommitCrash(<span class="s">&quot;TargetReady&quot;</span>,services.CoordinatorProxy,<span class="s">&quot;/internal/transfers/commit&quot;</span>);</span>
+<span class="line" data-ln="167"><span class="k">async</span> Task PrecommitCrash(<span class="k">string</span> state,TransferProxy proxy,<span class="k">string</span> path)</span>
+<span class="line" data-ln="168">{</span>
+<span class="line" data-ln="169">    <span class="k">var</span> id=Guid.NewGuid();<span class="k">var</span> sourceEpoch=a.Map.OwnerEpoch;<span class="k">var</span> gate=proxy.Arm(path);</span>
+<span class="line" data-ln="170">    <span class="k">try</span></span>
+<span class="line" data-ln="171">    {</span>
+<span class="line" data-ln="172">        <span class="k">await</span> a.Send(PacketId.TransferUse,<span class="k">new</span> TransferUse{TransferId=id,TargetChannelId=2,MapId=a.Map.MapId,BaselineId=a.Map.BaselineId,SessionGeneration=a.Auth.SessionGeneration,OwnerEpoch=sourceEpoch});</span>
+<span class="line noted" data-n1 data-ln="❶ 173">        <span class="k">await</span> gate.Arrived.Task.WaitAsync(TimeSpan.FromSeconds(12));</span>
+<span class="line" data-ln="174">        <span class="k">var</span> receipt=(<span class="k">await</span> repo.QueryTransferAsync(id))!;Check(receipt.State==state,<span class="s">&quot;actual_crash_gate_&quot;</span>+state);</span>
+<span class="line" data-ln="175">        Check(<span class="k">await</span> Sql(sessions,<span class="s">&quot;SELECT SUM(Pending) FROM Channels WHERE WorldId=1&quot;</span>,scalar:<span class="k">true</span>)==1,<span class="s">&quot;precommit_one_reservation_&quot;</span>+state);</span>
+<span class="line" data-ln="176">        <span class="k">await</span> services.KillNode(6503);a.ResetSocket();</span>
+<span class="line" data-ln="177">        proxy.Disarm(gate);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 중간에서 통신을 붙잡아 두고 실제 저장 상태를 읽는다. 단순히 1초를 기다렸다가 프로세스를 종료하면 매번 같은 위치에서 멈춘다고 보장하기 어렵다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.DistributedRuntimeChecks/Checks.cs">tools/SirupSaga.DistributedRuntimeChecks/Checks.cs</a> 178–193행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="178">    <span class="k">await</span> services.RestartNode(6503);</span>
+<span class="line" data-ln="179">    <span class="k">bool</span> cancelled=<span class="k">false</span>;</span>
+<span class="line" data-ln="180">    <span class="k">for</span>(<span class="k">int</span> retry=0;retry&lt;250;retry++)</span>
+<span class="line" data-ln="181">    {</span>
+<span class="line" data-ln="182">        cancelled=(<span class="k">await</span> repo.QueryTransferAsync(id))!.State==<span class="s">&quot;Cancelled&quot;</span>;</span>
+<span class="line" data-ln="183">        <span class="k">var</span> registered=<span class="k">await</span> Sql(sessions,<span class="s">&quot;SELECT COUNT(*) FROM MapLeases m JOIN GameNodes n ON n.NodeId=m.OwnerNodeId AND n.Incarnation=m.OwnerIncarnation WHERE m.ChannelId=1 AND m.MapId=100000000 AND n.NodeId='node-a' AND n.Incarnation&lt;&gt;@inc&quot;</span>,<span class="k">new</span>{inc=receipt.SourceMap.Owner.Incarnation.ToString(<span class="s">&quot;N&quot;</span>)},<span class="k">true</span>)==1;</span>
+<span class="line noted" data-n1 data-ln="❶ 184">        <span class="k">if</span>(cancelled&amp;&amp;registered)<span class="k">break</span>;<span class="k">await</span> Task.Delay(100);</span>
+<span class="line" data-ln="185">    }</span>
+<span class="line" data-ln="186">    Check(cancelled&amp;&amp;<span class="k">await</span> Sql(sessions,<span class="s">&quot;SELECT SUM(Pending) FROM Channels WHERE WorldId=1&quot;</span>,scalar:<span class="k">true</span>)==0,<span class="s">&quot;precommit_expired_reservation_returned_&quot;</span>+state);</span>
+<span class="line" data-ln="187">    <span class="k">var</span> assets=<span class="k">await</span> repo.LoadAssetCharacterAsync(a.Character.CharacterId);</span>
+<span class="line" data-ln="188">    Check(assets.BaseState.Hp==37&amp;&amp;assets.BaseState.Mesos==123456&amp;&amp;assets.Inventory.Items.Any(v=&gt;v.InstanceId==itemId)&amp;&amp;assets.Abilities!.Buffs.Any(v=&gt;v.InstanceId==buffId),<span class="s">&quot;precommit_SQL_assets_preserved_&quot;</span>+state);</span>
+<span class="line" data-ln="189">    <span class="k">await</span> a.Join(content,1);</span>
+<span class="line" data-ln="190">    Check(a.Map.ChannelId==1&amp;&amp;a.Map.OwnerEpoch&gt;sourceEpoch&amp;&amp;(<span class="k">await</span> services.NodeStatus(6503)).Sessions==1,<span class="s">&quot;precommit_explicit_source_reentry_&quot;</span>+state);</span>
+<span class="line" data-ln="191">    Check((<span class="k">await</span> repo.QueryTransferAsync(id))!.State==<span class="s">&quot;Cancelled&quot;</span>&amp;&amp;<span class="k">await</span> Sql(sessions,<span class="s">&quot;SELECT SUM(Active+Pending) FROM Channels WHERE WorldId=1&quot;</span>,scalar:<span class="k">true</span>)==2,<span class="s">&quot;precommit_single_owner_counters_&quot;</span>+state);</span>
+<span class="line" data-ln="192">    Console.WriteLine(<span class="s">&quot;Runtime checkpoint: actual &quot;</span>+state+<span class="s">&quot; source crash/expiry rollback/new incarnation/explicit source reentry/assets&quot;</span>);</span>
+<span class="line" data-ln="193">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 취소와 새 프로세스 등록을 둘 다 기다린다. 이후 자산과 입장 결과를 확인한다. 둘 중 하나만 보고 복구 완료라고 적지 않는다.</li></ol></figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="한 사건의 조사 노트. 왼쪽 두 행은 서로 다른 실행이다"><table><caption>한 사건의 조사 노트. 왼쪽 두 행은 서로 다른 실행이다</caption>
+<tr><th scope="col">첫 관찰</th><th scope="col">어디서 멈췄나</th><th scope="col">공통 후속 관찰</th></tr>
+<tr><td>Prepared</td><td>대상 준비 요청 전</td><td>취소, 대기 0, 원본 재입장</td></tr>
+<tr><td>TargetReady</td><td>커밋 요청 전</td><td>취소, 대기 0, 원본 재입장</td></tr>
+</table></div>
+<h3>SQL 두 줄이 답하는 서로 다른 질문</h3>
+<p>검사에서 만든 SQLite 파일은 <code>artifacts/distributed-runtime-checks</code> 아래의 개별 파일이다. 검사 중인 DB를 고치지 않는다. 아래 조회는 한 실행의 파일 복사본에 사용한다. 맨 끝에서 읽은 값은 마지막 상태만 보여 준다. 중간 시점은 위의 중단 위치에서 남긴 검사 결과와 함께 읽는다.</p>
+<pre><code>SELECT TransferId, State FROM CharacterTransfers;
+SELECT SUM(Pending) FROM Channels WHERE WorldId=1;</code></pre>
+<p>첫 조회에서 고른 ID를 기준으로 이후 행을 조사한다. 두 번째 조회에는 ID가 없다. 다른 이용자가 동시에 이동한다면 전체 대기 인원 1을 곧바로 이 캐릭터의 자리라고 볼 수 없다. 검사에서는 다른 입장이 없는 순간을 정해 놓고 비교한다.</p>
+<details><summary>TargetReady가 보이는데 기한이 이미 끝났다. 이 시각의 대기 수를 0이라고 쓸 수 있을까?</summary><p>취소와 예약 반환이 실행된 증거가 더 필요하다. 커밋을 더 이상 승인할 수 없다는 판단과 정리가 이미 끝났다는 판단을 분리한다.</p></details>
+
+<h2 id="after-owner"><span class="section-no">8.9</span> 주인이 넘어간 뒤 대상이 사라졌다면</h2>
+<p>같은 채널 이동을 이번에는 커밋 뒤까지 보낸다. 이때는 원본으로 돌아가 다시 실행할 수 없다. 대상의 소유 자격이 아직 유효한지, 여전히 같은 프로세스인지, 다른 입장이 자리를 먼저 얻었는지 살펴야 한다.</p>
+<figure class="stepper"><figcaption><span class="tag">그림 8-8</span> 대상 종료 뒤 재개하는 경로</figcaption><div class="diagram-wrap" tabindex="0"><svg class="diagram" viewBox="0 0 570 380" style="min-width:456px;max-width:570px" role="img" aria-labelledby="seq-13"><title id="seq-13">대상 종료 뒤 재개하는 경로. 순서는 아래 목록과 같다.</title><rect class="box" x="12" y="6" width="166" height="32" rx="6"/><text x="95" y="27" text-anchor="middle">클라이언트</text><line class="life" x1="95" y1="38" x2="95" y2="374"/><rect class="box" x="202" y="6" width="166" height="32" rx="6"/><text x="285" y="27" text-anchor="middle">입장 처리</text><line class="life" x1="285" y1="38" x2="285" y2="374"/><rect class="box" x="392" y="6" width="166" height="32" rx="6"/><text x="475" y="27" text-anchor="middle">대상 노드</text><line class="life" x1="475" y1="38" x2="475" y2="374"/><g data-step="1"><path class="arrow" d="M95 86 H279"/><path class="tip" d="M285 86 l-10 -5 v10 z"/><text class="label" x="190" y="78" text-anchor="middle">1. 재개 신청</text></g><g data-step="2"><path class="arrow reply" d="M285 138 H101"/><path class="tip" d="M95 138 l10 -5 v10 z"/><text class="label" x="190" y="130" text-anchor="middle">2. 아직 유효</text></g><g data-step="3"><path class="arrow" d="M475 190 H291"/><path class="tip" d="M285 190 l10 -5 v10 z"/><text class="label" x="380" y="182" text-anchor="middle">3. 새 등록</text></g><g data-step="4"><path class="arrow" d="M95 242 H279"/><path class="tip" d="M285 242 l-10 -5 v10 z"/><text class="label" x="190" y="234" text-anchor="middle">4. 다시 신청</text></g><g data-step="5"><path class="arrow reply" d="M285 294 H101"/><path class="tip" d="M95 294 l10 -5 v10 z"/><text class="label" x="190" y="286" text-anchor="middle">5. 새 자격</text></g><g data-step="6"><path class="arrow" d="M95 346 H469"/><path class="tip" d="M475 346 l-10 -5 v10 z"/><text class="label" x="285" y="338" text-anchor="middle">6. 입장</text></g></svg></div><ol><li><strong>클라이언트 → 입장 처리: 재개 신청.</strong> 같은 인계 ID와 이동한 채널을 맞춘다.</li><li><strong>입장 처리 → 클라이언트: 아직 유효.</strong> 기존 주인의 기한이 남으면 기다린다.</li><li><strong>대상 노드 → 입장 처리: 새 등록.</strong> 같은 이름의 노드라도 실행 세대를 비교한다.</li><li><strong>클라이언트 → 입장 처리: 다시 신청.</strong> 먼저 재개를 차지한 접속이 있는지도 확인한다.</li><li><strong>입장 처리 → 클라이언트: 새 자격.</strong> 이전보다 큰 주인 번호와 경로 번호를 받는다.</li><li><strong>클라이언트 → 대상 노드: 입장.</strong> 이동한 채널과 가방을 대조한다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.DistributedRuntimeChecks/Checks.cs">tools/SirupSaga.DistributedRuntimeChecks/Checks.cs</a> 113–128행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="113"><span class="k">static</span> <span class="k">async</span> Task CrashChecks(GameRepository repo,IDbSessionFactory sessions,ContentCatalog content,Services services,Player a,Player b,Guid transferId,Guid itemId,Guid buffId)</span>
+<span class="line" data-ln="114">{</span>
+<span class="line" data-ln="115">    <span class="k">var</span> old=(<span class="k">await</span> repo.QueryTransferAsync(transferId))!;</span>
+<span class="line" data-ln="116">    <span class="k">await</span> services.KillNode(6505);a.ResetSocket();b.ResetSocket();</span>
+<span class="line" data-ln="117">    <span class="k">await</span> a.RejectResume(transferId,1,<span class="s">&quot;transfer_recovery_channel_mismatch&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 118">    <span class="k">await</span> a.RejectResume(transferId,2,<span class="s">&quot;transfer_target_still_live&quot;</span>);</span>
+<span class="line" data-ln="119">    <span class="k">await</span> services.RestartNode(6505);</span>
+<span class="line" data-ln="120">    <span class="k">for</span>(<span class="k">int</span> i=0;i&lt;250;i++)</span>
+<span class="line" data-ln="121">    {</span>
+<span class="line" data-ln="122">        <span class="k">try</span>{<span class="k">var</span> route=<span class="k">await</span> repo.ResolveMapRouteAsync(old.TargetMap.Location);<span class="k">if</span>(route.Node.Identity.Incarnation!=old.TargetMap.Owner.Incarnation)<span class="k">break</span>;}</span>
+<span class="line" data-ln="123">        <span class="k">catch</span>(PersistenceException e)<span class="k">when</span>(e.Code==<span class="s">&quot;no_available_node&quot;</span>){}</span>
+<span class="line" data-ln="124">        <span class="k">await</span> Task.Delay(100);</span>
+<span class="line" data-ln="125">    }</span>
+<span class="line" data-ln="126">    <span class="k">await</span> services.KillGateway();<span class="k">await</span> services.RestartGateway();</span>
+<span class="line" data-ln="127">    <span class="k">var</span> ticket=<span class="k">await</span> a.IssueResume(transferId,2);</span>
+<span class="line" data-ln="128">    Check(ticket.OwnerEpoch&gt;old.TargetOwnerEpoch &amp;&amp; ticket.RouteEpoch&gt;old.RouteEpoch,<span class="s">&quot;recovery_owner_route_advanced&quot;</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 다른 채널을 지정한 시도와 올바른 채널이지만 기존 권한이 살아 있는 시도를 구분한다. 두 요청 모두 거절되어도 다음 행동이 다르다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.DistributedRuntimeChecks/Checks.cs">tools/SirupSaga.DistributedRuntimeChecks/Checks.cs</a> 129–144행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="129"><span class="k">try</span>{<span class="k">await</span> a.Authenticate(content,ticket.Ticket);}</span>
+<span class="line" data-ln="130"><span class="k">catch</span></span>
+<span class="line" data-ln="131">{</span>
+<span class="line" data-ln="132">    Console.WriteLine(<span class="s">&quot;Resume diagnosis: claims=&quot;</span>+<span class="k">await</span> Sql(sessions,<span class="s">&quot;SELECT COUNT(*) FROM TransferResumeClaims&quot;</span>,scalar:<span class="k">true</span>)+<span class="s">&quot; consumed=&quot;</span>+<span class="k">await</span> Sql(sessions,<span class="s">&quot;SELECT COUNT(*) FROM TransferResumeTickets WHERE ConsumedAt IS NOT NULL&quot;</span>,scalar:<span class="k">true</span>)+<span class="s">&quot; owner=&quot;</span>+<span class="k">await</span> Sql(sessions,<span class="s">&quot;SELECT OwnerEpoch FROM CharacterLeases WHERE CharacterId=@cid&quot;</span>,<span class="k">new</span>{cid=Guid.Parse(a.Character.CharacterId).ToString(<span class="s">&quot;N&quot;</span>)},<span class="k">true</span>)+<span class="s">&quot; sessions=&quot;</span>+(<span class="k">await</span> services.NodeStatus(6505)).Sessions);</span>
+<span class="line" data-ln="133">    <span class="k">throw</span>;</span>
+<span class="line" data-ln="134">}</span>
+<span class="line" data-ln="135"><span class="k">var</span> result=<span class="k">await</span> a.Wait&lt;TransferResult&gt;(r=&gt;r.TransferId==transferId&amp;&amp;r.State==<span class="s">&quot;Activated&quot;</span>&amp;&amp;r.Accepted);</span>
+<span class="line" data-ln="136">Check(a.Auth.Accepted&amp;&amp;a.Map.ChannelId==2&amp;&amp;a.Map.OwnerEpoch==ticket.OwnerEpoch&amp;&amp;result.OwnerEpoch==ticket.OwnerEpoch,<span class="s">&quot;resume_new_WS_activated&quot;</span>);</span>
+<span class="line" data-ln="137"><span class="k">await</span> a.RequestAssets();</span>
+<span class="line" data-ln="138">Check(a.Inventory.Stats.Hp==37&amp;&amp;a.Inventory.Stats.Mesos==123456&amp;&amp;a.Inventory.Items.Any(i=&gt;i.InstanceId==itemId&amp;&amp;i.Stats.Strength==13)&amp;&amp;a.Ability.Buffs.Any(v=&gt;v.InstanceId==buffId),<span class="s">&quot;target_crash_assets_buff_preserved&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 139"><span class="k">await</span> a.RejectResume(transferId,2,<span class="s">&quot;resume_owner_already_claimed&quot;</span>);</span>
+<span class="line" data-ln="140"><span class="k">await</span> <span class="k">using</span>(<span class="k">var</span> replay=<span class="k">new</span> Player()){<span class="k">await</span> replay.RejectTicket(content,ticket.Ticket);}</span>
+<span class="line" data-ln="141">Check(<span class="k">await</span> Sql(sessions,<span class="s">&quot;SELECT COUNT(*) FROM TransferResumeClaims&quot;</span>,scalar:<span class="k">true</span>)==1,<span class="s">&quot;resume_claim_single_after_real_WS_replay&quot;</span>);</span>
+<span class="line" data-ln="142"><span class="k">await</span> b.Join(content,2);</span>
+<span class="line" data-ln="143">Check((<span class="k">await</span> services.NodeStatus(6505)).Sessions==2,<span class="s">&quot;resume_one_actor_each&quot;</span>);</span>
+<span class="line" data-ln="144">Console.WriteLine(<span class="s">&quot;Runtime checkpoint: actual target crash/new incarnation/explicit-channel resume/new WS/claim/asset preservation&quot;</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 재개 성공 뒤 같은 인계로 한 번 더 재개하거나 예전 입장권을 다시 쓰는 경우를 확인한다. 마지막에는 상대 캐릭터까지 들어와도 인원이 맞는지 본다.</li></ol></figure>
+<h3>저장소가 발급을 보류하는 근거</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/DistributedRecoveryRepository.cs">src/Server/SirupSaga.Persistence/DistributedRecoveryRepository.cs</a> 7–26행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="7"><span class="k">public</span> Task&lt;TransferReceipt&gt; RecoverCommittedTransferAsync(TransferRecoveryCommand recovery, CancellationToken ct = <span class="k">default</span>) =&gt; TransactionAsync(<span class="k">async</span> (s, tx, now, token) =&gt;</span>
+<span class="line" data-ln="8">{</span>
+<span class="line" data-ln="9">    <span class="k">var</span> (r, original) = <span class="k">await</span> LockTransfer(s, tx, recovery.Coordinator, recovery.TransferId, token); now = <span class="k">await</span> NowAsync(s, tx, token);</span>
+<span class="line noted" data-n1 data-ln="❶ 10">    Require(r.State <span class="k">is</span> <span class="s">&quot;OwnerTransferred&quot;</span> or <span class="s">&quot;Activated&quot;</span>, <span class="s">&quot;transfer_state_invalid&quot;</span>);</span>
+<span class="line" data-ln="11">    Require(recovery.NewTarget.Location == r.TargetMap.Location, <span class="s">&quot;transfer_recovery_location_mismatch&quot;</span>);</span>
+<span class="line" data-ln="12">    <span class="k">await</span> ValidateMapLease(s, tx, now, recovery.NewTarget, <span class="k">false</span>, token);</span>
+<span class="line" data-ln="13">    <span class="k">var</span> cid = Id(r.CharacterId); <span class="k">var</span> aid = Id(r.TargetAdmissionId);</span>
+<span class="line" data-ln="14">    Require(<span class="k">await</span> ExecuteAsync(s, <span class="s">&quot;UPDATE Characters SET Revision=Revision WHERE CharacterId=@cid&quot;</span>, <span class="k">new</span> { cid }, tx, token) == 1, <span class="s">&quot;character_not_found&quot;</span>);</span>
+<span class="line" data-ln="15">    now = <span class="k">await</span> NowAsync(s, tx, token);</span>
+<span class="line" data-ln="16">    <span class="c">// 재전송은 새 owner가 살아 있으면 같은 영수증을 반환한다. 기존 live owner를 바꾸지는 않는다.</span></span>
+<span class="line" data-ln="17">    <span class="k">if</span> (r.TargetMap == recovery.NewTarget)</span>
+<span class="line" data-ln="18">    {</span>
+<span class="line" data-ln="19">        Require(r.TargetMap != original.TargetMap, <span class="s">&quot;transfer_target_still_live&quot;</span>);</span>
+<span class="line" data-ln="20">        <span class="k">await</span> ValidateDistributedCharacter(s, tx, now, cid, r.TargetMap.Owner.OwnerId, r.TargetMap.Location, token);</span>
+<span class="line" data-ln="21">        Require(<span class="k">await</span> ScalarAsync(s, <span class="s">&quot;SELECT COUNT(*) FROM CharacterLeases WHERE CharacterId=@cid AND OwnerNodeId=@owner AND OwnerEpoch=@epoch AND LeaseUntil&gt;@now&quot;</span>, <span class="k">new</span> { cid, owner = r.TargetMap.Owner.OwnerId, epoch = r.TargetOwnerEpoch, now }, tx, token) == 1, <span class="s">&quot;lease_lost&quot;</span>);</span>
+<span class="line" data-ln="22">        <span class="k">return</span> r;</span>
+<span class="line" data-ln="23">    }</span>
+<span class="line" data-ln="24">    <span class="k">bool</span> oldNodeAlive = <span class="k">await</span> ScalarAsync(s, <span class="s">&quot;SELECT COUNT(*) FROM GameNodes WHERE NodeId=@node AND Incarnation=@inc AND HeartbeatUntil&gt;@now&quot;</span>, <span class="k">new</span> { node = r.TargetMap.Owner.NodeId, inc = r.TargetMap.Owner.Incarnation.ToString(<span class="s">&quot;N&quot;</span>), now }, tx, token) == 1;</span>
+<span class="line" data-ln="25">    <span class="k">bool</span> oldMapAlive = <span class="k">await</span> ScalarAsync(s, <span class="s">&quot;SELECT COUNT(*) FROM MapLeases WHERE WorldId=@world AND ChannelId=@channel AND MapId=@map AND InstanceId=@instance AND OwnerNodeId=@node AND OwnerIncarnation=@inc AND OwnerEpoch=@epoch AND LeaseUntil&gt;@now&quot;</span>,</span>
+<span class="line" data-ln="26">        <span class="k">new</span> { world = r.TargetMap.Location.WorldId, channel = r.TargetMap.Location.ChannelId, map = r.TargetMap.Location.MapId, instance = r.TargetMap.Location.InstanceId.ToString(<span class="s">&quot;N&quot;</span>), node = r.TargetMap.Owner.NodeId, inc = r.TargetMap.Owner.Incarnation.ToString(<span class="s">&quot;N&quot;</span>), epoch = r.TargetMap.OwnerEpoch, now }, tx, token) == 1;</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 복구를 검토할 수 있는 상태인지 먼저 보고 현재 자격과 맞추어 본다. 커밋 전 사건을 이 함수로 풀려고 하면 출발 조건부터 다르다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/DistributedRecoveryRepository.cs">src/Server/SirupSaga.Persistence/DistributedRecoveryRepository.cs</a> 27–45행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="27">Require(!oldNodeAlive || !oldMapAlive, <span class="s">&quot;transfer_target_still_live&quot;</span>);</span>
+<span class="line" data-ln="28"><span class="k">var</span> routes = <span class="k">await</span> ReadAsync(s, <span class="s">&quot;SELECT * FROM CharacterRoutes WHERE CharacterId=@cid&quot;</span>, <span class="k">new</span> { cid }, tx, token);</span>
+<span class="line" data-ln="29">Require(routes.Count == 1 &amp;&amp; routes[0].Text(<span class="s">&quot;TransferId&quot;</span>) == r.TransferId.ToString(<span class="s">&quot;N&quot;</span>) &amp;&amp; routes[0].Long(<span class="s">&quot;RouteEpoch&quot;</span>) == r.RouteEpoch &amp;&amp; routes[0].Text(<span class="s">&quot;OwnerNodeId&quot;</span>) == r.TargetMap.Owner.NodeId &amp;&amp; routes[0].Text(<span class="s">&quot;OwnerIncarnation&quot;</span>) == r.TargetMap.Owner.Incarnation.ToString(<span class="s">&quot;N&quot;</span>), <span class="s">&quot;transfer_route_conflict&quot;</span>);</span>
+<span class="line" data-ln="30"><span class="k">var</span> leases = <span class="k">await</span> ReadAsync(s, <span class="s">&quot;SELECT * FROM CharacterLeases WHERE CharacterId=@cid&quot;</span>, <span class="k">new</span> { cid }, tx, token);</span>
+<span class="line" data-ln="31"><span class="k">var</span> admissions = <span class="k">await</span> ReadAsync(s, <span class="s">&quot;SELECT a.*,account.AuthRevision AS CurrentAuthRevision FROM ChannelAdmissions a JOIN Accounts account ON account.AccountId=a.AccountId WHERE a.AdmissionId=@aid AND a.CharacterId=@cid&quot;</span>, <span class="k">new</span> { aid, cid }, tx, token);</span>
+<span class="line" data-ln="32">Require(leases.Count == 1 &amp;&amp; admissions.Count == 1, <span class="s">&quot;admission_missing&quot;</span>);</span>
+<span class="line" data-ln="33"><span class="k">var</span> lease = leases[0]; <span class="k">var</span> admission = admissions[0];</span>
+<span class="line noted" data-n1 data-ln="❶ 34">Require(lease.Long(<span class="s">&quot;OwnerEpoch&quot;</span>) == r.TargetOwnerEpoch &amp;&amp; (lease.Text(<span class="s">&quot;OwnerNodeId&quot;</span>) == r.TargetMap.Owner.OwnerId || lease.Null(<span class="s">&quot;OwnerNodeId&quot;</span>) &amp;&amp; admission.Text(<span class="s">&quot;State&quot;</span>) == <span class="s">&quot;released&quot;</span> &amp;&amp; lease.Long(<span class="s">&quot;LeaseUntil&quot;</span>) == 0), <span class="s">&quot;lease_lost&quot;</span>);</span>
+<span class="line" data-ln="35">Require(admission.Long(<span class="s">&quot;AuthRevision&quot;</span>) == admission.Long(<span class="s">&quot;CurrentAuthRevision&quot;</span>) &amp;&amp; <span class="k">await</span> ScalarAsync(s, <span class="s">&quot;SELECT COUNT(*) FROM AuthSessions WHERE AccountId=@account AND AuthRevision=@auth AND ExpiresAt&gt;@now&quot;</span>, <span class="k">new</span> { account = admission.Text(<span class="s">&quot;AccountId&quot;</span>), auth = admission.Long(<span class="s">&quot;AuthRevision&quot;</span>), now }, tx, token) == 1, <span class="s">&quot;session_invalid&quot;</span>);</span>
+<span class="line" data-ln="36"><span class="k">long</span> until = now + 10_000;</span>
+<span class="line" data-ln="37"><span class="k">if</span> (admission.Text(<span class="s">&quot;State&quot;</span>) == <span class="s">&quot;released&quot;</span>)</span>
+<span class="line" data-ln="38">{</span>
+<span class="line" data-ln="39">    Require(<span class="k">await</span> ExecuteAsync(s, <span class="s">&quot;UPDATE Channels SET Active=Active+1,Revision=Revision+1,UpdatedAt=@now WHERE WorldId=@world AND ChannelId=@channel AND State='open' AND Pending+Active&lt;Capacity&quot;</span>, <span class="k">new</span> { now, world = r.TargetMap.Location.WorldId, channel = r.TargetMap.Location.ChannelId }, tx, token) == 1, <span class="s">&quot;channel_full&quot;</span>);</span>
+<span class="line" data-ln="40">    Require(<span class="k">await</span> ExecuteAsync(s, <span class="s">&quot;UPDATE Characters SET AdmissionId=@aid,Revision=Revision+1 WHERE CharacterId=@cid AND AdmissionId IS NULL&quot;</span>, <span class="k">new</span> { aid, cid }, tx, token) == 1, <span class="s">&quot;character_active&quot;</span>);</span>
+<span class="line" data-ln="41">    Require(<span class="k">await</span> ExecuteAsync(s, <span class="s">&quot;UPDATE ChannelAdmissions SET State='active',ExpiresAt=@until WHERE AdmissionId=@aid AND State='released'&quot;</span>, <span class="k">new</span> { until, aid }, tx, token) == 1, <span class="s">&quot;admission_missing&quot;</span>);</span>
+<span class="line" data-ln="42">}</span>
+<span class="line" data-ln="43"><span class="k">else</span></span>
+<span class="line" data-ln="44">{</span>
+<span class="line" data-ln="45">    Require(admission.Text(<span class="s">&quot;State&quot;</span>) == <span class="s">&quot;active&quot;</span>, <span class="s">&quot;admission_missing&quot;</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 같은 캐릭터의 임대를 볼 때 이전 대상의 이름만 비교하지 않는다. 소유 번호와 유효 시각을 같이 본다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/DistributedRecoveryRepository.cs">src/Server/SirupSaga.Persistence/DistributedRecoveryRepository.cs</a> 46–58행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="46">            Require(<span class="k">await</span> ScalarAsync(s, <span class="s">&quot;SELECT COUNT(*) FROM Characters WHERE CharacterId=@cid AND AdmissionId=@aid&quot;</span>, <span class="k">new</span> { cid, aid }, tx, token) == 1, <span class="s">&quot;character_active&quot;</span>);</span>
+<span class="line" data-ln="47">            <span class="k">await</span> ExecuteAsync(s, <span class="s">&quot;UPDATE ChannelAdmissions SET ExpiresAt=@until WHERE AdmissionId=@aid AND State='active'&quot;</span>, <span class="k">new</span> { until, aid }, tx, token);</span>
+<span class="line" data-ln="48">        }</span>
+<span class="line" data-ln="49">        Require(<span class="k">await</span> ExecuteAsync(s, <span class="s">&quot;UPDATE CharacterLeases SET OwnerNodeId=@owner,OwnerEpoch=OwnerEpoch+1,LeaseUntil=@until,Revision=Revision+1 WHERE CharacterId=@cid AND OwnerEpoch=@epoch AND Revision=@revision&quot;</span>, <span class="k">new</span> { owner = recovery.NewTarget.Owner.OwnerId, until, cid, epoch = r.TargetOwnerEpoch, revision = lease.Long(<span class="s">&quot;Revision&quot;</span>) }, tx, token) == 1, <span class="s">&quot;lease_lost&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 50">        <span class="k">var</span> route = <span class="k">await</span> SetCharacterRoute(s, tx, cid, recovery.NewTarget, r.TransferId, <span class="k">true</span>, token);</span>
+<span class="line" data-ln="51">        <span class="k">var</span> fresh = <span class="k">await</span> NowAsync(s, tx, token);</span>
+<span class="line" data-ln="52">        <span class="k">await</span> ValidateCoordinator(s, tx, fresh, recovery.Coordinator, token);</span>
+<span class="line" data-ln="53">        <span class="k">await</span> ValidateMapLease(s, tx, fresh, recovery.NewTarget, <span class="k">false</span>, token);</span>
+<span class="line" data-ln="54">        Require(until &gt; fresh, <span class="s">&quot;lease_lost&quot;</span>);</span>
+<span class="line" data-ln="55">        <span class="c">// 원 source checkpoint를 재적용하지 않는다. SQL 현재 위치·HP·내구 자산을 그대로 유지한다.</span></span>
+<span class="line" data-ln="56">        <span class="k">return</span> <span class="k">await</span> StoreTransfer(s, tx, r <span class="k">with</span> { TargetMap = recovery.NewTarget }, <span class="s">&quot;OwnerTransferred&quot;</span>, token, <span class="k">checked</span>(r.TargetOwnerEpoch + 1), route, until);</span>
+<span class="line" data-ln="57">    }, ct);</span>
+<span class="line" data-ln="58">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 새 주인과 경로를 얻는 과정에서 다시 시각을 검사한다. 검사 시작 때 남은 기한이 작업 끝까지 남는다고 가정할 수 없다.</li></ol></figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="복귀 화면을 판정할 때의 순서"><table><caption>복귀 화면을 판정할 때의 순서</caption>
+<tr><th scope="col">화면 또는 수신 상태</th><th scope="col">대조할 저장 자료</th><th scope="col">틀리면 의심할 구간</th></tr>
+<tr><td>채널 2 입장</td><td>옛 인계의 대상 채널</td><td>입장권 발급</td></tr>
+<tr><td>새 주인 번호</td><td>이전 대상의 번호</td><td>갱신 또는 옛 응답</td></tr>
+<tr><td>체력 37, 메소 123456</td><td>종료 전 기준값</td><td>저장과 다시 읽기</td></tr>
+<tr><td>같은 아이템</td><td>고유 인스턴스 ID</td><td>반환과 중복 생성</td></tr>
+</table></div>
+<p>여기서 ‘화면’의 근거는 검사 클라이언트가 받은 맵과 가방이다. 실제 그래픽을 비교할 때는 채널과 수량을 먼저 확인한다. 같은 그림으로 보이는 두 장비의 고유 번호까지 화면만으로 확인하기는 어렵다.</p>
+
+<h2 id="superseded"><span class="section-no">8.10</span> 먼저 들어온 새 접속이 있다</h2>
+<p>인계가 커밋되어 대상이 주인이 됐지만 해당 캐릭터가 아직 연결되지 않았다. 그 임대가 끝난 뒤 새로 로그인한 사람이 정상 입장으로 더 큰 주인 번호를 받았다. 이제 과거의 재개 요청이 도착한다. 그 요청을 들어주면 지금 움직이는 사람과 충돌한다.</p>
+<pre><code>$check = '.runtime/p11-process/bin/SirupSaga.DistributedRuntimeChecks/debug/SirupSaga.DistributedRuntimeChecks.dll'
+dotnet $check --supersession</code></pre>
+<p>앞 절의 분산 검사 빌드를 사용한다. 새 접속의 우선권 검사는 경로 변경 검사와 분리한다. 먼저 실행한 검사가 끝나고 그 포트가 비었을 때 별도로 실행한다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.DistributedRuntimeChecks/SupersessionChecks.cs">tools/SirupSaga.DistributedRuntimeChecks/SupersessionChecks.cs</a> 9–22행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="9"><span class="k">public</span> <span class="k">static</span> <span class="k">async</span> Task Run(GameRepository repo,IDbSessionFactory sessions,ContentCatalog content,Services services,Player a,Player b)</span>
+<span class="line" data-ln="10">{</span>
+<span class="line" data-ln="11">    <span class="k">await</span> <span class="k">using</span> <span class="k">var</span> c=<span class="k">new</span> Player();<span class="k">await</span> c.Create(<span class="s">&quot;su&quot;</span>);<span class="k">var</span> cid=Guid.Parse(c.Character.CharacterId).ToString(<span class="s">&quot;N&quot;</span>);</span>
+<span class="line" data-ln="12">    <span class="k">await</span> Sql(sessions,<span class="s">&quot;UPDATE Characters SET Hp=29,Mesos=8888 WHERE CharacterId=@cid&quot;</span>,<span class="k">new</span>{cid});<span class="k">await</span> c.Join(content,1);</span>
+<span class="line" data-ln="13">    <span class="k">var</span> assets=<span class="k">await</span> repo.LoadAssetCharacterAsync(c.Character.CharacterId);<span class="k">var</span> id=Guid.NewGuid();<span class="k">var</span> gate=services.CoordinatorProxy.Arm(<span class="s">&quot;/internal/routes/map&quot;</span>);TransferReceipt committed;</span>
+<span class="line" data-ln="14">    <span class="k">try</span></span>
+<span class="line" data-ln="15">    {</span>
+<span class="line" data-ln="16">        <span class="k">await</span> c.Send(PacketId.TransferUse,<span class="k">new</span> TransferUse{TransferId=id,TargetChannelId=2,MapId=c.Map.MapId,BaselineId=c.Map.BaselineId,OwnerEpoch=c.Map.OwnerEpoch,SessionGeneration=c.Auth.SessionGeneration});</span>
+<span class="line" data-ln="17">        <span class="k">await</span> gate.Arrived.Task.WaitAsync(TimeSpan.FromSeconds(12));committed=(<span class="k">await</span> repo.QueryTransferAsync(id))!;</span>
+<span class="line" data-ln="18">        Check(committed.State==<span class="s">&quot;OwnerTransferred&quot;</span>&amp;&amp;(<span class="k">await</span> services.NodeStatus(6505)).Sessions==2,<span class="s">&quot;unattached_target_commit_gate&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 19">        <span class="k">await</span> c.RejectAdmission(2,<span class="s">&quot;account_active_or_session_invalid&quot;</span>);Check(<span class="k">await</span> repo.QueryTransferSupersessionAsync(id)==<span class="k">null</span>,<span class="s">&quot;live_target_owner_not_superseded&quot;</span>);</span>
+<span class="line" data-ln="20">        <span class="k">await</span> services.KillGateway();c.ResetSocket();a.ResetSocket();b.ResetSocket();</span>
+<span class="line" data-ln="21">    }</span>
+<span class="line" data-ln="22">    <span class="k">finally</span>{services.CoordinatorProxy.Disarm(gate);}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 예전 대상의 권한이 살아 있는 동안 정상 입장이 먼저 가로챌 수 없다는 대조군을 만든다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.DistributedRuntimeChecks/SupersessionChecks.cs">tools/SirupSaga.DistributedRuntimeChecks/SupersessionChecks.cs</a> 23–37행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="23"><span class="k">await</span> services.RestartGateway();</span>
+<span class="line" data-ln="24"><span class="k">bool</span> expired=<span class="k">false</span>;</span>
+<span class="line" data-ln="25"><span class="k">for</span>(<span class="k">int</span> i=0;i&lt;140;i++)</span>
+<span class="line" data-ln="26">{</span>
+<span class="line" data-ln="27">    expired=<span class="k">await</span> Sql(sessions,<span class="s">&quot;SELECT LeaseUntil FROM CharacterLeases WHERE CharacterId=@cid&quot;</span>,<span class="k">new</span>{cid},<span class="k">true</span>)&lt;=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();</span>
+<span class="line" data-ln="28">    <span class="k">if</span>(expired)<span class="k">break</span>;<span class="k">await</span> Task.Delay(100);</span>
+<span class="line" data-ln="29">}</span>
+<span class="line" data-ln="30">Check(expired,<span class="s">&quot;unattached_target_natural_lease_expiry&quot;</span>);</span>
+<span class="line" data-ln="31"><span class="k">var</span> target=<span class="k">await</span> repo.ResolveMapRouteAsync(committed.TargetMap.Location);</span>
+<span class="line" data-ln="32">Check(target.Node.Identity==committed.TargetMap.Owner,<span class="s">&quot;old_target_process_and_map_remain_alive&quot;</span>);</span>
+<span class="line" data-ln="33"><span class="k">await</span> c.Join(content,2);<span class="k">await</span> c.RequestAssets();<span class="k">var</span> supersession=(<span class="k">await</span> repo.QueryTransferSupersessionAsync(id))!;</span>
+<span class="line" data-ln="34">Check((<span class="k">await</span> repo.QueryTransferAsync(id))!.State==<span class="s">&quot;Superseded&quot;</span>&amp;&amp;Guid.Parse(supersession.AdmissionId)==c.Auth.AdmissionId&amp;&amp;supersession.OwnerEpoch==c.Map.OwnerEpoch&amp;&amp;supersession.RouteEpoch&gt;committed.RouteEpoch,<span class="s">&quot;normal_new_admission_supersedes_unattached_transfer&quot;</span>);</span>
+<span class="line" data-ln="35">Check(c.Inventory.Stats.Hp==29&amp;&amp;c.Inventory.Stats.Mesos==8888&amp;&amp;c.Inventory.Items.Select(v=&gt;v.InstanceId).Order().SequenceEqual(assets.Inventory.Items.Select(v=&gt;v.InstanceId).Order()),<span class="s">&quot;normal_supersession_preserves_assets&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 36">Check(<span class="k">await</span> Sql(sessions,<span class="s">&quot;SELECT COUNT(*) FROM CharacterTransfers WHERE TransferId=@id AND State='OwnerTransferred' AND ResultJson=@json&quot;</span>,<span class="k">new</span>{id=id.ToString(<span class="s">&quot;N&quot;</span>),json=System.Text.Json.JsonSerializer.Serialize(committed)},<span class="k">true</span>)==1,<span class="s">&quot;normal_supersession_original_receipt_immutable&quot;</span>);</span>
+<span class="line" data-ln="37"><span class="k">await</span> c.RejectResume(id,2,<span class="s">&quot;transfer_superseded&quot;</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 새 주인이 자리를 얻어도 옛 영수증 자체는 바뀌지 않는다. 이 사례의 기준값은 HP 29와 메소 8888이다. 앞의 37과 123456을 복사해 오지 않는다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.DistributedRuntimeChecks/SupersessionChecks.cs">tools/SirupSaga.DistributedRuntimeChecks/SupersessionChecks.cs</a> 38–46행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="38">    <span class="k">await</span> Reject(()=&gt;repo.LoadTransferredCharacterAsync(id,committed.TargetMap.Owner),<span class="s">&quot;transfer_superseded&quot;</span>);</span>
+<span class="line" data-ln="39">    <span class="k">await</span> a.Join(content,2);<span class="k">await</span> b.Join(content,2);</span>
+<span class="line" data-ln="40">    Check((<span class="k">await</span> services.NodeStatus(6505)).Sessions==3&amp;&amp;<span class="k">await</span> Sql(sessions,<span class="s">&quot;SELECT SUM(Active+Pending) FROM Channels WHERE WorldId=1&quot;</span>,scalar:<span class="k">true</span>)==3,<span class="s">&quot;new_admission_single_actor_counter&quot;</span>);</span>
+<span class="line" data-ln="41">    <span class="k">var</span> nextId=Guid.NewGuid();<span class="k">await</span> c.Send(PacketId.TransferUse,<span class="k">new</span> TransferUse{TransferId=nextId,TargetChannelId=1,MapId=c.Map.MapId,BaselineId=c.Map.BaselineId,OwnerEpoch=c.Map.OwnerEpoch,SessionGeneration=c.Auth.SessionGeneration});</span>
+<span class="line noted" data-n1 data-ln="❶ 42">    <span class="k">var</span> next=<span class="k">await</span> c.Wait&lt;TransferResult&gt;(r=&gt;r.TransferId==nextId&amp;&amp;r.State==<span class="s">&quot;Activated&quot;</span>&amp;&amp;r.Accepted);c.Map=<span class="k">await</span> c.Wait&lt;MapEnter&gt;(v=&gt;v.OwnerEpoch==next.OwnerEpoch&amp;&amp;v.ChannelId==1);<span class="k">await</span> c.RequestAssets();</span>
+<span class="line" data-ln="43">    Check(next.OwnerEpoch&gt;supersession.OwnerEpoch&amp;&amp;c.Inventory.Stats.Hp==29&amp;&amp;c.Inventory.Stats.Mesos==8888,<span class="s">&quot;superseded_transfer_no_longer_blocks_next_handoff&quot;</span>);</span>
+<span class="line" data-ln="44">    <span class="k">await</span> c.Send(PacketId.LeaveWorld,<span class="k">new</span> LeaveWorld());Check((<span class="k">await</span> c.Wait&lt;LeaveResult&gt;()).Saved,<span class="s">&quot;supersession_fixture_saved_leave&quot;</span>);</span>
+<span class="line" data-ln="45">    Console.WriteLine(<span class="s">&quot;Runtime checkpoint: actual Gateway kill after commit before attach/live target natural lease expiry/explicit selected-channel normal admission/atomic supersession/stale attach-resume rejection/next same-WS handoff&quot;</span>);</span>
+<span class="line" data-ln="46">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 과거의 재개가 막힌 뒤 다음 정상 인계가 되는지까지 본다. 한 번 움직이지 못하게 하는 것과 이후 영원히 막는 것을 구분한다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/DistributedSupersessionRepository.cs">src/Server/SirupSaga.Persistence/DistributedSupersessionRepository.cs</a> 11–28행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="11">    <span class="k">private</span> <span class="k">const</span> <span class="k">string</span> UnsupersededTransfer = <span class="s">&quot;NOT EXISTS(SELECT 1 FROM CharacterTransferSupersessions supersession WHERE supersession.TransferId=CharacterTransfers.TransferId)&quot;</span>;</span>
+<span class="line" data-ln="12">    <span class="k">private</span> <span class="k">static</span> <span class="k">async</span> Task SupersedeExpiredTransfers(DbSession s,DbTransaction tx,<span class="k">long</span> now,<span class="k">string</span> characterId,<span class="k">string</span> admissionId,<span class="k">long</span> ownerEpoch,<span class="k">long</span> routeEpoch,CancellationToken ct)</span>
+<span class="line" data-ln="13">    {</span>
+<span class="line" data-ln="14">        <span class="k">var</span> rows=<span class="k">await</span> ReadAsync(s,<span class="s">&quot;SELECT * FROM CharacterTransfers WHERE CharacterId=@characterId AND State='OwnerTransferred' AND &quot;</span>+UnsupersededTransfer,<span class="k">new</span>{characterId},tx,ct);</span>
+<span class="line" data-ln="15">        <span class="k">foreach</span>(<span class="k">var</span> row <span class="k">in</span> rows)</span>
+<span class="line" data-ln="16">        {</span>
+<span class="line" data-ln="17">            <span class="k">var</span> receipt=Transfer(row);</span>
+<span class="line" data-ln="18">            Require(receipt.TargetOwnerEpoch&lt;ownerEpoch&amp;&amp;Id(receipt.TargetAdmissionId)!=admissionId,<span class="s">&quot;transfer_supersession_conflict&quot;</span>);</span>
+<span class="line" data-ln="19">            <span class="c">// 호출자는 같은 TX에서 만료된 character lease의 CAS와 새 admission 활성화를 완료했다.</span></span>
+<span class="line noted" data-n1 data-ln="❶ 20">            <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;INSERT INTO CharacterTransferSupersessions(TransferId,AdmissionId,OwnerEpoch,RouteEpoch,CreatedAt) VALUES(@transferId,@admissionId,@ownerEpoch,@routeEpoch,@now)&quot;</span>,<span class="k">new</span>{transferId=receipt.TransferId.ToString(<span class="s">&quot;N&quot;</span>),admissionId,ownerEpoch,routeEpoch,now},tx,ct);</span>
+<span class="line" data-ln="21">        }</span>
+<span class="line" data-ln="22">    }</span>
+<span class="line" data-ln="23">    <span class="k">public</span> <span class="k">async</span> Task&lt;TransferSupersession?&gt; QueryTransferSupersessionAsync(Guid transferId,CancellationToken ct=<span class="k">default</span>)</span>
+<span class="line" data-ln="24">    {</span>
+<span class="line" data-ln="25">        <span class="k">await</span> <span class="k">using</span> <span class="k">var</span> s=<span class="k">await</span> sessions.OpenAsync(ct);<span class="k">var</span> rows=<span class="k">await</span> ReadAsync(s,<span class="s">&quot;SELECT * FROM CharacterTransferSupersessions WHERE TransferId=@id&quot;</span>,<span class="k">new</span>{id=transferId.ToString(<span class="s">&quot;N&quot;</span>)},<span class="k">null</span>,ct);</span>
+<span class="line" data-ln="26">        <span class="k">return</span> rows.Count==0?<span class="k">null</span>:<span class="k">new</span>(transferId,PublicId(rows[0].Text(<span class="s">&quot;AdmissionId&quot;</span>)),rows[0].Long(<span class="s">&quot;OwnerEpoch&quot;</span>),rows[0].Long(<span class="s">&quot;RouteEpoch&quot;</span>),rows[0].Long(<span class="s">&quot;CreatedAt&quot;</span>));</span>
+<span class="line" data-ln="27">    }</span>
+<span class="line" data-ln="28">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 새 접속이 우선한다는 사실을 별도 행에 저장한다. 커밋 당시의 사실을 바꾸지 않고 지금의 재개 가능 여부를 답할 수 있다.</li></ol></figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="같은 인계 ID에 대해 둘 다 참인 자료"><table><caption>같은 인계 ID에 대해 둘 다 참인 자료</caption>
+<tr><th scope="col">자료</th><th scope="col">값</th><th scope="col">뜻</th></tr>
+<tr><td>원본 CharacterTransfers</td><td>OwnerTransferred</td><td>당시 소유권은 실제로 넘어갔다</td></tr>
+<tr><td>우선권 기록</td><td>새 입장 ID와 더 큰 번호</td><td>그 뒤 새 접속이 먼저 자리를 얻었다</td></tr>
+<tr><td>저장소의 현재 조회</td><td>Superseded</td><td>그 인계로 옛 접속을 재개할 수 없다</td></tr>
+</table></div>
+<h3>한 번의 실행에서 얻은 두 행을 직접 맞춘다</h3>
+<p>개정판을 확인할 때 SQLite와 로컬 프로세스 다섯 개로 <code>--supersession</code>을 실행했다. 다음 조회에서 앞 여덟 글자가 <code>7593915f</code>인 인계가 나왔다. 다시 실행하면 번호는 달라진다. 실제 조인은 ID 전체로 한다.</p>
+<pre><code>SELECT substr(t.TransferId, 1, 8) AS Example,
+       t.State,
+       json_extract(t.ResultJson, '$.TargetOwnerEpoch') AS OldOwner,
+       json_extract(t.ResultJson, '$.RouteEpoch') AS OldRoute,
+       s.OwnerEpoch, s.RouteEpoch
+FROM CharacterTransfers AS t
+JOIN CharacterTransferSupersessions AS s
+  ON t.TransferId = s.TransferId;</code></pre>
+<div class="table-wrap" role="region" tabindex="0" aria-label="같은 인계 ID에서 찾은 두 시점과 그다음 이동"><table>
+<caption>같은 인계 ID에서 찾은 두 시점과 그다음 이동</caption>
+<tr><th scope="col">관찰한 기록</th><th scope="col">주인 번호</th><th scope="col">경로 번호</th></tr>
+<tr><td>기존 영수증 OwnerTransferred</td><td>2</td><td>2</td></tr>
+<tr><td>새 입장의 우선권 기록</td><td>3</td><td>3</td></tr>
+<tr><td>다음 인계 aa2635cb의 Activated</td><td>4</td><td>4</td></tr>
+</table></div>
+<p>첫 두 행은 위 조회 결과 한 줄을 두 시점으로 나눈 것이다. 마지막 행은 같은 실행의 다음 인계 영수증에서 따로 읽었다. 여기서는 두 번호가 나란히 커졌지만 서로 다른 권한을 나타내므로 두 값을 따로 검사한다.</p>
+<details><summary>어느 개발자가 Superseded를 정상 인계의 다섯 번째 단계로 그렸다. 왜 곤란할까?</summary><p>정상적으로 Activated에 이른 모든 인계에 새 접속이 끼어들 필요는 없다. 이 기록은 새 소유자가 먼저 생긴 예외 상황에만 필요하다. 정상 경로 옆에 갈라지는 가지로 그린다.</p></details>
+
+<h2 id="fix"><span class="section-no">8.11</span> 수정과 대안 비교</h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 9"><table>
 <tr><th scope="col">대안</th><th scope="col">얻는 것</th><th scope="col">잃는 것</th></tr>
 <tr><td>World가 "너는 더 이상 주인이 아니다"라고 알려 주기만 한다</td><td>DB 조건이 단순해진다</td><td>메시지가 늦거나 유실되면 주인이 둘이 된다</td></tr>
 <tr><td>모든 쓰기에 epoch 조건(지금)</td><td>통신이 끊긴 옛 서버도 쓸 수 없다</td><td>모든 저장 SQL이 조건을 빠뜨리지 않아야 한다</td></tr>
@@ -358,7 +604,7 @@ dotnet run --no-build --artifacts-path .runtime/p11-process --project tools/Siru
 </ul>
 </aside>
 
-<h2 id="task">독립 과제와 해설</h2>
+<h2 id="task"><span class="section-no">8.12</span> 독립 과제와 해설</h2>
 <ol>
 <li>원본이 대상의 Ready 응답을 받아 <code>TargetReady</code>를 기록한 뒤 2초 멈췄다가 살아났다. 인계는 어떻게 되는가?</li>
 <li>lease 기한이 DB 시각 기준인 이유는 무엇인가?</li>
@@ -367,13 +613,13 @@ dotnet run --no-build --artifacts-path .runtime/p11-process --project tools/Siru
 <details>
 <summary>해설</summary>
 <ol>
-<li>기한(10초) 안이면 원본이 커밋을 이어서 하고, 지났으면 coordinator가 <code>Cancelled</code>로 바꾼 뒤라 커밋이 거절된다. 원본 lease를 이미 잃었다면 <code>lease_lost</code>다.</li>
+<li>2초만으로는 판단할 수 없다. 잠금을 얻은 뒤 DB 시각이 인계 기한보다 이르고 양쪽 맵의 권한, 원본 캐릭터의 권한과 자산 버전까지 유효해야 커밋을 진행한다. 기한과 같거나 늦으면 <code>TargetReady</code>여도 거절된다. 복구 처리가 먼저 끝났다면 이미 <code>Cancelled</code>다.</li>
 <li>서버마다 시계가 다르면 한쪽은 만료됐다고, 다른 쪽은 아니라고 판단한다. 기준을 DB 하나로 두면 같은 트랜잭션 안에서 판정과 쓰기가 일치한다.</li>
 <li>아무도 없는 구간은 잠시 플레이가 멈출 뿐 자산이 상하지 않는다. 둘인 구간은 서로의 저장을 덮어써 복구할 수 없다. 전자를 허용하고 후자를 막는다.</li>
 </ol>
 </details>
 
-<h2 id="check">스스로 확인</h2>
+<h2 id="check"><span class="section-no">8.13</span> 스스로 확인</h2>
 <details>
 <summary>저장 SQL에서 <code>OwnerEpoch=@ownerEpoch</code> 조건만 빼고 기한 조건은 남기면 무엇이 뚫리는가?</summary>
 <p>새 주인이 연장 중이라 lease 행의 기한이 유효하므로 그 문장의 조건은 참이 된다. 옛 주인의 늦은 저장이 새 주인의 값(위치 등)을 덮어쓸 수 있다. 실제 저장 함수는 커밋 직전에도 번호를 한 번 더 확인하므로 한 곳만 빼면 거기서 걸려 롤백되지만, 번호 비교를 모두 빼면 뚫린다. 기한은 "지금 누군가 주인인가"를, 번호는 "그 주인이 나인가"를 말한다.</p>

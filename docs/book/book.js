@@ -45,3 +45,35 @@ for (const root of document.querySelectorAll(".stepper")) {
   else root.prepend(bar);
   show(0);
 }
+
+// 코드가 긴 장에서는 해설을 먼저 읽고 필요한 발췌만 다시 펼칠 수 있다.
+const excerpts = [...document.querySelectorAll("figure.code")].filter(
+  figure => figure.querySelectorAll(".line").length >= 8 && figure.querySelector(".notes")
+);
+const contents = document.querySelector("main nav.toc");
+if (contents && excerpts.length) {
+  const toggle = (action, label) => {
+    const button = document.createElement("button");
+    button.className = "code-toggle";
+    button.type = "button";
+    button.addEventListener("click", action);
+    button.textContent = label;
+    return button;
+  };
+  const setOpen = (figure, open) => {
+    figure.classList.toggle("folded", !open);
+    const button = figure.querySelector(".code-toggle");
+    button.setAttribute("aria-expanded", String(open));
+    button.textContent = open ? "코드 접기" : "코드 펼치기";
+  };
+  excerpts.forEach((figure, i) => {
+    const button = toggle(() => setOpen(figure, figure.classList.contains("folded")), "코드 접기");
+    const pre = figure.querySelector("pre");
+    pre.id = "excerpt-" + i;
+    button.setAttribute("aria-controls", pre.id);
+    button.setAttribute("aria-expanded", "true");
+    figure.querySelector("figcaption").append(" ", button);
+  });
+  contents.append(toggle(() => excerpts.forEach(f => setOpen(f, false)), "긴 코드 접기"),
+    toggle(() => excerpts.forEach(f => setOpen(f, true)), "모두 펼치기"));
+}

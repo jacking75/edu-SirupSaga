@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13장. 둘이 동의한 거래 · 한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</title>
+<link rel="stylesheet" href="book.css">
+<script src="book.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header>
+<a href="index.html">한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</a>
+<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다" aria-label="1장 두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권" aria-label="2장 캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행" aria-label="3장 패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권" aria-label="4장 한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계" aria-label="5장 보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격" aria-label="6장 마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답" aria-label="7장 사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵" aria-label="8장 주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서" aria-label="9장 느린 틱을 찾아서">9</a></li><li><a href="10-collection.html" title="숲 마을의 작은 부탁" aria-label="10장 숲 마을의 작은 부탁">10</a></li><li><a href="11-room.html" title="둘이 걷는 방" aria-label="11장 둘이 걷는 방">11</a></li><li><a href="12-pressure.html" title="한 사람만 느릴 때" aria-label="12장 한 사람만 느릴 때">12</a></li><li><a href="13-exchange.html" aria-current="page" title="둘이 동의한 거래" aria-label="13장 둘이 동의한 거래">13</a></li><li><a href="14-upgrade.html" title="어제의 캐릭터로 접속하기" aria-label="14장 어제의 캐릭터로 접속하기">14</a></li><li><a href="15-report.html" title="사라진 아이템을 찾습니다" aria-label="15장 사라진 아이템을 찾습니다">15</a></li><li><a href="16-party.html" title="두 사람이 모으고 한 사람이 건넨다" aria-label="16장 두 사람이 모으고 한 사람이 건넨다">16</a></li></ol></nav>
+</header>
+<main id="main">
+<h1>13장. 둘이 동의한 거래</h1>
+<p class="meta">예상 115분 · <a href="index.html#toc">시간 산정 기준</a> · 2부 · 개정판 실습</p>
+<p class="lead">가람은 장비 한 벌과 50,000메소를 올렸다. 나래는 포션 두 개와 500메소를 올렸다. 둘이 확인을 마친 뒤 잔액을 더해 보니 250메소가 모자란다. 버그인지 판단하려면 두 사람의 가방 밖에 있는 돈도 세어야 한다.</p>
+<nav class="toc" aria-label="이 장의 차례"><b>이 장의 차례</b><ol><li><a href="#ledger">두 지갑 사이에 한 칸을 더 그린다</a></li><li><a href="#run">독립된 두 캐릭터로 검산한다</a></li><li><a href="#agree">초대와 마지막 확인 사이의 네 문턱</a></li><li><a href="#stale">내가 본 뒤에 무엇이 바뀌었나</a></li><li><a href="#space">마지막 한 칸을 누가 먼저 썼을까?</a></li><li><a href="#leave">한 명이 마지막 순간 떠난다</a></li><li><a href="#screen">상대 창이 늦게 바뀐다면</a></li><li><a href="#exercise">검토자가 남길 한 장</a></li></ol></nav>
+
+
+<h2 id="ledger"><span class="section-no">13.1</span> 두 지갑 사이에 한 칸을 더 그린다</h2>
+<p>두 사람은 각각 10,000,000메소로 시작한다. 가람은 A, 나래는 B로 적는다. 거래가 끝나기 전에 올려놓은 물건을 다른 곳에 팔지 못하도록 잠시 떼어 보관한다. 이 임시 보관을 <dfn id="term-1">에스크로</dfn>라고 한다.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="진행 중인 거래의 잔액표"><table><caption>진행 중인 거래의 잔액표</caption>
+<tr><th scope="col">때</th><th scope="col">A 지갑</th><th scope="col">B 지갑</th><th scope="col">보관</th><th scope="col">수수료</th></tr>
+<tr><td>처음</td><td>10,000,000</td><td>10,000,000</td><td>0</td><td>0</td></tr>
+<tr><td>A 제안</td><td>9,950,000</td><td>10,000,000</td><td>50,000</td><td>0</td></tr>
+<tr><td>B 제안</td><td>9,950,000</td><td>9,999,500</td><td>50,500</td><td>0</td></tr>
+<tr><td>A만 확인</td><td>9,950,000</td><td>9,999,500</td><td>50,500</td><td>0</td></tr>
+<tr><td>둘 다 확인</td><td>9,950,500</td><td>10,049,250</td><td>0</td><td>250</td></tr>
+</table></div>
+<p>매 행의 네 칸을 합하면 20,000,000이다. 취소한 돈이 아직 반환함에 있으면 그 금액도 더한다. 이 식은 표의 두 사람 사이에서 다른 수입이나 소비가 없을 때만 성립한다.</p>
+<h3>수수료는 어느 돈에서 떼는가?</h3>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/GameEconomyContracts.cs">src/Server/SirupSaga.Persistence/GameEconomyContracts.cs</a> 41–52행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="41"><span class="k">public</span> <span class="k">static</span> <span class="k">class</span> EconomyRules</span>
+<span class="line" data-ln="42">{</span>
+<span class="line" data-ln="43">    <span class="k">public</span> <span class="k">const</span> <span class="k">long</span> GuildCreationFee=5_000_000;</span>
+<span class="line" data-ln="44">    <span class="k">public</span> <span class="k">const</span> <span class="k">long</span> GuildEmblemFee=1_000_000;</span>
+<span class="line" data-ln="45">    <span class="c">// room_trade.go의 수령 메소 수수료 구간을 정수 절삭으로 보존한다.</span></span>
+<span class="line" data-ln="46">    <span class="k">public</span> <span class="k">static</span> <span class="k">long</span> TradeNet(<span class="k">long</span> amount)</span>
+<span class="line" data-ln="47">    {</span>
+<span class="line" data-ln="48">        <span class="k">if</span>(amount&lt;0 || amount&gt;1_000_000_000_000)<span class="k">throw</span> <span class="k">new</span> PersistenceException(<span class="s">&quot;trade_mesos_invalid&quot;</span>);</span>
+<span class="line" data-ln="49">        <span class="k">var</span> basis=amount&lt;50_000?10_000:amount&lt;100_000?9_950:amount&lt;1_000_000?9_900:amount&lt;5_000_000?9_800:amount&lt;10_000_000?9_700:9_600;</span>
+<span class="line noted" data-n1 data-ln="❶ 50">        <span class="k">return</span> <span class="k">checked</span>(amount*basis/10_000);</span>
+<span class="line" data-ln="51">    }</span>
+<span class="line" data-ln="52">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 보내는 한 방향의 금액에 비율을 곱하고 정수로 나눈다. 두 사람이 내놓은 돈을 합해 한 번에 계산하면 다른 답이 나온다.</li></ol></figure>
+<p>가람이 올린 50,000에는 9,950을 곱하고 10,000으로 나눠 49,750이 남는다. 나래가 올린 500은 전액이 남는다. 나래의 마지막 지갑은 9,999,500 + 49,750이다.</p>
+<details><summary>49,999를 보내다가 1을 더 보냈다. 받는 쪽에서 얼마 늘어나는가?</summary><p>49,999에서 49,750으로 249만큼 줄어든다. 구간에 따라 전체 금액에 적용하는 비율이 바뀐다. 구간 경계의 수령액을 화면에서 먼저 알려 줄 이유다.</p></details>
+
+<h2 id="run"><span class="section-no">13.2</span> 독립된 두 캐릭터로 검산한다</h2>
+<p>저장소 루트에서 실행한다. 게임 클라이언트를 띄우지 않아도 된다. 이 장의 숫자는 다음 검사에서 두 사람이 실제로 교환하는 값이다. 입력을 바꿔 보려면 별도 복사본에서 한다.</p>
+<pre><code>dotnet run --project tools/SirupSaga.EconomyDbChecks</code></pre>
+<p>기본 실행은 <code>artifacts/economy-db-checks</code>에 별도 SQLite 파일을 만든다. 끝에서 <code>Economy DB sqlite PASS</code>를 확인한다. 여러 시나리오가 함께 돈다. 실패하면 마지막 문장보다 먼저 나온 검사 이름을 찾는다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.EconomyDbChecks/Checks.cs">tools/SirupSaga.EconomyDbChecks/Checks.cs</a> 19–44행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="19"><span class="k">public</span> <span class="k">static</span> <span class="k">async</span> Task Run(GameRepository repo,IDbSessionFactory sessions,ContentCatalog content)</span>
+<span class="line" data-ln="20">{</span>
+<span class="line" data-ln="21">    <span class="k">var</span> location=<span class="k">new</span> CombatLocation(1,1,100000000,Guid.Empty);</span>
+<span class="line" data-ln="22">    <span class="k">async</span> Task&lt;Player&gt; Activate(CharacterView character)</span>
+<span class="line" data-ln="23">    {</span>
+<span class="line" data-ln="24">        <span class="k">var</span> ticket=<span class="k">await</span> repo.IssueTicketAsync(character.AccountId,1,character.CharacterId,1);<span class="k">var</span> admission=<span class="k">await</span> repo.ConsumeTicketAsync(ticket.Ticket,1);</span>
+<span class="line" data-ln="25">        <span class="k">var</span> activation=<span class="k">await</span> repo.ActivateAndLoadAsync(admission.AdmissionId,<span class="s">&quot;economy-check&quot;</span>);<span class="k">var</span> owner=<span class="k">new</span> CombatOwner(character.CharacterId,admission.AdmissionId,activation.Lease.OwnerNodeId,activation.Lease.OwnerEpoch);</span>
+<span class="line" data-ln="26">        <span class="k">var</span> until=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()+120000;<span class="k">await</span> Sql(sessions,<span class="s">&quot;UPDATE CharacterLeases SET LeaseUntil=@until WHERE CharacterId=@id&quot;</span>,<span class="k">new</span>{id=Guid.Parse(character.CharacterId).ToString(<span class="s">&quot;N&quot;</span>),until});</span>
+<span class="line" data-ln="27">        <span class="k">await</span> Sql(sessions,<span class="s">&quot;UPDATE ChannelAdmissions SET ExpiresAt=@until WHERE AdmissionId=@id&quot;</span>,<span class="k">new</span>{id=Guid.Parse(admission.AdmissionId).ToString(<span class="s">&quot;N&quot;</span>),until});</span>
+<span class="line" data-ln="28">        <span class="k">await</span> repo.UpdateSocialPresenceAsync(owner,location,50,50,1,0);<span class="k">return</span> <span class="k">new</span>(character,owner,location);</span>
+<span class="line" data-ln="29">    }</span>
+<span class="line" data-ln="30">    <span class="k">async</span> Task&lt;Player&gt; New(<span class="k">string</span> prefix)</span>
+<span class="line" data-ln="31">    {</span>
+<span class="line" data-ln="32">        <span class="k">string</span> name=prefix+Guid.NewGuid().ToString(<span class="s">&quot;N&quot;</span>)[..10],password=Guid.NewGuid().ToString(<span class="s">&quot;N&quot;</span>);<span class="k">var</span> account=<span class="k">await</span> repo.RegisterAsync(name,password,<span class="k">true</span>);<span class="k">await</span> repo.LoginAsync(name,password);</span>
+<span class="line" data-ln="33">        <span class="k">var</span> character=<span class="k">await</span> repo.CreateCharacterAsync(account.AccountId,name,1,<span class="k">new</span>());<span class="k">await</span> Sql(sessions,<span class="s">&quot;UPDATE Characters SET Mesos=10000000 WHERE CharacterId=@id&quot;</span>,<span class="k">new</span>{id=Guid.Parse(character.CharacterId).ToString(<span class="s">&quot;N&quot;</span>)});<span class="k">return</span> <span class="k">await</span> Activate(character);</span>
+<span class="line" data-ln="34">    }</span>
+<span class="line" data-ln="35">    <span class="k">async</span> Task Insert(Player owner,InventoryItem item)</span>
+<span class="line" data-ln="36">    {</span>
+<span class="line" data-ln="37">        <span class="k">await</span> Sql(sessions,<span class="s">&quot;INSERT INTO InventoryItems(InstanceId,CharacterId,ItemId,Category,Slot,Quantity,Flags,ExpiresAt,UpgradeSlots,ScrollLevel,StatsJson) VALUES(@instance,@character,@item,@category,@slot,@quantity,@flags,@expires,@upgrades,@scroll,@stats)&quot;</span>,</span>
+<span class="line" data-ln="38">            <span class="k">new</span>{instance=item.InstanceId.ToString(<span class="s">&quot;N&quot;</span>),character=owner.Id.ToString(<span class="s">&quot;N&quot;</span>),item=item.ItemId,category=item.Category,slot=item.Slot,quantity=item.Quantity,flags=item.Flags,expires=item.ExpiresAt,upgrades=item.UpgradeSlots,scroll=item.ScrollLevel,stats=JsonSerializer.Serialize(item.Stats)});</span>
+<span class="line" data-ln="39">    }</span>
+<span class="line" data-ln="40">    <span class="k">async</span> Task&lt;EconomyActor&gt; Capture(Player player)</span>
+<span class="line" data-ln="41">    {</span>
+<span class="line noted" data-n1 data-ln="❶ 42">        <span class="k">var</span> asset=<span class="k">await</span> repo.LoadAssetCharacterAsync(player.Character.CharacterId);</span>
+<span class="line" data-ln="43">        <span class="k">return</span> <span class="k">new</span>(player.Owner,player.Location,<span class="k">new</span>(asset.BaseState.Hp,asset.BaseState.Mp),asset.BaseState.StatsRevision,asset.Inventory.Revision);</span>
+<span class="line" data-ln="44">    }</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 캐릭터를 만드는 준비와 실제 시점의 자산을 읽는 부분을 구별한다. 같은 계정의 다른 화면을 두 사람으로 세면 안 된다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.EconomyDbChecks/Checks.cs">tools/SirupSaga.EconomyDbChecks/Checks.cs</a> 45–61행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="45"><span class="k">async</span> Task&lt;(EconomyIntent Intent,EconomyActor[] Captures)&gt; Work(Player player,EconomyAction action,Player? peer=<span class="k">null</span>,Guid group=<span class="k">default</span>,Guid target=<span class="k">default</span>,</span>
+<span class="line" data-ln="46">    Guid item=<span class="k">default</span>,<span class="k">int</span> quantity=0,<span class="k">long</span> mesos=0,Guid invite=<span class="k">default</span>,<span class="k">int</span> role=0,<span class="k">string</span> text=<span class="s">&quot;&quot;</span>,<span class="k">int</span> background=0,<span class="k">int</span> symbol=0,<span class="k">int</span> color=0)</span>
+<span class="line" data-ln="47">{</span>
+<span class="line noted" data-n1 data-ln="❶ 48">    <span class="k">var</span> intent=<span class="k">new</span> EconomyIntent(Guid.NewGuid(),action,group,target,<span class="s">&quot;&quot;</span>,item,quantity,mesos,invite,role,text,background,symbol,color,(<span class="k">await</span> repo.LoadEconomyAsync(player.Owner,location)).Revision);</span>
+<span class="line" data-ln="49">    <span class="k">return</span>(intent,peer <span class="k">is</span> <span class="k">null</span>?[<span class="k">await</span> Capture(player)]:[<span class="k">await</span> Capture(player),<span class="k">await</span> Capture(peer)]);</span>
+<span class="line" data-ln="50">}</span>
+<span class="line" data-ln="51"><span class="k">async</span> Task&lt;EconomyReceipt&gt; Do(Player player,EconomyAction action,Player? peer=<span class="k">null</span>,Guid group=<span class="k">default</span>,Guid target=<span class="k">default</span>,</span>
+<span class="line" data-ln="52">    Guid item=<span class="k">default</span>,<span class="k">int</span> quantity=0,<span class="k">long</span> mesos=0,Guid invite=<span class="k">default</span>,<span class="k">int</span> role=0,<span class="k">string</span> text=<span class="s">&quot;&quot;</span>,<span class="k">int</span> background=0,<span class="k">int</span> symbol=0,<span class="k">int</span> color=0)</span>
+<span class="line" data-ln="53">{</span>
+<span class="line" data-ln="54">    <span class="k">var</span> work=<span class="k">await</span> Work(player,action,peer,group,target,item,quantity,mesos,invite,role,text,background,symbol,color);</span>
+<span class="line" data-ln="55">    <span class="k">return</span> <span class="k">await</span> repo.ExecuteEconomyAsync(player.Owner,location,work.Intent,work.Captures);</span>
+<span class="line" data-ln="56">}</span>
+<span class="line" data-ln="57"><span class="k">async</span> Task&lt;Guid&gt; Trade(Player a,Player b)</span>
+<span class="line" data-ln="58">{</span>
+<span class="line" data-ln="59">    <span class="k">var</span> create=<span class="k">await</span> Do(a,EconomyAction.TradeInvite,b,target:b.Id);Ensure(create.Accepted,<span class="s">&quot;trade_invite&quot;</span>);</span>
+<span class="line" data-ln="60">    Ensure((<span class="k">await</span> Do(b,EconomyAction.TradeAccept,a,create.OperationId)).Accepted,<span class="s">&quot;trade_accept&quot;</span>);<span class="k">return</span> create.OperationId;</span>
+<span class="line" data-ln="61">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 한 번의 작업을 조립하는 함수와 조립한 작업을 실행하는 함수를 나눴다. 이 틈에 다른 사람이 먼저 행동하는 상황을 만들 수 있다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.EconomyDbChecks/Checks.cs">tools/SirupSaga.EconomyDbChecks/Checks.cs</a> 62–83행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="62"><span class="k">var</span> a=<span class="k">await</span> New(<span class="s">&quot;ea&quot;</span>);<span class="k">var</span> b=<span class="k">await</span> New(<span class="s">&quot;eb&quot;</span>);<span class="k">var</span> c=<span class="k">await</span> New(<span class="s">&quot;ec&quot;</span>);</span>
+<span class="line" data-ln="63"><span class="k">var</span> gearDefinition=content.Items.Definitions.First(d=&gt;d.Category==1 &amp;&amp; d.CanDrop &amp;&amp; !<span class="k">new</span>[]{1040002,1060002,1072001,1302000}.Contains(d.ItemId));</span>
+<span class="line" data-ln="64"><span class="k">var</span> gear=content.Items.CreateItem(gearDefinition.ItemId,1,Guid.NewGuid(),_=&gt;0) <span class="k">with</span>{Slot=1,ScrollLevel=2,UpgradeSlots=2,Stats=<span class="k">new</span> ItemStats(Strength:13,MaxHp:7)};</span>
+<span class="line" data-ln="65"><span class="k">await</span> Insert(a,gear);<span class="k">var</span> potion=content.Items.CreateItem(2000000,10,Guid.NewGuid(),_=&gt;0);<span class="k">await</span> Insert(b,potion);</span>
+<span class="line" data-ln="66"><span class="k">var</span> tradeId=<span class="k">await</span> Trade(a,b);</span>
+<span class="line" data-ln="67"><span class="k">var</span> negative=<span class="k">await</span> Work(a,EconomyAction.TradeOfferMesos,b,tradeId,mesos:-1);<span class="k">await</span> Reject(()=&gt;repo.ExecuteEconomyAsync(a.Owner,location,negative.Intent,negative.Captures),<span class="s">&quot;economy_amount_invalid&quot;</span>);</span>
+<span class="line" data-ln="68">Ensure((<span class="k">await</span> Do(a,EconomyAction.TradeOfferItem,b,tradeId,item:gear.InstanceId,quantity:1)).Accepted,<span class="s">&quot;offer_gear&quot;</span>);</span>
+<span class="line" data-ln="69">Ensure((<span class="k">await</span> Do(b,EconomyAction.TradeOfferItem,a,tradeId,item:potion.InstanceId,quantity:2)).Accepted,<span class="s">&quot;offer_partial_stack&quot;</span>);</span>
+<span class="line" data-ln="70">Ensure((<span class="k">await</span> Do(a,EconomyAction.TradeOfferMesos,b,tradeId,mesos:50000)).Accepted &amp;&amp; (<span class="k">await</span> Do(b,EconomyAction.TradeOfferMesos,a,tradeId,mesos:500)).Accepted,<span class="s">&quot;offer_mesos&quot;</span>);</span>
+<span class="line" data-ln="71">Ensure((<span class="k">await</span> Do(a,EconomyAction.TradeLock,b,tradeId)).Accepted,<span class="s">&quot;lock_a&quot;</span>);</span>
+<span class="line" data-ln="72">Ensure((<span class="k">await</span> Do(b,EconomyAction.TradeOfferMesos,a,tradeId,mesos:1)).Code==<span class="s">&quot;trade_offer_locked&quot;</span>,<span class="s">&quot;locked_offer_cannot_change&quot;</span>);</span>
+<span class="line" data-ln="73">Ensure((<span class="k">await</span> Do(b,EconomyAction.TradeLock,a,tradeId)).Accepted &amp;&amp; (<span class="k">await</span> Do(a,EconomyAction.TradeConfirm,b,tradeId)).Accepted,<span class="s">&quot;both_lock_first_confirm&quot;</span>);</span>
+<span class="line" data-ln="74"><span class="k">var</span> final=<span class="k">await</span> Work(b,EconomyAction.TradeConfirm,a,tradeId);</span>
+<span class="line" data-ln="75"><span class="k">var</span> finals=<span class="k">await</span> Task.WhenAll(Enumerable.Range(0,3).Select(_=&gt;repo.ExecuteEconomyAndLoadAsync(b.Owner,location,final.Intent,final.Captures)));</span>
+<span class="line" data-ln="76">Ensure(finals.All(r=&gt;r.Receipt.Accepted),<span class="s">&quot;final_confirm_receipt_retry&quot;</span>);</span>
+<span class="line" data-ln="77"><span class="k">var</span> stateA=<span class="k">await</span> repo.LoadAssetCharacterAsync(a.Character.CharacterId);<span class="k">var</span> stateB=<span class="k">await</span> repo.LoadAssetCharacterAsync(b.Character.CharacterId);</span>
+<span class="line noted" data-n1 data-ln="❶ 78">Ensure(stateA.BaseState.Mesos==9_950_500 &amp;&amp; stateB.BaseState.Mesos==10_049_250 &amp;&amp; stateB.Inventory.Items.Single(i=&gt;i.InstanceId==gear.InstanceId).Stats==gear.Stats &amp;&amp; stateB.Inventory.Items.Single(i=&gt;i.InstanceId==gear.InstanceId).ScrollLevel==2,<span class="s">&quot;trade_net_and_full_gear_identity&quot;</span>);</span>
+<span class="line" data-ln="79">Ensure(<span class="k">await</span> Sql(sessions,<span class="s">&quot;SELECT SUM(Amount) FROM EconomyFeeSink&quot;</span>,scalar:<span class="k">true</span>)==250 &amp;&amp; stateA.BaseState.Mesos+stateB.BaseState.Mesos+250==20_000_000,<span class="s">&quot;fee_sink_conserves_total_mesos&quot;</span>);</span>
+<span class="line" data-ln="80"><span class="k">await</span> Reject(()=&gt;repo.ExecuteEconomyAsync(b.Owner,location,final.Intent <span class="k">with</span>{Mesos=1},final.Captures),<span class="s">&quot;economy_payload_conflict&quot;</span>);</span>
+<span class="line" data-ln="81">Ensure((<span class="k">await</span> repo.QueryEconomyAndLoadAsync(b.Owner,location,final.Intent,final.Captures))!.Receipt.Accepted,<span class="s">&quot;query_original_receipt&quot;</span>);</span>
+<span class="line" data-ln="82"><span class="k">var</span> unknown=<span class="k">await</span> Work(a,EconomyAction.ShopList,item:stateA.Inventory.Items.First(i=&gt;i.Slot&gt;0).InstanceId,quantity:1,mesos:1);</span>
+<span class="line" data-ln="83">Ensure(<span class="k">await</span> repo.QueryEconomyAndLoadAsync(a.Owner,location,unknown.Intent,unknown.Captures) <span class="k">is</span> <span class="k">null</span>,<span class="s">&quot;query_notfound_does_not_execute&quot;</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 마지막 확인을 중복 실행해도 잔액은 위 표와 같아야 한다. 장비는 종류가 같은 새 물건으로 바뀌지 않았는지 능력치와 강화 수치까지 비교한다.</li></ol></figure>
+
+<h2 id="agree"><span class="section-no">13.3</span> 초대와 마지막 확인 사이의 네 문턱</h2>
+<ol class="flow"><li><b>초대</b>상대가 맞는가</li><li><b>제안</b>무엇을 맡겼는가</li><li><b>잠금</b>내용을 고정했는가</li><li><b>확인</b>두 사람 모두 동의했는가</li></ol>
+<p>두 역할을 번갈아 해 본다. 먼저 A가 장비를 올리고 B가 살핀다. 이제 A가 잠근다. B가 메소를 1만큼 더 올리면 A가 본 내용과 달라진다. 현재 규칙은 한 명이라도 잠그면 그 거래의 추가 제안을 막는다. 바꾸고 싶다면 취소하고 다시 시작한다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/GameEconomyContracts.cs">src/Server/SirupSaga.Persistence/GameEconomyContracts.cs</a> 5–24행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="5"><span class="k">public</span> <span class="k">enum</span> EconomyAction</span>
+<span class="line" data-ln="6">{</span>
+<span class="line" data-ln="7">    TradeInvite, TradeAccept, TradeOfferItem, TradeOfferMesos, TradeLock, TradeConfirm, TradeCancel,</span>
+<span class="line" data-ln="8">    ShopList, ShopBuy, ShopCancel, ClaimReturn, GuildCreate, GuildInvite, GuildAccept, GuildReject,</span>
+<span class="line" data-ln="9">    GuildLeave, GuildKick, GuildRole, GuildNotice, GuildEmblem, GuildDisband, GuildTitles</span>
+<span class="line" data-ln="10">}</span>
+<span class="line" data-ln="11"><span class="k">public</span> <span class="k">sealed</span> <span class="k">record</span> EconomyIntent(Guid OperationId, EconomyAction Action, Guid GroupId, Guid TargetCharacterId,</span>
+<span class="line" data-ln="12">    <span class="k">string</span> TargetName, Guid ItemInstanceId, <span class="k">int</span> Quantity, <span class="k">long</span> Mesos, Guid InvitationId, <span class="k">int</span> Role,</span>
+<span class="line" data-ln="13">    <span class="k">string</span> Text, <span class="k">int</span> EmblemBackground, <span class="k">int</span> EmblemSymbol, <span class="k">int</span> EmblemColor, <span class="k">long</span> ExpectedRevision);</span>
+<span class="line" data-ln="14"><span class="k">public</span> <span class="k">sealed</span> <span class="k">record</span> EconomyActor(CombatOwner Owner, CombatLocation Location, CharacterVitals CurrentVitals,</span>
+<span class="line" data-ln="15">    <span class="k">long</span> ExpectedStatsRevision, <span class="k">long</span> ExpectedInventoryRevision);</span>
+<span class="line" data-ln="16"><span class="k">public</span> <span class="k">sealed</span> <span class="k">record</span> EconomyReceipt(Guid OperationId, <span class="k">bool</span> Accepted, <span class="k">string</span> Code, <span class="k">long</span> Revision, Guid[] ChangedCharacterIds);</span>
+<span class="line" data-ln="17"><span class="k">public</span> <span class="k">sealed</span> <span class="k">record</span> EconomyCharacterAsset(Guid CharacterId,AssetCharacterSnapshot Assets);</span>
+<span class="line" data-ln="18"><span class="k">public</span> <span class="k">sealed</span> <span class="k">record</span> EconomyExecution(EconomyReceipt Receipt,EconomyCharacterAsset[] Characters);</span>
+<span class="line noted" data-n1 data-ln="❶ 19"><span class="k">public</span> <span class="k">sealed</span> <span class="k">record</span> EconomyOffer(Guid CharacterId, <span class="k">long</span> Mesos, InventoryItem[] Items, <span class="k">bool</span> Locked, <span class="k">bool</span> Confirmed);</span>
+<span class="line" data-ln="20"><span class="c">// *ChangedAt은 그 대상이 마지막으로 바뀐 월드 revision이다(CL35). 클라이언트가 본 월드 revision보다 뒤에 바뀐 대상만 충돌로 본다.</span></span>
+<span class="line" data-ln="21"><span class="c">// 이전 StateJson에는 값이 없어 0으로 읽히며, 다음 변경 때 기록된다.</span></span>
+<span class="line" data-ln="22"><span class="k">public</span> <span class="k">sealed</span> <span class="k">record</span> EconomyTrade(Guid TradeId, Guid A, Guid B, CombatLocation Location, <span class="k">string</span> State, <span class="k">long</span> Revision,</span>
+<span class="line" data-ln="23">    <span class="k">long</span> OfferRevision, EconomyOffer[] Offers, <span class="k">long</span> OfferChangedAt = 0);</span>
+<span class="line" data-ln="24"><span class="k">public</span> <span class="k">sealed</span> <span class="k">record</span> EconomyListing(Guid ListingId, Guid SellerId, CombatLocation Location, InventoryItem Item,</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 작업 ID와 거래 ID를 구분한다. 하나의 거래에 초대, 수락, 제안, 잠금, 확인이라는 여러 작업이 들어간다. 잠금과 확인 표시는 참가자마다 있다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs">src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs</a> 34–49행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="34"><span class="k">switch</span>(intent.Action)</span>
+<span class="line" data-ln="35">{</span>
+<span class="line noted" data-n1 data-ln="❶ 36">    <span class="k">case</span> EconomyAction.TradeInvite:</span>
+<span class="line" data-ln="37">        Require(target!=Guid.Empty &amp;&amp; target!=actor &amp;&amp; OnlineHere(target),<span class="s">&quot;trade_target_unavailable&quot;</span>);</span>
+<span class="line" data-ln="38">        Require(!trades.Any(t=&gt;t.State <span class="k">is</span> <span class="k">not</span>(<span class="s">&quot;Committed&quot;</span> or <span class="s">&quot;Cancelled&quot;</span>) &amp;&amp; (t.A==actor || t.B==actor || t.A==target || t.B==target)),<span class="s">&quot;trade_already_active&quot;</span>);</span>
+<span class="line" data-ln="39">        trades.Add(<span class="k">new</span>(intent.OperationId,actor,target,location,<span class="s">&quot;Invited&quot;</span>,0,0,[<span class="k">new</span>(actor,0,[],<span class="k">false</span>,<span class="k">false</span>),<span class="k">new</span>(target,0,[],<span class="k">false</span>,<span class="k">false</span>)]));<span class="k">break</span>;</span>
+<span class="line" data-ln="40">    <span class="k">case</span> EconomyAction.TradeAccept:</span>
+<span class="line" data-ln="41">        Require(trade <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> &amp;&amp; trade.B==actor &amp;&amp; trade.State==<span class="s">&quot;Invited&quot;</span> &amp;&amp; trade.Location==location &amp;&amp; OnlineHere(trade.A),<span class="s">&quot;trade_invitation_invalid&quot;</span>);</span>
+<span class="line" data-ln="42">        trades[trades.IndexOf(trade!)]=trade! <span class="k">with</span>{State=<span class="s">&quot;Open&quot;</span>,Revision=trade!.Revision+1};<span class="k">break</span>;</span>
+<span class="line" data-ln="43">    <span class="k">case</span> EconomyAction.TradeOfferItem:</span>
+<span class="line" data-ln="44">    <span class="k">case</span> EconomyAction.TradeOfferMesos:</span>
+<span class="line" data-ln="45">    <span class="k">case</span> EconomyAction.TradeLock:</span>
+<span class="line" data-ln="46">    <span class="k">case</span> EconomyAction.TradeConfirm:</span>
+<span class="line" data-ln="47">    <span class="k">case</span> EconomyAction.TradeCancel:</span>
+<span class="line" data-ln="48">        Require(trade <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> &amp;&amp; (trade.A==actor || trade.B==actor),<span class="s">&quot;trade_member_required&quot;</span>);</span>
+<span class="line" data-ln="49">        Require(trade!.State <span class="k">is</span> <span class="k">not</span>(<span class="s">&quot;Committed&quot;</span> or <span class="s">&quot;Cancelled&quot;</span>),<span class="s">&quot;trade_terminal&quot;</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 같은 사람이 이미 열린 거래에 끼어 있는지 검사한다. 초대 대상이 정확히 일치해야 수락할 수 있다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs">src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs</a> 50–65행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="50"><span class="k">var</span> offer=trade.Offers.Single(o=&gt;o.CharacterId==actor);<span class="k">var</span> offers=trade.Offers.ToArray();</span>
+<span class="line" data-ln="51"><span class="k">if</span>(intent.Action <span class="k">is</span> EconomyAction.TradeOfferItem or EconomyAction.TradeOfferMesos)</span>
+<span class="line" data-ln="52">{</span>
+<span class="line" data-ln="53">    Require(trade.State==<span class="s">&quot;Open&quot;</span> &amp;&amp; trade.Offers.All(o=&gt;!o.Locked),<span class="s">&quot;trade_offer_locked&quot;</span>);</span>
+<span class="line" data-ln="54">    <span class="k">var</span> asset=AssetOf(actor);</span>
+<span class="line" data-ln="55">    <span class="k">if</span>(intent.Action==EconomyAction.TradeOfferItem)</span>
+<span class="line" data-ln="56">    {</span>
+<span class="line" data-ln="57">        Require(intent.ItemInstanceId!=Guid.Empty &amp;&amp; intent.Quantity&gt;0 &amp;&amp; offer.Items.Length&lt;9,<span class="s">&quot;trade_item_invalid&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 58">        <span class="k">var</span> dropped=Items.PlanDrop(asset.Inventory,intent.ItemInstanceId,intent.Quantity,random.NewId,now);</span>
+<span class="line" data-ln="59">        Set(actor,asset <span class="k">with</span>{Inventory=dropped.Snapshot});offer=offer <span class="k">with</span>{Items=[..offer.Items,dropped.DroppedItem!]};</span>
+<span class="line" data-ln="60">    }</span>
+<span class="line" data-ln="61">    <span class="k">else</span></span>
+<span class="line" data-ln="62">    {</span>
+<span class="line" data-ln="63">        Require(intent.Mesos&gt;0 &amp;&amp; asset.Mesos&gt;=intent.Mesos &amp;&amp; offer.Mesos&lt;=1_000_000_000_000-intent.Mesos,<span class="s">&quot;trade_mesos_invalid&quot;</span>);</span>
+<span class="line" data-ln="64">        Set(actor,asset <span class="k">with</span>{Mesos=asset.Mesos-intent.Mesos});offer=offer <span class="k">with</span>{Mesos=offer.Mesos+intent.Mesos};</span>
+<span class="line" data-ln="65">    }</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 물건을 맡기면 가방에서 빠진 결과와 맡겨 둔 물건을 함께 얻는다. 가방의 포션 다섯 개 가운데 두 개를 올리면 남은 세 개와 맡긴 두 개가 된다.</li></ol></figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="서로 다르게 보일 수 있는 잠금과 확인"><table><caption>서로 다르게 보일 수 있는 잠금과 확인</caption>
+<tr><th scope="col">A</th><th scope="col">B</th><th scope="col">허용할 행동</th></tr>
+<tr><td>제안 중</td><td>제안 중</td><td>추가 제안 가능</td></tr>
+<tr><td>잠금</td><td>제안 중</td><td>B도 잠그거나 거래 취소</td></tr>
+<tr><td>잠금</td><td>잠금</td><td>각자 확인 가능</td></tr>
+<tr><td>확인</td><td>잠금</td><td>B가 확인하면 최종 계산</td></tr>
+<tr><td>확인</td><td>확인</td><td>지급에 성공하면 종료</td></tr>
+</table></div>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs">src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs</a> 66–79행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="66">    offers[Array.FindIndex(offers,o=&gt;o.CharacterId==actor)]=offer;</span>
+<span class="line" data-ln="67">    trades[trades.IndexOf(trade)]=trade <span class="k">with</span>{Revision=<span class="k">checked</span>(trade.Revision+1),OfferRevision=<span class="k">checked</span>(trade.OfferRevision+1),Offers=offers};</span>
+<span class="line" data-ln="68">}</span>
+<span class="line" data-ln="69"><span class="k">else</span> <span class="k">if</span>(intent.Action==EconomyAction.TradeLock)</span>
+<span class="line" data-ln="70">{</span>
+<span class="line" data-ln="71">    Require(trade.State <span class="k">is</span> <span class="s">&quot;Open&quot;</span> or <span class="s">&quot;Locked&quot;</span>,<span class="s">&quot;trade_not_open&quot;</span>);</span>
+<span class="line" data-ln="72">    offers[Array.FindIndex(offers,o=&gt;o.CharacterId==actor)]=offer <span class="k">with</span>{Locked=<span class="k">true</span>};</span>
+<span class="line" data-ln="73">    trades[trades.IndexOf(trade)]=trade <span class="k">with</span>{State=<span class="s">&quot;Locked&quot;</span>,Revision=<span class="k">checked</span>(trade.Revision+1),Offers=offers};</span>
+<span class="line" data-ln="74">}</span>
+<span class="line" data-ln="75"><span class="k">else</span> <span class="k">if</span>(intent.Action==EconomyAction.TradeConfirm)</span>
+<span class="line" data-ln="76">{</span>
+<span class="line noted" data-n1 data-ln="❶ 77">    Require(trade.State==<span class="s">&quot;Locked&quot;</span> &amp;&amp; trade.Offers.All(o=&gt;o.Locked) &amp;&amp; OnlineHere(trade.A) &amp;&amp; OnlineHere(trade.B),<span class="s">&quot;trade_both_locks_required&quot;</span>);</span>
+<span class="line" data-ln="78">    Require(!offer.Confirmed,<span class="s">&quot;trade_already_confirmed&quot;</span>);</span>
+<span class="line" data-ln="79">    offers[Array.FindIndex(offers,o=&gt;o.CharacterId==actor)]=offer <span class="k">with</span>{Confirmed=<span class="k">true</span>};</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 거래 한 줄의 Locked를 읽는 것만으로 두 사람의 잠금을 알 수 없다. 각 제안의 잠금 표시를 전부 확인한다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs">src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs</a> 80–99행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="80">    <span class="k">if</span>(offers.All(o=&gt;o.Confirmed))</span>
+<span class="line" data-ln="81">    {</span>
+<span class="line" data-ln="82">        <span class="k">long</span> fee=0;</span>
+<span class="line" data-ln="83">        <span class="k">foreach</span>(<span class="k">var</span> incoming <span class="k">in</span> offers)</span>
+<span class="line" data-ln="84">        {</span>
+<span class="line" data-ln="85">            <span class="k">var</span> recipient=incoming.CharacterId==trade.A?trade.B:trade.A;<span class="k">var</span> asset=AssetOf(recipient);<span class="k">var</span> inventory=asset.Inventory;</span>
+<span class="line" data-ln="86">            <span class="k">foreach</span>(<span class="k">var</span> item <span class="k">in</span> incoming.Items)inventory=Items.PlanGrant(inventory,item,random.NewId,now).Snapshot;</span>
+<span class="line" data-ln="87">            <span class="k">var</span> net=EconomyRules.TradeNet(incoming.Mesos);fee=<span class="k">checked</span>(fee+incoming.Mesos-net);</span>
+<span class="line" data-ln="88">            Set(recipient,asset <span class="k">with</span>{Inventory=inventory,Mesos=<span class="k">checked</span>(asset.Mesos+net)});</span>
+<span class="line" data-ln="89">        }</span>
+<span class="line noted" data-n1 data-ln="❶ 90">        setFee(fee);trades[trades.IndexOf(trade)]=trade <span class="k">with</span>{State=<span class="s">&quot;Committed&quot;</span>,Revision=<span class="k">checked</span>(trade.Revision+1),Offers=offers.Select(o=&gt;o <span class="k">with</span>{Mesos=0,Items=[]}).ToArray()};</span>
+<span class="line" data-ln="91">    }</span>
+<span class="line" data-ln="92">    <span class="k">else</span> trades[trades.IndexOf(trade)]=trade <span class="k">with</span>{Revision=<span class="k">checked</span>(trade.Revision+1),Offers=offers};</span>
+<span class="line" data-ln="93">}</span>
+<span class="line" data-ln="94"><span class="k">else</span></span>
+<span class="line" data-ln="95">{</span>
+<span class="line" data-ln="96">    <span class="k">foreach</span>(<span class="k">var</span> returning <span class="k">in</span> trade.Offers)Refund(returning.CharacterId,returning);</span>
+<span class="line" data-ln="97">    trades[trades.IndexOf(trade)]=trade <span class="k">with</span>{State=<span class="s">&quot;Cancelled&quot;</span>,Revision=<span class="k">checked</span>(trade.Revision+1),Offers=trade.Offers.Select(o=&gt;o <span class="k">with</span>{Mesos=0,Items=[]}).ToArray()};</span>
+<span class="line" data-ln="98">}</span>
+<span class="line" data-ln="99"><span class="k">break</span>;</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 상대가 받을 물건과 순수령액을 계산하고 둘 다 가능할 때 보관 목록을 비운다. 첫 확인 뒤에는 아직 지급하지 않는다.</li></ol></figure>
+<details><summary>장비 ID 두 개의 합이 같으면 아이템 보존을 증명했을까?</summary><p>예를 들어 1과 4가 2와 3으로 바뀌어도 합은 5다. 장비마다 실제 인스턴스 ID의 출현 횟수를 센다. 겹쳐 담는 포션은 종류와 속성이 같은 묶음별 수량도 센다.</p></details>
+
+<h2 id="stale"><span class="section-no">13.4</span> 내가 본 뒤에 무엇이 바뀌었나</h2>
+<p>옆에서 C와 D도 거래를 시작했다. A가 화면을 살피는 동안 C가 20메소를 올렸다. 같은 월드 전체에 번호가 하나라면 이 움직임만으로도 A가 읽은 번호는 오래된다. 그런데 A가 다시 확인해야 할 것은 B의 제안이다.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="버전 10의 거래를 본 A가 잠금을 보낸다"><table><caption>버전 10의 거래를 본 A가 잠금을 보낸다</caption>
+<tr><th scope="col">그사이 일어난 일</th><th scope="col">화면에서 달라진 의미</th><th scope="col">판정</th></tr>
+<tr><td>C가 D에게 제안</td><td>내 거래 그대로</td><td>진행 가능</td></tr>
+<tr><td>B가 같은 내용 잠금</td><td>상대도 고정</td><td>함께 잠금 가능</td></tr>
+<tr><td>B가 금액 추가</td><td>내가 읽은 조건이 바뀜</td><td>새 제안 다시 읽기</td></tr>
+</table></div>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/EconomyRepository.cs">src/Server/SirupSaga.Persistence/EconomyRepository.cs</a> 28–46행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="28"><span class="k">private</span> <span class="k">static</span> EconomyState StampEconomyChanges(EconomyState before,EconomyState after)</span>
+<span class="line" data-ln="29">{</span>
+<span class="line" data-ln="30">    <span class="k">long</span> at=after.Revision;</span>
+<span class="line" data-ln="31">    <span class="k">return</span> after <span class="k">with</span>{</span>
+<span class="line" data-ln="32">        Trades=after.Trades.Select(t=&gt;before.Trades.FirstOrDefault(o=&gt;o.TradeId==t.TradeId) <span class="k">is</span> {} o&amp;&amp;o.OfferRevision==t.OfferRevision?t:t <span class="k">with</span>{OfferChangedAt=at}).ToArray(),</span>
+<span class="line" data-ln="33">        Listings=after.Listings.Select(l=&gt;before.Listings.FirstOrDefault(o=&gt;o.ListingId==l.ListingId) <span class="k">is</span> {} o&amp;&amp;o.Revision==l.Revision?l:l <span class="k">with</span>{ChangedAt=at}).ToArray(),</span>
+<span class="line" data-ln="34">        Guilds=after.Guilds.Select(g=&gt;before.Guilds.FirstOrDefault(o=&gt;o.GuildId==g.GuildId) <span class="k">is</span> {} o&amp;&amp;o.Revision==g.Revision?g:g <span class="k">with</span>{ChangedAt=at}).ToArray()};</span>
+<span class="line" data-ln="35">}</span>
+<span class="line" data-ln="36"><span class="c">// CL35: 클라이언트가 본 월드 revision(ExpectedRevision) 뒤에 작업 대상이 바뀌었을 때만 충돌이다. 관계없는 대상의 변경은 무시한다.</span></span>
+<span class="line" data-ln="37"><span class="c">// 대상이 없는 작업(교환·길드 초대, 등록, 반환 수령, 길드 생성, 초대 응답, 탈퇴)과 자기 제안 변경·거래 취소·판매 취소는 서버 규칙 검사만 한다.</span></span>
+<span class="line noted" data-n1 data-ln="❶ 38"><span class="k">private</span> <span class="k">static</span> <span class="k">long</span> EconomyTargetChangedAt(EconomyState state,Guid actor,EconomyIntent intent,EconomyTrade? trade,EconomyListing? listing)=&gt;intent.Action <span class="k">switch</span></span>
+<span class="line" data-ln="39">{</span>
+<span class="line" data-ln="40">    EconomyAction.TradeLock or EconomyAction.TradeConfirm=&gt;trade?.OfferChangedAt??0,</span>
+<span class="line" data-ln="41">    EconomyAction.ShopBuy=&gt;listing?.ChangedAt??0,</span>
+<span class="line" data-ln="42">    EconomyAction.GuildKick or EconomyAction.GuildRole or EconomyAction.GuildNotice or</span>
+<span class="line" data-ln="43">        EconomyAction.GuildEmblem or EconomyAction.GuildDisband or EconomyAction.GuildTitles</span>
+<span class="line" data-ln="44">        =&gt;state.Guilds.SingleOrDefault(g=&gt;g.Members.Any(m=&gt;m.CharacterId==actor))?.ChangedAt??0,</span>
+<span class="line" data-ln="45">    _=&gt;0</span>
+<span class="line" data-ln="46">};</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 대상의 변경 시점을 찍고 어떤 대상의 버전을 볼지 고른다. 잠금 요청과 제안 내용의 변화가 어떤 관계인지 읽는다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.EconomyDbChecks/Checks.cs">tools/SirupSaga.EconomyDbChecks/Checks.cs</a> 108–120행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="108"><span class="c">// CL35: 충돌은 작업 대상 기준이다. 같은 월드 revision을 보고 낸 관계없는 교환끼리·같은 거래의 동시 잠금은 통과하고,</span></span>
+<span class="line" data-ln="109"><span class="c">// 본 뒤 상대 제안이 바뀐 거래의 잠금만 economy_revision_conflict다(월드 단일 revision이면 두 번째 교환부터 거절된다).</span></span>
+<span class="line" data-ln="110"><span class="k">var</span> d=<span class="k">await</span> New(<span class="s">&quot;ed&quot;</span>);<span class="k">var</span> first=<span class="k">await</span> Trade(a,b);<span class="k">var</span> second=<span class="k">await</span> Trade(c,d);</span>
+<span class="line" data-ln="111"><span class="k">var</span> offerFirst=<span class="k">await</span> Work(a,EconomyAction.TradeOfferMesos,b,first,mesos:10);<span class="k">var</span> offerSecond=<span class="k">await</span> Work(c,EconomyAction.TradeOfferMesos,d,second,mesos:20);</span>
+<span class="line" data-ln="112">Ensure(offerFirst.Intent.ExpectedRevision==offerSecond.Intent.ExpectedRevision,<span class="s">&quot;cl35_same_world_revision_seen&quot;</span>);</span>
+<span class="line" data-ln="113">Ensure((<span class="k">await</span> repo.ExecuteEconomyAsync(a.Owner,location,offerFirst.Intent,offerFirst.Captures)).Accepted &amp;&amp;</span>
+<span class="line" data-ln="114">    (<span class="k">await</span> repo.ExecuteEconomyAsync(c.Owner,location,offerSecond.Intent,offerSecond.Captures)).Accepted,<span class="s">&quot;cl35_unrelated_trades_do_not_conflict&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 115"><span class="k">var</span> lockA=<span class="k">await</span> Work(a,EconomyAction.TradeLock,b,first);<span class="k">var</span> lockB=<span class="k">await</span> Work(b,EconomyAction.TradeLock,a,first);<span class="k">var</span> staleLock=<span class="k">await</span> Work(c,EconomyAction.TradeLock,d,second);</span>
+<span class="line" data-ln="116">Ensure((<span class="k">await</span> Do(d,EconomyAction.TradeOfferMesos,c,second,mesos:5)).Accepted,<span class="s">&quot;cl35_partner_changes_offer_after_view&quot;</span>);</span>
+<span class="line" data-ln="117">Ensure((<span class="k">await</span> repo.ExecuteEconomyAsync(a.Owner,location,lockA.Intent,lockA.Captures)).Accepted &amp;&amp;</span>
+<span class="line" data-ln="118">    (<span class="k">await</span> repo.ExecuteEconomyAsync(b.Owner,location,lockB.Intent,lockB.Captures)).Accepted,<span class="s">&quot;cl35_simultaneous_locks_same_trade&quot;</span>);</span>
+<span class="line" data-ln="119">Ensure((<span class="k">await</span> repo.ExecuteEconomyAsync(c.Owner,location,staleLock.Intent,[<span class="k">await</span> Capture(c),<span class="k">await</span> Capture(d)])).Code==<span class="s">&quot;economy_revision_conflict&quot;</span>,<span class="s">&quot;cl35_lock_after_unseen_offer_change_conflicts&quot;</span>);</span>
+<span class="line" data-ln="120">Ensure((<span class="k">await</span> Do(a,EconomyAction.TradeCancel,b,first)).Accepted &amp;&amp; (<span class="k">await</span> Do(c,EconomyAction.TradeCancel,d,second)).Accepted,<span class="s">&quot;cl35_cleanup&quot;</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 먼저 만든 요청을 잠깐 보관했다가 상대 제안을 바꾼 뒤 실행한다. 별도의 두 거래, 같은 거래의 두 잠금, 보지 못한 변경을 구분하는 세 부분이다.</li></ol></figure>
+<h3>사용자가 누르는 잠금과 DB가 거는 잠금</h3>
+<p><dfn id="term-2">거래 잠금</dfn>은 ‘지금 본 제안을 고정한다’는 게임 규칙이다. DB 잠금은 여러 요청이 같은 상태를 동시에 고치지 않게 순서를 정하는 수단이다. 사람이 고민하는 내내 DB 트랜잭션을 열어 둘 필요는 없다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/EconomyRepository.cs">src/Server/SirupSaga.Persistence/EconomyRepository.cs</a> 98–112행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="98"><span class="k">public</span> <span class="k">async</span> Task&lt;EconomyReceipt&gt; ExecuteEconomyAsync(CombatOwner actorOwner,CombatLocation location,EconomyIntent intent,EconomyActor[] participants,CancellationToken ct=<span class="k">default</span>)</span>
+<span class="line" data-ln="99">{</span>
+<span class="line" data-ln="100">    actorOwner=Normalize(actorOwner);ValidateLocation(location);ValidateEconomyIntent(intent);</span>
+<span class="line" data-ln="101">    <span class="k">var</span> actor=Guid.Parse(actorOwner.CharacterId);<span class="k">var</span> operation=intent.OperationId.ToString(<span class="s">&quot;N&quot;</span>);<span class="k">var</span> hash=CombatHash(<span class="k">new</span>{actor,intent});</span>
+<span class="line" data-ln="102">    Require(participants.Length <span class="k">is</span> &gt;=1 and &lt;=2,<span class="s">&quot;economy_participants_invalid&quot;</span>);</span>
+<span class="line" data-ln="103">    participants=participants.Select(p=&gt;p <span class="k">with</span>{Owner=Normalize(p.Owner)}).OrderBy(p=&gt;p.Owner.CharacterId,StringComparer.Ordinal).ToArray();</span>
+<span class="line" data-ln="104">    Require(participants.Select(p=&gt;p.Owner.CharacterId).Distinct().Count()==participants.Length &amp;&amp; participants.Any(p=&gt;p.Owner==actorOwner &amp;&amp; p.Location==location),<span class="s">&quot;economy_participants_invalid&quot;</span>);</span>
+<span class="line" data-ln="105">    <span class="k">await</span> <span class="k">using</span>(<span class="k">var</span> lookup=<span class="k">await</span> sessions.OpenAsync(ct))</span>
+<span class="line" data-ln="106">    {<span class="k">var</span> known=<span class="k">await</span> EconomyReceiptOf(lookup,<span class="k">null</span>,operation,actorOwner.CharacterId,hash,ct);<span class="k">if</span>(known <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)<span class="k">return</span> known;}</span>
+<span class="line" data-ln="107">    <span class="k">return</span> <span class="k">await</span> TransactionAsync(<span class="k">async</span>(s,tx,now,token)=&gt;</span>
+<span class="line" data-ln="108">    {</span>
+<span class="line noted" data-n1 data-ln="❶ 109">        <span class="k">await</span> LockEconomyWorld(s,tx,location.WorldId,token);</span>
+<span class="line" data-ln="110">        <span class="k">var</span> known=<span class="k">await</span> EconomyReceiptOf(s,tx,operation,actorOwner.CharacterId,hash,token);<span class="k">if</span>(known <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)<span class="k">return</span> known;</span>
+<span class="line" data-ln="111">        <span class="k">var</span> state=<span class="k">await</span> ReadEconomy(s,tx,location.WorldId,token);</span>
+<span class="line" data-ln="112">        <span class="k">var</span> target=intent.TargetCharacterId;</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 참가자 순서를 정하고 월드의 경제 상태를 잠근 뒤 영수증을 다시 찾는다. 바깥의 첫 조회 직후 다른 작업이 먼저 끝났을 수 있다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/EconomyRepository.cs">src/Server/SirupSaga.Persistence/EconomyRepository.cs</a> 113–143행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="113"><span class="k">var</span> players=<span class="k">await</span> ReadSocialPlayers(s,tx,location.WorldId,<span class="k">await</span> NowAsync(s,tx,token),token);</span>
+<span class="line" data-ln="114"><span class="k">if</span>(target==Guid.Empty &amp;&amp; intent.TargetName.Length&gt;0)target=players.SingleOrDefault(p=&gt;NameKey(p.Name)==NameKey(intent.TargetName))?.CharacterId??Guid.Empty;</span>
+<span class="line" data-ln="115"><span class="k">var</span> trade=state.Trades.SingleOrDefault(t=&gt;t.TradeId==intent.GroupId);</span>
+<span class="line" data-ln="116"><span class="k">var</span> listing=state.Listings.SingleOrDefault(l=&gt;l.ListingId==intent.GroupId);</span>
+<span class="line" data-ln="117"><span class="k">var</span> guildContract=intent.Action <span class="k">is</span> EconomyAction.GuildAccept or EconomyAction.GuildReject</span>
+<span class="line" data-ln="118">    ?state.GuildContracts.SingleOrDefault(c=&gt;c.ContractId==intent.GroupId):<span class="k">null</span>;</span>
+<span class="line" data-ln="119"><span class="k">var</span> required=<span class="k">new</span> HashSet&lt;Guid&gt;{actor};</span>
+<span class="line" data-ln="120"><span class="k">foreach</span>(<span class="k">var</span> participant <span class="k">in</span> participants)required.Add(Guid.Parse(participant.Owner.CharacterId));</span>
+<span class="line" data-ln="121"><span class="k">if</span>(intent.Action==EconomyAction.TradeInvite &amp;&amp; target!=Guid.Empty)required.Add(target);</span>
+<span class="line noted" data-n1 data-ln="❶ 122"><span class="k">if</span>(intent.Action <span class="k">is</span> &gt;=EconomyAction.TradeAccept and &lt;=EconomyAction.TradeCancel &amp;&amp; trade <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>){required.Add(trade.A);required.Add(trade.B);}</span>
+<span class="line" data-ln="123"><span class="k">if</span>(intent.Action==EconomyAction.ShopBuy &amp;&amp; listing <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)required.Add(listing.SellerId);</span>
+<span class="line" data-ln="124"><span class="k">if</span>(guildContract <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>&amp;&amp;intent.Action==EconomyAction.GuildAccept)required.Add(guildContract.LeaderId);</span>
+<span class="line" data-ln="125"><span class="k">var</span> assets=<span class="k">new</span> Dictionary&lt;Guid,EconomyAsset&gt;();</span>
+<span class="line" data-ln="126"><span class="k">bool</span> assetRevisionConflict=<span class="k">false</span>;</span>
+<span class="line" data-ln="127"><span class="k">foreach</span>(<span class="k">var</span> id <span class="k">in</span> required.OrderBy(id=&gt;id.ToString(<span class="s">&quot;N&quot;</span>),StringComparer.Ordinal))</span>
+<span class="line" data-ln="128">{</span>
+<span class="line" data-ln="129">    <span class="k">var</span> capture=participants.SingleOrDefault(p=&gt;Guid.Parse(p.Owner.CharacterId)==id);</span>
+<span class="line" data-ln="130">    <span class="k">if</span>(capture <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)<span class="k">await</span> LockCombatOwner(s,tx,now,capture.Owner,capture.Location,token);</span>
+<span class="line" data-ln="131">    <span class="k">else</span></span>
+<span class="line" data-ln="132">    {</span>
+<span class="line" data-ln="133">        Require(<span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;UPDATE Characters SET Revision=Revision WHERE CharacterId=@id AND WorldId=@world&quot;</span>,<span class="k">new</span>{id=id.ToString(<span class="s">&quot;N&quot;</span>),world=location.WorldId},tx,token)==1,<span class="s">&quot;economy_target_invalid&quot;</span>);</span>
+<span class="line" data-ln="134">        Require(!players.Any(p=&gt;p.CharacterId==id &amp;&amp; p.Online),<span class="s">&quot;economy_partner_snapshot_required&quot;</span>);</span>
+<span class="line" data-ln="135">    }</span>
+<span class="line" data-ln="136">    <span class="k">var</span> asset=<span class="k">await</span> LoadAssets(s,tx,id.ToString(<span class="s">&quot;N&quot;</span>),<span class="k">false</span>,token);</span>
+<span class="line" data-ln="137">    <span class="k">if</span>(capture <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)</span>
+<span class="line" data-ln="138">    {</span>
+<span class="line" data-ln="139">        <span class="k">bool</span> matches=asset.BaseState.StatsRevision==capture.ExpectedStatsRevision &amp;&amp; asset.Inventory.Revision==capture.ExpectedInventoryRevision;</span>
+<span class="line" data-ln="140">        assetRevisionConflict|=!matches;</span>
+<span class="line" data-ln="141">        <span class="k">if</span>(matches)_=Effective(AbilityState(asset,capture.CurrentVitals));</span>
+<span class="line" data-ln="142">    }</span>
+<span class="line" data-ln="143">    assets.Add(id,<span class="k">new</span>(asset,asset.Inventory,asset.BaseState.Mesos,capture?.CurrentVitals??Vitals(asset.BaseState)));</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 거래에 꼭 필요한 두 사람을 기존 거래에서 찾는다. 요청자가 보낸 참가자 목록만 믿으면 상대를 빠뜨린 변경이 가능해진다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/EconomyRepository.cs">src/Server/SirupSaga.Persistence/EconomyRepository.cs</a> 144–169행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="144">}</span>
+<span class="line" data-ln="145"><span class="k">var</span> changed=<span class="k">new</span> HashSet&lt;Guid&gt;();<span class="k">var</span> pendingReturns=<span class="k">new</span> List&lt;EconomyReturn&gt;();<span class="k">var</span> deleteReturns=<span class="k">new</span> List&lt;Guid&gt;();<span class="k">long</span> fee=0;</span>
+<span class="line" data-ln="146">EconomyState after=state;<span class="k">bool</span> accepted=<span class="k">false</span>;<span class="k">string</span> code=<span class="s">&quot;ok&quot;</span>;</span>
+<span class="line" data-ln="147"><span class="k">try</span></span>
+<span class="line" data-ln="148">{</span>
+<span class="line" data-ln="149">    Require(!assetRevisionConflict,<span class="s">&quot;economy_asset_revision_conflict&quot;</span>);</span>
+<span class="line" data-ln="150">    Require(intent.ExpectedRevision&lt;=state.Revision &amp;&amp; EconomyTargetChangedAt(state,actor,intent,trade,listing)&lt;=intent.ExpectedRevision,<span class="s">&quot;economy_revision_conflict&quot;</span>);</span>
+<span class="line" data-ln="151">    <span class="k">if</span>(intent.Action&lt;=EconomyAction.ClaimReturn)</span>
+<span class="line" data-ln="152">        after=<span class="k">await</span> PlanEconomyAssets(s,tx,state,actor,target,location,intent,participants,players,assets,changed,pendingReturns,deleteReturns,<span class="k">await</span> NowAsync(s,tx,token),token,value=&gt;fee=value);</span>
+<span class="line" data-ln="153">    <span class="k">else</span> <span class="k">if</span>(guildContract <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)</span>
+<span class="line" data-ln="154">    {</span>
+<span class="line" data-ln="155">        <span class="k">long</span> signatureNow=<span class="k">await</span> NowAsync(s,tx,token);</span>
+<span class="line" data-ln="156">        players=<span class="k">await</span> ReadSocialPlayers(s,tx,location.WorldId,signatureNow,token);</span>
+<span class="line" data-ln="157">        after=PlanNpcGuildSignature(state,guildContract,actor,intent,players,</span>
+<span class="line" data-ln="158">            <span class="k">await</span> ReadSocialState(s,tx,location.WorldId,token),assets,changed,<span class="k">await</span> NowAsync(s,tx,token),value=&gt;fee=value);</span>
+<span class="line" data-ln="159">    }</span>
+<span class="line" data-ln="160">    <span class="k">else</span></span>
+<span class="line" data-ln="161">        after=PlanEconomyGuild(state,actor,target,intent,players,assets,changed,<span class="k">await</span> NowAsync(s,tx,token),value=&gt;fee=value);</span>
+<span class="line" data-ln="162">    accepted=<span class="k">true</span>;</span>
+<span class="line" data-ln="163">}</span>
+<span class="line" data-ln="164"><span class="k">catch</span>(PersistenceException error){code=error.Code;}</span>
+<span class="line noted" data-n1 data-ln="❶ 165"><span class="k">catch</span>(InventoryException error){code=error.Code;}</span>
+<span class="line" data-ln="166"><span class="k">catch</span>(OverflowException){code=<span class="s">&quot;economy_overflow&quot;</span>;}</span>
+<span class="line" data-ln="167"><span class="k">if</span>(accepted)</span>
+<span class="line" data-ln="168">{</span>
+<span class="line" data-ln="169">    after=after <span class="k">with</span>{Revision=<span class="k">checked</span>(state.Revision+1)};</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 변경 계획을 만들기 전에 현재 상태를 비교한다. 계획 도중 가방 부족이 나면 승인 경로를 타지 않아야 한다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/EconomyRepository.cs">src/Server/SirupSaga.Persistence/EconomyRepository.cs</a> 170–201행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="170">    <span class="k">foreach</span>(<span class="k">var</span> id <span class="k">in</span> changed.OrderBy(id=&gt;id.ToString(<span class="s">&quot;N&quot;</span>),StringComparer.Ordinal))</span>
+<span class="line" data-ln="171">    {</span>
+<span class="line" data-ln="172">        <span class="k">var</span> change=assets[id];</span>
+<span class="line" data-ln="173">        Require(change.Mesos&gt;=0,<span class="s">&quot;economy_mesos_negative&quot;</span>);</span>
+<span class="line" data-ln="174">        <span class="k">if</span>(change.Inventory!=change.Before.Inventory)<span class="k">await</span> WriteInventory(s,tx,id.ToString(<span class="s">&quot;N&quot;</span>),change.Inventory,token);</span>
+<span class="line" data-ln="175">        <span class="k">await</span> WriteVitals(s,tx,id.ToString(<span class="s">&quot;N&quot;</span>),change.Vitals,token);</span>
+<span class="line" data-ln="176">        <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;UPDATE Characters SET Mesos=@mesos WHERE CharacterId=@id&quot;</span>,<span class="k">new</span>{id=id.ToString(<span class="s">&quot;N&quot;</span>),mesos=change.Mesos},tx,token);</span>
+<span class="line" data-ln="177">    }</span>
+<span class="line" data-ln="178">    now=<span class="k">await</span> NowAsync(s,tx,token);</span>
+<span class="line" data-ln="179">    <span class="k">foreach</span>(<span class="k">var</span> returned <span class="k">in</span> pendingReturns)</span>
+<span class="line" data-ln="180">        <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;INSERT INTO EconomyReturns(ReturnId,CharacterId,ItemJson,CreatedAt) VALUES(@id,@character,@item,@now)&quot;</span>,<span class="k">new</span>{id=returned.ReturnId.ToString(<span class="s">&quot;N&quot;</span>),character=returned.CharacterId.ToString(<span class="s">&quot;N&quot;</span>),item=JsonSerializer.Serialize(returned.Item),now},tx,token);</span>
+<span class="line" data-ln="181">    <span class="k">foreach</span>(<span class="k">var</span> returned <span class="k">in</span> deleteReturns)</span>
+<span class="line" data-ln="182">    {</span>
+<span class="line" data-ln="183">        <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;DELETE FROM EconomyReturns WHERE ReturnId=@id AND CharacterId=@character&quot;</span>,<span class="k">new</span>{id=returned.ToString(<span class="s">&quot;N&quot;</span>),character=actorOwner.CharacterId},tx,token);</span>
+<span class="line" data-ln="184">        <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;DELETE FROM EconomyBalanceReturns WHERE ReturnId=@id AND CharacterId=@character&quot;</span>,<span class="k">new</span>{id=returned.ToString(<span class="s">&quot;N&quot;</span>),character=actorOwner.CharacterId},tx,token);</span>
+<span class="line" data-ln="185">    }</span>
+<span class="line noted" data-n1 data-ln="❶ 186">    <span class="k">if</span>(fee&gt;0)<span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;INSERT INTO EconomyFeeSink(OperationId,WorldId,Kind,Amount,CreatedAt) VALUES(@operation,@world,@kind,@fee,@now)&quot;</span>,<span class="k">new</span>{operation,world=location.WorldId,kind=intent.Action.ToString(),fee,now},tx,token);</span>
+<span class="line" data-ln="187">    <span class="k">await</span> WriteEconomy(s,tx,location.WorldId,state,after,token);</span>
+<span class="line" data-ln="188">    <span class="k">await</span> EmitEconomyOutbox(s,tx,location.WorldId,intent.OperationId,after.Revision,players.Select(p=&gt;p.CharacterId).ToArray(),now,token);</span>
+<span class="line" data-ln="189">}</span>
+<span class="line" data-ln="190"><span class="k">var</span> result=<span class="k">new</span> EconomyReceipt(intent.OperationId,accepted,code,accepted?after.Revision:state.Revision,accepted?changed.ToArray():[]);</span>
+<span class="line" data-ln="191"><span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;INSERT INTO EconomyOperations(OperationId,CharacterId,RequestHash,ResultJson,CreatedAt) VALUES(@operation,@actor,@hash,@json,@now)&quot;</span>,</span>
+<span class="line" data-ln="192">    <span class="k">new</span>{operation,actor=actorOwner.CharacterId,hash,json=JsonSerializer.Serialize(result),now=<span class="k">await</span> NowAsync(s,tx,token)},tx,token);</span>
+<span class="line" data-ln="193">now=<span class="k">await</span> NowAsync(s,tx,token);</span>
+<span class="line" data-ln="194"><span class="k">foreach</span>(<span class="k">var</span> capture <span class="k">in</span> participants)<span class="k">await</span> ValidateCombatOwner(s,tx,now,capture.Owner,capture.Location,token);</span>
+<span class="line" data-ln="195"><span class="k">if</span>(accepted&amp;&amp;guildContract <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>&amp;&amp;intent.Action==EconomyAction.GuildAccept)</span>
+<span class="line" data-ln="196">    Require(guildContract.ExpiresAt&gt;now,<span class="s">&quot;guild_contract_invalid&quot;</span>);</span>
+<span class="line" data-ln="197"><span class="k">if</span>(accepted)</span>
+<span class="line" data-ln="198">    <span class="k">foreach</span>(<span class="k">var</span> escrow <span class="k">in</span> after.Listings.Where(l=&gt;l.State==<span class="s">&quot;Open&quot;</span> &amp;&amp; l.ListingId==intent.OperationId).Select(l=&gt;l.Item)</span>
+<span class="line" data-ln="199">        .Concat(after.Trades.Where(t=&gt;t.TradeId==intent.GroupId &amp;&amp; intent.Action==EconomyAction.TradeOfferItem).SelectMany(t=&gt;t.Offers).SelectMany(o=&gt;o.Items)))</span>
+<span class="line" data-ln="200">        Require(escrow.ExpiresAt==0 || escrow.ExpiresAt&gt;now,<span class="s">&quot;item_expired&quot;</span>);</span>
+<span class="line" data-ln="201"><span class="k">return</span> result;</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 바뀐 자산과 수수료, 작업의 처리 기록이 어느 범위에서 함께 확정되는지 읽는다. 중간 계산의 성공과 DB의 확정을 구분한다.</li></ol></figure>
+
+<h2 id="space"><span class="section-no">13.5</span> 마지막 한 칸을 누가 먼저 썼을까?</h2>
+<p>둘이 장비를 바꾸기로 했다. 위탁할 때 비었던 가방의 마지막 한 칸이 거래 도중 다른 물건으로 찼다. A에게 줄 장비는 들어가지만 B에게 줄 장비가 들어가지 않는다. A의 변경만 남기면 한쪽은 손해를 본다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.EconomyDbChecks/Checks.cs">tools/SirupSaga.EconomyDbChecks/Checks.cs</a> 85–96행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="85"><span class="c">// 이미 반대한 사람이 지급받은 뒤 다른 사람의 bag이 full이어도 SQL에는 부분 변경이 남지 않는다.</span></span>
+<span class="line" data-ln="86"><span class="k">var</span> gear2=gear <span class="k">with</span>{InstanceId=Guid.NewGuid(),Slot=1};<span class="k">await</span> Insert(a,gear2);<span class="k">var</span> failedTrade=<span class="k">await</span> Trade(a,b);</span>
+<span class="line" data-ln="87">Ensure((<span class="k">await</span> Do(a,EconomyAction.TradeOfferItem,b,failedTrade,item:gear2.InstanceId,quantity:1)).Accepted,<span class="s">&quot;rollback_offer_a&quot;</span>);</span>
+<span class="line" data-ln="88">Ensure((<span class="k">await</span> Do(b,EconomyAction.TradeOfferItem,a,failedTrade,item:gear.InstanceId,quantity:1)).Accepted,<span class="s">&quot;rollback_offer_b&quot;</span>);</span>
+<span class="line" data-ln="89"><span class="k">var</span> blocker=gear <span class="k">with</span>{InstanceId=Guid.NewGuid(),Slot=1};<span class="k">await</span> Insert(b,blocker);<span class="k">await</span> Sql(sessions,<span class="s">&quot;UPDATE InventoryState SET Equipment=1 WHERE CharacterId=@id&quot;</span>,<span class="k">new</span>{id=b.Id.ToString(<span class="s">&quot;N&quot;</span>)});</span>
+<span class="line" data-ln="90">Ensure((<span class="k">await</span> Do(a,EconomyAction.TradeLock,b,failedTrade)).Accepted &amp;&amp; (<span class="k">await</span> Do(b,EconomyAction.TradeLock,a,failedTrade)).Accepted &amp;&amp; (<span class="k">await</span> Do(a,EconomyAction.TradeConfirm,b,failedTrade)).Accepted,<span class="s">&quot;rollback_locked&quot;</span>);</span>
+<span class="line" data-ln="91"><span class="k">var</span> beforeA=<span class="k">await</span> repo.LoadAssetCharacterAsync(a.Character.CharacterId);<span class="k">var</span> beforeB=<span class="k">await</span> repo.LoadAssetCharacterAsync(b.Character.CharacterId);</span>
+<span class="line noted" data-n1 data-ln="❶ 92"><span class="k">var</span> failed=<span class="k">await</span> Do(b,EconomyAction.TradeConfirm,a,failedTrade);Ensure(!failed.Accepted &amp;&amp; failed.Code==<span class="s">&quot;inventory_full&quot;</span>,<span class="s">&quot;fullbag_prevents_atomic_commit&quot;</span>);</span>
+<span class="line" data-ln="93">Ensure((<span class="k">await</span> repo.LoadAssetCharacterAsync(a.Character.CharacterId)).Inventory.Items.SequenceEqual(beforeA.Inventory.Items) &amp;&amp; (<span class="k">await</span> repo.LoadAssetCharacterAsync(b.Character.CharacterId)).BaseState==beforeB.BaseState,<span class="s">&quot;second_grant_failure_no_partial_asset_change&quot;</span>);</span>
+<span class="line" data-ln="94">Ensure((<span class="k">await</span> Do(a,EconomyAction.TradeCancel,b,failedTrade)).Accepted,<span class="s">&quot;cancel_full_bag&quot;</span>);</span>
+<span class="line" data-ln="95"><span class="k">var</span> pending=(<span class="k">await</span> repo.LoadEconomyAsync(b.Owner,location)).Returns.Single();Ensure(pending.Item.InstanceId==gear.InstanceId,<span class="s">&quot;cancel_preserves_fullbag_original_item&quot;</span>);</span>
+<span class="line" data-ln="96"><span class="k">await</span> Sql(sessions,<span class="s">&quot;UPDATE InventoryState SET Equipment=24 WHERE CharacterId=@id&quot;</span>,<span class="k">new</span>{id=b.Id.ToString(<span class="s">&quot;N&quot;</span>)});Ensure((<span class="k">await</span> Do(b,EconomyAction.ClaimReturn,group:pending.ReturnId)).Accepted,<span class="s">&quot;claim_fullbag_return&quot;</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 검사는 제안 이후에 가방 상태를 바꾼다. 최종 확인 실패 시 한쪽만 지급되지 않았는지 살피고 취소와 반환까지 이어 간다.</li></ol></figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="실패와 취소를 구분한다"><table><caption>실패와 취소를 구분한다</caption>
+<tr><th scope="col">시점</th><th scope="col">상대 가방</th><th scope="col">위탁 물건의 위치</th></tr>
+<tr><td>마지막 확인 전</td><td>여유가 없을 수 있다</td><td>거래에 보관</td></tr>
+<tr><td>지급 계획 실패</td><td>그대로</td><td>거래에 남는다</td></tr>
+<tr><td>취소 성공</td><td>받을 수 있는 것만 복귀</td><td>나머지는 반환함</td></tr>
+</table></div>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs">src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs</a> 11–33행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="11"><span class="k">private</span> <span class="k">async</span> Task&lt;EconomyState&gt; PlanEconomyAssets(DbSession s,DbTransaction tx,EconomyState state,Guid actor,Guid target,CombatLocation location,</span>
+<span class="line" data-ln="12">    EconomyIntent intent,EconomyActor[] captures,SocialMember[] players,Dictionary&lt;Guid,EconomyAsset&gt; assets,HashSet&lt;Guid&gt; changed,</span>
+<span class="line" data-ln="13">    List&lt;EconomyReturn&gt; returns,List&lt;Guid&gt; deleteReturns,<span class="k">long</span> now,CancellationToken ct,Action&lt;<span class="k">long</span>&gt; setFee)</span>
+<span class="line" data-ln="14">{</span>
+<span class="line" data-ln="15">    <span class="k">var</span> trades=state.Trades.ToList();<span class="k">var</span> listings=state.Listings.ToList();</span>
+<span class="line" data-ln="16">    <span class="k">var</span> trade=trades.SingleOrDefault(t=&gt;t.TradeId==intent.GroupId);</span>
+<span class="line" data-ln="17">    <span class="k">var</span> listing=listings.SingleOrDefault(l=&gt;l.ListingId==intent.GroupId);</span>
+<span class="line" data-ln="18">    <span class="k">var</span> random=<span class="k">new</span> StableInventoryRandom(intent.OperationId,<span class="s">&quot;economy:&quot;</span>+Items.Version);</span>
+<span class="line" data-ln="19">    <span class="k">bool</span> OnlineHere(Guid id)=&gt;players.Any(p=&gt;p.CharacterId==id &amp;&amp; p.Online &amp;&amp; p.ChannelId==location.ChannelId &amp;&amp; p.MapId==location.MapId &amp;&amp; p.InstanceId==location.InstanceId)</span>
+<span class="line" data-ln="20">        &amp;&amp; captures.Any(p=&gt;Guid.Parse(p.Owner.CharacterId)==id &amp;&amp; p.Location==location);</span>
+<span class="line" data-ln="21">    EconomyAsset AssetOf(Guid id)=&gt;assets.TryGetValue(id,<span class="k">out</span> <span class="k">var</span> asset)?asset:<span class="k">throw</span> <span class="k">new</span> PersistenceException(<span class="s">&quot;economy_partner_snapshot_required&quot;</span>);</span>
+<span class="line" data-ln="22">    <span class="k">void</span> Set(Guid id,EconomyAsset asset){assets[id]=asset;changed.Add(id);}</span>
+<span class="line" data-ln="23">    <span class="k">void</span> Refund(Guid id,EconomyOffer offer)</span>
+<span class="line" data-ln="24">    {</span>
+<span class="line" data-ln="25">        <span class="k">var</span> asset=AssetOf(id);<span class="k">var</span> inventory=asset.Inventory;</span>
+<span class="line" data-ln="26">        <span class="k">foreach</span>(<span class="k">var</span> item <span class="k">in</span> offer.Items)</span>
+<span class="line" data-ln="27">        {</span>
+<span class="line" data-ln="28">            <span class="k">try</span>{inventory=Items.PlanGrant(inventory,item,random.NewId,now).Snapshot;}</span>
+<span class="line" data-ln="29">            <span class="k">catch</span>(InventoryException error)<span class="k">when</span>(error.Code <span class="k">is</span> <span class="s">&quot;inventory_full&quot;</span> or <span class="s">&quot;item_expired&quot;</span>)</span>
+<span class="line noted" data-n1 data-ln="❶ 30">            {returns.Add(<span class="k">new</span>(random.NewId(),id,item));}</span>
+<span class="line" data-ln="31">        }</span>
+<span class="line" data-ln="32">        Set(id,asset <span class="k">with</span>{Inventory=inventory,Mesos=<span class="k">checked</span>(asset.Mesos+offer.Mesos)});</span>
+<span class="line" data-ln="33">    }</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 직접 취소하여 돌려줄 때 가방에 들어가지 않는 물건의 목적지를 찾는다. 돌려주는 단계에서 또 가방 부족이 날 수 있다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs">src/Server/SirupSaga.Persistence/EconomyTradeRepository.cs</a> 118–137행 · 개정판</figcaption><pre tabindex="0"><code><span class="line noted" data-n1 data-ln="❶ 118">            <span class="k">case</span> EconomyAction.ClaimReturn:</span>
+<span class="line" data-ln="119">                <span class="k">var</span> rows=<span class="k">await</span> ReadAsync(s,<span class="s">&quot;SELECT ItemJson FROM EconomyReturns WHERE ReturnId=@id AND CharacterId=@actor&quot;</span>,<span class="k">new</span>{id=intent.GroupId.ToString(<span class="s">&quot;N&quot;</span>),actor=actor.ToString(<span class="s">&quot;N&quot;</span>)},tx,ct);</span>
+<span class="line" data-ln="120">                <span class="k">var</span> claimant=AssetOf(actor);</span>
+<span class="line" data-ln="121">                <span class="k">if</span>(rows.Count==1)</span>
+<span class="line" data-ln="122">                {</span>
+<span class="line" data-ln="123">                    <span class="k">var</span> pending=JsonSerializer.Deserialize&lt;InventoryItem&gt;(rows[0].Text(<span class="s">&quot;ItemJson&quot;</span>))??<span class="k">throw</span> <span class="k">new</span> PersistenceException(<span class="s">&quot;economy_return_invalid&quot;</span>);</span>
+<span class="line" data-ln="124">                    <span class="k">if</span>(pending.ExpiresAt==0 || pending.ExpiresAt&gt;now)</span>
+<span class="line" data-ln="125">                    {<span class="k">var</span> returned=Items.PlanGrant(claimant.Inventory,pending,random.NewId,now);Set(actor,claimant <span class="k">with</span>{Inventory=returned.Snapshot});}</span>
+<span class="line" data-ln="126">                }</span>
+<span class="line" data-ln="127">                <span class="k">else</span></span>
+<span class="line" data-ln="128">                {</span>
+<span class="line" data-ln="129">                    <span class="k">var</span> balances=<span class="k">await</span> ReadAsync(s,<span class="s">&quot;SELECT Mesos FROM EconomyBalanceReturns WHERE ReturnId=@id AND CharacterId=@actor&quot;</span>,<span class="k">new</span>{id=intent.GroupId.ToString(<span class="s">&quot;N&quot;</span>),actor=actor.ToString(<span class="s">&quot;N&quot;</span>)},tx,ct);</span>
+<span class="line" data-ln="130">                    Require(balances.Count==1,<span class="s">&quot;economy_return_missing&quot;</span>);Set(actor,claimant <span class="k">with</span>{Mesos=<span class="k">checked</span>(claimant.Mesos+balances[0].Long(<span class="s">&quot;Mesos&quot;</span>))});</span>
+<span class="line" data-ln="131">                }</span>
+<span class="line" data-ln="132">                deleteReturns.Add(intent.GroupId);<span class="k">break</span>;</span>
+<span class="line" data-ln="133">            <span class="k">default</span>:<span class="k">throw</span> <span class="k">new</span> PersistenceException(<span class="s">&quot;economy_action_invalid&quot;</span>);</span>
+<span class="line" data-ln="134">        }</span>
+<span class="line" data-ln="135">        <span class="k">return</span> state <span class="k">with</span>{Trades=trades.ToArray(),Listings=listings.ToArray()};</span>
+<span class="line" data-ln="136">    }</span>
+<span class="line" data-ln="137">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 반환함에서 가져가는 작업도 별도 요청이다. 다른 사람이 맡긴 물건을 찾아갈 수 없는지 소유자를 확인한다.</li></ol></figure>
+<details><summary>취소할 때 빈자리가 생길 때까지 확인 창을 닫지 못하게 하면 어떻게 될까?</summary><p>이미 접속이 끊긴 사람은 공간을 만들 수 없다. 일단 누구에게 돌아갈 것인지 저장하고 나중에 자리를 비운 뒤 찾아가게 해야 한다.</p></details>
+
+<h2 id="leave"><span class="section-no">13.6</span> 한 명이 마지막 순간 떠난다</h2>
+<figure class="stepper"><figcaption><span class="tag">그림 13-1</span> 먼저 확정된 사건으로 갈리는 결과</figcaption><div class="diagram-wrap" tabindex="0"><svg class="diagram" viewBox="0 0 570 276" style="min-width:456px;max-width:570px" role="img" aria-labelledby="seq-16"><title id="seq-16">먼저 확정된 사건으로 갈리는 결과. 순서는 아래 목록과 같다.</title><rect class="box" x="12" y="6" width="166" height="32" rx="6"/><text x="95" y="27" text-anchor="middle">A</text><line class="life" x1="95" y1="38" x2="95" y2="270"/><rect class="box" x="202" y="6" width="166" height="32" rx="6"/><text x="285" y="27" text-anchor="middle">저장소</text><line class="life" x1="285" y1="38" x2="285" y2="270"/><rect class="box" x="392" y="6" width="166" height="32" rx="6"/><text x="475" y="27" text-anchor="middle">B</text><line class="life" x1="475" y1="38" x2="475" y2="270"/><g data-step="1"><path class="arrow" d="M95 86 H279"/><path class="tip" d="M285 86 l-10 -5 v10 z"/><text class="label" x="190" y="78" text-anchor="middle">1. 첫 확인</text></g><g data-step="2"><path class="arrow" d="M475 138 H291"/><path class="tip" d="M285 138 l10 -5 v10 z"/><text class="label" x="380" y="130" text-anchor="middle">2. 퇴장 처리</text></g><g data-step="3"><path class="arrow" d="M95 190 H279"/><path class="tip" d="M285 190 l-10 -5 v10 z"/><text class="label" x="190" y="182" text-anchor="middle">3. 늦은 요청</text></g><g data-step="4"><path class="arrow reply" d="M285 242 H101"/><path class="tip" d="M95 242 l10 -5 v10 z"/><text class="label" x="190" y="234" text-anchor="middle">4. 새 상태</text></g></svg></div><ol><li><strong>A → 저장소: 첫 확인.</strong> B의 확인이 남았다. 위탁 물건을 그대로 둔다.</li><li><strong>B → 저장소: 퇴장 처리.</strong> 아직 끝나지 않은 거래를 취소하고 반환할 주인을 남긴다.</li><li><strong>A → 저장소: 늦은 요청.</strong> 끝난 거래를 다시 확정할 수 없다.</li><li><strong>저장소 → A: 새 상태.</strong> 내 가방과 반환함을 함께 읽는다.</li></ol></figure>
+<p>반대로 마지막 확인이 먼저 확정되었다면 이미 두 사람의 재산이 바뀌었다. 뒤늦은 퇴장이 이 거래를 다시 돌려주면 재산이 복제된다. ‘마지막 패킷을 먼저 보냈다’는 설명보다 저장된 최종 상태가 중요하다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameEconomy.cs">src/Server/SirupSaga.GameNode/FrameEconomy.cs</a> 103–119행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="103"><span class="k">private</span> <span class="k">void</span> RejectEconomy(AssetOperation operation,<span class="k">string</span> code)</span>
+<span class="line" data-ln="104">{</span>
+<span class="line" data-ln="105">    <span class="k">if</span>(_economyWork.Remove(operation.Id,<span class="k">out</span> <span class="k">var</span> work))EconomyReply(work.Source,operation.Id,<span class="k">false</span>,code,<span class="s">&quot;Rejected&quot;</span>,EconomyState(work.Source).Projection?.Revision??0);</span>
+<span class="line" data-ln="106">}</span>
+<span class="line noted" data-n1 data-ln="❶ 107"><span class="k">private</span> <span class="k">bool</span> EnsureEconomyLeave(RuntimeSession session)</span>
+<span class="line" data-ln="108">{</span>
+<span class="line" data-ln="109">    <span class="k">var</span> state=EconomyState(session);<span class="k">if</span>(state.LeaveCancelled || session.Lease <span class="k">is</span> <span class="k">null</span> || session.Fighter <span class="k">is</span> <span class="k">null</span>)<span class="k">return</span> <span class="k">true</span>;</span>
+<span class="line" data-ln="110">    <span class="k">var</span> owner=Owner(session);<span class="k">var</span> location=Location(session.Fighter.MapKey);</span>
+<span class="line" data-ln="111">    <span class="k">var</span> context=<span class="k">new</span> IoContext(session.Binding.SessionId,session.Binding.SessionGeneration,owner.OwnerEpoch,Guid.NewGuid());session.PendingIo=context.RequestToken;</span>
+<span class="line" data-ln="112">    <span class="k">if</span>(!_io.Begin(context,<span class="k">async</span>()=&gt;{<span class="k">await</span> _repository.CancelEconomyOnLeaveAsync(owner,location);<span class="k">return</span> <span class="k">true</span>;},completion=&gt;</span>
+<span class="line" data-ln="113">    {</span>
+<span class="line" data-ln="114">        <span class="k">if</span>(!Current(session,completion))<span class="k">return</span>;session.PendingIo=<span class="k">null</span>;</span>
+<span class="line" data-ln="115">        <span class="k">if</span>(completion.Error <span class="k">is</span> <span class="k">null</span> || OwnerFenceLost(completion.Error))state.LeaveCancelled=<span class="k">true</span>;</span>
+<span class="line" data-ln="116">        <span class="k">else</span> session.NextSaveRetry=Environment.TickCount64+1000;</span>
+<span class="line" data-ln="117">    }))session.PendingIo=<span class="k">null</span>;</span>
+<span class="line" data-ln="118">    <span class="k">return</span> <span class="k">false</span>;</span>
+<span class="line" data-ln="119">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 퇴장 정리도 완료 통지를 기다리는 작업이다. 세션이 아직 같은지 확인한 뒤 반영한다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/EconomyLifecycleRepository.cs">src/Server/SirupSaga.Persistence/EconomyLifecycleRepository.cs</a> 11–29행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="11"><span class="k">public</span> Task CancelEconomyOnLeaveAsync(CombatOwner owner,CombatLocation location,CancellationToken ct=<span class="k">default</span>)</span>
+<span class="line" data-ln="12">{</span>
+<span class="line" data-ln="13">    owner=Normalize(owner);ValidateLocation(location);</span>
+<span class="line" data-ln="14">    <span class="k">return</span> TransactionAsync(<span class="k">async</span>(s,tx,now,token)=&gt;</span>
+<span class="line" data-ln="15">    {</span>
+<span class="line" data-ln="16">        <span class="k">await</span> LockEconomyWorld(s,tx,location.WorldId,token);<span class="k">await</span> LockCombatOwner(s,tx,now,owner,location,token);</span>
+<span class="line" data-ln="17">        <span class="k">var</span> actor=Guid.Parse(owner.CharacterId);<span class="k">var</span> state=<span class="k">await</span> ReadEconomy(s,tx,location.WorldId,token);</span>
+<span class="line noted" data-n1 data-ln="❶ 18">        <span class="k">var</span> after=<span class="k">await</span> ReturnEconomyEscrow(s,tx,state,t=&gt;(t.A==actor || t.B==actor) &amp;&amp; t.State <span class="k">is</span> <span class="k">not</span>(<span class="s">&quot;Committed&quot;</span> or <span class="s">&quot;Cancelled&quot;</span>),</span>
+<span class="line" data-ln="19">            l=&gt;l.SellerId==actor &amp;&amp; l.State==<span class="s">&quot;Open&quot;</span>,<span class="k">await</span> NowAsync(s,tx,token),token);</span>
+<span class="line" data-ln="20">        after=CancelNpcGuildContracts(after,c=&gt;c.Members.Contains(actor),state.Revision);</span>
+<span class="line" data-ln="21">        <span class="k">if</span>(after!=state)</span>
+<span class="line" data-ln="22">        {</span>
+<span class="line" data-ln="23">            <span class="k">await</span> WriteEconomy(s,tx,location.WorldId,state,after,token);</span>
+<span class="line" data-ln="24">            <span class="k">var</span> players=<span class="k">await</span> ReadSocialPlayers(s,tx,location.WorldId,now,token);</span>
+<span class="line" data-ln="25">            <span class="k">await</span> EmitEconomyOutbox(s,tx,location.WorldId,Guid.NewGuid(),after.Revision,players.Select(p=&gt;p.CharacterId).ToArray(),now,token);</span>
+<span class="line" data-ln="26">        }</span>
+<span class="line" data-ln="27">        <span class="k">await</span> ValidateCombatOwner(s,tx,<span class="k">await</span> NowAsync(s,tx,token),owner,location,token);<span class="k">return</span> <span class="k">true</span>;</span>
+<span class="line" data-ln="28">    },ct);</span>
+<span class="line" data-ln="29">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 떠나는 사람이 관련된 미완료 거래를 좁힌다. 상대방의 오래된 캐릭터 전체를 덮어쓰지 않고 반환할 몫을 남긴다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/EconomyLifecycleRepository.cs">src/Server/SirupSaga.Persistence/EconomyLifecycleRepository.cs</a> 30–66행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="30"><span class="c">// P10 논리 World owner가 SQL lease로 offline을 확인한 뒤 수행한다. P11 owner HA lease는 별도다.</span></span>
+<span class="line" data-ln="31"><span class="k">public</span> Task RecoverEconomyAsync(<span class="k">int</span> world,CancellationToken ct=<span class="k">default</span>)=&gt;TransactionAsync(<span class="k">async</span>(s,tx,now,token)=&gt;</span>
+<span class="line" data-ln="32">{</span>
+<span class="line" data-ln="33">    <span class="k">await</span> LockEconomyWorld(s,tx,world,token);<span class="k">var</span> state=<span class="k">await</span> ReadEconomy(s,tx,world,token);</span>
+<span class="line" data-ln="34">    <span class="k">var</span> players=<span class="k">await</span> ReadSocialPlayers(s,tx,world,<span class="k">await</span> NowAsync(s,tx,token),token);<span class="k">var</span> online=players.Where(p=&gt;p.Online).Select(p=&gt;p.CharacterId).ToHashSet();</span>
+<span class="line" data-ln="35">    <span class="k">var</span> after=<span class="k">await</span> ReturnEconomyEscrow(s,tx,state,t=&gt;t.State <span class="k">is</span> <span class="k">not</span>(<span class="s">&quot;Committed&quot;</span> or <span class="s">&quot;Cancelled&quot;</span>) &amp;&amp; (!online.Contains(t.A) || !online.Contains(t.B)),l=&gt;l.State==<span class="s">&quot;Open&quot;</span> &amp;&amp; !online.Contains(l.SellerId),now,token);</span>
+<span class="line" data-ln="36">    <span class="k">var</span> social=<span class="k">await</span> ReadSocialState(s,tx,world,token);</span>
+<span class="line" data-ln="37">    after=CancelNpcGuildContracts(after,c=&gt;c.ExpiresAt&lt;=now||!c.Members.All(id=&gt;players.Any(p=&gt;p.CharacterId==id&amp;&amp;p.Online&amp;&amp;</span>
+<span class="line" data-ln="38">        p.ChannelId==c.Location.ChannelId&amp;&amp;p.MapId==c.Location.MapId&amp;&amp;p.InstanceId==c.Location.InstanceId))||</span>
+<span class="line" data-ln="39">        !social.Parties.Any(p=&gt;p.PartyId==c.PartyId&amp;&amp;c.Members.All(p.Members.Contains)),state.Revision);</span>
+<span class="line" data-ln="40">    <span class="k">if</span>(after!=state)</span>
+<span class="line" data-ln="41">    {<span class="k">await</span> WriteEconomy(s,tx,world,state,after,token);<span class="k">await</span> EmitEconomyOutbox(s,tx,world,Guid.NewGuid(),after.Revision,players.Select(p=&gt;p.CharacterId).ToArray(),now,token);}</span>
+<span class="line" data-ln="42">    <span class="k">return</span> <span class="k">true</span>;</span>
+<span class="line" data-ln="43">},ct);</span>
+<span class="line" data-ln="44"><span class="k">private</span> <span class="k">static</span> <span class="k">async</span> Task&lt;EconomyState&gt; ReturnEconomyEscrow(DbSession s,DbTransaction tx,EconomyState state,</span>
+<span class="line noted" data-n1 data-ln="❶ 45">    Func&lt;EconomyTrade,<span class="k">bool</span>&gt; cancelTrade,Func&lt;EconomyListing,<span class="k">bool</span>&gt; cancelListing,<span class="k">long</span> now,CancellationToken ct)</span>
+<span class="line" data-ln="46">{</span>
+<span class="line" data-ln="47">    <span class="k">var</span> trades=state.Trades.ToArray();<span class="k">var</span> listings=state.Listings.ToArray();<span class="k">bool</span> changed=<span class="k">false</span>;</span>
+<span class="line" data-ln="48">    <span class="k">async</span> Task Item(Guid owner,SirupSaga.Content.InventoryItem item)</span>
+<span class="line" data-ln="49">        =&gt;<span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;INSERT INTO EconomyReturns(ReturnId,CharacterId,ItemJson,CreatedAt) VALUES(@id,@owner,@item,@now)&quot;</span>,<span class="k">new</span>{id=NewId(),owner=owner.ToString(<span class="s">&quot;N&quot;</span>),item=JsonSerializer.Serialize(item),now},tx,ct);</span>
+<span class="line" data-ln="50">    <span class="k">for</span>(<span class="k">int</span> i=0;i&lt;trades.Length;i++)</span>
+<span class="line" data-ln="51">    {</span>
+<span class="line" data-ln="52">        <span class="k">var</span> trade=trades[i];<span class="k">if</span>(!cancelTrade(trade))<span class="k">continue</span>;</span>
+<span class="line" data-ln="53">        <span class="k">foreach</span>(<span class="k">var</span> offer <span class="k">in</span> trade.Offers)</span>
+<span class="line" data-ln="54">        {</span>
+<span class="line" data-ln="55">            <span class="k">foreach</span>(<span class="k">var</span> item <span class="k">in</span> offer.Items)<span class="k">await</span> Item(offer.CharacterId,item);</span>
+<span class="line" data-ln="56">            <span class="k">if</span>(offer.Mesos&gt;0)<span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;INSERT INTO EconomyBalanceReturns(ReturnId,CharacterId,Mesos,CreatedAt) VALUES(@id,@owner,@mesos,@now)&quot;</span>,<span class="k">new</span>{id=NewId(),owner=offer.CharacterId.ToString(<span class="s">&quot;N&quot;</span>),mesos=offer.Mesos,now},tx,ct);</span>
+<span class="line" data-ln="57">        }</span>
+<span class="line" data-ln="58">        trades[i]=trade <span class="k">with</span>{State=<span class="s">&quot;Cancelled&quot;</span>,Revision=<span class="k">checked</span>(trade.Revision+1),Offers=trade.Offers.Select(o=&gt;o <span class="k">with</span>{Mesos=0,Items=[]}).ToArray()};changed=<span class="k">true</span>;</span>
+<span class="line" data-ln="59">    }</span>
+<span class="line" data-ln="60">    <span class="k">for</span>(<span class="k">int</span> i=0;i&lt;listings.Length;i++)</span>
+<span class="line" data-ln="61">    {</span>
+<span class="line" data-ln="62">        <span class="k">var</span> listing=listings[i];<span class="k">if</span>(!cancelListing(listing))<span class="k">continue</span>;</span>
+<span class="line" data-ln="63">        <span class="k">await</span> Item(listing.SellerId,listing.Item);listings[i]=listing <span class="k">with</span>{State=<span class="s">&quot;Cancelled&quot;</span>,Revision=<span class="k">checked</span>(listing.Revision+1),Item=listing.Item <span class="k">with</span>{Quantity=0}};changed=<span class="k">true</span>;</span>
+<span class="line" data-ln="64">    }</span>
+<span class="line" data-ln="65">    <span class="k">return</span> changed?state <span class="k">with</span>{Revision=<span class="k">checked</span>(state.Revision+1),Trades=trades,Listings=listings}:state;</span>
+<span class="line" data-ln="66">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 정상 퇴장 호출을 놓칠 수도 있다. 복구가 고른 거래와 반환 물건을 만드는 함수를 연결한다. 한 번 취소한 거래가 다시 선택되는지도 확인한다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.EconomyDbChecks/Checks.cs">tools/SirupSaga.EconomyDbChecks/Checks.cs</a> 122–135행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="122"><span class="k">var</span> leaveTrade=<span class="k">await</span> Trade(a,b);Ensure((<span class="k">await</span> Do(a,EconomyAction.TradeOfferMesos,b,leaveTrade,mesos:123)).Accepted,<span class="s">&quot;leave_mesos_escrow&quot;</span>);</span>
+<span class="line" data-ln="123"><span class="k">var</span> balanceBefore=(<span class="k">await</span> repo.LoadAssetCharacterAsync(b.Character.CharacterId)).BaseState;</span>
+<span class="line" data-ln="124"><span class="k">await</span> repo.CancelEconomyOnLeaveAsync(a.Owner,location);<span class="k">await</span> repo.CancelEconomyOnLeaveAsync(a.Owner,location);</span>
+<span class="line" data-ln="125">Ensure((<span class="k">await</span> repo.LoadAssetCharacterAsync(b.Character.CharacterId)).BaseState==balanceBefore,<span class="s">&quot;unilateral_cancel_does_not_overwrite_peer_vitals&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 126"><span class="k">var</span> mesosReturn=(<span class="k">await</span> repo.LoadEconomyAsync(a.Owner,location)).BalanceReturns.Single();Ensure(mesosReturn.Mesos==123,<span class="s">&quot;leave_escrow_mesos_return_once&quot;</span>);</span>
+<span class="line" data-ln="127">Ensure((<span class="k">await</span> Do(a,EconomyAction.ClaimReturn,group:mesosReturn.ReturnId)).Accepted,<span class="s">&quot;claim_mesos_return&quot;</span>);</span>
+<span class="line" data-ln="128"><span class="k">var</span> orphan=<span class="k">await</span> Trade(a,b);Ensure((<span class="k">await</span> Do(a,EconomyAction.TradeOfferMesos,b,orphan,mesos:345)).Accepted,<span class="s">&quot;orphan_escrow&quot;</span>);</span>
+<span class="line" data-ln="129"><span class="k">await</span> Sql(sessions,<span class="s">&quot;UPDATE CharacterLeases SET LeaseUntil=0 WHERE CharacterId=@id&quot;</span>,<span class="k">new</span>{id=b.Id.ToString(<span class="s">&quot;N&quot;</span>)});</span>
+<span class="line" data-ln="130"><span class="k">await</span> repo.RecoverEconomyAsync(1);<span class="k">await</span> repo.RecoverEconomyAsync(1);</span>
+<span class="line" data-ln="131"><span class="k">var</span> recovered=(<span class="k">await</span> repo.LoadEconomyAsync(a.Owner,location)).BalanceReturns.Single();Ensure(recovered.Mesos==345,<span class="s">&quot;restart_recovery_offline_trade_returns_once&quot;</span>);</span>
+<span class="line" data-ln="132">Ensure((<span class="k">await</span> Do(a,EconomyAction.ClaimReturn,group:recovered.ReturnId)).Accepted,<span class="s">&quot;claim_recovered_balance&quot;</span>);</span>
+<span class="line" data-ln="133"><span class="k">await</span> Sql(sessions,<span class="s">&quot;UPDATE CharacterLeases SET LeaseUntil=@until WHERE CharacterId=@id&quot;</span>,<span class="k">new</span>{id=b.Id.ToString(<span class="s">&quot;N&quot;</span>),until=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()+120000});</span>
+<span class="line" data-ln="134"><span class="k">var</span> negativePrice=<span class="k">await</span> Work(a,EconomyAction.ShopList,item:stateA.Inventory.Items.First(i=&gt;i.Slot&gt;0).InstanceId,quantity:1,mesos:-1);</span>
+<span class="line" data-ln="135"><span class="k">await</span> Reject(()=&gt;repo.ExecuteEconomyAsync(a.Owner,location,negativePrice.Intent,negativePrice.Captures),<span class="s">&quot;economy_amount_invalid&quot;</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 123메소를 맡기고 퇴장 정리를 두 번 한다. 기대하는 반환은 한 건이다. 아래의 345메소는 별도 거래에서 소유 기한을 잃는 경우다.</li></ol></figure>
+
+<h2 id="screen"><span class="section-no">13.7</span> 상대 창이 늦게 바뀐다면</h2>
+<p>서버와 브라우저에서는 같은 거래의 번호를 어디에 담을까? DB 결과를 읽은 뒤 전송하고 나머지 참가자의 화면까지 갱신하는 길을 따라간다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameEconomy.cs">src/Server/SirupSaga.GameNode/FrameEconomy.cs</a> 30–58행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="30"><span class="k">private</span> <span class="k">void</span> AcceptEconomy(RuntimeSession session,EconomyUse request)</span>
+<span class="line" data-ln="31">{</span>
+<span class="line" data-ln="32">    <span class="k">if</span>(!CombatFence(session,request.MapId,request.BaselineId,request.SessionGeneration,request.OwnerEpoch))<span class="k">return</span>;</span>
+<span class="line" data-ln="33">    <span class="k">var</span> value=request.Intent;<span class="k">var</span> state=EconomyState(session);</span>
+<span class="line" data-ln="34">    <span class="k">var</span> intent=<span class="k">new</span> EconomyIntent(value.OperationId,(EconomyAction)value.Action,value.GroupId,value.TargetCharacterId,value.TargetName,value.ItemInstanceId,</span>
+<span class="line" data-ln="35">        value.Quantity,value.Mesos,value.InvitationId,value.Role,value.Text,value.EmblemBackground,value.EmblemSymbol,value.EmblemColor,value.ExpectedRevision);</span>
+<span class="line" data-ln="36">    <span class="k">if</span>(_assetOperations.ContainsKey(intent.OperationId))</span>
+<span class="line" data-ln="37">    {</span>
+<span class="line" data-ln="38">        <span class="k">bool</span> same=_economyWork.TryGetValue(intent.OperationId,<span class="k">out</span> <span class="k">var</span> old) &amp;&amp; ReferenceEquals(old.Source,session) &amp;&amp; old.Intent==intent;</span>
+<span class="line" data-ln="39">        EconomyReply(session,intent.OperationId,<span class="k">false</span>,same?<span class="s">&quot;Pending&quot;</span>:<span class="s">&quot;economy_payload_conflict&quot;</span>,same?<span class="s">&quot;Pending&quot;</span>:<span class="s">&quot;Rejected&quot;</span>,state.Projection?.Revision??0);<span class="k">return</span>;</span>
+<span class="line" data-ln="40">    }</span>
+<span class="line" data-ln="41">    <span class="k">var</span> ids=<span class="k">new</span> HashSet&lt;Guid&gt;{session.Binding.CharacterId};</span>
+<span class="line" data-ln="42">    <span class="k">if</span>(intent.TargetCharacterId!=Guid.Empty)ids.Add(intent.TargetCharacterId);</span>
+<span class="line" data-ln="43">    <span class="k">if</span>(intent.TargetName.Length&gt;0)</span>
+<span class="line" data-ln="44">        <span class="k">foreach</span>(<span class="k">var</span> peer <span class="k">in</span> _sessions.Values.Where(p=&gt;p.Lease <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> &amp;&amp; p.Projection <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> &amp;&amp; p.Binding.WorldId==session.Binding.WorldId))</span>
+<span class="line" data-ln="45">            <span class="k">if</span>(<span class="k">string</span>.Equals(_world.FindActor(peer.Projection!.Key,peer.Projection.Handle)?.Name,intent.TargetName,StringComparison.OrdinalIgnoreCase))ids.Add(peer.Binding.CharacterId);</span>
+<span class="line" data-ln="46">    <span class="k">if</span>(state.Projection?.Trades.FirstOrDefault(t=&gt;t.TradeId==intent.GroupId) <span class="k">is</span> {} trade){ids.Add(trade.A);ids.Add(trade.B);}</span>
+<span class="line" data-ln="47">    <span class="k">if</span>(state.Projection?.Listings.FirstOrDefault(l=&gt;l.ListingId==intent.GroupId) <span class="k">is</span> {} listing)ids.Add(listing.SellerId);</span>
+<span class="line" data-ln="48">    <span class="k">if</span>(intent.Action==EconomyAction.GuildAccept&amp;&amp;state.Projection?.Invitations.FirstOrDefault(i=&gt;i.InvitationId==intent.InvitationId) <span class="k">is</span> {} guildInvitation)</span>
+<span class="line" data-ln="49">        ids.Add(guildInvitation.FromId);</span>
+<span class="line" data-ln="50">    <span class="k">var</span> live=_sessions.Values.Where(p=&gt;p.Lease <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> &amp;&amp; !p.Closing &amp;&amp; !p.LeaseFailed &amp;&amp; p.Fighter <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> &amp;&amp; ids.Contains(p.Binding.CharacterId)).ToArray();</span>
+<span class="line" data-ln="51">    <span class="k">if</span>(intent.OperationId==Guid.Empty || live.Length==0 || live.Any(p=&gt;p.AssetOperation <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> || p.Fighter!.Dead || p.Fighter.AbilityContact <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> || p.Fighter.AbilityHitRecovery <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> || p.Fighter.AbilityComboHit <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> || p.Fighter.AbilityDropHit <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> || NpcTransitionPending(p)))</span>
+<span class="line" data-ln="52">    {EconomyReply(session,intent.OperationId,<span class="k">false</span>,<span class="s">&quot;economy_asset_busy&quot;</span>,<span class="s">&quot;Rejected&quot;</span>,state.Projection?.Revision??0);<span class="k">return</span>;}</span>
+<span class="line" data-ln="53">    <span class="k">var</span> participants=live.Select(p=&gt;<span class="k">new</span> EconomyActor(Owner(p),Location(p.Fighter!.MapKey),<span class="k">new</span>(p.Fighter.Stats.Hp,p.Fighter.Stats.Mp),p.Fighter.StatsRevision,p.Fighter.Inventory!.Revision)).ToArray();</span>
+<span class="line" data-ln="54">    <span class="k">var</span> owner=Owner(session);<span class="k">var</span> location=Location(session.Fighter!.MapKey);</span>
+<span class="line" data-ln="55">    _economyWork[intent.OperationId]=(session,intent);</span>
+<span class="line" data-ln="56">    Reserve(<span class="k">new</span>(intent.OperationId,<span class="s">&quot;economy&quot;</span>,live.Select(Participant).ToArray(),</span>
+<span class="line noted" data-n1 data-ln="❶ 57">        <span class="k">async</span>()=&gt;<span class="k">await</span> _repository.ExecuteEconomyAndLoadAsync(owner,location,intent,participants),</span>
+<span class="line" data-ln="58">        <span class="k">async</span>()=&gt;<span class="k">await</span> _repository.QueryEconomyAndLoadAsync(owner,location,intent,participants)){Map=session.Fighter.MapKey});</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 참가자를 모아 변경에 필요한 정보를 넘긴다. 다른 자산 작업과 겹칠 때 무엇을 보류하거나 거절하는지 찾는다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameEconomy.cs">src/Server/SirupSaga.GameNode/FrameEconomy.cs</a> 66–102행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="66"><span class="k">private</span> <span class="k">void</span> AdminEconomy()</span>
+<span class="line" data-ln="67">{</span>
+<span class="line" data-ln="68">    <span class="k">foreach</span>(<span class="k">var</span> session <span class="k">in</span> _sessions.Values)</span>
+<span class="line" data-ln="69">    {</span>
+<span class="line" data-ln="70">        <span class="k">if</span>(session.Closing || session.TransferFrozen || session.Lease <span class="k">is</span> <span class="k">null</span> || session.LeaseFailed || session.Fighter <span class="k">is</span> <span class="k">null</span>)<span class="k">continue</span>;</span>
+<span class="line" data-ln="71">        <span class="k">var</span> state=EconomyState(session);<span class="k">if</span>(state.PollToken <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> || Environment.TickCount64&lt;state.NextPoll)<span class="k">continue</span>;</span>
+<span class="line" data-ln="72">        <span class="k">var</span> owner=Owner(session);<span class="k">var</span> location=Location(session.Fighter.MapKey);<span class="k">long</span> baseline=session.WorldBaseline;</span>
+<span class="line" data-ln="73">        <span class="k">var</span> context=<span class="k">new</span> IoContext(session.Binding.SessionId,session.Binding.SessionGeneration,owner.OwnerEpoch,Guid.NewGuid());</span>
+<span class="line" data-ln="74">        state.PollToken=context.RequestToken;state.NextPoll=NextPollAt(session.Binding.SessionId,Environment.TickCount64,1000);</span>
+<span class="line" data-ln="75">        <span class="k">bool</span> recover=Environment.TickCount64&gt;=_economyRecovery.GetValueOrDefault(location.WorldId);</span>
+<span class="line" data-ln="76">        <span class="k">if</span>(recover)_economyRecovery[location.WorldId]=Environment.TickCount64+5000;</span>
+<span class="line" data-ln="77">        <span class="k">if</span>(!_io.Begin(context,<span class="k">async</span>()=&gt;</span>
+<span class="line" data-ln="78">        {</span>
+<span class="line" data-ln="79">            <span class="k">if</span>(recover)<span class="k">await</span> _repository.RecoverEconomyAsync(location.WorldId);</span>
+<span class="line" data-ln="80">            <span class="k">return</span> <span class="k">await</span> _repository.LoadEconomyAsync(owner,location,acknowledgeOutbox:<span class="k">true</span>);</span>
+<span class="line" data-ln="81">        },completion=&gt;</span>
+<span class="line" data-ln="82">        {</span>
+<span class="line" data-ln="83">            <span class="k">if</span>(state.PollToken!=completion.Context.RequestToken)<span class="k">return</span>;state.PollToken=<span class="k">null</span>;</span>
+<span class="line" data-ln="84">            <span class="k">if</span>(!SocialCurrent(session,completion.Context) || session.Closing || session.WorldBaseline!=baseline || completion.Result <span class="k">is</span> <span class="k">not</span> EconomyProjection projection)<span class="k">return</span>;</span>
+<span class="line" data-ln="85">            state.Projection=projection;state.Publish=<span class="k">true</span>;</span>
+<span class="line" data-ln="86">        }))state.PollToken=<span class="k">null</span>;</span>
+<span class="line" data-ln="87">    }</span>
+<span class="line" data-ln="88">}</span>
+<span class="line" data-ln="89"><span class="k">private</span> <span class="k">bool</span> ApplyEconomyReceipt(AssetOperation operation,<span class="k">object</span> receipt)</span>
+<span class="line" data-ln="90">{</span>
+<span class="line" data-ln="91">    <span class="k">if</span>(operation.Kind!=<span class="s">&quot;economy&quot;</span>)<span class="k">return</span> <span class="k">false</span>;</span>
+<span class="line" data-ln="92">    <span class="k">var</span> execution=(EconomyExecution)receipt;</span>
+<span class="line" data-ln="93">    <span class="k">foreach</span>(<span class="k">var</span> participant <span class="k">in</span> operation.Participants.Where(p=&gt;Matching(p,operation.Id)))</span>
+<span class="line" data-ln="94">    {</span>
+<span class="line" data-ln="95">        <span class="k">var</span> asset=execution.Characters.FirstOrDefault(a=&gt;a.CharacterId==participant.Session.Binding.CharacterId);</span>
+<span class="line noted" data-n1 data-ln="❶ 96">        <span class="k">if</span>(asset <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)ApplyAssetCharacter(participant.Session,asset.Assets,operation.Id,<span class="s">&quot;economy&quot;</span>);</span>
+<span class="line" data-ln="97">        participant.Session.InventoryNeedsFull=<span class="k">true</span>;EconomyState(participant.Session).NextPoll=0;</span>
+<span class="line" data-ln="98">    }</span>
+<span class="line" data-ln="99">    <span class="k">if</span>(_economyWork.Remove(operation.Id,<span class="k">out</span> <span class="k">var</span> work))EconomyReply(work.Source,operation.Id,execution.Receipt.Accepted,execution.Receipt.Code,</span>
+<span class="line" data-ln="100">        execution.Receipt.Accepted?<span class="s">&quot;Committed&quot;</span>:<span class="s">&quot;Rejected&quot;</span>,execution.Receipt.Revision,execution.Receipt.ChangedCharacterIds);</span>
+<span class="line" data-ln="101">    <span class="k">return</span> <span class="k">true</span>;</span>
+<span class="line" data-ln="102">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 작업 결과가 돌아오면 참가자별로 바뀐 자산을 찾아 적용한다. 내 요청에 대한 답과 상대방이 받을 상태 갱신은 서로 역할이 다르다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/FrameEconomy.cs">src/Server/SirupSaga.GameNode/FrameEconomy.cs</a> 121–151행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="121"><span class="k">private</span> <span class="k">void</span> CollectEconomyOutputs(RuntimeSession session)</span>
+<span class="line" data-ln="122">{</span>
+<span class="line" data-ln="123">    <span class="k">if</span>(session.Closing || session.Lease <span class="k">is</span> <span class="k">null</span> || session.Projection <span class="k">is</span> <span class="k">not</span> {} map || !_economy.TryGetValue(session,<span class="k">out</span> <span class="k">var</span> state))<span class="k">return</span>;</span>
+<span class="line" data-ln="124">    <span class="k">foreach</span>(<span class="k">var</span> reply <span class="k">in</span> state.Replies)</span>
+<span class="line" data-ln="125">    {</span>
+<span class="line" data-ln="126">        reply.BaselineId=session.WorldBaseline;reply.SessionGeneration=session.Binding.SessionGeneration;reply.OwnerEpoch=session.Lease.OwnerEpoch;</span>
+<span class="line" data-ln="127">        session.Results.Add((PacketId.EconomyResult,0,reply));</span>
+<span class="line" data-ln="128">    }</span>
+<span class="line" data-ln="129">    state.Replies.Clear();</span>
+<span class="line" data-ln="130">    <span class="k">if</span>(!state.Publish || state.Projection <span class="k">is</span> <span class="k">not</span> {} projection)<span class="k">return</span>;</span>
+<span class="line" data-ln="131">    state.Publish=<span class="k">false</span>;</span>
+<span class="line noted" data-n1 data-ln="❶ 132">    <span class="k">var</span> snapshot=Guid.NewGuid();</span>
+<span class="line" data-ln="133">    <span class="k">int</span> count=Math.Max(1,Math.Max(Math.Max((projection.Players.Length+31)/32,(projection.Invitations.Length+31)/32),Math.Max(projection.Trades.Length,Math.Max(projection.Listings.Length,Math.Max(projection.Returns.Length,projection.BalanceReturns.Length)))));</span>
+<span class="line" data-ln="134">    <span class="k">for</span>(<span class="k">int</span> i=0;i&lt;count;i++)</span>
+<span class="line" data-ln="135">    {</span>
+<span class="line" data-ln="136">        session.Results.Add((PacketId.EconomyFull,0,<span class="k">new</span> EconomyFull</span>
+<span class="line" data-ln="137">        {</span>
+<span class="line" data-ln="138">            WorldId=map.Key.WorldId,ChannelId=map.Key.ChannelId,MapId=map.Key.MapId,InstanceId=map.Key.InstanceId,</span>
+<span class="line" data-ln="139">            CharacterId=session.Binding.CharacterId,BaselineId=session.WorldBaseline,SessionGeneration=session.Binding.SessionGeneration,OwnerEpoch=session.Lease.OwnerEpoch,</span>
+<span class="line" data-ln="140">            Revision=projection.Revision,SnapshotId=snapshot,ChunkIndex=i,ChunkCount=count,TotalTrades=projection.Trades.Length,TotalListings=projection.Listings.Length,TotalReturns=projection.Returns.Length,</span>
+<span class="line" data-ln="141">            Trades=projection.Trades.Skip(i).Take(1).Select(t=&gt;<span class="k">new</span> EconomyTradeView{TradeId=t.TradeId,A=t.A,B=t.B,State=t.State,Revision=t.Revision,OfferRevision=t.OfferRevision,</span>
+<span class="line" data-ln="142">                Offers=t.Offers.Select(o=&gt;<span class="k">new</span> EconomyOfferView{CharacterId=o.CharacterId,Mesos=o.Mesos,Items=o.Items.Select(ItemView).ToArray(),Locked=o.Locked,Confirmed=o.Confirmed}).ToArray()}).ToArray(),</span>
+<span class="line" data-ln="143">            Listings=projection.Listings.Skip(i).Take(1).Select(l=&gt;<span class="k">new</span> EconomyListingView{ListingId=l.ListingId,SellerId=l.SellerId,Item=ItemView(l.Item),Price=l.Price,Revision=l.Revision,State=l.State}).ToArray(),</span>
+<span class="line" data-ln="144">            Guild=i==0 &amp;&amp; projection.Guild <span class="k">is</span> {} g?<span class="k">new</span> EconomyGuildView{GuildId=g.GuildId,Name=g.Name,Revision=g.Revision,LeaderId=g.LeaderId,Members=g.Members.Select(m=&gt;<span class="k">new</span> EconomyGuildMemberView{CharacterId=m.CharacterId,Role=m.Role}).ToArray(),Notice=g.Notice,Titles=g.Titles,EmblemBackground=g.EmblemBackground,EmblemSymbol=g.EmblemSymbol,EmblemColor=g.EmblemColor,Points=g.Points}:<span class="k">null</span>,</span>
+<span class="line" data-ln="145">            Invitations=projection.Invitations.Skip(i*32).Take(32).Select(v=&gt;<span class="k">new</span> EconomyGuildInvitationView{InvitationId=v.InvitationId,GuildId=v.GuildId,FromId=v.FromId,ToId=v.ToId,ExpiresAt=v.ExpiresAt,</span>
+<span class="line" data-ln="146">                Name=v.Name,CreationContract=v.CreationContract,SignedCount=v.SignedCount,RequiredSignatures=v.RequiredSignatures}).ToArray(),</span>
+<span class="line" data-ln="147">            Players=projection.Players.Skip(i*32).Take(32).Select(p=&gt;<span class="k">new</span> SocialMemberView{CharacterId=p.CharacterId,Name=p.Name,Online=p.Online,ChannelId=p.ChannelId,MapId=p.MapId,InstanceId=p.InstanceId,Hp=p.Hp,MaxHp=p.MaxHp,Level=p.Level,Job=p.Job}).ToArray(),</span>
+<span class="line" data-ln="148">            Returns=projection.Returns.Skip(i).Take(1).Select(r=&gt;<span class="k">new</span> EconomyReturnView{ReturnId=r.ReturnId,Item=ItemView(r.Item)}).ToArray(),</span>
+<span class="line" data-ln="149">            BalanceReturns=projection.BalanceReturns.Skip(i).Take(1).Select(r=&gt;<span class="k">new</span> EconomyBalanceReturnView{ReturnId=r.ReturnId,Mesos=r.Mesos}).ToArray()</span>
+<span class="line" data-ln="150">        }));</span>
+<span class="line" data-ln="151">    }</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 한 번에 보내지 못한 목록을 나눌 때 어느 묶음의 일부인지 식별할 번호를 붙인다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../client/src/game/state/stores/EconomyStore.ts">client/src/game/state/stores/EconomyStore.ts</a> 63–98행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="63">session(generation: bigint, characterId: <span class="k">string</span>): <span class="k">void</span> {</span>
+<span class="line" data-ln="64">  <span class="k">if</span> (characterId !== <span class="k">this</span>.character) <span class="k">this</span>.patch({ pending: <span class="k">undefined</span>, lastResult: <span class="k">undefined</span> });</span>
+<span class="line" data-ln="65">  <span class="k">this</span>.generation = generation; <span class="k">this</span>.character = characterId; <span class="k">this</span>.baseline = <span class="k">undefined</span>; <span class="k">this</span>.assembly = <span class="k">undefined</span>; <span class="k">this</span>.nextFull = 0;</span>
+<span class="line" data-ln="66">  <span class="k">this</span>.patch({ full: <span class="k">undefined</span>, ready: <span class="k">false</span> });</span>
+<span class="line" data-ln="67">}</span>
+<span class="line" data-ln="68"></span>
+<span class="line" data-ln="69">project(baseline: MapBaseline | <span class="k">undefined</span>, loading: <span class="k">boolean</span>): <span class="k">void</span> {</span>
+<span class="line" data-ln="70">  <span class="k">const</span> next = loading ? <span class="k">undefined</span> : baseline;</span>
+<span class="line" data-ln="71">  <span class="k">if</span> (next?.baselineId === <span class="k">this</span>.baseline?.baselineId &amp;&amp; next?.ownerEpoch === <span class="k">this</span>.baseline?.ownerEpoch) <span class="k">return</span>;</span>
+<span class="line" data-ln="72">  <span class="k">this</span>.baseline = next; <span class="k">this</span>.assembly = <span class="k">undefined</span>; <span class="k">this</span>.nextFull = 0;</span>
+<span class="line" data-ln="73">  <span class="k">this</span>.patch({ full: <span class="k">undefined</span>, ready: <span class="k">false</span> });</span>
+<span class="line" data-ln="74">}</span>
+<span class="line" data-ln="75"></span>
+<span class="line" data-ln="76">clear(): <span class="k">void</span> { <span class="k">this</span>.baseline = <span class="k">undefined</span>; <span class="k">this</span>.assembly = <span class="k">undefined</span>; <span class="k">this</span>.patch({ full: <span class="k">undefined</span>, ready: <span class="k">false</span> }); }</span>
+<span class="line" data-ln="77">dispose(): <span class="k">void</span> { <span class="k">this</span>.stopPolling(); }</span>
+<span class="line" data-ln="78"></span>
+<span class="line" data-ln="79">full(value: EconomyFull): <span class="k">void</span> {</span>
+<span class="line" data-ln="80">  <span class="k">const</span> b = <span class="k">this</span>.baseline;</span>
+<span class="line" data-ln="81">  <span class="k">if</span> (!<span class="k">this</span>.matches(value) || value.characterId !== <span class="k">this</span>.character || value.worldId !== b?.worldId || value.channelId !== b?.channelId || value.mapId !== b?.mapId || value.instanceId !== b?.instanceId) <span class="k">return</span>;</span>
+<span class="line" data-ln="82">  <span class="k">if</span> (<span class="k">this</span>.state.full &amp;&amp; value.revision &lt; <span class="k">this</span>.state.full.revision) <span class="k">return</span>;</span>
+<span class="line" data-ln="83">  <span class="k">if</span> (!value.trades || !value.listings || !value.returns || !value.balanceReturns || !value.players || !value.invitations || value.chunkIndex &gt;= value.chunkCount) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">&quot;경제 상태 계약이 잘못되었다.&quot;</span>);</span>
+<span class="line" data-ln="84">  <span class="k">if</span> (<span class="k">this</span>.assembly?.id !== value.snapshotId) <span class="k">this</span>.assembly = { id: value.snapshotId, chunks: <span class="k">new</span> Map(), started: <span class="k">this</span>.now() };</span>
+<span class="line" data-ln="85">  <span class="k">const</span> assembly = <span class="k">this</span>.assembly;</span>
+<span class="line" data-ln="86">  assembly.chunks.set(value.chunkIndex, value);</span>
+<span class="line noted" data-n1 data-ln="❶ 87">  <span class="k">if</span> (assembly.chunks.size !== value.chunkCount) <span class="k">return</span>;</span>
+<span class="line" data-ln="88">  <span class="k">const</span> chunks = Array.<span class="k">from</span>({ length: value.chunkCount }, (_, i) =&gt; assembly.chunks.get(i));</span>
+<span class="line" data-ln="89">  <span class="k">if</span> (chunks.some(c =&gt; !c || c.revision !== value.revision || c.chunkCount !== value.chunkCount || c.totalTrades !== value.totalTrades || c.totalListings !== value.totalListings || c.totalReturns !== value.totalReturns)) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">&quot;경제 상태 조각이 일치하지 않는다.&quot;</span>);</span>
+<span class="line" data-ln="90">  <span class="k">const</span> full = Object.assign(<span class="k">new</span> EconomyFull(), chunks[0]);</span>
+<span class="line" data-ln="91">  full.trades = chunks.flatMap(c =&gt; c!.trades!); full.listings = chunks.flatMap(c =&gt; c!.listings!); full.returns = chunks.flatMap(c =&gt; c!.returns!);</span>
+<span class="line" data-ln="92">  full.balanceReturns = chunks.flatMap(c =&gt; c!.balanceReturns!); full.players = chunks.flatMap(c =&gt; c!.players!); full.invitations = chunks.flatMap(c =&gt; c!.invitations!);</span>
+<span class="line" data-ln="93">  <span class="k">if</span> (full.trades.length !== full.totalTrades || full.listings.length !== full.totalListings || full.returns.length !== full.totalReturns</span>
+<span class="line" data-ln="94">    || [...full.trades, ...full.listings, ...full.returns, ...full.balanceReturns, ...full.players, ...full.invitations].some(c =&gt; !c)) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">&quot;경제 상태 수량이 일치하지 않는다.&quot;</span>);</span>
+<span class="line" data-ln="95">  <span class="k">const</span> recovered = !<span class="k">this</span>.state.full;</span>
+<span class="line" data-ln="96">  <span class="k">this</span>.assembly = <span class="k">undefined</span>;</span>
+<span class="line" data-ln="97">  <span class="k">this</span>.patch({ full, ready: <span class="k">true</span> });</span>
+<span class="line" data-ln="98">  <span class="k">if</span> (recovered) <span class="k">this</span>.retry();</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 브라우저는 같은 묶음의 조각을 다 모은 뒤 전체 개수를 대조한다. 일부만 받은 중간에 거래가 사라졌다고 그리지 않는다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../client/src/game/state/stores/EconomyStore.ts">client/src/game/state/stores/EconomyStore.ts</a> 101–143행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="101">result(value: EconomyResult): <span class="k">void</span> {</span>
+<span class="line" data-ln="102">  <span class="k">const</span> intent = <span class="k">this</span>.state.pending;</span>
+<span class="line" data-ln="103">  <span class="k">if</span> (!<span class="k">this</span>.matches(value) || !intent || value.operationId !== intent.operationId) <span class="k">return</span>;</span>
+<span class="line" data-ln="104">  <span class="k">const</span> status = value.status ?? <span class="s">&quot;&quot;</span>;</span>
+<span class="line" data-ln="105">  <span class="k">this</span>.nextFull = 0;</span>
+<span class="line" data-ln="106">  <span class="k">this</span>.patch({ pending: status === <span class="s">&quot;Pending&quot;</span> ? intent : <span class="k">undefined</span>, lastResult: { operationId: value.operationId, action: intent.action, accepted: value.accepted, code: value.code ?? <span class="s">&quot;&quot;</span>, status } });</span>
+<span class="line" data-ln="107">  <span class="k">this</span>.notify({ key: value.accepted ? <span class="s">&quot;committed&quot;</span> : <span class="s">&quot;rejected&quot;</span>, code: value.code ?? <span class="s">&quot;&quot;</span>, accepted: value.accepted, value: intent.action });</span>
+<span class="line" data-ln="108">}</span>
+<span class="line" data-ln="109"></span>
+<span class="line" data-ln="110"><span class="c">/** 작업을 보낸다. 보낼 수 없으면(입장 전·Full 없음·대기 중) false */</span></span>
+<span class="line" data-ln="111">submit(action: EconomyAction, fields: EconomyFields = {}): <span class="k">boolean</span> {</span>
+<span class="line" data-ln="112">  <span class="k">const</span> key = <span class="k">this</span>.binding(), full = <span class="k">this</span>.state.full;</span>
+<span class="line" data-ln="113">  <span class="k">if</span> (!key || !full || <span class="k">this</span>.state.pending) <span class="k">return</span> <span class="k">false</span>;</span>
+<span class="line" data-ln="114">  <span class="k">const</span> intent = Object.assign(<span class="k">new</span> EconomyInputIntent(), {</span>
+<span class="line" data-ln="115">    operationId: crypto.randomUUID(), action, groupId: fields.groupId ?? EMPTY_GUID, targetCharacterId: fields.targetCharacterId ?? EMPTY_GUID,</span>
+<span class="line" data-ln="116">    targetName: fields.targetName ?? <span class="s">&quot;&quot;</span>, itemInstanceId: fields.itemInstanceId ?? EMPTY_GUID, quantity: fields.quantity ?? 0, mesos: fields.mesos ?? 0n,</span>
+<span class="line" data-ln="117">    invitationId: fields.invitationId ?? EMPTY_GUID, role: fields.role ?? 0, text: fields.text ?? <span class="s">&quot;&quot;</span>,</span>
+<span class="line" data-ln="118">    emblemBackground: fields.emblemBackground ?? 0, emblemSymbol: fields.emblemSymbol ?? 0, emblemColor: fields.emblemColor ?? 0, expectedRevision: full.revision</span>
+<span class="line" data-ln="119">  });</span>
+<span class="line noted" data-n1 data-ln="❶ 120">  <span class="k">this</span>.patch({ pending: intent });</span>
+<span class="line" data-ln="121">  <span class="k">this</span>.send.use(key, intent);</span>
+<span class="line" data-ln="122">  <span class="k">return</span> <span class="k">true</span>;</span>
+<span class="line" data-ln="123">}</span>
+<span class="line" data-ln="124"></span>
+<span class="line" data-ln="125"><span class="c">/** 이름 조회(같은 맵·길드·교환 상대의 players 목록) */</span></span>
+<span class="line" data-ln="126">nameOf(characterId: <span class="k">string</span>): <span class="k">string</span> | <span class="k">undefined</span> {</span>
+<span class="line" data-ln="127">  <span class="k">return</span> <span class="k">this</span>.state.full?.players?.find(p =&gt; p?.characterId === characterId)?.name ?? <span class="k">undefined</span>;</span>
+<span class="line" data-ln="128">}</span>
+<span class="line" data-ln="129"></span>
+<span class="line" data-ln="130"><span class="k">private</span> retry(): <span class="k">void</span> {</span>
+<span class="line" data-ln="131">  <span class="k">const</span> key = <span class="k">this</span>.binding(), intent = <span class="k">this</span>.state.pending;</span>
+<span class="line" data-ln="132">  <span class="k">if</span> (key &amp;&amp; intent) <span class="k">this</span>.send.use(key, intent);</span>
+<span class="line" data-ln="133">}</span>
+<span class="line" data-ln="134"></span>
+<span class="line" data-ln="135"><span class="k">private</span> binding(): CommandBinding | <span class="k">undefined</span> {</span>
+<span class="line" data-ln="136">  <span class="k">const</span> b = <span class="k">this</span>.baseline;</span>
+<span class="line" data-ln="137">  <span class="k">return</span> b &amp;&amp; <span class="k">this</span>.generation &gt; 0n ? { mapId: b.mapId, baselineId: b.baselineId, sessionGeneration: <span class="k">this</span>.generation, ownerEpoch: b.ownerEpoch } : <span class="k">undefined</span>;</span>
+<span class="line" data-ln="138">}</span>
+<span class="line" data-ln="139"></span>
+<span class="line" data-ln="140"><span class="k">private</span> matches(value: { baselineId: bigint; sessionGeneration: bigint; ownerEpoch: bigint }): <span class="k">boolean</span> {</span>
+<span class="line" data-ln="141">  <span class="k">const</span> b = <span class="k">this</span>.binding();</span>
+<span class="line" data-ln="142">  <span class="k">return</span> Boolean(b) &amp;&amp; value.baselineId === b!.baselineId &amp;&amp; value.sessionGeneration === b!.sessionGeneration &amp;&amp; value.ownerEpoch === b!.ownerEpoch;</span>
+<span class="line" data-ln="143">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 사용자가 버튼을 한 번 눌렀을 때의 의도를 보관한다. 다른 거래의 결과가 돌아오면 그 의도를 지워도 될지 판단한다.</li></ol></figure>
+
+<h2 id="exercise"><span class="section-no">13.8</span> 검토자가 남길 한 장</h2>
+<p>시작 잔액을 바꾸지 않고 A의 제안만 100,000으로 바꾼다. 검사 복사본에서 제안 금액과 기대 잔액을 짝으로 바꾼다. 나래의 가방을 일부러 가득 채운 별도 경우도 계산한다.</p>
+<details><summary>먼저 계산한 다음 정답을 대조한다.</summary><p>가람은 9,900,500, 나래는 10,098,500, 수수료는 1,000이다. 합은 여전히 20,000,000이다. 가방 때문에 지급에 실패했다면 수수료가 아직 발생하면 안 된다. 취소 후 반환함까지 합해 각자의 원래 몫이 돌아왔는지 다시 센다.</p></details>
+<p>최종 보고에 장비의 출발지와 도착지, 양방향 순수령액, 수수료, 취소 후 반환함 주인을 적는다. 총액이 맞아도 장비가 다른 사람에게 갔다면 실패다.</p>
+
+</main>
+<footer>
+<nav aria-label="이전·다음"><a rel="prev" href="12-pressure.html">이전: 한 사람만 느릴 때</a><a rel="next" href="14-upgrade.html">다음: 어제의 캐릭터로 접속하기</a></nav>
+<p><a href="index.html">목차</a> · <a href="design-guide.html">설계 참고서</a> · <a href="glossary.html">용어집</a> · <a href="keyword-index.html">찾아보기</a> · <a href="errata.html">정오표</a> · <a href="notices.html">고지</a></p>
+</footer>
+</body>
+</html>

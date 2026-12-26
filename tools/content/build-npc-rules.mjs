@@ -87,7 +87,7 @@ const jobAdvancements = [
     thirdAdvancementPolicy:'Q03 자체제작: 동일 NPC에서 70레벨·현재 2차 직업을 확인하고 Job+1을 확정한다.',
     thirdOriginalStatus:'missing',thirdMissing:['원본 세 번째 전직 시험·퀘스트·NPC script가 없다.']};
 });
-const pack = {schemaVersion:1,ruleVersion:'valhalla-v28-npcs-2-ability',sources,jobAdvancements,
+const pack = {schemaVersion:1,ruleVersion:'sirupsaga-npcs-3-collection',sources,jobAdvancements,
   policies:{conversationLifetimeMs:120000,interactionDistancePixels:100,storageBaseCapacity:20,storageMaxCapacity:255,
     storageScope:'account',storageFee:0,shopSellPrice:'items.json의 아이템 sellPrice(CL33 자체 산식, items.sellPolicy). 어느 상점에서나 판매하고 null은 판매를 거절한다.',
     rechargePrice:'ceil(NX.UnitPrice*(NX.SlotMax-current)). 누락 값은 충전을 거절한다.',
@@ -100,7 +100,9 @@ const pack = {schemaVersion:1,ruleVersion:'valhalla-v28-npcs-2-ability',sources,
     randomFemale:[31000,31030,31040,31050,31080,31070,31100,31150,31160,31300,31310,31410]},
   taxi:{npcId:1032000,destinations:[104000000,102000000,100000000,103000000],prices:[800,1000,1000,1200],beginnerDiscountPercent:10,
     vipNpcId:1002004,vipDestination:105070001,vipPrice:10000,vipBeginnerPrice:1000},
-  crafts,quests:[{questId:2,minimumLevel:1,requiredKills:[],evidenceStatus:'verified',missing:['NX의 공식 퀘스트 조건·이름·클라이언트 표시']}],
+  crafts,quests:[{questId:2,minimumLevel:1,requiredKills:[],evidenceStatus:'verified',missing:['NX의 공식 퀘스트 조건·이름·클라이언트 표시']},
+    // 교육판 자체 의뢰다. 수락 전 소지품도 센다.
+    {"questId": 900001, "minimumLevel": 1, "requiredKills": [], "evidenceStatus": "original", "missing": [], "name": "숲 마을의 작은 부탁", "collection": {"npcId": 1022004, "itemId": 4000019, "quantity": 2, "rewardItemId": 2000000, "rewardQuantity": 1}}],
   scripts,remaining:{sourceScripts:scripts.length,runtimeCards:'evidence/runtime-npc-cards.json',classification:'실행 증거는 별도 카드로 관리한다. 규칙 분석과 원본 전체 복원은 구분한다.'}};
 await mkdir(dirname(output),{recursive:true});
 await writeFile(output,JSON.stringify(pack,null,2)+'\n');

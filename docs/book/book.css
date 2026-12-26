@@ -1,7 +1,7 @@
 /* 공통 지면. 외부 리소스 없이 파일로 열어 읽는다. book.js는 없어도 되는 선택 기능이다. */
 :root {
-  --bg: #fdfcf9; --fg: #1d1d1f; --muted: #55565a; --line: #c9c6bd; --panel: #f3f1ea;
-  --link: #0b4f9c; --code-bg: #f4f2ec; --comment: #4d6b3c; --string: #8a3b12; --keyword: #5b2a86;
+  --bg: #fff; --fg: #202e3a; --muted: #516070; --line: #cbd6da; --panel: #f0f6f6;
+  --link: #005e67; --code-bg: #f6f8fa; --comment: #4d6b3c; --string: #8a3b12; --keyword: #5b2a86;
   --mark-bg: #fff1b8; --bad: #a4262c; --bad-bg: #fbe3e1; --good: #2e6b34; --good-bg: #e2f1de;
 }
 @media (prefers-color-scheme: dark) {
@@ -11,23 +11,51 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.75;
+body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.82;
        font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
-header, main, footer { max-width: 48rem; margin: 0 auto; padding: 0 1rem; }
-header { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; align-items: center; padding-top: .75rem; font-size: .9rem; }
+header, main, footer { max-width: 49rem; margin: 0 auto; padding: 0 1rem; }
+header { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; align-items: center; padding-block: 1rem; font-size: .87rem; border-bottom: 1px solid var(--line); }
 header ol { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; padding: 0; list-style: none; }
 header li a { display: inline-block; min-width: 2rem; text-align: center; padding: .15rem .4rem; border: 1px solid var(--line); border-radius: .3rem; }
-header li a[aria-current="page"] { font-weight: 700; border-width: 3px; }
-a { color: var(--link); }
+header a { text-decoration: none; font-weight: 700; }
+header li a[aria-current="page"], header li a:hover { color: var(--bg); background: var(--link); border-color: var(--link); }
+a { color: var(--link); text-underline-offset: .19em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:target { scroll-margin-top: 1rem; }
+main > p, main > ul, main > ol { text-wrap: pretty; }
+main li + li { margin-top: .35rem; }
+main .flow li, .toc li, .screens li { margin-top: 0; }
+h1, h2, h3 { letter-spacing: -.035em; text-wrap: balance; }
+h1 small { display: block; color: var(--link); font-size: .54em; margin-top: .45rem; letter-spacing: -.01em; }
+.section-no { color: var(--link); font-size: .72em; margin-right: .36em; font-variant-numeric: tabular-nums; }
+.start, .screens ol { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .85rem; margin: 1.4rem 0; padding: 0; list-style: none; }
+.start a { text-decoration: none; padding: .85rem .9rem; border-top: 3px solid var(--link); background: var(--panel); font-size: .88rem; }
+.start a:hover, .start a:focus { background: var(--mark-bg); }
+.start b, .screens b { display: block; color: var(--fg); font-size: 1rem; }
+.screens img { display: block; width: 100%; margin-bottom: .6rem; }
+.screens li, .practice li { font-size: .92rem; }
+.practice, .terms { list-style: none; padding: 0; }
+.practice li { padding: .6rem 0; border-bottom: 1px solid var(--line); }
+.practice a { display: block; font-weight: 700; font-size: 1rem; }
+.terms { columns: 2 17rem; column-gap: 2rem; }
+.terms li { break-inside: avoid; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+.warning { background: var(--bad-bg); border-left: .35rem solid var(--bad); padding-block: .85rem; }
+.warning strong { color: var(--bad); }
+.warning p { margin: .3rem 0 0; }
 a:focus-visible, pre:focus-visible, summary:focus-visible, input:focus-visible + label, .table-wrap:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 .skip { position: absolute; left: -999rem; }
 .skip:focus { left: .5rem; top: .5rem; background: var(--panel); padding: .5rem; }
-h1 { line-height: 1.35; margin: 1.5rem 0 .25rem; }
+h1 { font-size: clamp(1.8rem, 4.5vw, 2.45rem); line-height: 1.35; margin: 2.25rem 0 .45rem; }
 h2 { line-height: 1.4; margin-top: 2.5rem; border-bottom: 2px solid var(--line); padding-bottom: .25rem; }
-h3 { margin-top: 1.75rem; }
+h3 { margin-top: 1.9rem; line-height: 1.5; color: var(--link); }
 .meta { color: var(--muted); font-size: .9rem; margin-top: 0; }
-.toc { background: var(--panel); border-radius: .5rem; padding: .25rem 1rem; }
-.lead { font-size: 1.15rem; border-left: .3rem solid var(--line); padding-left: 1rem; }
+.toc { padding: 1rem 1.4rem; background: var(--panel); border-radius: .5rem; font-size: .93rem; }
+.toc ol { margin: .25rem 0; padding-left: 1.6rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+.toc li { padding: .13em .3em; }
+.toc li::marker { font-weight: bold; color: var(--muted); }
+.lead { font-size: 1.15rem; border-left: .24rem solid var(--link); padding-left: 1rem; margin: 1.5rem 0; line-height: 1.7; }
 code { font-family: "Cascadia Mono", Consolas, "D2Coding", monospace; font-size: .92em; }
 figure { margin: 1.5rem 0; }
 figure img { max-width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: .4rem; }
@@ -35,15 +63,24 @@ figcaption { font-size: .85rem; color: var(--muted); }
 .tag { display: inline-block; border: 1px solid currentColor; border-radius: .25rem; padding: 0 .35rem; font-size: .8rem; font-weight: 700; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .4rem; padding: .75rem; overflow-x: auto; line-height: 1.5; font-size: .85rem; word-break: normal; overflow-wrap: normal; }
 .c { color: var(--comment); } .s { color: var(--string); } .k { color: var(--keyword); font-weight: 700; }
-.table-wrap { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+caption, figcaption { text-align: left; line-height: 1.6; font-weight: 600; padding-bottom: .5rem; }
+figure.code figcaption { font-weight: 400; }
+.lab-view { break-inside: avoid; }
+.lab-view img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .35rem; }
+@media screen and (max-width: 60rem) {
+  .code pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+figure.code pre { margin: .15rem 0 .55rem; }
+tbody tr:nth-child(even) td { background: var(--code-bg); }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; line-height: 1.65; }
 /* 표의 숫자와 식별자는 중간에서 끊지 않는다. 좁으면 .table-wrap이 가로로 스크롤한다. */
-th, td { border: 1px solid var(--line); padding: .35rem .55rem; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+th, td { border: 1px solid var(--line); padding: .55rem .65rem; text-align: left; vertical-align: top; overflow-wrap: break-word; }
 th { background: var(--panel); }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
 aside, details { border: 1px solid var(--line); border-radius: .5rem; padding: .25rem 1rem; margin: 1.25rem 0; }
 aside { background: var(--panel); }
-summary { cursor: pointer; font-weight: 700; padding: .35rem 0; }
+summary { color: var(--link); cursor: pointer; font-weight: 700; padding: .35rem 0; }
 dfn { font-style: normal; font-weight: 700; }
 
 /* 스크립트 없이 동작하는 선택 그림: 라디오 버튼 다음의 패널만 보인다. */
@@ -124,7 +161,34 @@ ol.flow b { display: block; }
   ol.flow > li:not(:last-child)::after { content: "↓"; top: auto; right: auto; bottom: -1.45rem; left: 50%; transform: translateX(-50%); }
 }
 
-@media (max-width: 30rem) { body { font-size: .95rem; } footer nav { flex-direction: column; } }
+@media screen and (min-width: 48rem) {
+  body { font-size: 1.055rem; }
+}
+@media screen and (max-width: 40rem) {
+  .start, .screens ol { grid-template-columns: 1fr; }
+  .start { gap: .5rem; }
+  .start a { padding: .55rem .75rem; border-top: 0; border-left: 3px solid var(--link); }
+  .start b { display: inline; margin-right: .6rem; }
+  header { padding: .7rem 1rem; }
+  header > a { text-wrap: balance; }
+  header nav, header ol { width: 100%; }
+  header ol { display: grid; grid-template-columns: repeat(8, 1fr); }
+  header li { flex: 1; }
+  header li a { min-width: 0; width: 100%; padding: .25rem 0; }
+  h1 { margin-top: 1.25rem; }
+  h2 { font-size: 1.37rem; }
+  .lead { font-size: 1.06rem; }
+  .toc { padding: .75rem; }
+  .toc li { padding: .24rem .15rem; }
+  .table-wrap { scrollbar-width: thin; }
+  .table-wrap table:has(tr > :nth-child(4)) { min-width: 33rem; }
+  .table-wrap table:has(tr > :nth-child(6)) { min-width: 40rem; }
+  th, td { padding: .4rem; }
+  main ul, main ol { padding-left: 1.35rem; }
+  footer nav { flex-direction: column; }
+}
+
+@media screen { .print-only { display: none; } }
 
 @media print {
   .diagram .bad { fill: #c4c4c4; }
@@ -137,16 +201,76 @@ ol.flow b { display: block; }
   .stepper > ol > li { color: var(--fg) !important; background: none !important; }
   .diagram-wrap { overflow: visible; }
   svg.diagram { min-width: 0 !important; }
-  main { max-width: none; }
-  /* 인쇄본은 모든 상태를 펼쳐 보인다. */
+  @page {
+    size: 170mm 240mm; margin: 20mm 18mm;
+    @bottom-center { content: counter(page); font: 9pt Georgia, serif; color: #444; }
+  }
+  html { font-size: 10.5pt; }
+  body { line-height: 1.65; }
+  main { max-width: none; padding: 0; }
+  .start, .screen-only { display: none; }
+  /* 화면에서는 접힌 요약이 그림 설명과 같다. 종이에는 번호가 있는 설명만 남긴다. */
+  details:has(> figure > img) { border: 0; padding: 0; margin: 0; }
+  details:has(> figure > img) > summary { display: none; }
+  figure:has(> img) { display: flex; flex-direction: column; break-inside: avoid; }
+  figure:has(> img) > figcaption { order: -1; }
+  figcaption, summary, aside::before { break-inside: avoid; break-after: avoid; }
+  .code figcaption { line-height: 1.45; }
+  details:not(:has(figure, table, pre, h3)), .short-code, aside:not(:has(table, pre, ul, ol)), .chooser > section:not(:has(.diagram-wrap)) { break-inside: avoid; }
+  .chooser > section p { margin: .4rem 0; }
+  .chooser > section .table-wrap { margin: .4rem 0; }
+  h1 { font-size: 21pt; margin-top: 0; }
+  h2 { margin-top: 1.45rem; }
+  h3 { margin-top: 1.15rem; }
+  a { text-decoration: none; }
+  p, li, pre { orphans: 2; widows: 2; }
   .chooser > section { display: block !important; }
   details::details-content { content-visibility: visible; display: block; }
-  pre { white-space: pre-wrap; overflow: visible; }
-  /* 긴 코드 줄과 세로로 긴 그림 때문에 지면 전체가 축소되지 않게 한다. */
-  pre, pre code { overflow-wrap: anywhere; }
-  figure img { max-height: 25cm; width: auto; }
+  summary { list-style: none; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 9pt; line-height: 1.45; padding: .45rem; }
+  pre code { font-size: inherit; }
+  pre, pre code, th, td { overflow-wrap: anywhere; }
+  .line { padding-left: 5em; text-indent: -5em; }
+  .line::before { width: 4.4em; margin-right: .6em; text-indent: 0; }
+  .code pre { white-space: normal; }
+  .code pre code { display: block; }
+  .code pre .line { display: block; white-space: pre-wrap; min-height: 1.45em; break-inside: avoid; }
+  .code pre .line:first-child { break-after: avoid; }
+  .code pre .line:last-child { break-before: avoid; }
+  figure, .table-wrap { margin: 1rem 0; }
+  figure img { max-height: 164mm; width: auto; display: block; margin: auto; object-fit: contain; }
+  .screens img { width: 100%; }
+  .screens ol { grid-template-columns: 1fr; }
+  .screens li { display: grid; grid-template-columns: 48% 1fr; gap: .2rem 1rem; align-content: center; break-inside: avoid; }
+  .screens li > a { grid-row: 1 / 3; }
   figcaption a.full { display: none; }
   .table-wrap { overflow: visible; }
-  figure, table, pre, aside { break-inside: avoid; }
-  h2, h3 { break-after: avoid; }
+  table { font-size: 9.5pt; line-height: 1.5; }
+  th, td { padding: .35rem .4rem; }
+  tr, .diagram-wrap, .flow, .notes li { break-inside: avoid; }
+  h1, h2, h3, h4, summary, figcaption, caption, thead, tr:first-child, .chooser > section::before { break-after: avoid; }
+  .code pre, figure > img, figure > .diagram-wrap, .code .notes { break-before: avoid; }
+  svg.diagram { max-height: 158mm; }
+  svg[aria-labelledby*="fig-9-"] text.small { font-size: 15px; }
+  svg[aria-labelledby$="fig-9-p99"] text { font-size: 15px; }
+}
+
+.code-toggle { display: none; }
+@media screen {
+  .code.folded pre { display: none; }
+  .code-toggle {
+    display: inline-block;
+    font: inherit;
+    font-size: .86rem;
+    font-weight: 700;
+    color: var(--link);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: .35rem;
+    padding: .28rem .65rem;
+    margin: .25rem .35rem .25rem 0;
+    cursor: pointer;
+  }
+  .code-toggle:hover { background: var(--link); color: var(--bg); }
+  .code.folded { border-left: 3px solid var(--line); padding-left: .8rem; }
 }

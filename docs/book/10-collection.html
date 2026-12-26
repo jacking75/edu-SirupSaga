@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10장. 숲 마을의 작은 부탁 · 한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</title>
+<link rel="stylesheet" href="book.css">
+<script src="book.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header>
+<a href="index.html">한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</a>
+<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다" aria-label="1장 두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권" aria-label="2장 캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행" aria-label="3장 패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권" aria-label="4장 한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계" aria-label="5장 보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격" aria-label="6장 마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답" aria-label="7장 사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵" aria-label="8장 주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서" aria-label="9장 느린 틱을 찾아서">9</a></li><li><a href="10-collection.html" aria-current="page" title="숲 마을의 작은 부탁" aria-label="10장 숲 마을의 작은 부탁">10</a></li><li><a href="11-room.html" title="둘이 걷는 방" aria-label="11장 둘이 걷는 방">11</a></li><li><a href="12-pressure.html" title="한 사람만 느릴 때" aria-label="12장 한 사람만 느릴 때">12</a></li><li><a href="13-exchange.html" title="둘이 동의한 거래" aria-label="13장 둘이 동의한 거래">13</a></li><li><a href="14-upgrade.html" title="어제의 캐릭터로 접속하기" aria-label="14장 어제의 캐릭터로 접속하기">14</a></li><li><a href="15-report.html" title="사라진 아이템을 찾습니다" aria-label="15장 사라진 아이템을 찾습니다">15</a></li><li><a href="16-party.html" title="두 사람이 모으고 한 사람이 건넨다" aria-label="16장 두 사람이 모으고 한 사람이 건넨다">16</a></li></ol></nav>
+</header>
+<main id="main">
+<h1>10장. 숲 마을의 작은 부탁</h1>
+<p class="meta">예상 115분 · <a href="index.html#toc">시간 산정 기준</a> · 2부 · 개정판 실습</p>
+<p class="lead">가방에는 껍질이 네 개다. 퀘스트 창에는 두 개라고 뜬다. 장인에게 두 개를 주고 나니 수량 표시가 아예 사라졌다. 세 화면이 모두 옳을 수 있다. 같은 캐릭터로 세 숫자의 출처를 찾는다.</p>
+<nav class="toc" aria-label="이 장의 차례"><b>이 장의 차례</b><ol><li><a href="#play">먼저 장인을 만난다</a></li><li><a href="#states">수락하기 전에 주워도 될까?</a></li><li><a href="#rule">게임이 읽을 규칙 한 줄</a></li><li><a href="#menu">번호 3이 언제 의뢰가 되는가</a></li><li><a href="#plan">가방과 완료 표시를 한 쌍으로 만든다</a></li><li><a href="#save">완료를 눌러 저장하기까지</a></li><li><a href="#display">창을 다시 열 때 무엇을 읽는가</a></li><li><a href="#proof">다시 들어와서 두 표를 맞춘다</a></li><li><a href="#break">직접 깨뜨려 볼 세 조건</a></li></ol></nav>
+
+
+<h2 id="play"><span class="section-no">10.1</span> 먼저 장인을 만난다</h2>
+<a href="07-persistence.html#collection">7장의 작은 프로그램</a>에서 숫자로 넣던 명령을 이제 게임 화면에서 누른다. 목표는 <strong>‘숲 마을의 작은 부탁’을 완료 목록에 남기는 것</strong>이다. 기존 조합식은 여러 번 만들 수 있으므로 제작 메뉴에서 포션을 만드는 것으로는 이 의뢰가 끝나지 않는다.
+<ol>
+<li><a href="01-first-session.html">1장</a>의 방법으로 개정판 서버와 브라우저를 실행한다. 새 캐릭터로 채널을 고르고 들어가 Q를 누른다. 시작 가능 목록에서 의뢰 이름과 재료를 찾는다.</li>
+<li>숲 마을의 사다리를 타고 위쪽 발판의 제작 장인에게 접근한다. 두 사람이 가까이 서 있다. 다른 대화가 뜨면 닫고 왼쪽 장인의 몸통 왼편을 더블클릭한다. 검증 장면에서 장인의 발은 맵 좌표 (440, 100), 클릭한 곳은 (434, 75)였다. 브라우저 픽셀과 구별한다.</li>
+<li>메뉴의 <b>[퀘스트] 숲 마을의 작은 부탁</b>을 선택한다. 보상과 현재 수량을 읽고 수락한다. 창을 닫고 Q로 진행 중 목록을 확인한다.</li>
+<li><a href="06-combat.html">6장의 사냥과 줍기</a>를 따라 테스트 달팽이 껍질을 모은다. 가방에 이미 두 개 이상 있다면 그대로 돌아간다. 장인에게 같은 의뢰를 다시 골라 완료한다.</li>
+</ol>
+<figure class="lab-view"><img src="figures/q15.png" alt="제작 장인이 현재 보유량과 보상을 알려 주는 수락 대화"><figcaption><span class="tag">그림 10-1</span> 수락 직전. 재료 이름, 필요한 개수, 지금 가진 개수를 따로 읽는다.</figcaption></figure>
+<aside><p><b>사진의 시작 조건</b>　테스트용 SQLite에 껍질 네 개와 발판 위 시작 위치를 미리 넣었다. 이 장의 사진은 그 뒤 실제 브라우저에서 수락부터 재접속까지 진행한 기록이다. 드롭 확률이나 사냥 시간을 재는 실험에는 쓸 수 없다.</p></aside>
+<figure class="lab-view"><img src="figures/q-log.png" alt="Q 진행 중 목록에 테스트 달팽이 껍질 2개 중 2개와 포션 보상 표시"><figcaption><span class="tag">그림 10-2</span> 수락 후. 분자는 지금 건넬 수 있는 두 개까지만 센다. 완료 버튼을 누르기 전에는 여전히 진행 중이다.</figcaption></figure>
+
+<h2 id="states"><span class="section-no">10.2</span> 수락하기 전에 주워도 될까?</h2>
+<p>페인트를 두 통 가져오라는 부탁을 생각하자. 이미 집에 두 통이 있으면 바로 건넬 수 있다. 반대로 오늘 두 통을 사 왔더라도 한 통을 이미 썼다면 부족하다. 이 의뢰도 같은 규칙이다. <dfn id="term-1">수집 의뢰</dfn>에서 가방에 담긴 물건을 목표로 삼으면 줍기·버리기·거래 때마다 퀘스트 카운터를 고칠 필요가 없다.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="한 캐릭터의 관찰표. 보상은 시작할 때부터 늘어난 수다"><table><caption>한 캐릭터의 관찰표. 보상은 시작할 때부터 늘어난 수다</caption>
+<tr><th scope="col">행동</th><th scope="col">상태</th><th scope="col">세대</th><th scope="col">껍질</th><th scope="col">포션 증가</th></tr>
+<tr><td>처음 만남</td><td>행 없음</td><td>없음</td><td>4</td><td>0</td></tr>
+<tr><td>수락</td><td>1 진행</td><td>1</td><td>4</td><td>0</td></tr>
+<tr><td>포기</td><td>0 대기</td><td>2</td><td>4</td><td>0</td></tr>
+<tr><td>재수락</td><td>1 진행</td><td>3</td><td>4</td><td>0</td></tr>
+<tr><td>완료</td><td>2 완료</td><td>3</td><td>2</td><td>1</td></tr>
+<tr><td>다시 입장</td><td>2 완료</td><td>3</td><td>2</td><td>1</td></tr>
+</table></div>
+<dfn id="term-2">퀘스트 세대</dfn>는 몇 번째 진행을 가리키는지 구분하는 번호다. 처음의 진행과 포기 후의 진행은 상태가 똑같이 1이어도 세대가 다르다. 표에서는 수락과 포기에서 번호가 바뀐다. 완료할 때는 끝낸 진행의 세대를 유지한다.
+<details><summary>껍질이 한 개일 때 포기를 누르면 돌려받는 수량은 얼마인가?</summary><p>추가로 받는 껍질은 0개다. 수락할 때 장인에게 맡긴 것이 없어서 가방에 있던 한 개가 그대로 남는다. 포기 버튼과 대화를 닫는 버튼도 구분한다. 닫으면 진행 자체가 유지된다.</p></details>
+
+<h2 id="rule"><span class="section-no">10.3</span> 게임이 읽을 규칙 한 줄</h2>
+<p>게임이 읽는 파일은 <code>content/rules/npcs.json</code>이다. 같은 파일을 다시 만드는 도구에서도 이 값이 나오는지 살핀다. 긴 줄에서 왼쪽은 퀘스트를 찾는 값, 오른쪽 <code>collection</code> 안은 교환 내용이다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/content/build-npc-rules.mjs">tools/content/build-npc-rules.mjs</a> 105행 · 개정판</figcaption><pre tabindex="0"><code><span class="line noted" data-n1 data-ln="❶ 105">{<span class="s">&quot;questId&quot;</span>: 900001, <span class="s">&quot;minimumLevel&quot;</span>: 1, <span class="s">&quot;requiredKills&quot;</span>: [], <span class="s">&quot;evidenceStatus&quot;</span>: <span class="s">&quot;original&quot;</span>, <span class="s">&quot;missing&quot;</span>: [], <span class="s">&quot;name&quot;</span>: <span class="s">&quot;숲 마을의 작은 부탁&quot;</span>, <span class="s">&quot;collection&quot;</span>: {<span class="s">&quot;npcId&quot;</span>: 1022004, <span class="s">&quot;itemId&quot;</span>: 4000019, <span class="s">&quot;quantity&quot;</span>: 2, <span class="s">&quot;rewardItemId&quot;</span>: 2000000, <span class="s">&quot;rewardQuantity&quot;</span>: 1}}],</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 의뢰 900001은 장인 1022004에게서만 받는다. 처치 목표 배열이 비어 있다. 보상과 재료의 ID를 바꾸어 읽지 않도록 두 쌍을 종이에 옮긴다.</li></ol></figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="숫자를 사람이 쓰는 이름에 대응한다"><table><caption>숫자를 사람이 쓰는 이름에 대응한다</caption>
+<tr><th scope="col">필드</th><th scope="col">값</th><th scope="col">바꾸면 달라지는 것</th></tr>
+<tr><td>itemId</td><td>4000019</td><td>가방에서 셀 물건</td></tr>
+<tr><td>quantity</td><td>2</td><td>차감할 개수</td></tr>
+<tr><td>rewardItemId</td><td>2000000</td><td>새로 받을 물건</td></tr>
+<tr><td>rewardQuantity</td><td>1</td><td>지급할 개수</td></tr>
+</table></div>
+<h3>첫 번째 실패를 서버 시작 시점으로 옮긴다</h3>
+<p>목표가 0개면 아무것도 내지 않고도 보상을 받을 수 있다. 보상이 존재하지 않는 아이템이면 플레이어는 사냥을 마친 뒤에야 문제를 만난다. 규칙을 읽는 자리에서 이런 오류를 먼저 찾는다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Shared/SirupSaga.Content/NpcCollectionRules.cs">src/Shared/SirupSaga.Content/NpcCollectionRules.cs</a> 7–26행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="7"><span class="c">// 제작 메뉴 0~2와 그 아래의 조합식 번호는 기존 계약대로 유지한다.</span></span>
+<span class="line" data-ln="8"><span class="k">private</span> <span class="k">const</span> <span class="k">int</span> CollectionChoice = 3;</span>
+<span class="line" data-ln="9"><span class="k">private</span> <span class="k">readonly</span> NpcQuestDefinition? collection;</span>
+<span class="line" data-ln="10"></span>
+<span class="line" data-ln="11"><span class="k">private</span> NpcQuestDefinition? LoadCollectionQuest()</span>
+<span class="line" data-ln="12">{</span>
+<span class="line" data-ln="13">    <span class="k">if</span> (!pack.TryGetProperty(<span class="s">&quot;quests&quot;</span>, <span class="k">out</span> <span class="k">var</span> rows)) <span class="k">return</span> <span class="k">null</span>;</span>
+<span class="line" data-ln="14">    <span class="k">var</span> quests = rows.Deserialize&lt;NpcQuestDefinition[]&gt;(ContentCatalog.JsonOptions)!;</span>
+<span class="line" data-ln="15">    <span class="k">var</span> entries = quests.Where(q =&gt; q.Collection <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>).ToArray();</span>
+<span class="line" data-ln="16">    <span class="k">if</span> (entries.Length == 0) <span class="k">return</span> <span class="k">null</span>;</span>
+<span class="line noted" data-n1 data-ln="❶ 17">    Require(entries.Length == 1, <span class="s">&quot;invalid_collection_quest&quot;</span>);</span>
+<span class="line" data-ln="18">    <span class="k">var</span> quest = entries[0];</span>
+<span class="line" data-ln="19">    <span class="k">var</span> goal = quest.Collection!;</span>
+<span class="line" data-ln="20">    Require(quest.QuestId &gt; 0 &amp;&amp; quests.Count(q =&gt; q.QuestId == quest.QuestId) == 1 &amp;&amp;</span>
+<span class="line" data-ln="21">        quest.MinimumLevel &gt;= 1 &amp;&amp; !<span class="k">string</span>.IsNullOrWhiteSpace(quest.Name) &amp;&amp; quest.RequiredKills.Length == 0 &amp;&amp;</span>
+<span class="line" data-ln="22">        Definition(goal.NpcId).Kind == <span class="s">&quot;craft&quot;</span> &amp;&amp; items.ContainsDefinition(goal.ItemId) &amp;&amp;</span>
+<span class="line" data-ln="23">        items.ContainsDefinition(goal.RewardItemId) &amp;&amp; goal.Quantity <span class="k">is</span> &gt; 0 and &lt;= 32767 &amp;&amp;</span>
+<span class="line" data-ln="24">        goal.RewardQuantity <span class="k">is</span> &gt; 0 and &lt;= 32767, <span class="s">&quot;invalid_collection_quest&quot;</span>);</span>
+<span class="line" data-ln="25">    <span class="k">return</span> quest;</span>
+<span class="line" data-ln="26">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 현재 구현은 수집 의뢰 하나를 지원한다. 예전 규칙 팩처럼 수집 항목이 없으면 이 메뉴를 만들지 않는다. 두 번째 의뢰를 추가하려면 의뢰 선택 방식과 조회 구조부터 바꾼다.</li></ol></figure>
+<p>다음 명령은 규칙 묶음과 로컬 판정을 각각 살핀다. 저장소 루트에서 실행한다. 원본 자료 폴더가 없는 PC의 <code>sourceComparison NOT_CHECKED</code>는 원본과 대조하지 못했다는 뜻이다.</p>
+<pre><code>node tools/content/verify-content.mjs content
+dotnet run --project tools/SirupSaga.NpcTool</code></pre>
+
+<h2 id="menu"><span class="section-no">10.4</span> 번호 3이 언제 의뢰가 되는가</h2>
+<p>장인의 첫 화면에서 3을 누르는 것과 특정 제작 목록에서 3번 조합식을 고르는 일은 다르다. 요청에서 번호 하나만 읽어 분기하면 제작 도중에 의뢰가 열릴 수 있다. 지금 열린 대화가 어디까지 왔는지부터 읽는다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Shared/SirupSaga.Content/NpcRules.cs">src/Shared/SirupSaga.Content/NpcRules.cs</a> 497–513행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="497"><span class="k">case</span> <span class="s">&quot;craft&quot;</span>:</span>
+<span class="line" data-ln="498">    <span class="k">if</span> (conversation.NodeKey == <span class="s">&quot;collection&quot;</span>)</span>
+<span class="line" data-ln="499">    {</span>
+<span class="line" data-ln="500">        (text, actions) = RenderCollection(character);</span>
+<span class="line" data-ln="501">        <span class="k">break</span>;</span>
+<span class="line" data-ln="502">    }</span>
+<span class="line" data-ln="503">    text=<span class="s">&quot;제작할 종류와 아이템을 선택한다.&quot;</span>;</span>
+<span class="line" data-ln="504">    <span class="k">if</span> (conversation.NodeKey==<span class="s">&quot;menu&quot;</span>)</span>
+<span class="line" data-ln="505">    {</span>
+<span class="line" data-ln="506">        actions=[NpcAction.Choose];</span>
+<span class="line" data-ln="507">        choices=[<span class="k">new</span>(0,<span class="s">&quot;장갑 제작&quot;</span>),<span class="k">new</span>(1,<span class="s">&quot;장갑 업그레이드&quot;</span>),<span class="k">new</span>(2,<span class="s">&quot;재료 제작&quot;</span>)];</span>
+<span class="line noted" data-n1 data-ln="❶ 508">        <span class="k">if</span> (CanOfferCollection(d.NpcId, character))</span>
+<span class="line" data-ln="509">            choices = [..choices, <span class="k">new</span>(CollectionChoice, $<span class="s">&quot;[퀘스트] {collection!.Name}&quot;</span>)];</span>
+<span class="line" data-ln="510">    }</span>
+<span class="line" data-ln="511">    <span class="k">else</span> <span class="k">if</span> (conversation.NodeKey==<span class="s">&quot;recipes&quot;</span>) { actions=[NpcAction.Choose]; <span class="k">int</span> group=conversation.History.Last(v=&gt;v.NodeKey==<span class="s">&quot;menu&quot;</span>).Choice; choices=Recipes.Where(v=&gt;v.Group==group).Select(v=&gt;<span class="k">new</span> NpcChoice(v.Index,$<span class="s">&quot;제작 아이템 {v.ItemId}&quot;</span>,v.ItemId)).ToArray(); }</span>
+<span class="line" data-ln="512">    <span class="k">else</span></span>
+<span class="line" data-ln="513">    {</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 기존 제작 선택지를 유지하고 수락하거나 진행할 수 있을 때만 한 줄을 붙인다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Shared/SirupSaga.Content/NpcCollectionRules.cs">src/Shared/SirupSaga.Content/NpcCollectionRules.cs</a> 28–46행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="28"><span class="k">private</span> NpcQuestState? CurrentCollection(NpcCharacterState state) =&gt;</span>
+<span class="line" data-ln="29">    state.Quests.Quests.SingleOrDefault(q =&gt; q.QuestId == collection!.QuestId);</span>
+<span class="line" data-ln="30"></span>
+<span class="line" data-ln="31"><span class="k">private</span> <span class="k">bool</span> CanOfferCollection(<span class="k">int</span> npcId, NpcCharacterState state) =&gt;</span>
+<span class="line" data-ln="32">    collection?.Collection?.NpcId == npcId &amp;&amp; state.BaseStats.Level &gt;= collection.MinimumLevel &amp;&amp;</span>
+<span class="line" data-ln="33">    CurrentCollection(state)?.Status != 2;</span>
+<span class="line" data-ln="34"></span>
+<span class="line" data-ln="35"><span class="k">private</span> (<span class="k">string</span>, NpcAction[]) RenderCollection(NpcCharacterState state)</span>
+<span class="line" data-ln="36">{</span>
+<span class="line" data-ln="37">    <span class="k">var</span> goal = collection!.Collection!;</span>
+<span class="line" data-ln="38">    <span class="k">var</span> held = Count(state.Inventory, goal.ItemId);</span>
+<span class="line" data-ln="39">    <span class="k">string</span> request = $<span class="s">&quot;#e{collection.Name}#n\n#t{goal.ItemId}# {goal.Quantity}개를 가져다 주세요. &quot;</span> +</span>
+<span class="line" data-ln="40">        $<span class="s">&quot;지금 가방에 {held}개가 있어요.\n보상은 #t{goal.RewardItemId}# {goal.RewardQuantity}개예요.&quot;</span>;</span>
+<span class="line" data-ln="41">    <span class="k">if</span> (CurrentCollection(state)?.Status != 1)</span>
+<span class="line" data-ln="42">        <span class="k">return</span> (request + <span class="s">&quot;\n먼저 주운 것도 받아요. 보상은 한 번만 받아요.&quot;</span>, [NpcAction.QuestStart]);</span>
+<span class="line noted" data-n1 data-ln="❶ 43">    <span class="k">if</span> (held &lt; goal.Quantity)</span>
+<span class="line" data-ln="44">        <span class="k">return</span> (request + $<span class="s">&quot;\n{goal.Quantity - held}개를 더 모은 뒤 다시 와 주세요.&quot;</span>, [NpcAction.QuestForfeit]);</span>
+<span class="line" data-ln="45">    <span class="k">return</span> (request + <span class="s">&quot;\n완료를 누르면 재료를 건네고 보상을 받아요.&quot;</span>,</span>
+<span class="line" data-ln="46">        [NpcAction.QuestComplete, NpcAction.QuestForfeit]);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 처음에는 수락, 하나가 부족하면 포기, 충분하면 완료와 포기를 내놓는다. 닫기 같은 공통 동작은 상위 대화에서 처리한다.</li></ol></figure>
+<details><summary>수락 전부터 네 개를 들고 있으면 첫 화면에서 바로 완료할 수 있을까?</summary><p>진행 상태를 먼저 검사한다. 가방 조건이 맞아도 처음에는 수락만 나온다. 완료에는 현재 진행 중이라는 조건도 필요하다.</p></details>
+<h3>이미 그려진 버튼의 수명</h3>
+<p>다른 작업으로 가방이 바뀌었다고 가정한다. 먼저 본 대화의 완료 버튼은 오래된 정보일 수 있다. 서버에서 같은 요청을 현재 상태로 다시 판정할 자리를 찾는다. <a href="../../tools/SirupSaga.NpcTool/Program.cs">NpcTool</a>에서는 네 개로 연 대화에 껍질이 하나만 남은 상태를 넣고 완료 요청이 거절되는지 검사한다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Shared/SirupSaga.Content/NpcRules.cs">src/Shared/SirupSaga.Content/NpcRules.cs</a> 165–183행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="165"><span class="k">public</span> NpcEffectPlan Advance(NpcConversation conversation, NpcIntent intent, NpcCharacterState character,</span>
+<span class="line" data-ln="166">    NpcStorageSnapshot? storage, Func&lt;<span class="k">int</span>, <span class="k">int</span>&gt; nextInt, <span class="k">long</span> now)</span>
+<span class="line" data-ln="167">{</span>
+<span class="line" data-ln="168">    ValidateIntent(intent); ValidateCharacter(character);</span>
+<span class="line" data-ln="169">    Require(conversation.ConversationId == intent.ConversationId &amp;&amp; conversation.StepId == intent.ExpectedStepId, <span class="s">&quot;npc_step_conflict&quot;</span>);</span>
+<span class="line" data-ln="170">    Require(conversation.State == NpcConversationStatus.Active &amp;&amp; conversation.ExpiresAt &gt; now, <span class="s">&quot;npc_conversation_closed&quot;</span>);</span>
+<span class="line" data-ln="171">    <span class="k">var</span> d = Definition(conversation.NpcId);</span>
+<span class="line" data-ln="172">    Require(conversation.ScriptSha == d.SourceSha256 &amp;&amp; conversation.ScriptVersion == Version &amp;&amp; conversation.ContentHash == contentHash, <span class="s">&quot;npc_content_changed&quot;</span>);</span>
+<span class="line" data-ln="173">    Require(character.Inventory.Revision == intent.ExpectedInventoryRevision, <span class="s">&quot;inventory_revision_conflict&quot;</span>);</span>
+<span class="line" data-ln="174">    <span class="k">var</span> view = Render(conversation, character, storage, now);</span>
+<span class="line noted" data-n1 data-ln="❶ 175">    Require(view.AllowedActions.Contains(intent.Action), <span class="s">&quot;npc_action_forbidden&quot;</span>);</span>
+<span class="line" data-ln="176">    <span class="k">var</span> next = conversation <span class="k">with</span> { StepId = <span class="k">checked</span>(conversation.StepId + 1) };</span>
+<span class="line" data-ln="177">    <span class="k">if</span> (intent.Action == NpcAction.Cancel) <span class="k">return</span> <span class="k">new</span>(next <span class="k">with</span> { State = NpcConversationStatus.Closed, History = [] }, character, storage, <span class="k">null</span>, [], <span class="s">&quot;Cancelled&quot;</span>, <span class="k">true</span>);</span>
+<span class="line" data-ln="178">    <span class="k">if</span> (intent.Action == NpcAction.Back)</span>
+<span class="line" data-ln="179">    {</span>
+<span class="line" data-ln="180">        Require(conversation.History.Length &gt; 0, <span class="s">&quot;npc_back_forbidden&quot;</span>);</span>
+<span class="line" data-ln="181">        <span class="k">return</span> <span class="k">new</span>(next <span class="k">with</span> { NodeKey = conversation.History[^1].NodeKey, History = conversation.History[..^1] }, character, storage, <span class="k">null</span>, [], <span class="s">&quot;Applied&quot;</span>, <span class="k">true</span>);</span>
+<span class="line" data-ln="182">    }</span>
+<span class="line" data-ln="183">    next = next <span class="k">with</span> { History = [..conversation.History, <span class="k">new</span>(conversation.NodeKey, intent.Action, intent.Choice, intent.Number, intent.Text)] };</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 보이는 행동의 목록을 다시 검사한다. 이미 닫힌 대화나 순서가 맞지 않는 요청은 이 근처에서 걸러진다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Shared/SirupSaga.Content/NpcRules.cs">src/Shared/SirupSaga.Content/NpcRules.cs</a> 231–234행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="231"><span class="k">case</span> <span class="s">&quot;craft&quot;</span> <span class="k">when</span> next.NodeKey == <span class="s">&quot;collection&quot;</span> || next.NodeKey == <span class="s">&quot;menu&quot;</span> &amp;&amp; intent.Choice == CollectionChoice:</span>
+<span class="line noted" data-n1 data-ln="❶ 232">    (next, state, changes, effect) = AdvanceCollection(next, intent, state, NewId, nextInt, now); <span class="k">break</span>;</span>
+<span class="line" data-ln="233"><span class="k">case</span> <span class="s">&quot;craft&quot;</span>:</span>
+<span class="line" data-ln="234">    (next, state, effect) = Craft(next, intent, state, NewId, nextInt, now); <span class="k">break</span>;</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 현재 단계가 수집 대화이거나 첫 메뉴에서 수집 번호를 골랐을 때만 이 함수로 온다.</li></ol></figure>
+
+<h2 id="plan"><span class="section-no">10.5</span> 가방과 완료 표시를 한 쌍으로 만든다</h2>
+<p>연필로 가방을 두 번 그린다. 첫 그림에 껍질 네 개를 그린다. 옆 그림에는 껍질 두 개를 지운 결과와 포션 한 개를 그린다. 포션을 그릴 자리가 없을 때 어떤 그림을 남겨야 할까?</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Shared/SirupSaga.Content/NpcCollectionRules.cs">src/Shared/SirupSaga.Content/NpcCollectionRules.cs</a> 49–67행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="49"><span class="k">private</span> (NpcConversation, NpcCharacterState, NpcQuestChange[], <span class="k">bool</span>) AdvanceCollection(</span>
+<span class="line" data-ln="50">    NpcConversation next, NpcIntent intent, NpcCharacterState state, Func&lt;Guid&gt; newId, Func&lt;<span class="k">int</span>,<span class="k">int</span>&gt; random, <span class="k">long</span> now)</span>
+<span class="line" data-ln="51">{</span>
+<span class="line" data-ln="52">    Require(CanOfferCollection(next.NpcId, state), <span class="s">&quot;quest_start_invalid&quot;</span>);</span>
+<span class="line" data-ln="53">    <span class="k">if</span> (next.NodeKey == <span class="s">&quot;menu&quot;</span>) <span class="k">return</span> (next <span class="k">with</span> { NodeKey = <span class="s">&quot;collection&quot;</span> }, state, [], <span class="k">false</span>);</span>
+<span class="line" data-ln="54"></span>
+<span class="line" data-ln="55">    <span class="k">var</span> current = CurrentCollection(state);</span>
+<span class="line" data-ln="56">    <span class="k">var</span> id = collection!.QuestId;</span>
+<span class="line" data-ln="57">    NpcQuestState updated;</span>
+<span class="line" data-ln="58">    <span class="k">switch</span> (intent.Action)</span>
+<span class="line" data-ln="59">    {</span>
+<span class="line" data-ln="60">        <span class="k">case</span> NpcAction.QuestStart:</span>
+<span class="line" data-ln="61">            Require(current <span class="k">is</span> <span class="k">null</span> or { Status: 0 }, <span class="s">&quot;quest_start_invalid&quot;</span>);</span>
+<span class="line" data-ln="62">            updated = <span class="k">new</span>(id, 1, <span class="s">&quot;collect&quot;</span>, <span class="k">checked</span>((current?.Generation ?? 0) + 1), 0, []);</span>
+<span class="line" data-ln="63">            <span class="k">break</span>;</span>
+<span class="line" data-ln="64">        <span class="k">case</span> NpcAction.QuestForfeit:</span>
+<span class="line" data-ln="65">            Require(current?.Status == 1, <span class="s">&quot;quest_not_active&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 66">            updated = current <span class="k">with</span> { Status = 0, Record = <span class="s">&quot;&quot;</span>, Generation = <span class="k">checked</span>(current.Generation + 1) };</span>
+<span class="line" data-ln="67">            <span class="k">break</span>;</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 메뉴 진입은 대화 위치만 바꾼다. 수락과 포기는 퀘스트 행을 바꾼다. 여기까지 가방을 바꾸는 줄은 없다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Shared/SirupSaga.Content/NpcCollectionRules.cs">src/Shared/SirupSaga.Content/NpcCollectionRules.cs</a> 68–80행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="68">        <span class="k">case</span> NpcAction.QuestComplete:</span>
+<span class="line" data-ln="69">            <span class="k">var</span> goal = collection.Collection!;</span>
+<span class="line" data-ln="70">            Require(current?.Status == 1 &amp;&amp; Count(state.Inventory, goal.ItemId) &gt;= goal.Quantity, <span class="s">&quot;quest_not_ready&quot;</span>);</span>
+<span class="line" data-ln="71">            <span class="k">var</span> remaining = RemoveById(state.Inventory, goal.ItemId, goal.Quantity, now);</span>
+<span class="line noted" data-n1 data-ln="❶ 72">            <span class="k">var</span> granted = items.PlanGrant(remaining, goal.RewardItemId, goal.RewardQuantity, newId, random, now);</span>
+<span class="line" data-ln="73">            state = state <span class="k">with</span> { Inventory = granted.Snapshot };</span>
+<span class="line" data-ln="74">            updated = current <span class="k">with</span> { Status = 2, Record = <span class="s">&quot;end&quot;</span>, CompletedAt = now };</span>
+<span class="line" data-ln="75">            <span class="k">break</span>;</span>
+<span class="line" data-ln="76">        <span class="k">default</span>:</span>
+<span class="line" data-ln="77">            <span class="k">throw</span> <span class="k">new</span> NpcException(<span class="s">&quot;npc_action_forbidden&quot;</span>);</span>
+<span class="line" data-ln="78">    }</span>
+<span class="line" data-ln="79">    <span class="k">return</span> (next <span class="k">with</span> { State = NpcConversationStatus.Closed }, SetQuest(state, updated), [<span class="k">new</span>(id, updated)], <span class="k">true</span>);</span>
+<span class="line" data-ln="80">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 차감 뒤의 가방을 지급 함수에 넘긴다. 지급 가능한 결과를 얻은 다음에야 새 가방과 완료 기록을 결과에 담는다.</li></ol></figure>
+<figure class="lab-view"><img src="figures/q16.png" alt="장인의 수집 대화에 완료와 포기가 함께 표시된 화면"><figcaption><span class="tag">그림 10-3</span> 다시 수락한 뒤의 대화. 이 화면에서 포기를 선택하면 껍질은 여전히 네 개다.</figcaption></figure>
+<h3>한 칸에 하나씩 나뉘었다면</h3>
+<p>총 두 개를 들고 있어도 가방 한 칸에 두 개가 함께 있으리라는 보장은 없다. 첫 칸에서 하나를 빼고 아직 한 개가 남은 순간에 멈춰 본다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Shared/SirupSaga.Content/NpcRules.cs">src/Shared/SirupSaga.Content/NpcRules.cs</a> 615–630행 · 개정판</figcaption><pre tabindex="0"><code><span class="line noted" data-n1 data-ln="❶ 615"><span class="k">private</span> InventorySnapshot RemoveById(InventorySnapshot snapshot, <span class="k">int</span> itemId, <span class="k">int</span> count, <span class="k">long</span> now)</span>
+<span class="line" data-ln="616">{</span>
+<span class="line" data-ln="617">    Require(Count(snapshot,itemId) &gt;= count, <span class="s">&quot;npc_coupon_missing&quot;</span>);</span>
+<span class="line" data-ln="618">    <span class="k">var</span> result = snapshot.Items.ToList();</span>
+<span class="line" data-ln="619">    <span class="k">foreach</span> (<span class="k">var</span> item <span class="k">in</span> result.Where(v =&gt; v.ItemId == itemId &amp;&amp; v.Slot &gt; 0).OrderBy(v =&gt; v.Slot).ToArray())</span>
+<span class="line" data-ln="620">    {</span>
+<span class="line" data-ln="621">        Require(item.ExpiresAt == 0 || item.ExpiresAt &gt; now, <span class="s">&quot;item_expired&quot;</span>);</span>
+<span class="line" data-ln="622">        <span class="k">int</span> take = Math.Min(count,item.Quantity); count -= take;</span>
+<span class="line" data-ln="623">        <span class="k">if</span> (take == item.Quantity) result.Remove(item); <span class="k">else</span> result[result.IndexOf(item)] = item <span class="k">with</span> { Quantity = item.Quantity - take };</span>
+<span class="line" data-ln="624">        <span class="k">if</span> (count == 0) <span class="k">break</span>;</span>
+<span class="line" data-ln="625">    }</span>
+<span class="line" data-ln="626">    <span class="k">return</span> snapshot <span class="k">with</span> { Items = result.ToArray() };</span>
+<span class="line" data-ln="627">}</span>
+<span class="line" data-ln="628"><span class="k">private</span> <span class="k">static</span> NpcCharacterState SetQuest(NpcCharacterState state, NpcQuestState quest) =&gt; state <span class="k">with</span></span>
+<span class="line" data-ln="629">{</span>
+<span class="line" data-ln="630">    Quests = <span class="k">new</span>(<span class="k">checked</span>(state.Quests.Revision + 1), [..state.Quests.Quests.Where(v =&gt; v.QuestId != quest.QuestId), quest])</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 차감할 남은 수가 어디서 줄어드는지 찾는다. 아래의 퀘스트 갱신은 의뢰 ID가 같은 항목을 교체한다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Shared/SirupSaga.Content/ItemRules.cs">src/Shared/SirupSaga.Content/ItemRules.cs</a> 137–156행 · 개정판</figcaption><pre tabindex="0"><code><span class="line noted" data-n1 data-ln="❶ 137"><span class="k">public</span> InventoryPlan PlanGrant(InventorySnapshot snapshot,<span class="k">int</span> itemId,<span class="k">long</span> quantity,Func&lt;Guid&gt; newId,Func&lt;<span class="k">int</span>,<span class="k">int</span>&gt; nextInt,<span class="k">long</span> now)</span>
+<span class="line" data-ln="138">{</span>
+<span class="line" data-ln="139">    Validate(snapshot); Require(quantity <span class="k">is</span> &gt;= 1 and &lt;= 1_000_000_000,<span class="s">&quot;invalid_grant_quantity&quot;</span>);</span>
+<span class="line" data-ln="140">    <span class="k">var</span> items=snapshot.Items.ToList(); <span class="k">var</span> d=Definition(itemId);</span>
+<span class="line" data-ln="141">    <span class="k">while</span>(quantity&gt;0)</span>
+<span class="line" data-ln="142">    {</span>
+<span class="line" data-ln="143">        <span class="c">// Fill compatible stacks using the updated virtual state before allocating more slots.</span></span>
+<span class="line" data-ln="144">        <span class="k">var</span> stack = items.FirstOrDefault(i=&gt;i.ItemId==itemId &amp;&amp; i.Slot&gt;0 &amp;&amp; d.Category!=1 &amp;&amp; i.Quantity&lt;d.StackMax &amp;&amp;</span>
+<span class="line" data-ln="145">            i.Flags==0 &amp;&amp; i.ExpiresAt==0 &amp;&amp; i.Stats==d.Stats);</span>
+<span class="line" data-ln="146">        <span class="k">if</span>(stack <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)</span>
+<span class="line" data-ln="147">        {</span>
+<span class="line" data-ln="148">            <span class="k">int</span> add=(<span class="k">int</span>)Math.Min(quantity,d.StackMax-stack.Quantity);</span>
+<span class="line" data-ln="149">            items[items.IndexOf(stack)]=stack <span class="k">with</span> {Quantity=stack.Quantity+add}; quantity-=add; <span class="k">continue</span>;</span>
+<span class="line" data-ln="150">        }</span>
+<span class="line" data-ln="151">        <span class="k">int</span> slot=FreeSlot(items,d.Category,snapshot.Capacity), count=(<span class="k">int</span>)Math.Min(quantity,d.StackMax);</span>
+<span class="line" data-ln="152">        <span class="k">var</span> item=CreateItem(itemId,count,newId(),nextInt) <span class="k">with</span> {Slot=slot};</span>
+<span class="line" data-ln="153">        items.Add(item); quantity-=count;</span>
+<span class="line" data-ln="154">    }</span>
+<span class="line" data-ln="155">    <span class="k">return</span> Finish(snapshot,items);</span>
+<span class="line" data-ln="156">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 보상 ID와 수량을 실제 아이템으로 바꾸는 입구다. 지급할 포션이 기존 묶음에 들어가는 경우와 새 칸을 쓰는 경우를 나눠 본다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Shared/SirupSaga.Content/ItemRules.cs">src/Shared/SirupSaga.Content/ItemRules.cs</a> 157–177행 · 개정판</figcaption><pre tabindex="0"><code><span class="line noted" data-n1 data-ln="❶ 157"><span class="k">public</span> InventoryPlan PlanGrant(InventorySnapshot snapshot,InventoryItem grant,Func&lt;Guid&gt; newId,<span class="k">long</span> now)</span>
+<span class="line" data-ln="158">{</span>
+<span class="line" data-ln="159">    Validate(snapshot); Live(grant,now); <span class="k">var</span> d=Definition(grant.ItemId);</span>
+<span class="line" data-ln="160">    Require(grant.Category==d.Category &amp;&amp; grant.Quantity <span class="k">is</span> &gt;=1 and &lt;=32767,<span class="s">&quot;invalid_grant_item&quot;</span>);</span>
+<span class="line" data-ln="161">    ValidateStats(grant.Stats); <span class="k">var</span> items=snapshot.Items.ToList(); <span class="k">int</span> left=grant.Quantity;</span>
+<span class="line" data-ln="162">    <span class="k">foreach</span>(<span class="k">var</span> stack <span class="k">in</span> items.Where(i=&gt;i.Slot&gt;0 &amp;&amp; Compatible(i,grant) &amp;&amp; i.Quantity&lt;d.StackMax).OrderBy(i=&gt;i.Slot).ToArray())</span>
+<span class="line" data-ln="163">    {</span>
+<span class="line" data-ln="164">        <span class="k">int</span> add=Math.Min(left,d.StackMax-stack.Quantity);</span>
+<span class="line" data-ln="165">        items[items.IndexOf(stack)]=stack <span class="k">with</span> {Quantity=stack.Quantity+add}; left-=add;</span>
+<span class="line" data-ln="166">        <span class="k">if</span>(left==0) <span class="k">break</span>;</span>
+<span class="line" data-ln="167">    }</span>
+<span class="line" data-ln="168">    <span class="k">bool</span> first=<span class="k">true</span>;</span>
+<span class="line" data-ln="169">    <span class="k">while</span>(left&gt;0)</span>
+<span class="line" data-ln="170">    {</span>
+<span class="line" data-ln="171">        <span class="k">int</span> count=Math.Min(left,d.StackMax), slot=FreeSlot(items,d.Category,snapshot.Capacity);</span>
+<span class="line" data-ln="172">        items.Add(grant <span class="k">with</span> {InstanceId=first?grant.InstanceId:newId(),Slot=slot,Quantity=count});</span>
+<span class="line" data-ln="173">        first=<span class="k">false</span>; left-=count;</span>
+<span class="line" data-ln="174">    }</span>
+<span class="line" data-ln="175">    <span class="k">return</span> Finish(snapshot,items);</span>
+<span class="line" data-ln="176">}</span>
+<span class="line" data-ln="177"><span class="k">public</span> InventoryPlan PlanMove(InventorySnapshot snapshot,Guid instance,<span class="k">int</span> targetSlot,<span class="k">int</span> quantity,Func&lt;Guid&gt; newId,<span class="k">long</span> now)</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 검토할 가방은 재료를 이미 뺀 사본이다. 껍질과 포션이 서로 다른 분류의 칸을 쓴다면 껍질 칸이 비어도 포션 칸 부족을 해결할 수 없다.</li></ol></figure>
+
+<h2 id="save"><span class="section-no">10.6</span> 완료를 눌러 저장하기까지</h2>
+<figure class="stepper"><figcaption><span class="tag">그림 10-4</span> 요청 번호 하나를 따라간다</figcaption><div class="diagram-wrap" tabindex="0"><svg class="diagram" viewBox="0 0 570 380" style="min-width:456px;max-width:570px" role="img" aria-labelledby="seq-14"><title id="seq-14">요청 번호 하나를 따라간다. 순서는 아래 목록과 같다.</title><rect class="box" x="12" y="6" width="166" height="32" rx="6"/><text x="95" y="27" text-anchor="middle">브라우저</text><line class="life" x1="95" y1="38" x2="95" y2="374"/><rect class="box" x="202" y="6" width="166" height="32" rx="6"/><text x="285" y="27" text-anchor="middle">서버</text><line class="life" x1="285" y1="38" x2="285" y2="374"/><rect class="box" x="392" y="6" width="166" height="32" rx="6"/><text x="475" y="27" text-anchor="middle">저장소</text><line class="life" x1="475" y1="38" x2="475" y2="374"/><g data-step="1"><path class="arrow" d="M95 86 H279"/><path class="tip" d="M285 86 l-10 -5 v10 z"/><text class="label" x="190" y="78" text-anchor="middle">1. 완료 요청</text></g><g data-step="2"><path class="arrow" d="M285 138 H469"/><path class="tip" d="M475 138 l-10 -5 v10 z"/><text class="label" x="380" y="130" text-anchor="middle">2. 이전 결과</text></g><g data-step="3"><path class="arrow" d="M475 176 h-36 v18 h30"/><path class="tip" d="M475 194 l-10 -5 v10 z"/><text class="label" x="429" y="187" text-anchor="end">3. 변경 계획</text></g><g data-step="4"><path class="arrow" d="M475 228 h-36 v18 h30"/><path class="tip" d="M475 246 l-10 -5 v10 z"/><text class="label" x="429" y="239" text-anchor="end">4. 함께 저장</text></g><g data-step="5"><path class="arrow reply" d="M475 294 H291"/><path class="tip" d="M285 294 l10 -5 v10 z"/><text class="label" x="380" y="286" text-anchor="middle">5. 확정 결과</text></g><g data-step="6"><path class="arrow reply" d="M285 346 H101"/><path class="tip" d="M95 346 l10 -5 v10 z"/><text class="label" x="190" y="338" text-anchor="middle">6. 상태 갱신</text></g></svg></div><ol><li><strong>브라우저 → 서버: 완료 요청.</strong> 대화와 요청 번호를 함께 보낸다. 지급 수량은 규칙에서 읽는다.</li><li><strong>서버 → 저장소: 이전 결과.</strong> 같은 요청으로 끝낸 기록이 있는지 먼저 본다.</li><li><strong>저장소: 변경 계획.</strong> 현재 가방과 대화를 읽고 지급 가능성을 검사한다.</li><li><strong>저장소: 함께 저장.</strong> 변경한 가방과 퀘스트, 대화와 처리 결과를 한 거래에 담는다.</li><li><strong>저장소 → 서버: 확정 결과.</strong> 확정 후 응답만 사라질 수도 있다.</li><li><strong>서버 → 브라우저: 상태 갱신.</strong> 브라우저는 퀘스트와 가방을 각각 최신 상태로 맞춘다.</li></ol></figure>
+<h3>같은 버튼을 두 번 누른다는 두 가지 뜻</h3>
+<p>완료 요청 A의 응답을 잃어서 A를 다시 보내는 경우에는 처음의 성공을 알아야 한다. 대화를 새로 열고 B를 보내는 경우에는 이미 끝났음을 알아야 한다. A와 B의 구별은 가방 수량으로 해결할 수 없다. 네 개로 시작했다면 두 번째 분량이 아직 있기 때문이다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/NpcRepository.cs">src/Server/SirupSaga.Persistence/NpcRepository.cs</a> 111–132행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="111"><span class="k">public</span> <span class="k">async</span> Task&lt;NpcOperationReceipt&gt; ExecuteNpcAsync(NpcOperationCommand command,NpcRules rules,CancellationToken ct=<span class="k">default</span>)</span>
+<span class="line" data-ln="112">{</span>
+<span class="line" data-ln="113">    NpcRules.ValidateIntent(command.Intent);ValidateLocation(command.Location);</span>
+<span class="line" data-ln="114">    Require(command.SessionGeneration&gt;0 &amp;&amp; command.BaselineId&gt;0 &amp;&amp; command.ExpectedStatsRevision&gt;=0 &amp;&amp; command.RandomSeed!=Guid.Empty,<span class="s">&quot;invalid_npc_work&quot;</span>);</span>
+<span class="line" data-ln="115">    command=command <span class="k">with</span>{Owner=Normalize(command.Owner)};</span>
+<span class="line" data-ln="116">    <span class="k">string</span> characterId=command.Owner.CharacterId,id=command.Intent.OperationId.ToString(<span class="s">&quot;N&quot;</span>),hash=NpcHash(characterId,<span class="s">&quot;use&quot;</span>,command.Intent);</span>
+<span class="line" data-ln="117">    <span class="k">try</span></span>
+<span class="line" data-ln="118">    {</span>
+<span class="line" data-ln="119">        <span class="k">return</span> <span class="k">await</span> TransactionAsync(<span class="k">async</span>(s,tx,now,token)=&gt;</span>
+<span class="line" data-ln="120">        {</span>
+<span class="line noted" data-n1 data-ln="❶ 121">            <span class="k">var</span> known=<span class="k">await</span> NpcReceipt(s,tx,id,characterId,<span class="s">&quot;use&quot;</span>,hash,token);<span class="k">if</span>(known <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)<span class="k">return</span> known;</span>
+<span class="line" data-ln="122">            <span class="k">var</span> row=(<span class="k">await</span> SelectAsync(s,<span class="k">new</span> Query(<span class="s">&quot;NpcConversations&quot;</span>).Where(<span class="s">&quot;ConversationId&quot;</span>,command.Intent.ConversationId.ToString(<span class="s">&quot;N&quot;</span>)).Where(<span class="s">&quot;CharacterId&quot;</span>,characterId),tx,token)).SingleOrDefault();</span>
+<span class="line" data-ln="123">            Require(row <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>,<span class="s">&quot;npc_conversation_missing&quot;</span>);</span>
+<span class="line" data-ln="124">            <span class="k">var</span> (conversation,binding)=NpcConversationOf(row!);<span class="k">var</span> definition=rules.Definition(conversation.NpcId);</span>
+<span class="line" data-ln="125">            <span class="k">string</span> accountId=<span class="k">await</span> NpcAccountId(s,tx,characterId,token);</span>
+<span class="line" data-ln="126">            <span class="k">if</span>(definition.NeedsStorage)<span class="k">await</span> LockNpcStorage(s,tx,accountId,token);</span>
+<span class="line" data-ln="127">            <span class="k">if</span>(definition.NeedsSocial)<span class="k">await</span> LockSocialWorld(s,tx,command.Location.WorldId,token);</span>
+<span class="line" data-ln="128">            <span class="k">if</span>(definition.NeedsPet)<span class="k">await</span> LockCashAccount(s,tx,accountId,characterId,token);</span>
+<span class="line" data-ln="129">            <span class="k">await</span> LockCombatOwner(s,tx,now,command.Owner,command.Location,token);</span>
+<span class="line" data-ln="130">            known=<span class="k">await</span> NpcReceipt(s,tx,id,characterId,<span class="s">&quot;use&quot;</span>,hash,token);<span class="k">if</span>(known <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)<span class="k">return</span> known;</span>
+<span class="line" data-ln="131">            row=(<span class="k">await</span> SelectAsync(s,<span class="k">new</span> Query(<span class="s">&quot;NpcConversations&quot;</span>).Where(<span class="s">&quot;ConversationId&quot;</span>,command.Intent.ConversationId.ToString(<span class="s">&quot;N&quot;</span>)),tx,token)).Single();</span>
+<span class="line" data-ln="132">            (conversation,binding)=NpcConversationOf(row);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 이미 처리한 요청을 찾는 위치와 대화 소유자를 검사하는 위치를 표시한다. 다른 내용으로 예전 번호를 재사용해도 된다는 뜻은 아니다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/NpcRepository.cs">src/Server/SirupSaga.Persistence/NpcRepository.cs</a> 133–158행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="133"><span class="k">var</span> before=<span class="k">await</span> ReadNpcCharacter(s,tx,characterId,token);</span>
+<span class="line" data-ln="134"><span class="k">var</span> storage=definition.NeedsStorage?<span class="k">await</span> ReadNpcStorage(s,tx,accountId,token):<span class="k">null</span>;</span>
+<span class="line" data-ln="135"><span class="k">var</span> originalStorage=storage;</span>
+<span class="line" data-ln="136">now=<span class="k">await</span> NowAsync(s,tx,token);<span class="k">await</span> ValidateCombatOwner(s,tx,now,command.Owner,command.Location,token);</span>
+<span class="line" data-ln="137"><span class="k">bool</span> accepted=<span class="k">false</span>;<span class="k">string</span> code;NpcWarp? warp=<span class="k">null</span>;</span>
+<span class="line" data-ln="138"><span class="k">var</span> state=NpcState(before,command.CurrentVitals) <span class="k">with</span>{PositionX=command.PlayerX,PositionY=command.PlayerY};</span>
+<span class="line" data-ln="139"><span class="k">if</span>(definition.Kind==<span class="s">&quot;guild&quot;</span>)state=state <span class="k">with</span>{Guild=<span class="k">await</span> ReadNpcGuild(s,tx,characterId,token)};</span>
+<span class="line" data-ln="140"><span class="k">if</span>(definition.NeedsPet)state=state <span class="k">with</span>{Pet=<span class="k">await</span> ReadNpcPet(s,tx,characterId,token)};</span>
+<span class="line" data-ln="141"><span class="k">if</span>(definition.Kind <span class="k">is</span> <span class="s">&quot;training&quot;</span> or <span class="s">&quot;training-partial&quot;</span> or <span class="s">&quot;training-timed&quot;</span>)state=<span class="k">await</span> ReadNpcTraining(s,tx,characterId,command.Location,state,now,token);</span>
+<span class="line" data-ln="142"><span class="k">bool</span> current=NpcBindingCurrent(binding,command.Owner,command.Location,command.SessionGeneration,command.BaselineId) &amp;&amp;</span>
+<span class="line" data-ln="143">    before.Assets.BaseState.StatsRevision==command.ExpectedStatsRevision &amp;&amp; conversation.StepId==command.Intent.ExpectedStepId &amp;&amp;</span>
+<span class="line" data-ln="144">    conversation.State==NpcConversationStatus.Active &amp;&amp; conversation.ExpiresAt&gt;now;</span>
+<span class="line" data-ln="145">NpcEffectPlan? plan=<span class="k">null</span>;</span>
+<span class="line" data-ln="146"><span class="k">try</span></span>
+<span class="line" data-ln="147">{</span>
+<span class="line" data-ln="148">    Require(NpcBindingCurrent(binding,command.Owner,command.Location,command.SessionGeneration,command.BaselineId),<span class="s">&quot;npc_binding_changed&quot;</span>);</span>
+<span class="line" data-ln="149">    Require(before.Assets.BaseState.StatsRevision==command.ExpectedStatsRevision,<span class="s">&quot;stats_revision_conflict&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 150">    <span class="k">var</span> random=<span class="k">new</span> StableInventoryRandom(command.RandomSeed,hash+<span class="s">&quot;:&quot;</span>+rules.Version);</span>
+<span class="line" data-ln="151">    plan=rules.Advance(conversation,command.Intent,state,storage,random.Next,now);</span>
+<span class="line" data-ln="152">    accepted=plan.Accepted;code=plan.Code;</span>
+<span class="line" data-ln="153">}</span>
+<span class="line" data-ln="154"><span class="k">catch</span>(Exception error)<span class="k">when</span>(error <span class="k">is</span> NpcException or InventoryException or PersistenceException)</span>
+<span class="line" data-ln="155">{</span>
+<span class="line" data-ln="156">    code=error <span class="k">switch</span>{NpcException e=&gt;e.Code,InventoryException e=&gt;e.Code,PersistenceException e=&gt;e.Code,_=&gt;<span class="s">&quot;npc_rejected&quot;</span>};</span>
+<span class="line" data-ln="157">    <span class="c">// A current command may discover expiry even when its item</span></span>
+<span class="line" data-ln="158">    <span class="c">// effect fails. Persist only expiry, never a partial plan.</span></span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 서버가 읽은 상태에서 변경 계획을 만든다. 아이템 지급에 실패하면 정상 계획을 쓸 수 없는 경로로 간다. 실패 코드와 가방 변경은 별개다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/NpcRepository.cs">src/Server/SirupSaga.Persistence/NpcRepository.cs</a> 159–184행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="159">    <span class="k">if</span>(current)</span>
+<span class="line" data-ln="160">    {</span>
+<span class="line" data-ln="161">        <span class="k">await</span> ExpireAssets(s,tx,characterId,before.Assets,state.Vitals,now,token);</span>
+<span class="line" data-ln="162">        before=<span class="k">await</span> ReadNpcCharacter(s,tx,characterId,token);</span>
+<span class="line" data-ln="163">    }</span>
+<span class="line" data-ln="164">}</span>
+<span class="line" data-ln="165"><span class="k">if</span>(plan <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)</span>
+<span class="line" data-ln="166">{</span>
+<span class="line" data-ln="167">    <span class="k">if</span>(plan.GuildMutation <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)</span>
+<span class="line" data-ln="168">        plan=plan <span class="k">with</span>{Character=<span class="k">await</span> ApplyNpcGuild(s,tx,characterId,command.Location,command.Intent.OperationId,plan.GuildMutation,plan.Character,token)};</span>
+<span class="line" data-ln="169">    <span class="k">if</span>(plan.PetMutation <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)</span>
+<span class="line" data-ln="170">        plan=plan <span class="k">with</span>{Character=<span class="k">await</span> ApplyNpcPet(s,tx,characterId,command.Intent.OperationId,plan.PetMutation,plan.Character,token)};</span>
+<span class="line" data-ln="171">    <span class="k">await</span> WriteNpcCharacter(s,tx,characterId,before,state,plan.Character,plan.Warp,token);</span>
+<span class="line" data-ln="172">    <span class="k">if</span>(plan.TimedWarp <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)<span class="k">await</span> StoreNpcTimedWarp(s,tx,characterId,command.Intent.OperationId,</span>
+<span class="line" data-ln="173">        plan.TimedWarp,command.Owner,command.Location,now,token);</span>
+<span class="line" data-ln="174">    <span class="k">if</span>(storage <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> &amp;&amp; plan.Storage <span class="k">is</span> <span class="k">not</span> <span class="k">null</span> &amp;&amp; plan.Storage.Revision!=storage.Revision)</span>
+<span class="line" data-ln="175">        <span class="k">await</span> WriteNpcStorage(s,tx,accountId,storage,plan.Storage,token);</span>
+<span class="line" data-ln="176">    conversation=plan.NextConversation;storage=plan.Storage;warp=plan.Warp;</span>
+<span class="line" data-ln="177">    Require(<span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;UPDATE NpcConversations SET StepId=@step,State=@state,ConversationJson=@json WHERE ConversationId=@conversation AND StepId=@expected&quot;</span>,</span>
+<span class="line" data-ln="178">        <span class="k">new</span>{conversation=conversation.ConversationId.ToString(<span class="s">&quot;N&quot;</span>),step=conversation.StepId,state=conversation.State==NpcConversationStatus.Active?<span class="s">&quot;active&quot;</span>:<span class="s">&quot;closed&quot;</span>,json=JsonSerializer.Serialize(conversation),expected=command.Intent.ExpectedStepId},tx,token)==1,<span class="s">&quot;npc_step_conflict&quot;</span>);</span>
+<span class="line" data-ln="179">    before=<span class="k">await</span> ReadNpcCharacter(s,tx,characterId,token);</span>
+<span class="line" data-ln="180">}</span>
+<span class="line" data-ln="181"><span class="k">var</span> visible=NpcBindingCurrent(binding,command.Owner,command.Location,command.SessionGeneration,command.BaselineId)?conversation:conversation <span class="k">with</span>{State=NpcConversationStatus.Closed};</span>
+<span class="line" data-ln="182"><span class="k">var</span> result=<span class="k">new</span> NpcOperationReceipt(command.Intent.OperationId,accepted,code,hash,NpcSnapshot(rules,visible,binding,before,storage,now),warp);</span>
+<span class="line noted" data-n1 data-ln="❶ 183"><span class="k">await</span> StoreNpcReceipt(s,tx,<span class="s">&quot;use&quot;</span>,CombatHash(<span class="k">new</span>{command,rules.Version}),result,now,token);</span>
+<span class="line" data-ln="184"><span class="k">var</span> completed=<span class="k">await</span> NowAsync(s,tx,token);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 캐릭터 변경, 대화 갱신, 영수증에 전달하는 트랜잭션 인자를 세 곳에서 찾는다. 서로 다른 연결에서 따로 저장하면 중간에 멈출 수 있다.</li></ol></figure>
+<h3>가방 표와 퀘스트 표 사이에서 멈춘다면</h3>
+<p>두 표를 바꾸는 SQL은 한 문장씩 실행된다. 첫 문장이 끝났다는 사실만으로 외부에서 새 가방을 읽어도 되는 시점이 오지 않는다. 아래 두 조각의 <code>tx</code>를 같은 색으로 표시한다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/NpcStateRepository.cs">src/Server/SirupSaga.Persistence/NpcStateRepository.cs</a> 81–104행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="81"><span class="k">private</span> <span class="k">async</span> Task WriteNpcCharacter(DbSession s,DbTransaction tx,<span class="k">string</span> characterId,NpcCharacterSnapshot before,NpcCharacterState captured,NpcCharacterState after,NpcWarp? warp,CancellationToken ct)</span>
+<span class="line" data-ln="82">{</span>
+<span class="line" data-ln="83">    <span class="k">var</span> afterAbility=after.Abilities??before.Assets.Abilities??AbilitySnapshot.Empty;</span>
+<span class="line" data-ln="84">    Items.Validate(after.Inventory); _=Effective(<span class="k">new</span>(after.BaseStats,after.Vitals,after.Inventory,after.Mesos,afterAbility));</span>
+<span class="line" data-ln="85">    Require(after.Mesos&gt;=0 &amp;&amp; after.Appearance.Gender==before.Appearance.Gender,<span class="s">&quot;invalid_npc_character&quot;</span>);</span>
+<span class="line" data-ln="86">    <span class="k">bool</span> inventory=after.Inventory.Revision!=before.Assets.Inventory.Revision;</span>
+<span class="line" data-ln="87">    <span class="k">bool</span> appearance=after.Appearance.Revision!=before.Appearance.Revision;</span>
+<span class="line" data-ln="88">    <span class="k">bool</span> quests=after.Quests.Revision!=before.Quests.Revision;</span>
+<span class="line" data-ln="89">    <span class="k">var</span> oldSocial=before.Social??<span class="k">new</span> NpcSocialContext();</span>
+<span class="line" data-ln="90">    <span class="k">var</span> newSocial=after.Social??oldSocial;</span>
+<span class="line" data-ln="91">    <span class="k">bool</span> social=newSocial!=oldSocial;</span>
+<span class="line" data-ln="92">    <span class="k">if</span>(social)<span class="k">await</span> WriteNpcSocial(s,tx,characterId,oldSocial,newSocial,ct);</span>
+<span class="line" data-ln="93">    <span class="k">var</span> oldAbility=before.Assets.Abilities??AbilitySnapshot.Empty;</span>
+<span class="line" data-ln="94">    <span class="k">if</span>(afterAbility.SkillRevision!=oldAbility.SkillRevision || afterAbility.EffectRevision!=oldAbility.EffectRevision)</span>
+<span class="line" data-ln="95">        <span class="k">await</span> WriteAbilityState(s,tx,characterId,oldAbility,afterAbility,ct);</span>
+<span class="line" data-ln="96">    <span class="c">// A warp is also an authoritative completion. Its fresh stats revision</span></span>
+<span class="line" data-ln="97">    <span class="c">// lets phase 0 install it exactly once even when no asset value changes.</span></span>
+<span class="line" data-ln="98">    <span class="k">bool</span> assets=inventory||appearance||quests||social||warp <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>||after.BaseStats!=captured.BaseStats||after.Vitals!=captured.Vitals||after.Mesos!=captured.Mesos;</span>
+<span class="line" data-ln="99">    <span class="k">if</span>(inventory)</span>
+<span class="line" data-ln="100">    {</span>
+<span class="line" data-ln="101">        Require(after.Inventory.Revision==<span class="k">checked</span>(before.Assets.Inventory.Revision+1),<span class="s">&quot;inventory_revision_conflict&quot;</span>);</span>
+<span class="line noted" data-n1 data-ln="❶ 102">        <span class="k">await</span> WriteInventory(s,tx,characterId,after.Inventory,ct);</span>
+<span class="line" data-ln="103">    }</span>
+<span class="line" data-ln="104">    <span class="k">if</span>(assets)</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 먼저 어느 상태가 바뀌었는지 판단한다. 수락만 한 경우와 완료한 경우에 가방 쓰기 조건이 각각 어떻게 달라지는지 찾아본다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/NpcStateRepository.cs">src/Server/SirupSaga.Persistence/NpcStateRepository.cs</a> 111–137행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="111">{</span>
+<span class="line" data-ln="112">    <span class="k">await</span> ExecuteAsync(s,sessions.Provider.Name==<span class="s">&quot;mysql&quot;</span>?<span class="s">&quot;INSERT IGNORE INTO NpcCharacterMetadata(CharacterId) VALUES(@characterId)&quot;</span>:<span class="s">&quot;INSERT OR IGNORE INTO NpcCharacterMetadata(CharacterId) VALUES(@characterId)&quot;</span>,<span class="k">new</span>{characterId},tx,ct);</span>
+<span class="line" data-ln="113">    Require(after.Appearance.Revision==(appearance?<span class="k">checked</span>(before.Appearance.Revision+1):before.Appearance.Revision) &amp;&amp;</span>
+<span class="line" data-ln="114">        after.Quests.Revision==(quests?<span class="k">checked</span>(before.Quests.Revision+1):before.Quests.Revision),<span class="s">&quot;npc_revision_conflict&quot;</span>);</span>
+<span class="line" data-ln="115">    Require(<span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;UPDATE NpcCharacterMetadata SET AppearanceRevision=@appearance,QuestRevision=@quest WHERE CharacterId=@characterId AND AppearanceRevision=@expectedAppearance AND QuestRevision=@expectedQuest&quot;</span>,</span>
+<span class="line" data-ln="116">        <span class="k">new</span>{characterId,appearance=after.Appearance.Revision,quest=after.Quests.Revision,expectedAppearance=before.Appearance.Revision,expectedQuest=before.Quests.Revision},tx,ct)==1,<span class="s">&quot;npc_revision_conflict&quot;</span>);</span>
+<span class="line" data-ln="117">}</span>
+<span class="line" data-ln="118"><span class="k">if</span>(appearance)</span>
+<span class="line" data-ln="119">    <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;UPDATE Characters SET Skin=@skin,Face=@face,Hair=@hair WHERE CharacterId=@characterId&quot;</span>,<span class="k">new</span>{characterId,skin=after.Appearance.Skin,face=after.Appearance.Face,hair=after.Appearance.Hair},tx,ct);</span>
+<span class="line" data-ln="120"><span class="k">if</span>(quests)</span>
+<span class="line" data-ln="121">{</span>
+<span class="line" data-ln="122">    Require(after.Quests.Quests.Length&lt;=4096 &amp;&amp; after.Quests.Quests.Select(q=&gt;q.QuestId).Distinct().Count()==after.Quests.Quests.Length,<span class="s">&quot;invalid_quest_snapshot&quot;</span>);</span>
+<span class="line" data-ln="123">    <span class="k">foreach</span>(<span class="k">var</span> q <span class="k">in</span> after.Quests.Quests)</span>
+<span class="line" data-ln="124">    {</span>
+<span class="line" data-ln="125">        Require(q.QuestId&gt;0 &amp;&amp; q.Status <span class="k">is</span> &gt;=0 and &lt;=2 &amp;&amp; q.Generation&gt;0 &amp;&amp; q.CompletedAt&gt;=0 &amp;&amp; IsWireQuestRecord(q.Record) &amp;&amp; q.Kills.Length&lt;=32 &amp;&amp;</span>
+<span class="line" data-ln="126">            q.Kills.All(k=&gt;k.MobId&gt;0 &amp;&amp; k.Count&gt;=0) &amp;&amp; q.Kills.Select(k=&gt;k.MobId).Distinct().Count()==q.Kills.Length,<span class="s">&quot;invalid_quest_state&quot;</span>);</span>
+<span class="line" data-ln="127">        <span class="k">var</span> existing=before.Quests.Quests.FirstOrDefault(v=&gt;v.QuestId==q.QuestId);</span>
+<span class="line" data-ln="128">        <span class="k">if</span>(existing <span class="k">is</span> <span class="k">null</span>)</span>
+<span class="line noted" data-n1 data-ln="❶ 129">            <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;INSERT INTO CharacterQuests(CharacterId,QuestId,Status,Record,Generation,CompletedAt) VALUES(@characterId,@quest,@status,@record,@generation,@completed)&quot;</span>,<span class="k">new</span>{characterId,quest=q.QuestId,status=q.Status,<span class="k">record</span>=q.Record,generation=q.Generation,completed=q.CompletedAt},tx,ct);</span>
+<span class="line" data-ln="130">        <span class="k">else</span></span>
+<span class="line" data-ln="131">            <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;UPDATE CharacterQuests SET Status=@status,Record=@record,Generation=@generation,CompletedAt=@completed WHERE CharacterId=@characterId AND QuestId=@quest&quot;</span>,<span class="k">new</span>{characterId,quest=q.QuestId,status=q.Status,<span class="k">record</span>=q.Record,generation=q.Generation,completed=q.CompletedAt},tx,ct);</span>
+<span class="line" data-ln="132">        <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;DELETE FROM CharacterQuestKills WHERE CharacterId=@characterId AND QuestId=@quest&quot;</span>,<span class="k">new</span>{characterId,quest=q.QuestId},tx,ct);</span>
+<span class="line" data-ln="133">        <span class="k">foreach</span>(<span class="k">var</span> kill <span class="k">in</span> q.Kills)</span>
+<span class="line" data-ln="134">            <span class="k">await</span> ExecuteAsync(s,<span class="s">&quot;INSERT INTO CharacterQuestKills(CharacterId,QuestId,MobId,Count) VALUES(@characterId,@quest,@mob,@count)&quot;</span>,<span class="k">new</span>{characterId,quest=q.QuestId,mob=kill.MobId,count=kill.Count},tx,ct);</span>
+<span class="line" data-ln="135">    }</span>
+<span class="line" data-ln="136">}</span>
+<span class="line" data-ln="137"><span class="k">if</span>(warp <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 퀘스트 상태와 세대가 저장되는 곳이다. 수집 의뢰의 처치 수 목록은 비어 있어도 퀘스트 행 자체는 존재한다.</li></ol></figure>
+<details><summary>재료가 부족한 요청에 영수증이 하나 생겼다. 곧바로 버그라고 할 수 있을까?</summary><p>거절 결과도 다시 알려 줄 필요가 있다. 영수증의 성공 여부, 가방의 변화량, 퀘스트 상태를 각각 확인한다. 거절인데 재료가 줄었다면 조사해야 한다.</p></details>
+
+<h2 id="display"><span class="section-no">10.7</span> 창을 다시 열 때 무엇을 읽는가</h2>
+<p>가방 변경은 퀘스트 이벤트 없이도 일어난다. 껍질 하나를 버렸는데 Q를 다시 열어야만 숫자가 달라진다면 어떤 구독을 빠뜨렸는지 알 수 있다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../client/src/game/ui/hud/QuestHelper.tsx">client/src/game/ui/hud/QuestHelper.tsx</a> 19–44행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="19"><span class="k">export</span> <span class="k">function</span> availableQuests(quests: <span class="k">readonly</span> QuestState[], rules: <span class="k">readonly</span> QuestRule[], level: <span class="k">number</span>) {</span>
+<span class="line" data-ln="20">  <span class="k">return</span> rules.filter(rule =&gt; rule.minimumLevel &lt;= level &amp;&amp;</span>
+<span class="line" data-ln="21">    !quests.some(quest =&gt; quest.questId === rule.questId &amp;&amp; quest.status !== 0));</span>
+<span class="line" data-ln="22">}</span>
+<span class="line" data-ln="23"></span>
+<span class="line" data-ln="24"><span class="k">export</span> <span class="k">function</span> questLines(quests: <span class="k">readonly</span> QuestState[], rules: <span class="k">readonly</span> QuestRule[], mobName: (id: <span class="k">number</span>) =&gt; <span class="k">string</span> | <span class="k">undefined</span>,</span>
+<span class="line" data-ln="25">  inventory: InventorySnapshot | <span class="k">undefined</span>, itemName: (id: <span class="k">number</span>) =&gt; <span class="k">string</span> | <span class="k">undefined</span>): QuestLine[] {</span>
+<span class="line" data-ln="26">  <span class="k">return</span> quests.filter(quest =&gt; quest.status === 1).map(quest =&gt; {</span>
+<span class="line" data-ln="27">    <span class="k">const</span> rule = rules.find(value =&gt; value.questId === quest.questId);</span>
+<span class="line" data-ln="28">    <span class="k">const</span> goal = rule?.collection;</span>
+<span class="line" data-ln="29">    <span class="k">const</span> held = goal &amp;&amp; inventory?.items.reduce((total, item) =&gt;</span>
+<span class="line" data-ln="30">      total + (item.itemId === goal.itemId &amp;&amp; item.slot &gt; 0 ? item.quantity : 0), 0);</span>
+<span class="line noted" data-n1 data-ln="❶ 31">    <span class="k">const</span> collection = goal &amp;&amp; {</span>
+<span class="line" data-ln="32">      ready: held !== <span class="k">undefined</span> &amp;&amp; held &gt;= goal.quantity,</span>
+<span class="line" data-ln="33">      progress: held === <span class="k">undefined</span> ? <span class="s">&quot;가방 확인 중…&quot;</span> : <span class="s">`${itemName(goal.itemId) ?? goal.itemId} ${Math.min(held, goal.quantity)} / ${goal.quantity}`</span>,</span>
+<span class="line" data-ln="34">      reward: <span class="s">`${itemName(goal.rewardItemId) ?? goal.rewardItemId} ${goal.rewardQuantity}개`</span></span>
+<span class="line" data-ln="35">    };</span>
+<span class="line" data-ln="36">    <span class="k">const</span> mobs = <span class="k">new</span> Map&lt;<span class="k">number</span>, { count: <span class="k">number</span>; required?: <span class="k">number</span> }&gt;();</span>
+<span class="line" data-ln="37">    <span class="k">for</span> (<span class="k">const</span> kill <span class="k">of</span> rule?.requiredKills ?? []) mobs.set(kill.mobId, { count: 0, required: kill.count });</span>
+<span class="line" data-ln="38">    <span class="k">for</span> (<span class="k">const</span> kill <span class="k">of</span> quest.kills) mobs.set(kill.mobId, { ...mobs.get(kill.mobId), count: kill.count });</span>
+<span class="line" data-ln="39">    <span class="k">return</span> {</span>
+<span class="line" data-ln="40">      questId: quest.questId, title: rule?.name ?? <span class="s">`퀘스트 ${quest.questId}`</span>, collection,</span>
+<span class="line" data-ln="41">      kills: [...mobs].map(([mobId, value]) =&gt; ({ mobId, name: mobName(mobId) ?? <span class="s">`몬스터 ${mobId}`</span>, count: value.count, required: value.required }))</span>
+<span class="line" data-ln="42">    };</span>
+<span class="line" data-ln="43">  });</span>
+<span class="line" data-ln="44">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 목표 개수와 비교하기 전의 합계, 표시할 분자, 반납 가능 여부를 구분한다. 포기한 행은 다시 받을 수 있어야 한다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../client/src/game/ui/windows/QuestLog.tsx">client/src/game/ui/windows/QuestLog.tsx</a> 8–30행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="8"><span class="k">export</span> <span class="k">function</span> QuestLogWindow({ app }: { app: App }) {</span>
+<span class="line" data-ln="9">  <span class="k">const</span> npc = useStore(app.client.state.npc);</span>
+<span class="line noted" data-n1 data-ln="❶ 10">  <span class="k">const</span> inventory = useStore(app.client.state.inventory);</span>
+<span class="line" data-ln="11">  <span class="k">const</span> [tab, setTab] = useState&lt;<span class="s">&quot;active&quot;</span> | <span class="s">&quot;done&quot;</span> | <span class="s">&quot;available&quot;</span>&gt;(<span class="s">&quot;active&quot;</span>);</span>
+<span class="line" data-ln="12">  <span class="k">const</span> quests = (npc.displayed?.quests ?? npc.quests)?.quests ?? [];</span>
+<span class="line" data-ln="13">  <span class="k">const</span> rules = app.client.content.loadedRules&lt;{ quests?: QuestRule[] }&gt;(<span class="s">&quot;npcs&quot;</span>)?.quests ?? [];</span>
+<span class="line" data-ln="14">  <span class="k">const</span> level = useStore(app.client.state.combat).stats?.level ?? 1;</span>
+<span class="line" data-ln="15">  <span class="k">const</span> mobName = (id: <span class="k">number</span>) =&gt; app.client.content.mob(id)?.name <span class="k">as</span> <span class="k">string</span> | <span class="k">undefined</span>;</span>
+<span class="line" data-ln="16">  <span class="k">const</span> active = questLines(quests, rules, mobName, inventory.displayed, id =&gt; app.client.content.itemName(id));</span>
+<span class="line" data-ln="17">  <span class="k">const</span> done = quests.filter(quest =&gt; quest.status === 2);</span>
+<span class="line" data-ln="18">  <span class="k">const</span> available = availableQuests(quests, rules, level);</span>
+<span class="line" data-ln="19">  <span class="k">return</span> (</span>
+<span class="line" data-ln="20">    &lt;div <span class="k">class</span>=<span class="s">&quot;quest-window&quot;</span>&gt;</span>
+<span class="line" data-ln="21">      &lt;Tabs tabs={[{ id: <span class="s">&quot;active&quot;</span>, label: <span class="s">`진행 중 ${active.length}`</span> }, { id: <span class="s">&quot;done&quot;</span>, label: <span class="s">`완료 ${done.length}`</span> }, { id: <span class="s">&quot;available&quot;</span>, label: <span class="s">`받을 수 있음 ${available.length}`</span> }]} active={tab} onChange={setTab} label=<span class="s">&quot;퀘스트 분류&quot;</span> /&gt;</span>
+<span class="line" data-ln="22">      &lt;div <span class="k">class</span>=<span class="s">&quot;quest-list&quot;</span> data-testid=<span class="s">&quot;quest-list&quot;</span>&gt;</span>
+<span class="line" data-ln="23">        {tab === <span class="s">&quot;active&quot;</span> &amp;&amp; (active.length === 0 ? &lt;p <span class="k">class</span>=<span class="s">&quot;dim&quot;</span>&gt;진행 중인 퀘스트가 없습니다.&lt;/p&gt; : active.map(line =&gt; (</span>
+<span class="line" data-ln="24">          &lt;div key={line.questId} <span class="k">class</span>=<span class="s">&quot;quest-entry&quot;</span>&gt;</span>
+<span class="line" data-ln="25">            &lt;div <span class="k">class</span>=<span class="s">&quot;quest-title&quot;</span>&gt;{line.title}&lt;/div&gt;</span>
+<span class="line" data-ln="26">            {line.collection ? &lt;&gt;</span>
+<span class="line" data-ln="27">              &lt;div <span class="k">class</span>={line.collection.ready ? <span class="s">&quot;good&quot;</span> : <span class="s">&quot;&quot;</span>}&gt;{line.collection.progress}&lt;/div&gt;</span>
+<span class="line" data-ln="28">              &lt;div&gt;{line.collection.ready ? <span class="s">&quot;숲 마을의 제작 장인에게 반납하세요.&quot;</span> : <span class="s">&quot;가방에 재료를 모아 주세요.&quot;</span>}&lt;/div&gt;</span>
+<span class="line" data-ln="29">              &lt;div <span class="k">class</span>=<span class="s">&quot;dim&quot;</span>&gt;보상 · {line.collection.reward}&lt;/div&gt;</span>
+<span class="line" data-ln="30">            &lt;/&gt; : line.kills.length === 0 ? &lt;div <span class="k">class</span>=<span class="s">&quot;dim&quot;</span>&gt;퀘스트 NPC에게 다시 말을 걸어 진행하세요.&lt;/div&gt; : line.kills.map(kill =&gt; (</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 가방에도 구독을 걸어 둔다. 처치 목표를 가진 다른 의뢰에는 기존 행을 그린다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../client/src/game/ui/windows/QuestLog.tsx">client/src/game/ui/windows/QuestLog.tsx</a> 33–48행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="33">            &lt;div <span class="k">class</span>=<span class="s">&quot;dim small&quot;</span>&gt;포기는 퀘스트를 준 NPC와의 대화에서 할 수 있습니다.&lt;/div&gt;</span>
+<span class="line" data-ln="34">          &lt;/div&gt;</span>
+<span class="line" data-ln="35">        )))}</span>
+<span class="line noted" data-n1 data-ln="❶ 36">        {tab === <span class="s">&quot;done&quot;</span> &amp;&amp; (done.length === 0 ? &lt;p <span class="k">class</span>=<span class="s">&quot;dim&quot;</span>&gt;완료한 퀘스트가 없습니다.&lt;/p&gt; : done.map(quest =&gt; (</span>
+<span class="line" data-ln="37">          &lt;div key={quest.questId} <span class="k">class</span>=<span class="s">&quot;quest-entry&quot;</span>&gt;&lt;div <span class="k">class</span>=<span class="s">&quot;quest-title&quot;</span>&gt;{rules.find(rule =&gt; rule.questId === quest.questId)?.name ?? <span class="s">`퀘스트 ${quest.questId}`</span>}&lt;/div&gt;</span>
+<span class="line" data-ln="38">            &lt;div <span class="k">class</span>=<span class="s">&quot;dim&quot;</span>&gt;{quest.completedAt &gt; 0n ? <span class="s">`${new Date(Number(quest.completedAt)).toLocaleString(&quot;ko-KR&quot;)} 완료`</span> : <span class="s">&quot;완료&quot;</span>}&lt;/div&gt;&lt;/div&gt;</span>
+<span class="line" data-ln="39">        )))}</span>
+<span class="line" data-ln="40">        {tab === <span class="s">&quot;available&quot;</span> &amp;&amp; (available.length === 0 ? &lt;p <span class="k">class</span>=<span class="s">&quot;dim&quot;</span>&gt;지금 받을 수 있는 퀘스트가 없습니다.&lt;/p&gt; : available.map(rule =&gt; (</span>
+<span class="line" data-ln="41">          &lt;div key={rule.questId} <span class="k">class</span>=<span class="s">&quot;quest-entry&quot;</span>&gt;&lt;div <span class="k">class</span>=<span class="s">&quot;quest-title&quot;</span>&gt;{rule.name ?? <span class="s">`퀘스트 ${rule.questId}`</span>}&lt;/div&gt;</span>
+<span class="line" data-ln="42">            &lt;div <span class="k">class</span>=<span class="s">&quot;dim&quot;</span>&gt;레벨 {rule.minimumLevel} 이상 · {rule.collection ? <span class="s">&quot;숲 마을의 제작 장인을 찾아가세요.&quot;</span> : <span class="s">&quot;퀘스트 NPC와 대화해 시작하세요.&quot;</span>}&lt;/div&gt;</span>
+<span class="line" data-ln="43">            {rule.collection &amp;&amp; &lt;div&gt;{app.client.content.itemName(rule.collection.itemId) ?? rule.collection.itemId} {rule.collection.quantity}개 → {app.client.content.itemName(rule.collection.rewardItemId) ?? rule.collection.rewardItemId} {rule.collection.rewardQuantity}개&lt;/div&gt;}&lt;/div&gt;</span>
+<span class="line" data-ln="44">        )))}</span>
+<span class="line" data-ln="45">      &lt;/div&gt;</span>
+<span class="line" data-ln="46">    &lt;/div&gt;</span>
+<span class="line" data-ln="47">  );</span>
+<span class="line" data-ln="48">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 같은 캐릭터의 완료 탭은 저장된 상태 2를 읽는다. 껍질이 한 개도 없어도 완료한 일은 남는다.</li></ol></figure>
+<h3>응답을 기다리는 동안</h3>
+<p>브라우저가 새 요청을 만드는 줄과 예전 번호로 재시도하는 줄을 찾는다. 새 번호를 만들면 원래 시도에 대해 묻고 있다는 정보가 사라진다.</p>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../client/src/game/state/stores/NpcStore.ts">client/src/game/state/stores/NpcStore.ts</a> 105–130행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="105"><span class="c">/** `slot:generation` 문자열로 고른 NPC와 대화를 시작한다. */</span></span>
+<span class="line" data-ln="106">open(value: <span class="k">string</span>): <span class="k">void</span> {</span>
+<span class="line" data-ln="107">  <span class="k">const</span> [actorSlot, actorGeneration] = value.split(<span class="s">&quot;:&quot;</span>).map(Number), key = <span class="k">this</span>.binding();</span>
+<span class="line" data-ln="108">  <span class="k">if</span> (!key || <span class="k">this</span>.blocked() || !<span class="k">this</span>.actors.some(actor =&gt; actor.kind === 2 &amp;&amp; actor.slot === actorSlot &amp;&amp; actor.generation === actorGeneration)) <span class="k">return</span>;</span>
+<span class="line" data-ln="109">  <span class="k">const</span> actor = <span class="k">this</span>.actors.find(actor =&gt; actor.kind === 2 &amp;&amp; actor.slot === actorSlot &amp;&amp; actor.generation === actorGeneration)!;</span>
+<span class="line" data-ln="110">  <span class="k">if</span> (<span class="k">this</span>.openEvent?.(actor)) <span class="k">return</span>;</span>
+<span class="line noted" data-n1 data-ln="❶ 111">  <span class="k">const</span> intent = Object.freeze({ operationId: crypto.randomUUID(), actorSlot, actorGeneration });</span>
+<span class="line" data-ln="112">  <span class="k">this</span>.begin({ openIntent: intent }); <span class="k">this</span>.send.open({ ...key, intent }); <span class="k">this</span>.ops.markSent(); <span class="k">this</span>.arm();</span>
+<span class="line" data-ln="113">}</span>
+<span class="line" data-ln="114">submit(value: Omit&lt;NpcIntent, <span class="s">&quot;operationId&quot;</span>&gt;): <span class="k">void</span> {</span>
+<span class="line" data-ln="115">  <span class="k">const</span> key = <span class="k">this</span>.binding(); <span class="k">if</span> (!key || <span class="k">this</span>.blocked()) <span class="k">return</span>;</span>
+<span class="line" data-ln="116">  <span class="k">const</span> intent = Object.freeze({ ...value, operationId: crypto.randomUUID() });</span>
+<span class="line" data-ln="117">  <span class="k">this</span>.begin({ intent }); <span class="k">this</span>.send.use({ ...key, intent }); <span class="k">this</span>.ops.markSent(); <span class="k">this</span>.arm();</span>
+<span class="line" data-ln="118">}</span>
+<span class="line" data-ln="119">query(): <span class="k">void</span> {</span>
+<span class="line" data-ln="120">  <span class="k">const</span> key = <span class="k">this</span>.binding(), pending = <span class="k">this</span>.ops.current;</span>
+<span class="line" data-ln="121">  <span class="k">if</span> (!key || !pending?.sent || <span class="k">this</span>.suspended || <span class="k">this</span>.loading) <span class="k">return</span>;</span>
+<span class="line" data-ln="122">  <span class="k">this</span>.ops.queried(); <span class="k">this</span>.send.query({ ...key, ...pending.intent }); <span class="k">this</span>.arm(); <span class="k">this</span>.refresh();</span>
+<span class="line" data-ln="123">}</span>
+<span class="line" data-ln="124">retry(): <span class="k">void</span> {</span>
+<span class="line" data-ln="125">  <span class="k">const</span> key = <span class="k">this</span>.binding(), pending = <span class="k">this</span>.ops.current;</span>
+<span class="line" data-ln="126">  <span class="k">if</span> (!key || !pending || pending.result?.status !== <span class="s">&quot;NotFound&quot;</span> || <span class="k">this</span>.suspended || <span class="k">this</span>.loading || <span class="k">this</span>.conflict) <span class="k">return</span>;</span>
+<span class="line" data-ln="127">  <span class="k">this</span>.ops.resend();</span>
+<span class="line" data-ln="128">  <span class="k">if</span> (pending.intent.openIntent) <span class="k">this</span>.send.open({ ...key, intent: { ...pending.intent.openIntent } }); <span class="k">else</span> <span class="k">this</span>.send.use({ ...key, intent: { ...pending.intent.intent! } });</span>
+<span class="line" data-ln="129">  <span class="k">this</span>.ops.markSent(); <span class="k">this</span>.arm(); <span class="k">this</span>.refresh();</span>
+<span class="line" data-ln="130">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 처음 보내는 내용은 고정해 둔다. 재시도할 때 잠깐 끊어졌던 연결 정보와 원래의 의도를 구별한다.</li></ol></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/NpcRepository.cs">src/Server/SirupSaga.Persistence/NpcRepository.cs</a> 213–233행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="213"><span class="k">public</span> Task&lt;NpcQueryResult&gt; QueryNpcAsync(NpcOperationQuery query,NpcRules rules,CancellationToken ct=<span class="k">default</span>)</span>
+<span class="line" data-ln="214">{</span>
+<span class="line" data-ln="215">    Require((query.OpenIntent <span class="k">is</span> <span class="k">null</span>)!=(query.Intent <span class="k">is</span> <span class="k">null</span>),<span class="s">&quot;invalid_npc_query&quot;</span>);</span>
+<span class="line" data-ln="216">    <span class="k">if</span>(query.OpenIntent <span class="k">is</span> <span class="k">not</span> <span class="k">null</span>)ValidateNpcOpen(query.OpenIntent);<span class="k">else</span> NpcRules.ValidateIntent(query.Intent!);</span>
+<span class="line" data-ln="217">    <span class="k">var</span> owner=Normalize(query.Owner);ValidateLocation(query.Location);Require(query.SessionGeneration&gt;0 &amp;&amp; query.BaselineId&gt;0,<span class="s">&quot;invalid_npc_generation&quot;</span>);</span>
+<span class="line" data-ln="218">    <span class="k">string</span> kind=query.OpenIntent <span class="k">is</span> <span class="k">null</span>?<span class="s">&quot;use&quot;</span>:<span class="s">&quot;open&quot;</span>;</span>
+<span class="line" data-ln="219">    <span class="k">var</span> id=query.OpenIntent?.OperationId??query.Intent!.OperationId;</span>
+<span class="line" data-ln="220">    <span class="k">string</span> hash=query.OpenIntent <span class="k">is</span> <span class="k">null</span>?NpcHash(owner.CharacterId,kind,query.Intent!):NpcHash(owner.CharacterId,kind,query.OpenIntent);</span>
+<span class="line" data-ln="221">    <span class="k">return</span> TransactionAsync(<span class="k">async</span>(s,tx,now,token)=&gt;</span>
+<span class="line" data-ln="222">    {</span>
+<span class="line" data-ln="223">        <span class="c">// Storage is account-wide. Acquire the same header before the</span></span>
+<span class="line" data-ln="224">        <span class="c">// character as writers, including when the current dialog changes.</span></span>
+<span class="line" data-ln="225">        <span class="c">// Query never applies expiry or saved HP/MP to live assets.</span></span>
+<span class="line" data-ln="226">        <span class="k">await</span> LockNpcStorage(s,tx,<span class="k">await</span> NpcAccountId(s,tx,owner.CharacterId,token),token);</span>
+<span class="line" data-ln="227">        <span class="k">await</span> LockCombatOwner(s,tx,now,owner,query.Location,token);</span>
+<span class="line noted" data-n1 data-ln="❶ 228">        <span class="k">var</span> known=<span class="k">await</span> NpcReceipt(s,tx,id.ToString(<span class="s">&quot;N&quot;</span>),owner.CharacterId,kind,hash,token);</span>
+<span class="line" data-ln="229">        <span class="k">var</span> character=<span class="k">await</span> ReadNpcCharacter(s,tx,owner.CharacterId,token);</span>
+<span class="line" data-ln="230">        now=<span class="k">await</span> NowAsync(s,tx,token);<span class="k">await</span> ValidateCombatOwner(s,tx,now,owner,query.Location,token);</span>
+<span class="line" data-ln="231">        <span class="k">var</span> snapshot=<span class="k">await</span> CurrentNpcSnapshot(s,tx,owner,query.Location,query.SessionGeneration,query.BaselineId,Guid.Empty,rules,character,now,token);</span>
+<span class="line" data-ln="232">        <span class="k">return</span> <span class="k">new</span> NpcQueryResult(known <span class="k">is</span> <span class="k">null</span>?<span class="s">&quot;NotFound&quot;</span>:known.Accepted?<span class="s">&quot;Committed&quot;</span>:<span class="s">&quot;Rejected&quot;</span>,known,character,snapshot);</span>
+<span class="line" data-ln="233">    },ct);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 조회의 답에는 과거 요청에 대한 기록과 현재 상태가 함께 필요할 수 있다. 보상을 받은 뒤 포션을 마셨다면 두 자료의 시점은 다르다.</li></ol></figure>
+
+<h2 id="proof"><span class="section-no">10.8</span> 다시 들어와서 두 표를 맞춘다</h2>
+<p>캐릭터를 나갔다가 같은 계정과 캐릭터로 들어간다. 채널을 다시 선택한다. Q를 눌러 완료 탭을 본다. 창을 닫고 제작 장인의 첫 메뉴에 의뢰가 또 보이는지도 확인한다.</p>
+<figure class="lab-view"><img src="figures/q-done.png" alt="재접속 후 Q의 완료 목록에 숲 마을의 작은 부탁이 남아 있다"><figcaption><span class="tag">그림 10-5</span> 완료 시각과 이름이 남았다. 수량은 가방에서 따로 확인한다.</figcaption></figure>
+<p>아래는 실습용 SQLite 복사본에서 읽을 두 질문이다. 여러 캐릭터가 있으면 첫 표에서 선택한 캐릭터의 ID로 두 번째 결과를 좁힌다. 포션을 미리 갖고 있었다면 시작 수량을 뺀다.</p>
+<pre><code>SELECT CharacterId, Status, Generation
+FROM CharacterQuests WHERE QuestId = 900001;
+
+SELECT CharacterId, ItemId, SUM(Quantity) AS amount
+FROM InventoryItems WHERE ItemId IN (4000019, 2000000)
+GROUP BY CharacterId, ItemId;</code></pre>
+<p>사진을 찍은 실행에서는 처음 포션이 0개였다. 포기 후 재수락하고 완료하자 상태 2, 세대 3과 함께 껍질 2개, 포션 1개가 남았다. 장인에게 새로 말을 걸었을 때 의뢰 선택지가 사라졌다.</p>
+
+<h2 id="break"><span class="section-no">10.9</span> 직접 깨뜨려 볼 세 조건</h2>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../tools/SirupSaga.NpcTool/Program.cs">tools/SirupSaga.NpcTool/Program.cs</a> 120–136행 · 개정판</figcaption><pre tabindex="0"><code><span class="line" data-ln="120"><span class="c">// 조합식과 달리 재료가 남아도 같은 캐릭터는 다시 보상받지 못한다.</span></span>
+<span class="line" data-ln="121">NpcConversation CollectionDialog(NpcCharacterState player) =&gt;</span>
+<span class="line" data-ln="122">    Step(rules.Open(1022004, Guid.NewGuid(), player, <span class="k">null</span>, 1000).Conversation, player, NpcAction.Choose, 3).NextConversation;</span>
+<span class="line" data-ln="123"><span class="k">var</span> carrying = state <span class="k">with</span> { Inventory = items.PlanGrant(blank, 4000019, 4, Guid.NewGuid, _=&gt;0, 1000).Snapshot };</span>
+<span class="line" data-ln="124"><span class="k">var</span> collecting = Step(CollectionDialog(carrying), carrying, NpcAction.QuestStart).Character;</span>
+<span class="line" data-ln="125"><span class="k">var</span> abandoned = Step(CollectionDialog(collecting), collecting, NpcAction.QuestForfeit).Character;</span>
+<span class="line" data-ln="126">Check(abandoned.Inventory.Items.Single().Quantity == 4 &amp;&amp; abandoned.Quests.Quests.Single().Status == 0, <span class="s">&quot;포기하면 재료를 보존한다&quot;</span>);</span>
+<span class="line" data-ln="127"><span class="k">var</span> restarted = Step(CollectionDialog(abandoned), abandoned, NpcAction.QuestStart).Character;</span>
+<span class="line" data-ln="128"><span class="k">var</span> packed = restarted <span class="k">with</span> { Inventory = items.PlanGrant(occupied, 4000019, 4, Guid.NewGuid, _=&gt;0, 1000).Snapshot };</span>
+<span class="line noted" data-n1 data-ln="❶ 129">Fails(()=&gt;Step(CollectionDialog(packed), packed, NpcAction.QuestComplete), <span class="s">&quot;inventory_full&quot;</span>);</span>
+<span class="line" data-ln="130">Check(packed.Inventory.Items.Single(i=&gt;i.ItemId==4000019).Quantity == 4 &amp;&amp; packed.Quests.Quests.Single().Status == 1,</span>
+<span class="line" data-ln="131">    <span class="s">&quot;보상 칸 부족으로 실패한 반납은 재료와 진행을 보존한다&quot;</span>);</span>
+<span class="line" data-ln="132"><span class="k">var</span> handedIn = Step(CollectionDialog(restarted), restarted, NpcAction.QuestComplete).Character;</span>
+<span class="line" data-ln="133">Check(handedIn.Inventory.Items.Single(i=&gt;i.ItemId==4000019).Quantity == 2 &amp;&amp;</span>
+<span class="line" data-ln="134">    handedIn.Inventory.Items.Single(i=&gt;i.ItemId==2000000).Quantity == 1 &amp;&amp; handedIn.Quests.Quests.Single().Status == 2,</span>
+<span class="line" data-ln="135">    <span class="s">&quot;수락 전 껍질을 반납해 포션과 완료 상태를 함께 얻는다&quot;</span>);</span>
+<span class="line" data-ln="136">Fails(()=&gt;CollectionDialog(handedIn), <span class="s">&quot;quest_start_invalid&quot;</span>);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 보상이 들어갈 수 없는 가방을 넣은 뒤 원래 가방과 진행을 확인한다. 그 아래에서는 정상 지급에 성공해도 두 번째 의뢰가 열리지 않는지 확인한다.</li></ol></figure>
+<div class="table-wrap" role="region" tabindex="0" aria-label="각각 새 캐릭터로 시험한다"><table><caption>각각 새 캐릭터로 시험한다</caption>
+<tr><th scope="col">입력</th><th scope="col">예상</th><th scope="col">틀리면 볼 곳</th></tr>
+<tr><td>껍질 한 개로 대화</td><td>한 개 더 필요</td><td>현재 수량과 목표 비교</td></tr>
+<tr><td>수락 후 포기</td><td>가방 유지, 재수락 가능</td><td>상태 0의 필터</td></tr>
+<tr><td>네 개로 한 번 완료</td><td>남은 두 개로 재수락 불가</td><td>상태 2의 필터</td></tr>
+</table></div>
+<h3>독립 과제 · 보상 두 개를 넣을 수 있을까?</h3>
+<p>별도 작업 복사본에서 보상을 두 개로 바꾼다. 기존 포션 묶음에 하나만 더 들어가고 빈 칸이 없는 가방을 준비한다. 규칙 도구의 입력과 배포용 규칙 팩이 같은 값인지 먼저 본다. 실패 뒤 한 칸을 비우고 새로운 요청으로 다시 시도한다.</p>
+<details><summary>평가표를 열기 전에 첫 시도의 수량을 적는다.</summary><p>첫 시도에는 기존 포션 묶음도 하나 늘면 안 된다. 껍질은 모두 남고 의뢰는 진행 중이어야 한다. 두 번째 시도에는 껍질이 두 개 줄고 포션이 두 개 늘어야 한다. 그 결과로 다시 접속해 의뢰가 완료인지 확인한다.</p></details>
+<p>다음 장에서는 이 긴 경로 중 접속과 좌표만 남긴다. 하나를 지울 때마다 어떤 실패까지 함께 사라지는지 따져 본다.</p>
+
+</main>
+<footer>
+<nav aria-label="이전·다음"><a rel="prev" href="09-performance.html">이전: 느린 틱을 찾아서</a><a rel="next" href="11-room.html">다음: 둘이 걷는 방</a></nav>
+<p><a href="index.html">목차</a> · <a href="design-guide.html">설계 참고서</a> · <a href="glossary.html">용어집</a> · <a href="keyword-index.html">찾아보기</a> · <a href="errata.html">정오표</a> · <a href="notices.html">고지</a></p>
+</footer>
+</body>
+</html>

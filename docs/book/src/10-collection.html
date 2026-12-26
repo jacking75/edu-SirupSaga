@@ -1,0 +1,120 @@
+<p class="lead">가방에는 껍질이 네 개다. 퀘스트 창에는 두 개라고 뜬다. 장인에게 두 개를 주고 나니 수량 표시가 아예 사라졌다. 세 화면이 모두 옳을 수 있다. 같은 캐릭터로 세 숫자의 출처를 찾는다.</p>
+
+<h2 id="play">먼저 장인을 만난다</h2>
+<a href="07-persistence.html#collection">7장의 작은 프로그램</a>에서 숫자로 넣던 명령을 이제 게임 화면에서 누른다. 목표는 <strong>‘숲 마을의 작은 부탁’을 완료 목록에 남기는 것</strong>이다. 기존 조합식은 여러 번 만들 수 있으므로 제작 메뉴에서 포션을 만드는 것으로는 이 의뢰가 끝나지 않는다.
+<ol>
+<li><a href="01-first-session.html">1장</a>의 방법으로 개정판 서버와 브라우저를 실행한다. 새 캐릭터로 채널을 고르고 들어가 Q를 누른다. 시작 가능 목록에서 의뢰 이름과 재료를 찾는다.</li>
+<li>숲 마을의 사다리를 타고 위쪽 발판의 제작 장인에게 접근한다. 두 사람이 가까이 서 있다. 다른 대화가 뜨면 닫고 왼쪽 장인의 몸통 왼편을 더블클릭한다. 검증 장면에서 장인의 발은 맵 좌표 (440, 100), 클릭한 곳은 (434, 75)였다. 브라우저 픽셀과 구별한다.</li>
+<li>메뉴의 <b>[퀘스트] 숲 마을의 작은 부탁</b>을 선택한다. 보상과 현재 수량을 읽고 수락한다. 창을 닫고 Q로 진행 중 목록을 확인한다.</li>
+<li><a href="06-combat.html">6장의 사냥과 줍기</a>를 따라 테스트 달팽이 껍질을 모은다. 가방에 이미 두 개 이상 있다면 그대로 돌아간다. 장인에게 같은 의뢰를 다시 골라 완료한다.</li>
+</ol>
+<figure class="lab-view"><img src="figures/q15.png" alt="제작 장인이 현재 보유량과 보상을 알려 주는 수락 대화"><figcaption data-figure>수락 직전. 재료 이름, 필요한 개수, 지금 가진 개수를 따로 읽는다.</figcaption></figure>
+<aside><p><b>사진의 시작 조건</b>　테스트용 SQLite에 껍질 네 개와 발판 위 시작 위치를 미리 넣었다. 이 장의 사진은 그 뒤 실제 브라우저에서 수락부터 재접속까지 진행한 기록이다. 드롭 확률이나 사냥 시간을 재는 실험에는 쓸 수 없다.</p></aside>
+<figure class="lab-view"><img src="figures/q-log.png" alt="Q 진행 중 목록에 테스트 달팽이 껍질 2개 중 2개와 포션 보상 표시"><figcaption data-figure>수락 후. 분자는 지금 건넬 수 있는 두 개까지만 센다. 완료 버튼을 누르기 전에는 여전히 진행 중이다.</figcaption></figure>
+
+<h2 id="states">수락하기 전에 주워도 될까?</h2>
+<p>페인트를 두 통 가져오라는 부탁을 생각하자. 이미 집에 두 통이 있으면 바로 건넬 수 있다. 반대로 오늘 두 통을 사 왔더라도 한 통을 이미 썼다면 부족하다. 이 의뢰도 같은 규칙이다. <dfn>수집 의뢰</dfn>에서 가방에 담긴 물건을 목표로 삼으면 줍기·버리기·거래 때마다 퀘스트 카운터를 고칠 필요가 없다.</p>
+<table><caption>한 캐릭터의 관찰표. 보상은 시작할 때부터 늘어난 수다</caption>
+<tr><th>행동</th><th>상태</th><th>세대</th><th>껍질</th><th>포션 증가</th></tr>
+<tr><td>처음 만남</td><td>행 없음</td><td>없음</td><td>4</td><td>0</td></tr>
+<tr><td>수락</td><td>1 진행</td><td>1</td><td>4</td><td>0</td></tr>
+<tr><td>포기</td><td>0 대기</td><td>2</td><td>4</td><td>0</td></tr>
+<tr><td>재수락</td><td>1 진행</td><td>3</td><td>4</td><td>0</td></tr>
+<tr><td>완료</td><td>2 완료</td><td>3</td><td>2</td><td>1</td></tr>
+<tr><td>다시 입장</td><td>2 완료</td><td>3</td><td>2</td><td>1</td></tr>
+</table>
+<dfn>퀘스트 세대</dfn>는 몇 번째 진행을 가리키는지 구분하는 번호다. 처음의 진행과 포기 후의 진행은 상태가 똑같이 1이어도 세대가 다르다. 표에서는 수락과 포기에서 번호가 바뀐다. 완료할 때는 끝낸 진행의 세대를 유지한다.
+<details><summary>껍질이 한 개일 때 포기를 누르면 돌려받는 수량은 얼마인가?</summary><p>추가로 받는 껍질은 0개다. 수락할 때 장인에게 맡긴 것이 없어서 가방에 있던 한 개가 그대로 남는다. 포기 버튼과 대화를 닫는 버튼도 구분한다. 닫으면 진행 자체가 유지된다.</p></details>
+
+<h2 id="rule">게임이 읽을 규칙 한 줄</h2>
+<p>게임이 읽는 파일은 <code>content/rules/npcs.json</code>이다. 같은 파일을 다시 만드는 도구에서도 이 값이 나오는지 살핀다. 긴 줄에서 왼쪽은 퀘스트를 찾는 값, 오른쪽 <code>collection</code> 안은 교환 내용이다.</p>
+<excerpt src="tools/content/build-npc-rules.mjs" start="105" lines="1" digest="dec282766aef8085"><note at="900001">의뢰 900001은 장인 1022004에게서만 받는다. 처치 목표 배열이 비어 있다. 보상과 재료의 ID를 바꾸어 읽지 않도록 두 쌍을 종이에 옮긴다.</note></excerpt>
+<table><caption>숫자를 사람이 쓰는 이름에 대응한다</caption>
+<tr><th>필드</th><th>값</th><th>바꾸면 달라지는 것</th></tr>
+<tr><td>itemId</td><td>4000019</td><td>가방에서 셀 물건</td></tr>
+<tr><td>quantity</td><td>2</td><td>차감할 개수</td></tr>
+<tr><td>rewardItemId</td><td>2000000</td><td>새로 받을 물건</td></tr>
+<tr><td>rewardQuantity</td><td>1</td><td>지급할 개수</td></tr>
+</table>
+<h3>첫 번째 실패를 서버 시작 시점으로 옮긴다</h3>
+<p>목표가 0개면 아무것도 내지 않고도 보상을 받을 수 있다. 보상이 존재하지 않는 아이템이면 플레이어는 사냥을 마친 뒤에야 문제를 만난다. 규칙을 읽는 자리에서 이런 오류를 먼저 찾는다.</p>
+<excerpt src="src/Shared/SirupSaga.Content/NpcCollectionRules.cs" start="7" lines="20" digest="b8d23b639a552cf9"><note at="entries.Length == 1">현재 구현은 수집 의뢰 하나를 지원한다. 예전 규칙 팩처럼 수집 항목이 없으면 이 메뉴를 만들지 않는다. 두 번째 의뢰를 추가하려면 의뢰 선택 방식과 조회 구조부터 바꾼다.</note></excerpt>
+<p>다음 명령은 규칙 묶음과 로컬 판정을 각각 살핀다. 저장소 루트에서 실행한다. 원본 자료 폴더가 없는 PC의 <code>sourceComparison NOT_CHECKED</code>는 원본과 대조하지 못했다는 뜻이다.</p>
+<pre><code>node tools/content/verify-content.mjs content
+dotnet run --project tools/SirupSaga.NpcTool</code></pre>
+
+<h2 id="menu">번호 3이 언제 의뢰가 되는가</h2>
+<p>장인의 첫 화면에서 3을 누르는 것과 특정 제작 목록에서 3번 조합식을 고르는 일은 다르다. 요청에서 번호 하나만 읽어 분기하면 제작 도중에 의뢰가 열릴 수 있다. 지금 열린 대화가 어디까지 왔는지부터 읽는다.</p>
+<excerpt src="src/Shared/SirupSaga.Content/NpcRules.cs" start="497" lines="17" digest="134318a578fec38b"><note at="CanOfferCollection">기존 제작 선택지를 유지하고 수락하거나 진행할 수 있을 때만 한 줄을 붙인다.</note></excerpt>
+<excerpt src="src/Shared/SirupSaga.Content/NpcCollectionRules.cs" start="28" lines="19" digest="5878ad63e3b536d9"><note at="held &lt; goal.Quantity">처음에는 수락, 하나가 부족하면 포기, 충분하면 완료와 포기를 내놓는다. 닫기 같은 공통 동작은 상위 대화에서 처리한다.</note></excerpt>
+<details><summary>수락 전부터 네 개를 들고 있으면 첫 화면에서 바로 완료할 수 있을까?</summary><p>진행 상태를 먼저 검사한다. 가방 조건이 맞아도 처음에는 수락만 나온다. 완료에는 현재 진행 중이라는 조건도 필요하다.</p></details>
+<h3>이미 그려진 버튼의 수명</h3>
+<p>다른 작업으로 가방이 바뀌었다고 가정한다. 먼저 본 대화의 완료 버튼은 오래된 정보일 수 있다. 서버에서 같은 요청을 현재 상태로 다시 판정할 자리를 찾는다. <a href="../../tools/SirupSaga.NpcTool/Program.cs">NpcTool</a>에서는 네 개로 연 대화에 껍질이 하나만 남은 상태를 넣고 완료 요청이 거절되는지 검사한다.</p>
+<excerpt src="src/Shared/SirupSaga.Content/NpcRules.cs" start="165" lines="19" digest="2d02db4b82e002a6"><note at="view.AllowedActions">보이는 행동의 목록을 다시 검사한다. 이미 닫힌 대화나 순서가 맞지 않는 요청은 이 근처에서 걸러진다.</note></excerpt>
+<excerpt src="src/Shared/SirupSaga.Content/NpcRules.cs" start="231" lines="4" digest="885b1dbd5bc9d83e"><note at="AdvanceCollection">현재 단계가 수집 대화이거나 첫 메뉴에서 수집 번호를 골랐을 때만 이 함수로 온다.</note></excerpt>
+
+<h2 id="plan">가방과 완료 표시를 한 쌍으로 만든다</h2>
+<p>연필로 가방을 두 번 그린다. 첫 그림에 껍질 네 개를 그린다. 옆 그림에는 껍질 두 개를 지운 결과와 포션 한 개를 그린다. 포션을 그릴 자리가 없을 때 어떤 그림을 남겨야 할까?</p>
+<excerpt src="src/Shared/SirupSaga.Content/NpcCollectionRules.cs" start="49" lines="19" digest="5bcec0f53f1a3a20"><note at="Generation = checked">메뉴 진입은 대화 위치만 바꾼다. 수락과 포기는 퀘스트 행을 바꾼다. 여기까지 가방을 바꾸는 줄은 없다.</note></excerpt>
+<excerpt src="src/Shared/SirupSaga.Content/NpcCollectionRules.cs" start="68" lines="13" digest="1f65d1b40f074cc3"><note at="var granted">차감 뒤의 가방을 지급 함수에 넘긴다. 지급 가능한 결과를 얻은 다음에야 새 가방과 완료 기록을 결과에 담는다.</note></excerpt>
+<figure class="lab-view"><img src="figures/q16.png" alt="장인의 수집 대화에 완료와 포기가 함께 표시된 화면"><figcaption data-figure>다시 수락한 뒤의 대화. 이 화면에서 포기를 선택하면 껍질은 여전히 네 개다.</figcaption></figure>
+<h3>한 칸에 하나씩 나뉘었다면</h3>
+<p>총 두 개를 들고 있어도 가방 한 칸에 두 개가 함께 있으리라는 보장은 없다. 첫 칸에서 하나를 빼고 아직 한 개가 남은 순간에 멈춰 본다.</p>
+<excerpt src="src/Shared/SirupSaga.Content/NpcRules.cs" start="615" lines="16" digest="87cb3b1c47cfc80f"><note at="RemoveById">차감할 남은 수가 어디서 줄어드는지 찾는다. 아래의 퀘스트 갱신은 의뢰 ID가 같은 항목을 교체한다.</note></excerpt>
+<excerpt src="src/Shared/SirupSaga.Content/ItemRules.cs" start="137" lines="20" digest="2187cbbe554293ef"><note at="PlanGrant">보상 ID와 수량을 실제 아이템으로 바꾸는 입구다. 지급할 포션이 기존 묶음에 들어가는 경우와 새 칸을 쓰는 경우를 나눠 본다.</note></excerpt>
+<excerpt src="src/Shared/SirupSaga.Content/ItemRules.cs" start="157" lines="21" digest="a506a8e2c85b3545"><note at="snapshot">검토할 가방은 재료를 이미 뺀 사본이다. 껍질과 포션이 서로 다른 분류의 칸을 쓴다면 껍질 칸이 비어도 포션 칸 부족을 해결할 수 없다.</note></excerpt>
+
+<h2 id="save">완료를 눌러 저장하기까지</h2>
+<sequence title="요청 번호 하나를 따라간다" actors="브라우저|서버|저장소">
+  1>2 | 완료 요청 | 대화와 요청 번호를 함께 보낸다. 지급 수량은 규칙에서 읽는다.
+  2>3 | 이전 결과 | 같은 요청으로 끝낸 기록이 있는지 먼저 본다.
+  3>3 | 변경 계획 | 현재 가방과 대화를 읽고 지급 가능성을 검사한다.
+  3>3 | 함께 저장 | 변경한 가방과 퀘스트, 대화와 처리 결과를 한 거래에 담는다.
+  3-->2 | 확정 결과 | 확정 후 응답만 사라질 수도 있다.
+  2-->1 | 상태 갱신 | 브라우저는 퀘스트와 가방을 각각 최신 상태로 맞춘다.
+</sequence>
+<h3>같은 버튼을 두 번 누른다는 두 가지 뜻</h3>
+<p>완료 요청 A의 응답을 잃어서 A를 다시 보내는 경우에는 처음의 성공을 알아야 한다. 대화를 새로 열고 B를 보내는 경우에는 이미 끝났음을 알아야 한다. A와 B의 구별은 가방 수량으로 해결할 수 없다. 네 개로 시작했다면 두 번째 분량이 아직 있기 때문이다.</p>
+<excerpt src="src/Server/SirupSaga.Persistence/NpcRepository.cs" start="111" lines="22" digest="a2dafb6e9e127e7b"><note at="NpcReceipt">이미 처리한 요청을 찾는 위치와 대화 소유자를 검사하는 위치를 표시한다. 다른 내용으로 예전 번호를 재사용해도 된다는 뜻은 아니다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.Persistence/NpcRepository.cs" start="133" lines="26" digest="42c769e6a97388b5"><note at="var random">서버가 읽은 상태에서 변경 계획을 만든다. 아이템 지급에 실패하면 정상 계획을 쓸 수 없는 경로로 간다. 실패 코드와 가방 변경은 별개다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.Persistence/NpcRepository.cs" start="159" lines="26" digest="92ecde44686c88bb"><note at="StoreNpcReceipt">캐릭터 변경, 대화 갱신, 영수증에 전달하는 트랜잭션 인자를 세 곳에서 찾는다. 서로 다른 연결에서 따로 저장하면 중간에 멈출 수 있다.</note></excerpt>
+<h3>가방 표와 퀘스트 표 사이에서 멈춘다면</h3>
+<p>두 표를 바꾸는 SQL은 한 문장씩 실행된다. 첫 문장이 끝났다는 사실만으로 외부에서 새 가방을 읽어도 되는 시점이 오지 않는다. 아래 두 조각의 <code>tx</code>를 같은 색으로 표시한다.</p>
+<excerpt src="src/Server/SirupSaga.Persistence/NpcStateRepository.cs" start="81" lines="24" digest="8a3609e2f5435bfe"><note at="WriteInventory">먼저 어느 상태가 바뀌었는지 판단한다. 수락만 한 경우와 완료한 경우에 가방 쓰기 조건이 각각 어떻게 달라지는지 찾아본다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.Persistence/NpcStateRepository.cs" start="111" lines="27" digest="3616368609c626b6"><note at="CharacterQuests">퀘스트 상태와 세대가 저장되는 곳이다. 수집 의뢰의 처치 수 목록은 비어 있어도 퀘스트 행 자체는 존재한다.</note></excerpt>
+<details><summary>재료가 부족한 요청에 영수증이 하나 생겼다. 곧바로 버그라고 할 수 있을까?</summary><p>거절 결과도 다시 알려 줄 필요가 있다. 영수증의 성공 여부, 가방의 변화량, 퀘스트 상태를 각각 확인한다. 거절인데 재료가 줄었다면 조사해야 한다.</p></details>
+
+<h2 id="display">창을 다시 열 때 무엇을 읽는가</h2>
+<p>가방 변경은 퀘스트 이벤트 없이도 일어난다. 껍질 하나를 버렸는데 Q를 다시 열어야만 숫자가 달라진다면 어떤 구독을 빠뜨렸는지 알 수 있다.</p>
+<excerpt src="client/src/game/ui/hud/QuestHelper.tsx" start="19" lines="26" digest="451b213db0d17e27"><note at="const collection">목표 개수와 비교하기 전의 합계, 표시할 분자, 반납 가능 여부를 구분한다. 포기한 행은 다시 받을 수 있어야 한다.</note></excerpt>
+<excerpt src="client/src/game/ui/windows/QuestLog.tsx" start="8" lines="23" digest="6ef967052289a44b"><note at="useStore(app.client.state.inventory)">가방에도 구독을 걸어 둔다. 처치 목표를 가진 다른 의뢰에는 기존 행을 그린다.</note></excerpt>
+<excerpt src="client/src/game/ui/windows/QuestLog.tsx" start="33" lines="16" digest="e9b0f204e78b6d89"><note at="done.map">같은 캐릭터의 완료 탭은 저장된 상태 2를 읽는다. 껍질이 한 개도 없어도 완료한 일은 남는다.</note></excerpt>
+<h3>응답을 기다리는 동안</h3>
+<p>브라우저가 새 요청을 만드는 줄과 예전 번호로 재시도하는 줄을 찾는다. 새 번호를 만들면 원래 시도에 대해 묻고 있다는 정보가 사라진다.</p>
+<excerpt src="client/src/game/state/stores/NpcStore.ts" start="105" lines="26" digest="4f2d3ccbb6e31ed2"><note at="Object.freeze">처음 보내는 내용은 고정해 둔다. 재시도할 때 잠깐 끊어졌던 연결 정보와 원래의 의도를 구별한다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.Persistence/NpcRepository.cs" start="213" lines="21" digest="aeadceb6b21440de"><note at="var known">조회의 답에는 과거 요청에 대한 기록과 현재 상태가 함께 필요할 수 있다. 보상을 받은 뒤 포션을 마셨다면 두 자료의 시점은 다르다.</note></excerpt>
+
+<h2 id="proof">다시 들어와서 두 표를 맞춘다</h2>
+<p>캐릭터를 나갔다가 같은 계정과 캐릭터로 들어간다. 채널을 다시 선택한다. Q를 눌러 완료 탭을 본다. 창을 닫고 제작 장인의 첫 메뉴에 의뢰가 또 보이는지도 확인한다.</p>
+<figure class="lab-view"><img src="figures/q-done.png" alt="재접속 후 Q의 완료 목록에 숲 마을의 작은 부탁이 남아 있다"><figcaption data-figure>완료 시각과 이름이 남았다. 수량은 가방에서 따로 확인한다.</figcaption></figure>
+<p>아래는 실습용 SQLite 복사본에서 읽을 두 질문이다. 여러 캐릭터가 있으면 첫 표에서 선택한 캐릭터의 ID로 두 번째 결과를 좁힌다. 포션을 미리 갖고 있었다면 시작 수량을 뺀다.</p>
+<pre><code>SELECT CharacterId, Status, Generation
+FROM CharacterQuests WHERE QuestId = 900001;
+
+SELECT CharacterId, ItemId, SUM(Quantity) AS amount
+FROM InventoryItems WHERE ItemId IN (4000019, 2000000)
+GROUP BY CharacterId, ItemId;</code></pre>
+<p>사진을 찍은 실행에서는 처음 포션이 0개였다. 포기 후 재수락하고 완료하자 상태 2, 세대 3과 함께 껍질 2개, 포션 1개가 남았다. 장인에게 새로 말을 걸었을 때 의뢰 선택지가 사라졌다.</p>
+
+<h2 id="break">직접 깨뜨려 볼 세 조건</h2>
+<excerpt src="tools/SirupSaga.NpcTool/Program.cs" start="120" lines="17" digest="5a66a2c9463ff1e8"><note at="inventory_full">보상이 들어갈 수 없는 가방을 넣은 뒤 원래 가방과 진행을 확인한다. 그 아래에서는 정상 지급에 성공해도 두 번째 의뢰가 열리지 않는지 확인한다.</note></excerpt>
+<table><caption>각각 새 캐릭터로 시험한다</caption>
+<tr><th>입력</th><th>예상</th><th>틀리면 볼 곳</th></tr>
+<tr><td>껍질 한 개로 대화</td><td>한 개 더 필요</td><td>현재 수량과 목표 비교</td></tr>
+<tr><td>수락 후 포기</td><td>가방 유지, 재수락 가능</td><td>상태 0의 필터</td></tr>
+<tr><td>네 개로 한 번 완료</td><td>남은 두 개로 재수락 불가</td><td>상태 2의 필터</td></tr>
+</table>
+<h3>독립 과제 · 보상 두 개를 넣을 수 있을까?</h3>
+<p>별도 작업 복사본에서 보상을 두 개로 바꾼다. 기존 포션 묶음에 하나만 더 들어가고 빈 칸이 없는 가방을 준비한다. 규칙 도구의 입력과 배포용 규칙 팩이 같은 값인지 먼저 본다. 실패 뒤 한 칸을 비우고 새로운 요청으로 다시 시도한다.</p>
+<details><summary>평가표를 열기 전에 첫 시도의 수량을 적는다.</summary><p>첫 시도에는 기존 포션 묶음도 하나 늘면 안 된다. 껍질은 모두 남고 의뢰는 진행 중이어야 한다. 두 번째 시도에는 껍질이 두 개 줄고 포션이 두 개 늘어야 한다. 그 결과로 다시 접속해 의뢰가 완료인지 확인한다.</p></details>
+<p>다음 장에서는 이 긴 경로 중 접속과 좌표만 남긴다. 하나를 지울 때마다 어떤 실패까지 함께 사라지는지 따져 본다.</p>

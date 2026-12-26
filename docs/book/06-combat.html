@@ -11,26 +11,28 @@
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header>
 <a href="index.html">한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</a>
-<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다" aria-label="1장 두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권" aria-label="2장 캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행" aria-label="3장 패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권" aria-label="4장 한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계" aria-label="5장 보이는 세계의 경계">5</a></li><li><a href="06-combat.html" aria-current="page" title="마지막 일격" aria-label="6장 마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답" aria-label="7장 사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵" aria-label="8장 주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서" aria-label="9장 느린 틱을 찾아서">9</a></li></ol></nav>
+<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다" aria-label="1장 두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권" aria-label="2장 캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행" aria-label="3장 패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권" aria-label="4장 한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계" aria-label="5장 보이는 세계의 경계">5</a></li><li><a href="06-combat.html" aria-current="page" title="마지막 일격" aria-label="6장 마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답" aria-label="7장 사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵" aria-label="8장 주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서" aria-label="9장 느린 틱을 찾아서">9</a></li><li><a href="10-collection.html" title="숲 마을의 작은 부탁" aria-label="10장 숲 마을의 작은 부탁">10</a></li><li><a href="11-room.html" title="둘이 걷는 방" aria-label="11장 둘이 걷는 방">11</a></li><li><a href="12-pressure.html" title="한 사람만 느릴 때" aria-label="12장 한 사람만 느릴 때">12</a></li><li><a href="13-exchange.html" title="둘이 동의한 거래" aria-label="13장 둘이 동의한 거래">13</a></li><li><a href="14-upgrade.html" title="어제의 캐릭터로 접속하기" aria-label="14장 어제의 캐릭터로 접속하기">14</a></li><li><a href="15-report.html" title="사라진 아이템을 찾습니다" aria-label="15장 사라진 아이템을 찾습니다">15</a></li><li><a href="16-party.html" title="두 사람이 모으고 한 사람이 건넨다" aria-label="16장 두 사람이 모으고 한 사람이 건넨다">16</a></li></ol></nav>
 </header>
 <main id="main">
 <h1>6장. 마지막 일격</h1>
-<p class="meta">예상 시간 90분(추정, 사람의 소요 시간은 재지 않았다) · 기준 커밋 <code>866ec080</code></p>
-<nav class="toc" aria-label="이 장의 차례"><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#overview">한눈에 보는 그림</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#read">실제 코드 읽기</a></li><li><a href="#fail">실패 재현</a></li><li><a href="#pitfalls">흔한 실수와 설계 이유</a></li><li><a href="#apply">내 게임을 만들 때</a></li><li><a href="#fix">수정과 대안 비교</a></li><li><a href="#task">독립 과제와 해설</a></li><li><a href="#check">스스로 확인</a></li></ol></nav>
+<p class="meta">예상 90분 · <a href="index.html#toc">시간 산정 기준</a> · 1부 · 기준 <code>866ec080</code></p>
 <p class="lead">둘이 함께 달팽이를 때렸다. 마지막 일격은 상대가 넣었는데 경험치는 나에게도 들어왔고, 바닥의 껍질은 상대 것이라고 한다. 누가 무엇을 언제 정했을까?</p>
+<nav class="toc" aria-label="이 장의 차례"><b>이 장의 차례</b><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#overview">한눈에 보는 그림</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#read">실제 코드 읽기</a></li><li><a href="#fail">실패 재현</a></li><li><a href="#pitfalls">흔한 실수와 설계 이유</a></li><li><a href="#apply">내 게임을 만들 때</a></li><li><a href="#fix">수정과 대안 비교</a></li><li><a href="#task">독립 과제와 해설</a></li><li><a href="#check">스스로 확인</a></li></ol></nav>
 
-<h2 id="goal">사건과 학습 목표</h2>
+
+<h2 id="goal"><span class="section-no">6.1</span> 사건과 학습 목표</h2>
 <ul>
 <li>몬스터 AI, 공격 판정, 처치, 보상이 어느 페이즈에서 정해지는지 말한다.</li>
 <li>처치 경험치와 드롭 소유, 파티 분배의 규칙을 코드에서 읽는다.</li>
 <li>동시에 일어난 공격과 줍기에서 어느 값이 한 번만 바뀌어야 하는지 정하고 확인한다.</li>
 </ul>
 
-<h2 id="overview">한눈에 보는 그림</h2>
+<h2 id="overview"><span class="section-no">6.2</span> 한눈에 보는 그림</h2>
 <p>공격 한 번은 <strong>판정</strong>(메모리, 즉시)과 <strong>저장</strong>(DB, 나중)의 두 구간을 지난다. 화면에 "죽었다"가 보이는 시점과 경험치가 확정되는 시점이 다르다는 것이 이 장의 핵심이다.</p>
 <figure class="stepper"><figcaption><span class="tag">그림 6-1</span> 처치 한 건이 저장되고 드롭이 주워지기까지</figcaption><div class="diagram-wrap" tabindex="0"><svg class="diagram" viewBox="0 0 570 588" style="min-width:456px;max-width:570px" role="img" aria-labelledby="seq-9"><title id="seq-9">처치 한 건이 저장되고 드롭이 주워지기까지. 순서는 아래 목록과 같다.</title><rect class="box" x="12" y="6" width="166" height="32" rx="6"/><text x="95" y="27" text-anchor="middle">브라우저</text><line class="life" x1="95" y1="38" x2="95" y2="582"/><rect class="box" x="202" y="6" width="166" height="32" rx="6"/><text x="285" y="27" text-anchor="middle">GameNode</text><line class="life" x1="285" y1="38" x2="285" y2="582"/><rect class="box" x="392" y="6" width="166" height="32" rx="6"/><text x="475" y="27" text-anchor="middle">DB</text><line class="life" x1="475" y1="38" x2="475" y2="582"/><g data-step="1"><path class="arrow" d="M95 86 H279"/><path class="tip" d="M285 86 l-10 -5 v10 z"/><text class="label" x="190" y="78" text-anchor="middle">1. AttackUse(공격 ID)</text></g><g data-step="2"><path class="arrow" d="M285 124 h36 v18 h-30"/><path class="tip" d="M285 142 l10 -5 v10 z"/><text class="label" x="331" y="135" text-anchor="start">2. 0: 접수 검사</text></g><g data-step="3"><path class="arrow" d="M285 176 h36 v18 h-30"/><path class="tip" d="M285 194 l10 -5 v10 z"/><text class="label" x="331" y="187" text-anchor="start">3. B: 판정, HP 감소</text></g><g data-step="4"><path class="arrow reply" d="M285 242 H101"/><path class="tip" d="M95 242 l10 -5 v10 z"/><text class="label" x="190" y="234" text-anchor="middle">4. AttackResult(처치)</text></g><g data-step="5"><path class="arrow" d="M285 280 h36 v18 h-30"/><path class="tip" d="M285 298 l10 -5 v10 z"/><text class="label" x="331" y="291" text-anchor="start">5. 다음 0: 보상 예약</text></g><g data-step="6"><path class="arrow" d="M285 346 H469"/><path class="tip" d="M475 346 l-10 -5 v10 z"/><text class="label" x="380" y="338" text-anchor="middle">6. 보상 트랜잭션</text></g><g data-step="7"><path class="arrow reply" d="M475 398 H291"/><path class="tip" d="M285 398 l10 -5 v10 z"/><text class="label" x="380" y="390" text-anchor="middle">7. 커밋</text></g><g data-step="8"><path class="arrow reply" d="M285 450 H101"/><path class="tip" d="M95 450 l10 -5 v10 z"/><text class="label" x="190" y="442" text-anchor="middle">8. CombatFull(드롭)</text></g><g data-step="9"><path class="arrow" d="M95 502 H279"/><path class="tip" d="M285 502 l-10 -5 v10 z"/><text class="label" x="190" y="494" text-anchor="middle">9. DropPickup(작업 ID)</text></g><g data-step="10"><path class="arrow" d="M285 554 H469"/><path class="tip" d="M475 554 l-10 -5 v10 z"/><text class="label" x="380" y="546" text-anchor="middle">10. 줍기 트랜잭션</text></g></svg></div><ol><li><strong>브라우저 → GameNode: AttackUse(공격 ID).</strong> 누구를 어느 방향으로 때리는지만 보낸다. <strong>피해 값은 보내지 않는다.</strong></li><li><strong>GameNode: 0: 접수 검사.</strong> 맵과 세션이 맞는지, 같은 공격을 다시 보낸 것은 아닌지 본다.</li><li><strong>GameNode: B: 판정, HP 감소.</strong> HP가 0이 되면 이 자리에서 처치자, 경험치, 보상 ID가 정해진다. 아직 저장 전이다.</li><li><strong>GameNode → 브라우저: AttackResult(처치).</strong> 같은 틱의 D에서 보낸다. 화면에는 이미 죽은 것으로 보인다.</li><li><strong>GameNode: 다음 0: 보상 예약.</strong> 파티 분배와 드롭을 정해 저장 명령 하나를 만든다. 참여자는 저장이 끝날 때까지 다른 자산 작업을 할 수 없다.</li><li><strong>GameNode → DB: 보상 트랜잭션.</strong> 처치 기록, 경험치, 드롭 행, 영수증을 함께 쓴다.</li><li><strong>DB → GameNode: 커밋.</strong> 모두 확정되거나 하나도 확정되지 않는다.</li><li><strong>GameNode → 브라우저: CombatFull(드롭).</strong> 커밋 결과를 다음 0에서 적용한 뒤에야 바닥의 드롭이 보인다.</li><li><strong>브라우저 → GameNode: DropPickup(작업 ID).</strong> 주우려는 드롭의 ID와 이번 요청의 ID를 보낸다.</li><li><strong>GameNode → DB: 줍기 트랜잭션.</strong> "아직 주인이 없을 때만" 주인을 적고, 같은 트랜잭션에서 가방에 넣고 영수증을 남긴다. 결과는 커밋 뒤에 돌려준다.</li></ol></figure>
 
-<h2 id="setup">선행 개념과 실행 상태</h2>
+<h2 id="setup"><span class="section-no">6.3</span> 선행 개념과 실행 상태</h2>
+<p>이 장부터 시작하면 <a href="index.html#first-run">처음 준비</a>까지 마친다. 아래 명령은 기존 실습 DB를 유지한다.</p>
 <p>3장의 공격 흐름과 4장의 페이즈를 안다고 가정한다. 필요한 개념은 <dfn id="term-1">멱등성</dfn>(idempotency)이다. 같은 요청을 여러 번 처리해도 효과는 한 번이어야 한다는 성질이며, 보통 요청마다 ID를 두고 처리 결과를 그 ID로 남긴다.</p>
 <aside class="easy">
 <ul>
@@ -39,12 +41,11 @@
 <li><strong>보상 ID.</strong> 처치 하나에 붙이는 이름표다. 저장을 몇 번 다시 시도해도 이름표가 같으면 DB가 "이미 지급했다"를 알아본다.</li>
 </ul>
 </aside>
-<pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
+<pre class="short-code" tabindex="0"><code># 실행: PowerShell, 저장소 루트
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/reset-practice-db.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1</code></pre>
 
-<h2 id="predict">예상해 보기</h2>
+<h2 id="predict"><span class="section-no">6.4</span> 예상해 보기</h2>
 <ol>
 <li>몬스터는 누구를 쫓아갈까? 가장 많이 때린 사람인가, 가장 가까운 사람인가?</li>
 <li>혼자 80%를 때린 사람과 20%를 때린 사람이 받는 경험치는 8:2일까?</li>
@@ -59,7 +60,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1</code>
 </ol>
 </details>
 
-<h2 id="read">실제 코드 읽기</h2>
+<h2 id="read"><span class="section-no">6.5</span> 실제 코드 읽기</h2>
 <h3 id="ai">몬스터: B에서 가까운 상대를 고른다</h3>
 <figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.GameNode/CombatSystem.cs">src/Server/SirupSaga.GameNode/CombatSystem.cs</a> 305–318행 · 기준 <code>866ec080</code> · 생략: 이동과 접촉 피해</figcaption><pre tabindex="0"><code><span class="line" data-ln="305"><span class="k">public</span> <span class="k">static</span> <span class="k">void</span> StepMob(CombatMob mob, IReadOnlyList&lt;CombatFighter&gt; neighboringFighters, <span class="k">long</span> tick)</span>
 <span class="line" data-ln="306">{</span>
@@ -369,12 +370,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1</code>
 </figure>
 </details>
 
-<h2 id="fail">실패 재현</h2>
+<h2 id="fail"><span class="section-no">6.6</span> 실패 재현</h2>
 <h3 id="same-target">동시에 때리기</h3>
 <p>두 창으로 같은 달팽이를 때려 본다. 한쪽이 처치한 직후의 공격은 <code>TargetDead</code>가 된다. 경험치 표시가 예상과 맞는지 위의 60% 규칙으로 계산해 본다.</p>
 <h3 id="pickup-race">같은 드롭과 가득 찬 가방</h3>
 <p>드롭은 처음 30초 동안 주인만 주울 수 있고, 그 뒤로는 생긴 지 120초가 되어 사라질 때까지 누구나 주울 수 있다. 도구는 A의 기타 탭 24칸을 채운 채 접속시키고, A가 잡아 떨어진 아이템과 메소로 다음을 확인한다. 드롭이 나올 때까지 사냥하므로 1~2분 걸린다.</p>
-<pre tabindex="0"><code># 실행: 저장소 루트, start-local.ps1로 띄운 상태
+<pre class="short-code" tabindex="0"><code># 실행: 저장소 루트, start-local.ps1로 띄운 상태
 dotnet run --project tools/SirupSaga.PracticeClient -- pickup</code></pre>
 <div class="table-wrap" role="region" tabindex="0" aria-label="표 5"><table>
 <thead><tr><th scope="col">한 일</th><th scope="col">결과</th><th scope="col">그대로여야 하는 값</th></tr></thead>
@@ -390,7 +391,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- pickup</code></pre>
 
 <h3 id="party-change">파티가 바뀐 뒤의 처치</h3>
 <p>분배 대상은 처치 다음 0에서 그 시점의 파티와 같은 맵의 접속자로 정한다. 탈퇴하거나 다른 맵에 있던 사람에게 가지 않는지 확인한다.</p>
-<pre tabindex="0"><code># 실행: 저장소 루트, start-local.ps1로 띄운 상태
+<pre class="short-code" tabindex="0"><code># 실행: 저장소 루트, start-local.ps1로 띄운 상태
 dotnet run --project tools/SirupSaga.PracticeClient -- party</code></pre>
 <div class="table-wrap" role="region" tabindex="0" aria-label="표 6"><table>
 <thead><tr><th scope="col">처치 때의 상태</th><th scope="col">A의 경험치</th><th scope="col">B의 경험치</th></tr></thead>
@@ -404,18 +405,17 @@ dotnet run --project tools/SirupSaga.PracticeClient -- party</code></pre>
 <p>3을 둘로 나눈 나머지 1은 캐릭터 ID가 작은 쪽이 받는다. 도구는 실행할 때마다 캐릭터를 새로 만들므로 어느 쪽인지는 실행마다 바뀔 수 있다. 예약과 커밋 사이에 구성원이 바뀌는 좁은 구간은 저장 트랜잭션이 친구·파티 기록의 revision과 구성원 확인으로 거절하고(<code>SocialDbChecks</code>), 서버는 원래 기여분에서 새 구성으로 다시 계산해 저장한다. 실행 서버에서 그 타이밍을 만들어 보지는 않았다.</p>
 
 <h3 id="replay">같은 공격을 다시 보내기</h3>
-<pre tabindex="0"><code># 실행
+<pre class="short-code" tabindex="0"><code># 실행
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 $env:SIRUP_TRACE_ATTACK = '1'
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1
 dotnet run --project tools/SirupSaga.PracticeClient -- trace --scenario replay</code></pre>
-<p>두 번째 접수는 <code>Replay</code>이고 몬스터 HP는 한 번만 줄어든다.</p>
+<p>여기서는 첫 판정 뒤 같은 공격을 보냈으므로 <code>Replay</code>다. HP는 한 번만 줄어든다. <a href="03-gateway.html#retry">판정 전과 기록이 밀려난 뒤</a>에는 접수 이름이 달라진다.</p>
 
 <h3 id="add-skill">스킬을 추가해 두 사람이 함께 쓰기</h3>
 <p>서버 코드를 바꾸지 않고 규칙 데이터만 늘려 초보자용 근접 공격 스킬 <code>PebbleStrike</code>를 만든다. 고정 피해 5, 재사용 대기 3초, MP 2다. 운영 <code>content</code>는 그대로 두고 <code>.runtime</code> 아래의 후보를 서버에 물린다.</p>
 <pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/reset-practice-db.ps1
 node tools/exercises/add-skill.mjs --out .runtime/exercise/skill
 node tools/content/verify-content.mjs .runtime/exercise/skill
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -ContentRoot .runtime/exercise/skill
@@ -431,7 +431,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- skill</code></pre>
 <span class="line" data-ln="27">  <span class="c">// 원본에 없는 자체 실습 스킬이다. verify-content는 .runtime 아래 후보에서만 이 origin을 받는다.</span></span>
 <span class="line noted" data-n2 data-ln="❷ 28">  origin: <span class="s">'exercise'</span>, missing: [<span class="s">'6장 실습용 자체 스킬이다.'</span>],</span>
 <span class="line" data-ln="29">});</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 비용, 대기, 사거리는 데이터다. 서버는 이 값을 읽어 검증하고 저장한다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 실습용 자체 제작임을 표시한다. 운영 content 검사는 이 값을 받지 않는다.</li></ol></figure>
-<p>같은 후보 경로가 이미 있으면 스크립트는 덮어쓰지 않는다. <code>--out</code>에 새 경로를 주거나 <code>.runtime/exercise/skill</code>을 지운다. 관찰할 결과는 다음과 같다.</p>
+<p>같은 후보 경로가 이미 있으면 스크립트는 덮어쓰지 않는다. 기존 후보를 쓸 때는 생성 명령을 건너뛴다. 새 후보는 아래 변형 실습처럼 경로를 따로 정한다. 관찰할 결과는 다음과 같다.</p>
 <div class="table-wrap" role="region" tabindex="0" aria-label="표 7"><table>
 <thead><tr><th scope="col">한 일</th><th scope="col">결과</th><th scope="col">이유</th></tr></thead>
 <tbody>
@@ -446,7 +446,14 @@ dotnet run --project tools/SirupSaga.PracticeClient -- skill</code></pre>
 </table></div>
 <p>A와 B 가운데 누가 먼저 반영되는지는 실행마다 다를 수 있다. 브라우저의 스킬 창에서 배우고 쓰는 경로는 이 실습에 넣지 않았다. 확인 도구는 접속 전에 실습 DB에 배운 상태를 직접 넣는다.</p>
 
-<h2 id="pitfalls">흔한 실수와 설계 이유</h2>
+<h3 id="skill-cost">변형 실습 · 한 번 쓰는 데 MP가 3이라면</h3>
+<p>같은 스킬을 다시 보낼 때 비용도 두 번 빠질까? 별도 복사본의 <code>tools/exercises/add-skill.mjs</code>에서 1901의 <code>mpCost: 2</code>만 3으로 바꾼다. 위의 스킬 실습을 다시 하되 생성·검사·서버 시작에 쓰는 후보 경로 세 곳을 모두 <code>.runtime/exercise/skill-mp3</code>으로 바꾼다. 확인 도구도 같은 후보를 읽도록 아래처럼 경로를 지정한다.</p>
+<pre class="short-code" tabindex="0"><code># 실행 · MP 3 후보를 서버와 같은 경로에서 읽는다
+dotnet run --project tools/SirupSaga.PracticeClient -- skill --content .runtime/exercise/skill-mp3</code></pre>
+<p>결과는 <code>.runtime/skill.md</code>에도 남는다.</p>
+<p>확인 도구의 ‘A의 같은 요청을 다시 전송’ 행에서 예상과 관찰을 나란히 본다. 처음에는 <a href="../../tools/SirupSaga.PracticeClient/SkillScenario.cs">SkillScenario.cs</a>의 <code>MpCost</code>가 아직 2라서 실패가 예상된다. 관찰한 소비량이 <strong>3 → 3</strong>인지 먼저 본다. 3 → 6이면 재전송에서 비용이 두 번 빠진 것이다.</p>
+<p>규칙과 관찰이 맞을 때만 도구의 기대값을 3으로 고쳐 다시 실행한다. 고정 피해 5와 재사용 3초는 그대로여야 한다. 이 표로는 브라우저의 MP 표시까지 바뀌었는지 확인할 수 없다.</p>
+<h2 id="pitfalls"><span class="section-no">6.7</span> 흔한 실수와 설계 이유</h2>
 <aside class="pitfall">
 <ul>
 <li><strong>클라이언트가 보낸 피해·좌표로 판정한다.</strong> 패킷을 고치면 누구든 한 방에 잡는다. 받는 것은 의도(대상, 방향)뿐이어야 한다.</li>
@@ -460,7 +467,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- skill</code></pre>
 <p><strong>죽음은 먼저 알리고 보상은 저장 뒤에 보여 준다.</strong> 타격감은 빨라야 하고 자산은 틀리면 안 된다. 그 대가로 저장 전에 GameNode가 죽으면 화면에서 본 처치의 보상이 없을 수 있다. 저장이 끝나기 전에는 몬스터도 다시 나타나지 않는다(<code>KillResolved</code>가 되어야 재생성 시간을 센다).</p>
 </aside>
 
-<h2 id="apply">내 게임을 만들 때</h2>
+<h2 id="apply"><span class="section-no">6.8</span> 내 게임을 만들 때</h2>
 <aside class="apply">
 <p><strong>가져갈 원칙</strong></p>
 <ol>
@@ -473,7 +480,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- skill</code></pre>
 <p><strong>작은 게임이면 생략해도 되는 것</strong>: 한 thread 루프라면 section 그래프, 파티가 없으면 파티 revision 확인, GameNode가 하나뿐이면 노드·맵 점유 검사. 조건부 갱신과 영수증은 규모가 작아도 남긴다.</p>
 </aside>
 
-<h2 id="fix">수정과 대안 비교</h2>
+<h2 id="fix"><span class="section-no">6.9</span> 수정과 대안 비교</h2>
 <div class="table-wrap" role="region" tabindex="0" aria-label="표 8"><table>
 <tr><th scope="col">선택</th><th scope="col">지금</th><th scope="col">대안과 차이</th></tr>
 <tr><td>경험치 배분</td><td>60% 기준의 전액/4분의 1</td><td>피해 비율: 직관적이지만 1 미만 경험치의 반올림 규칙이 필요하다</td></tr>
@@ -482,7 +489,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- skill</code></pre>
 <tr><td>처치 알림</td><td>저장 전에 알림</td><td>저장 뒤 알림: 응답이 증거가 되지만 저장 지연이 타격감에 그대로 드러난다</td></tr>
 </table></div>
 
-<h2 id="task">독립 과제와 해설</h2>
+<h2 id="task"><span class="section-no">6.10</span> 독립 과제와 해설</h2>
 <ol>
 <li>HP 8 달팽이를 A가 5, B가 3 때려 처치했다. 파티가 아닐 때 각자 받는 경험치는? 파티일 때는?</li>
 <li>위의 스킬을 후보가 아니라 운영 <code>content</code>에 정식으로 넣으려면 어느 파일들이 바뀌고, 무엇을 확인해야 하는가?</li>
@@ -497,7 +504,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- skill</code></pre>
 </ol>
 </details>
 
-<h2 id="check">스스로 확인</h2>
+<h2 id="check"><span class="section-no">6.11</span> 스스로 확인</h2>
 <details>
 <summary>브라우저의 <code>AttackUse</code>에 피해 값이 없는 이유는?</summary>
 <p>클라이언트는 사용자가 고칠 수 있다. 피해, 대상까지의 거리, 공격 간격을 모두 서버의 값으로 정해야 조작이 결과에 닿지 않는다.</p>

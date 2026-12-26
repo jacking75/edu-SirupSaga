@@ -1,0 +1,108 @@
+<p class="lead">“껍질 두 개를 건넸는데 포션이 없어요.” 이 말을 들은 사람이 가장 먼저 해야 할 일은 무엇일까? 같은 문장으로 들어온 네 신고를 한 건씩 조사해 답장을 쓴다.</p>
+
+<h2 id="desk">열어 볼 기록을 먼저 정한다</h2>
+<p>게임을 켜지 않고 시작한다. 이 장의 <a href="labs/Report.mjs">실습 자료</a>는 조사 연습을 위해 만든 <dfn>합성 기록</dfn>이다. 가·나·다·라는 가상의 캐릭터다. 뒤에서 실제 게임의 기록을 읽을 때는 자료에 없는 필드를 지어내지 않는다.</p>
+<pre><code>node docs/book/labs/Report.mjs 가 37</code></pre>
+<pre><code>가 화면 8 요청 37 대기 버전 41 · 껍질 4 · 포션 0
+가 틱 90 요청 37 접수 틱 601 · 반납
+가 DB 5 요청 37 확정 버전 42 · 껍질 2 · 포션 1
+가 연결 2 요청 37 종료 보내기 도중 연결 종료
+가 화면 9 요청 37 재입장 버전 42 · 껍질 2 · 포션 1</code></pre>
+<p>화면 8과 화면 9는 같은 기록원의 앞뒤다. DB 5는 DB 자체의 순번이다. 5가 8보다 작다는 이유로 DB가 화면보다 먼저였다고 정렬하지 않는다. 이 자료는 서로 다른 시계의 절대 시각을 제공하지 않는다.</p>
+<table><caption>한 줄에서 답하는 질문은 하나씩이다</caption>
+<tr><th>기록</th><th>확인 가능한 사실</th><th>더 필요한 자료</th></tr>
+<tr><td>처음 화면</td><td>가방 41을 봤다</td><td>서버의 최신 가방</td></tr>
+<tr><td>틱 접수</td><td>반납 요청이 도착했다</td><td>판정과 저장</td></tr>
+<tr><td>DB 확정</td><td>보상 한 개가 생겼다</td><td>그 뒤 소비 여부</td></tr>
+<tr><td>연결 종료</td><td>전송 중 끊겼다</td><td>마지막으로 표시한 버전</td></tr>
+<tr><td>재입장 화면</td><td>가방 42가 보였다</td><td>그 뒤 행동</td></tr>
+</table>
+<h3>가에게 보내는 첫 답장</h3>
+<blockquote>요청하신 반납에서 껍질 두 개가 차감되고 포션 한 개가 지급된 것을 확인했다. 다시 입장한 화면에도 포션 한 개가 표시됐다. 이후에 수량이 달라졌다면 마지막으로 포션을 본 시점부터 이어서 확인하겠다.</blockquote>
+<p>연결이 끊겼다는 사실은 있지만 사용자가 어떤 문장을 어느 순간 읽었는지는 모른다. ‘화면에 성공 안내가 분명히 떴다’는 문장을 답장에 넣지 않는다.</p>
+
+<h2 id="missing">DB 한 줄을 가리면 결론이 바뀔까?</h2>
+<pre><code>node docs/book/labs/Report.mjs 가 37 DB</code></pre>
+<p>마지막 인자는 빼고 읽을 자료의 이름이다. 화면 41과 42의 차이는 여전히 보인다. 요청 37의 저장 기록이 없다면 다른 작업이 같은 변화를 만들었을 가능성을 지우기 어렵다.</p>
+<details><summary>가려야 결론이 달라지는 자료를 한 가지 더 찾는다.</summary><p>화면 자료를 가리면 서버 지급은 확인할 수 있지만 재입장에서 실제로 무엇을 보았는지는 답할 수 없다. 확인한 사실의 범위가 달라질 때마다 답장의 마지막 문장도 바뀐다.</p></details>
+<excerpt src="docs/book/labs/Report.mjs" start="1" lines="16" digest="c3ce8d79aa950af9"><note at="inventory_full">같은 37을 쓰는 두 캐릭터가 있다. 실습 자료에서 캐릭터 이름을 조건에서 빼면 한 주문이 승인과 거절을 모두 받은 것처럼 보인다.</note></excerpt>
+<excerpt src="docs/book/labs/Report.mjs" start="17" lines="7" digest="76fdf37c0b9423c3"><note at="source === omit">캐릭터를 고른 뒤 번호로 좁히고 특정 기록을 가린다. 원자료를 수정하지 않아도 가설 하나를 시험할 수 있다.</note></excerpt>
+
+<h2 id="refused">두 번째 신고에서 바뀌지 않은 값</h2>
+<pre><code>node docs/book/labs/Report.mjs 나 37</code></pre>
+<p>껍질은 두 개에서 두 개로, 포션은 0개에서 0개로 남았다. 가방 버전도 9로 같다. 요청 결과에는 <code>inventory_full</code>이 있다. ‘아이템이 사라졌다’는 말은 사용자가 기대한 변화가 없었다는 뜻일 수도 있다.</p>
+<blockquote>보상을 넣을 공간이 부족해 반납이 거절됐다. 껍질 두 개는 그대로 남아 있다. 포션이 들어갈 가방 칸을 비운 뒤 장인에게 다시 말을 걸어 완료할 수 있다.</blockquote>
+<h3>다른 가설을 지우는 순서</h3>
+<p>수량만 같으면 한 번 빼고 한 번 돌려준 경우도 가능하다. 같은 버전의 화면 한 쌍과 같은 요청의 거절 기록을 함께 보고 나서야 ‘이 작업에서 차감되지 않았다’는 판단을 지지할 수 있다. 거절 이전에 이미 포션이 없었다는 사실까지 같은 사건으로 설명하지 않는다.</p>
+
+<h2 id="unknown">세 번째 신고에는 답을 남겨 둔다</h2>
+<pre><code>node docs/book/labs/Report.mjs 다 38</code></pre>
+<pre><code>다 틱 71 요청 38 접수 틱 817 · 반납
+다 연결 1 요청 38 종료 연결 종료</code></pre>
+<table><caption>지금 보이는 두 줄과 모두 양립하는 경우</caption>
+<tr><th>가능한 경우</th><th>찾아야 할 것</th></tr>
+<tr><td>저장 전에 요청이 끝남</td><td>처리 중 작업과 최종 결과</td></tr>
+<tr><td>저장한 뒤 응답이 끊김</td><td>확정 영수증과 변경된 가방</td></tr>
+<tr><td>거절 응답을 받지 못함</td><td>거절 코드와 이전 가방</td></tr>
+</table>
+<details><summary>‘기록이 없으므로 지급되지 않았다’의 문제를 설명한다.</summary><p>검색 범위를 잘못 잡았거나 보관 기간이 지났거나 기록 수집에 구멍이 있을 수 있다. 지금 자료로는 세 경로를 구분할 수 없다. 추가 지급 역시 근거가 부족하다.</p></details>
+<blockquote>반납 요청이 서버에 도착했고 연결이 종료된 기록을 확인했다. 지급이 끝났는지는 아직 확인 중이다. 요청 번호를 기준으로 저장 결과와 재접속 후 가방을 대조하겠다.</blockquote>
+
+<h2 id="after">네 번째 신고에서 검색 범위를 한 번 넓힌다</h2>
+<pre><code>node docs/book/labs/Report.mjs 라 39
+node docs/book/labs/Report.mjs 라</code></pre>
+<p>39번만 보면 포션을 받았다. 같은 캐릭터로 범위를 넓히면 DB 순번 14와 15가 이어진다. 39번이 버전 11에 포션을 하나 더했고 40번이 버전 12에서 하나를 사용했다. 화면이 본 것은 12다.</p>
+<ol class="flow"><li><b>39번</b>지급 확정<br>포션 1</li><li><b>40번</b>소비 확정<br>포션 0</li><li><b>화면</b>버전 12<br>포션 0</li></ol>
+<blockquote>반납으로 받은 포션 한 개가 다음 작업에서 사용됐다. 그 뒤 가방에는 0개로 표시됐다. 사용 요청이 뜻밖이었다면 그 작업을 따로 확인하겠다.</blockquote>
+<p>기록의 ‘소비’만으로 직접 단축키를 눌렀는지, 자동 소비 기능이었는지는 알 수 없다. 증거가 대답할 수 있는 범위까지만 쓴다.</p>
+
+<h2 id="db">진짜 게임에서는 무엇으로 찾는가</h2>
+<p>앞의 짧은 37번을 실제 게임 ID로 착각하지 않는다. NPC 요청에는 전체 <code>OperationId</code>가 있다. 캐릭터를 확인하고 같은 ID로 대화 열기와 사용을 구분한다. 조회용 복사본에 다음 질의를 준비한다. <code>@id</code>와 <code>@character</code>에는 조사 대상의 식별자를 매개변수로 전달한다.</p>
+<pre><code>SELECT OperationId, Kind, CreatedAt, ResultJson
+FROM NpcOperations
+WHERE OperationId = @id AND CharacterId = @character;</code></pre>
+<excerpt src="src/Server/SirupSaga.Persistence/NpcRepository.cs" start="14" lines="16" digest="4c21257f5470dbd9"><note at="ResultJson">같은 ID에서 캐릭터, 요청 종류와 요청 내용이 일치하는지 확인한다. 행이 존재한다는 사실만으로 성공을 선언하면 거절도 성공으로 셀 수 있다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.Persistence/NpcRepository.cs" start="31" lines="12" digest="120735d78476bcc5"><note at="FindNpcOperationAsync">작업 하나를 찾는 함수다. 결과에 담긴 당시의 상태와 지금의 가방은 시점이 다를 수 있다.</note></excerpt>
+<h3>틱에서 대화 조건에 걸린 경우</h3>
+<excerpt src="src/Server/SirupSaga.GameNode/FrameNpc.cs" start="39" lines="23" digest="510d8253660412d7"><note at="NpcCurrentActor">NPC가 여전히 같은 대상인지, 거리와 대화 조건이 맞는지 본다. 처리 중인 작업과 같은 요청인지도 살핀다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.GameNode/FrameNpc.cs" start="101" lines="28" digest="b56f6d62cf32f8d2"><note at="NpcAvailable">현재 대화를 사용하기 전에 접속, 대화 진행 단계와 배우의 상태를 확인한다. 거절이 어디에서 났는지 알아야 DB에 어떤 기록을 기대할 수 있을지 결정할 수 있다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.GameNode/FrameNpc.cs" start="129" lines="13" digest="e86bf42dcead9399"><note at="QueryNpcAsync">조회는 처음의 의도를 함께 보낸다. 같은 번호라는 이유만으로 다른 작업의 결과를 가져오지 않게 한다.</note></excerpt>
+<h3>DB가 성공했는데도 화면에 남지 않을 때</h3>
+<excerpt src="src/Server/SirupSaga.GameNode/FrameNpc.cs" start="202" lines="40" digest="b09165fc55a08443"><note at="query.Snapshot">조회 결과와 방금 실행한 작업 결과가 서로 다른 가지에서 처리된다. 지금 접속에 설치하는 상태와 기존 요청의 판정이 어디에서 갈리는지 본다.</note></excerpt>
+<excerpt src="src/Server/SirupSaga.GameNode/FrameNpc.cs" start="354" lines="23" digest="4badd81ddc793960"><note at="reply.InventoryRevision">응답에 붙이는 가방 버전을 찾는다. 상태가 여러 묶음으로 전송되면 결과가 먼저 도착했을 때 화면에는 아직 예전 가방이 보일 수 있다.</note></excerpt>
+
+<h2 id="browser">재접속 전에 브라우저가 기억하는 것</h2>
+<p>마지막 클릭을 복구할 단서는 브라우저에도 있다. 이 기록을 확정 영수증처럼 읽으면 위험하다. 버튼을 누른 의도와 서버가 적용한 결과를 각각 다른 칸에 기록한다.</p>
+<excerpt src="client/src/game/state/PendingOperation.ts" start="6" lines="27" digest="0e3462b3dd0a5b2f"><note at="operationId">작업의 번호, 전송 시점, 결과가 갖는 역할을 읽는다. 보낸 적이 있다는 표시만으로 서버 도달 여부를 판단할 수 없다.</note></excerpt>
+<excerpt src="client/src/game/state/PendingOperation.ts" start="36" lines="28" digest="4f4e4d219b5a77df"><note at="restore">새 접속에서 복원한 미결 요청과 새로 시작한 요청을 구분한다. 같은 캐릭터를 기준으로 찾아야 한다.</note></excerpt>
+<excerpt src="client/src/game/state/PendingOperation.ts" start="65" lines="35" digest="d52b13d1109c0e84"><note at="handlers.stalled">조회 제한에 이르러도 성공이나 실패가 저절로 확정되지 않는다. 해결한 작업을 지우는 함수와 대기 타이머를 끄는 함수를 구분한다.</note></excerpt>
+<excerpt src="client/src/game/state/PendingOperation.ts" start="102" lines="35" digest="d2a3bf229ec4e419"><note at="localStorage.getItem">새로고침 뒤 조사할 단서다. 서버 저장 결과를 확인하기 전에 사용자의 브라우저 자료를 일괄 초기화하면 단서를 잃는다.</note></excerpt>
+
+<h2 id="trace">틱과 요청을 엮는 도구를 빌린다</h2>
+<p>3장의 공격 추적은 공격 한 건을 읽는 도구다. NPC 사용은 추적하는 ID가 다르다. 조사에서 빌리는 것은 여러 기록원에서 같은 사건을 찾는 방법이다. 다음 명령은 <a href="03-gateway.html">3장</a>처럼 개인 실습 서버를 시작하기 전에 환경 변수를 둔 경우에 사용한다.</p>
+<pre><code>$env:SIRUP_TRACE_ATTACK = &#x27;1&#x27;
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1
+dotnet run --project tools/SirupSaga.PracticeClient -- trace --scenario replay</code></pre>
+<excerpt src="src/Server/SirupSaga.Transport/AttackTrace.cs" start="5" lines="13" digest="b06d54ab530897f7"><note at="ATTACKTRACE">실제 추적 한 줄에 기록하는 항목을 확인한다. 접속용 입장권이나 인증 내용을 조사 보고서에 넣을 이유는 없다.</note></excerpt>
+<excerpt src="tools/SirupSaga.PracticeClient/TraceScenario.cs" start="12" lines="26" digest="f58b2f25d2ec9b68"><note at="AttackId">클라이언트에서 기록할 때 요청과 응답이 같은 공격에 관한 것인지 확인한다. 대기 시간만 비슷하다고 같은 사건으로 묶지 않는다.</note></excerpt>
+<excerpt src="tools/SirupSaga.PracticeClient/TraceScenario.cs" start="38" lines="19" digest="c927e2bb072afe7b"><note at="Render">반복된 공격에는 같은 ID가 등장할 수 있다. ID가 같다고 관찰 행을 한 줄로 줄이면 재전송 전후를 잃는다.</note></excerpt>
+<excerpt src="tools/SirupSaga.PracticeClient/TraceScenario.cs" start="91" lines="19" digest="375cfdd1c45dcb41"><note at="wanted.Contains">전체 ID를 기준으로 서버 기록을 거른다. 정규식에 맞지 않거나 파일이 없으면 결과 표에서 빠진다. 표에 없다는 말과 실행되지 않았다는 말은 다르다.</note></excerpt>
+<excerpt src="tools/SirupSaga.PracticeClient/TraceScenario.cs" start="111" lines="15" digest="e6e6e2d21a759a93"><note at="Stopwatch.Frequency">첫 기록과의 차이를 밀리초로 바꾼다. 같은 PC에서 얻은 시간 기준이라는 전제를 다른 기계로 확장하지 않는다.</note></excerpt>
+
+<h2 id="write">조사서 한 장을 완성한다</h2>
+<section class="exercise">
+<h3>기록을 가리고 동료에게 건넨다</h3>
+<pre><code>node docs/book/labs/Report.mjs 라 &quot;*&quot; DB</code></pre>
+<p>나타난 화면 한 줄만으로 첫 답장을 쓴다. 이후 DB 자료를 열고 두 번째 답장을 쓴다. 달라진 문장 옆에 정확히 어떤 행 때문에 바꿨는지 적는다.</p>
+</section>
+<table><caption>조사서의 빈칸을 채우는 예</caption>
+<tr><th>항목</th><th>라에 대해 적을 내용</th></tr>
+<tr><td>신고</td><td>반납 뒤 포션이 보이지 않음</td></tr>
+<tr><td>조사 범위</td><td>라의 요청 39와 이후 40, 가방 11~12</td></tr>
+<tr><td>확인</td><td>지급 1, 소비 1, 표시 0</td></tr>
+<tr><td>미확인</td><td>소비를 시작한 입력 경로</td></tr>
+<tr><td>처리</td><td>재지급 없이 소비 경로 확인</td></tr>
+<tr><td>재발 방지</td><td>가방 변경 내역에 원인과 요청 번호를 함께 표시하는 방안 검토</td></tr>
+</table>
+<details><summary>검토자가 한 줄만 지운다면 무엇을 지울까?</summary><p>‘사용자가 실수로 눌렀다’처럼 기록이 증명하지 못하는 문장을 지운다. 반대로 조사에 남아야 할 것은 증거를 다시 찾을 수 있는 번호와 아직 답하지 못한 질문이다.</p></details>
+<p>마지막 과제에서는 같은 방법으로 두 사람의 기록을 맞춘다. 한 사람의 가방에서 껍질이 사라졌을 때 다른 사람의 가방과 공동 보관도 함께 확인해야 한다.</p>

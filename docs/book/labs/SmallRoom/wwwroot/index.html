@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>둘이 걷는 방</title>
+<style>
+body {max-width:42rem;margin:10vh auto;padding:1.2rem;font:18px/1.7 system-ui;color:#173346}
+#road {margin:2rem 2rem 1rem;border-bottom:3px solid #9ab2c3}
+.track {height:4rem;position:relative}
+.person {position:absolute;transform:translateX(-50%);white-space:nowrap;font-weight:bold;color:#805123}
+.me {color:#00655b}
+button {font:inherit;padding:.5rem 1rem;touch-action:none}
+</style>
+<h1>둘이 걷는 방</h1>
+<p>창을 하나 더 연다. 방향키나 아래 단추를 누르고 있으면 내 번호가 움직인다.</p>
+<div id="road"></div>
+<p id="status" role="status">연결 중</p>
+<button data-key="L">← 왼쪽</button>
+<button data-key="R">오른쪽 →</button>
+<p id="numbers"></p>
+<script>
+const socket = new WebSocket("ws://" + location.host + "/room");
+const statusText = document.querySelector("#status");
+const road = document.querySelector("#road");
+const numbers = document.querySelector("#numbers");
+let held = "S";
+function input(key) {
+  if (socket.readyState !== WebSocket.OPEN || key === held) return;
+  held = key;
+  socket.send(key);
+}
+const keys = { ArrowLeft: "L", ArrowRight: "R" };
+window.onkeydown = e => { if (!e.repeat && keys[e.key]) input(keys[e.key]); };
+window.onkeyup = e => { if (keys[e.key] === held) input("S"); };
+window.onblur = () => input("S");
+for (const button of document.querySelectorAll("button")) {
+  button.onpointerdown = e => {
+    button.setPointerCapture(e.pointerId);
+    input(button.dataset.key);
+  };
+  button.onlostpointercapture = () => input("S");
+}
+
+let full = false;
+socket.onmessage = e => {
+  if (e.data === "full") {
+    full = true;
+    statusText.textContent = "두 자리 모두 사용 중이다. 한 창을 닫은 뒤 새로고침한다.";
+    return;
+  }
+  const [tick, me, ...pairs] = e.data.split(" ");
+  statusText.textContent = "내 번호 " + me + " · 현재 " + pairs.length + "명";
+  numbers.textContent = "틱 " + tick + " · 번호와 좌표 " + pairs.join(" / ");
+  const tracks = pairs.map(pair => {
+    const [id, x] = pair.split(",");
+    const track = document.createElement("div");
+    const marker = document.createElement("span");
+    track.className = "track";
+    marker.className = id === me ? "person me" : "person";
+    marker.textContent = (id === me ? "● 나 " : "◆ 상대 ") + id;
+    marker.style.left = x + "%";
+    track.append(marker);
+    return track;
+  });
+  road.replaceChildren(...tracks);
+};
+socket.onclose = () => {
+  if (!full) statusText.textContent = "연결 종료 · 새로고침해 다시 들어간다.";
+};
+</script>
+</html>

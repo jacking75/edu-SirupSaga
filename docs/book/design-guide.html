@@ -11,13 +11,13 @@
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header>
 <a href="index.html">한 번의 공격이 저장되기까지 — C#으로 만드는 온라인 RPG 서버</a>
-<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다" aria-label="1장 두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권" aria-label="2장 캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행" aria-label="3장 패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권" aria-label="4장 한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계" aria-label="5장 보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격" aria-label="6장 마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답" aria-label="7장 사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵" aria-label="8장 주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서" aria-label="9장 느린 틱을 찾아서">9</a></li></ol></nav>
+<nav aria-label="장 목록"><ol><li><a href="01-first-session.html" title="두 창에서 만나다" aria-label="1장 두 창에서 만나다">1</a></li><li><a href="02-entry.html" title="캐릭터의 입장권" aria-label="2장 캐릭터의 입장권">2</a></li><li><a href="03-gateway.html" title="패킷 한 개의 여행" aria-label="3장 패킷 한 개의 여행">3</a></li><li><a href="04-task-graph.html" title="한 틱의 소유권" aria-label="4장 한 틱의 소유권">4</a></li><li><a href="05-movement-aoi.html" title="보이는 세계의 경계" aria-label="5장 보이는 세계의 경계">5</a></li><li><a href="06-combat.html" title="마지막 일격" aria-label="6장 마지막 일격">6</a></li><li><a href="07-persistence.html" title="사라진 응답" aria-label="7장 사라진 응답">7</a></li><li><a href="08-handoff.html" title="주인이 바뀌는 맵" aria-label="8장 주인이 바뀌는 맵">8</a></li><li><a href="09-performance.html" title="느린 틱을 찾아서" aria-label="9장 느린 틱을 찾아서">9</a></li><li><a href="10-collection.html" title="숲 마을의 작은 부탁" aria-label="10장 숲 마을의 작은 부탁">10</a></li><li><a href="11-room.html" title="둘이 걷는 방" aria-label="11장 둘이 걷는 방">11</a></li><li><a href="12-pressure.html" title="한 사람만 느릴 때" aria-label="12장 한 사람만 느릴 때">12</a></li><li><a href="13-exchange.html" title="둘이 동의한 거래" aria-label="13장 둘이 동의한 거래">13</a></li><li><a href="14-upgrade.html" title="어제의 캐릭터로 접속하기" aria-label="14장 어제의 캐릭터로 접속하기">14</a></li><li><a href="15-report.html" title="사라진 아이템을 찾습니다" aria-label="15장 사라진 아이템을 찾습니다">15</a></li><li><a href="16-party.html" title="두 사람이 모으고 한 사람이 건넨다" aria-label="16장 두 사람이 모으고 한 사람이 건넨다">16</a></li></ol></nav>
 </header>
 <main id="main">
 <h1>이런 게임 서버 만들기</h1>
 
 
-<p class="lead">아홉 장을 읽고 "그래서 내 2D 온라인 RPG 서버는 무엇부터 만들지?"라는 질문이 남았다면 이 쪽을 옆에 펼쳐 놓는다. 만드는 순서, 반복해서 쓰는 설계, 저장 위치, 출시 전 점검, 코드 위치를 한곳에 모은 설계 참고서다.</p>
+<p class="lead">1부를 읽고 "그래서 내 2D 온라인 RPG 서버는 무엇부터 만들지?"라는 질문이 남았다면 이 쪽을 옆에 펼쳐 놓는다. 만드는 순서, 반복해서 쓰는 설계, 저장 위치, 출시 전 점검, 코드 위치를 한곳에 모은 설계 참고서다.</p>
 
 <nav class="toc" aria-label="이 부록의 차례"><ol>
 <li><a href="#use">지금 하는 일에 맞춰 펴 보기</a></li>
@@ -73,14 +73,21 @@
 </ol>
 </figure>
 
-<p>아래의 "저장소에서 보기" 명령은 서버를 띄운 상태에서 실행한다. 처음이면 <a href="index.html#first-run">처음 한 번</a>을 먼저 한다.</p>
-<pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
-dotnet build SirupSaga.slnx
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/reset-practice-db.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBuild</code></pre>
+<p>각 단계의 “저장소에서 보기”는 <a href="index.html#first-run">처음 준비</a>와 <a href="index.html#resume">로컬 서버 시작</a>을 마친 뒤 실행한다. 이미 실행 중이면 그대로 둔다.</p>
 
-<h3 id="stage1">1단계: 에코 서버</h3>
+<h3 id="deliverables">내가 쓰는 파일과 다음 단계로 넘어가는 기준</h3>
+<p>아래 파일명은 빈 프로젝트에서 시작할 때의 제안이다. 완성 서버의 파일은 각 단계 아래 ‘저장소에서 보기’에서 찾는다. 각 줄에서 관찰할 결과를 먼저 적고, 그 결과를 확인할 만큼만 만든다.</p>
 <div class="table-wrap" role="region" tabindex="0" aria-label="표 2"><table>
+<tr><th scope="col">단계와 제안 파일</th><th scope="col">통과를 눈으로 확인하는 방법</th><th scope="col">이때까지 미뤄도 되는 것</th></tr>
+<tr><td>1 · Echo.cs</td><td>보낸 37과 52가 각각 돌아온다. <a href="03-gateway.html#roundtrip">왕복 실습</a></td><td>계정과 저장</td></tr>
+<tr><td>2 · Room.cs</td><td>한 창에서 걸으면 다른 창에 새 위치가 보인다.</td><td>공간 분할과 병렬 계산</td></tr>
+<tr><td>3 · Combat.cs</td><td>HP 8에 피해 5를 두 번 주면 처치가 한 번 찍힌다.</td><td>파티 분배</td></tr>
+<tr><td>4 · Collect.cs</td><td>답을 잃고 다시 반납해도 포션은 하나다. <a href="07-persistence.html#collection">수집 실습</a></td><td>여러 DB로 분산</td></tr>
+<tr><td>5 · Channels.cs</td><td>채널 번호만 바꾸면 상대가 사라진다. 같은 번호로 돌아오면 다시 보인다.</td><td>별도 노드로 이동</td></tr>
+<tr><td>6 · Transfer.cs</td><td>인계 후 옛 번호로 쓴 저장은 0행이다.</td><td>실행 중 맵 전체 재배치</td></tr>
+</table></div>
+<h3 id="stage1">1단계: 에코 서버</h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 3"><table>
 <tr><th scope="row">만드는 것</th><td>WebSocket을 받아 보낸 메시지를 돌려주는 서버. 메시지에는 종류 번호와 순번이 든 머리(header)를 붙인다.</td></tr>
 <tr><th scope="row">끝났다는 시험</th><td>① 보낸 것이 그대로 돌아온다 ② 창을 닫으면 서버의 접속 목록에서 사라진다 ③ 정한 크기보다 큰 메시지를 보낸 접속만 끊긴다 ④ 첫 메시지를 보내지 않는 접속은 몇 초 뒤 끊긴다</td></tr>
 <tr><th scope="row">저장소에서 보기</th><td>에코 전용 서버는 없다. 가장 가까운 것은 <code>Hello</code>/<code>HelloResult</code>와 <code>Ping</code>/<code>Pong</code>이다. 수신 루프는 <a href="../../src/Server/SirupSaga.Gateway/GatewaySession.cs">GatewaySession.cs</a>, 머리와 크기 검사는 <a href="../../src/Shared/SirupSaga.Protocol/PacketCodec.cs">PacketCodec.cs</a>(<a href="03-gateway.html">3장</a>)</td></tr>
@@ -88,7 +95,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 </table></div>
 
 <h3 id="stage2">2단계: 방 하나의 이동</h3>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 3"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 4"><table>
 <tr><th scope="row">만드는 것</th><td>50ms(초당 20번)마다 도는 틱 루프, 입력 대기열, 서버가 계산하는 위치, 모두에게 위치 알리기. 브라우저는 누른 키만 보낸다.</td></tr>
 <tr><th scope="row">끝났다는 시험</th><td>① 두 창이 서로의 움직임을 본다 ② 브라우저 코드를 바꿔 좌표를 조작해도 다른 창에는 반영되지 않는다 ③ 틱 번호를 10초 간격으로 두 번 읽으면 약 200 늘어난다 ④ 서버가 입력을 버리면 화면이 서버 위치로 되돌아온다</td></tr>
 <tr><th scope="row">저장소에서 보기</th><td><a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">FrameRuntime.cs</a>의 <code>Loop</code>, <a href="../../src/Server/SirupSaga.GameNode/FrameMovement.cs">FrameMovement.cs</a>, <a href="../../src/Shared/SirupSaga.Physics/PhysicsEngine.cs">PhysicsEngine.cs</a>, <a href="../../client/src/game/sim/PredictionDriver.ts">PredictionDriver.ts</a>. 틱 번호는 <code>http://127.0.0.1:25045/health</code>, ④는 <code>dotnet run --project tools/SirupSaga.PracticeClient -- correction</code>(<a href="05-movement-aoi.html">5장</a>)</td></tr>
@@ -99,7 +106,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 </aside>
 
 <h3 id="stage3">3단계: 전투</h3>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 4"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 5"><table>
 <tr><th scope="row">만드는 것</th><td>몬스터, 공격 간격, 사거리 판정, 처치와 경험치. 요청마다 ID를 붙이고 같은 ID는 한 번만 처리한다.</td></tr>
 <tr><th scope="row">끝났다는 시험</th><td>① 사거리 밖 공격은 거절 이유와 함께 거절된다 ② 같은 요청을 두 번 보내도 피해가 한 번이다 ③ 두 사람이 마지막 일격을 동시에 넣어도 처치가 한 번이다 ④ 공격 간격보다 빨리 보내도 빨라지지 않는다</td></tr>
 <tr><th scope="row">저장소에서 보기</th><td><a href="../../src/Server/SirupSaga.GameNode/FrameCombat.cs">FrameCombat.cs</a>, <a href="../../src/Server/SirupSaga.GameNode/CombatSystem.cs">CombatSystem.cs</a>. <code>dotnet run --project tools/SirupSaga.PracticeClient -- trace --scenario reject</code>, <code>-- trace --scenario replay</code>(<a href="06-combat.html">6장</a>)</td></tr>
@@ -107,7 +114,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 </table></div>
 
 <h3 id="stage4">4단계: 저장</h3>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 5"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 6"><table>
 <tr><th scope="row">만드는 것</th><td>DB 스키마, 틱 밖에서 도는 저장 작업, 작업 ID와 영수증, 조건부 갱신</td></tr>
 <tr><th scope="row">끝났다는 시험</th><td>① 구매 직후 접속을 끊고 다시 들어와도 돈과 아이템이 맞는다(둘 다 반영됐거나 둘 다 아니다) ② 같은 구매 요청을 두 번 보내도 한 번만 산다 ③ DB를 잠깐 막아도 틱 번호는 계속 늘어난다 ④ 서버를 다시 띄워도 획득한 것이 남는다</td></tr>
 <tr><th scope="row">저장소에서 보기</th><td><a href="../../src/Server/SirupSaga.GameNode/IoCompletionBridge.cs">IoCompletionBridge.cs</a>, <a href="../../src/Server/SirupSaga.Persistence/CombatRepository.cs">CombatRepository.cs</a>, <a href="../../src/Server/SirupSaga.Persistence/InventoryRepository.cs">InventoryRepository.cs</a>. <code>dotnet run --project tools/SirupSaga.PracticeClient -- shop</code>(<a href="07-persistence.html">7장</a>)</td></tr>
@@ -115,7 +122,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 </table></div>
 
 <h3 id="stage5">5단계: 여러 채널</h3>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 6"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 7"><table>
 <tr><th scope="row">만드는 것</th><td>계정과 로그인(API), 채널에 묶인 일회용 입장권, 접속을 노드로 넘기는 Gateway</td></tr>
 <tr><th scope="row">끝났다는 시험</th><td>① 채널을 고르지 않으면 입장할 수 없다 ② 쓴 입장권은 다시 못 쓴다 ③ 다른 채널의 사람은 보이지 않는다 ④ 같은 캐릭터로 두 번 들어오면 하나만 살아남는다 ⑤ 읽지 않는 접속 하나가 다른 접속을 느리게 하지 않는다</td></tr>
 <tr><th scope="row">저장소에서 보기</th><td><a href="../../src/Server/SirupSaga.Persistence/AdmissionsRepository.cs">AdmissionsRepository.cs</a>, <a href="../../src/Server/SirupSaga.Gateway/NodeRelay.cs">NodeRelay.cs</a>. <code>dotnet run --project tools/SirupSaga.PracticeClient -- admission</code>, <code>-- slow-receiver</code>(<a href="02-entry.html">2장</a>)</td></tr>
@@ -123,7 +130,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 </table></div>
 
 <h3 id="stage6">6단계: 여러 노드</h3>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 7"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 8"><table>
 <tr><th scope="row">만드는 것</th><td>맵과 캐릭터의 주인을 DB에 기록하는 lease와 epoch, 노드 사이의 인계, 멈춘 노드의 뒤처리</td></tr>
 <tr><th scope="row">끝났다는 시험</th><td>① 노드 하나를 강제 종료해도 다른 노드의 플레이는 이어진다 ② 멈췄던 옛 노드가 늦게 저장을 시도하면 거절된다 ③ 인계 도중 어느 단계에서 끊겨도 캐릭터의 주인은 하나다</td></tr>
 <tr><th scope="row">저장소에서 보기</th><td><a href="../../src/Server/SirupSaga.Persistence/DistributedLeaseRepository.cs">DistributedLeaseRepository.cs</a>, <a href="../../src/Server/SirupSaga.Persistence/DistributedTransferRepository.cs">DistributedTransferRepository.cs</a>, <a href="../../src/Server/SirupSaga.World/Program.cs">World</a>. <code>DistributedRuntimeChecks --routes --crashes</code> 실행법은 <a href="08-handoff.html#fail">8장</a></td></tr>
@@ -135,7 +142,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 
 <h2 id="patterns">설계 패턴 카드 여덟 장</h2>
 <p>카드는 모두 같은 순서다. <strong>문제 → 해법 그림 → 이 코드의 위치 → 언제 필요 없나.</strong></p>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 8"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 9"><table>
 <tr><th scope="col">카드</th><th scope="col">한 줄 요약</th><th scope="col">처음 필요한 단계</th></tr>
 <tr><td><a href="#p-tick">1. 입력 큐와 틱</a></td><td>상태는 한 곳에서, 정해진 때에만 바꾼다</td><td class="num">2</td></tr>
 <tr><td><a href="#p-authority">2. 서버 권위</a></td><td>클라이언트는 결과가 아니라 의도를 보낸다</td><td class="num">2</td></tr>
@@ -226,7 +233,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 <li><b>C 게시</b>틱 thread 혼자</li>
 <li><b>D 송신</b>읽기만, 접속별 병렬</li>
 </ol>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 9"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 10"><table>
 <tr><th scope="col">규칙</th><th scope="col">어겼을 때 생기는 일</th></tr>
 <tr><td>네트워크 수신과 DB worker는 게임 객체를 만지지 않는다</td><td>틱 중간에 값이 바뀐다</td></tr>
 <tr><td>B에서 section을 넘는 변화(맵 인덱스, section 소속)는 직접 쓰지 않고 C에서 한 번에 반영한다</td><td>옆 section 작업이 읽는 중에 목록이 바뀐다</td></tr>
@@ -237,7 +244,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 
 <h3 id="p-receipt">카드 5. 작업 ID와 영수증(멱등성)</h3>
 <p><strong>문제.</strong> 저장은 성공했는데 응답이 사라진다. 클라이언트는 실패로 알고 다시 보낸다. 서버가 또 처리하면 아이템이 복제되거나 돈이 두 번 빠진다. "응답이 없다"와 "실패했다"는 다른 말이다.</p>
-<figure class="stepper"><figcaption><span class="tag">그림 부록-5</span> 응답이 사라져도 효과는 한 번</figcaption><div class="diagram-wrap" tabindex="0"><svg class="diagram" viewBox="0 0 570 484" style="min-width:456px;max-width:570px" role="img" aria-labelledby="seq-13"><title id="seq-13">응답이 사라져도 효과는 한 번. 순서는 아래 목록과 같다.</title><rect class="box" x="12" y="6" width="166" height="32" rx="6"/><text x="95" y="27" text-anchor="middle">클라이언트</text><line class="life" x1="95" y1="38" x2="95" y2="478"/><rect class="box" x="202" y="6" width="166" height="32" rx="6"/><text x="285" y="27" text-anchor="middle">GameNode</text><line class="life" x1="285" y1="38" x2="285" y2="478"/><rect class="box" x="392" y="6" width="166" height="32" rx="6"/><text x="475" y="27" text-anchor="middle">DB</text><line class="life" x1="475" y1="38" x2="475" y2="478"/><g data-step="1"><path class="arrow" d="M95 86 H279"/><path class="tip" d="M285 86 l-10 -5 v10 z"/><text class="label" x="190" y="78" text-anchor="middle">1. 구매 (작업 ID 7)</text></g><g data-step="2"><path class="arrow" d="M285 138 H469"/><path class="tip" d="M475 138 l-10 -5 v10 z"/><text class="label" x="380" y="130" text-anchor="middle">2. 자산 변경 + 영수증</text></g><g data-step="3"><path class="arrow reply" d="M475 190 H291"/><path class="tip" d="M285 190 l10 -5 v10 z"/><text class="label" x="380" y="182" text-anchor="middle">3. 커밋</text></g><g data-step="4"><path class="arrow reply" d="M285 242 H101"/><path class="tip" d="M95 242 l10 -5 v10 z"/><text class="label" x="190" y="234" text-anchor="middle">4. 결과 (사라짐)</text></g><g data-step="5"><path class="arrow" d="M95 294 H279"/><path class="tip" d="M285 294 l-10 -5 v10 z"/><text class="label" x="190" y="286" text-anchor="middle">5. 다시: 작업 ID 7</text></g><g data-step="6"><path class="arrow" d="M285 346 H469"/><path class="tip" d="M475 346 l-10 -5 v10 z"/><text class="label" x="380" y="338" text-anchor="middle">6. ID 7의 영수증?</text></g><g data-step="7"><path class="arrow reply" d="M475 398 H291"/><path class="tip" d="M285 398 l10 -5 v10 z"/><text class="label" x="380" y="390" text-anchor="middle">7. 저장해 둔 결과</text></g><g data-step="8"><path class="arrow reply" d="M285 450 H101"/><path class="tip" d="M95 450 l10 -5 v10 z"/><text class="label" x="190" y="442" text-anchor="middle">8. 같은 결과</text></g></svg></div><ol><li><strong>클라이언트 → GameNode: 구매 (작업 ID 7).</strong> 클라이언트가 ID를 만들고, 결과를 받을 때까지 기억한다.</li><li><strong>GameNode → DB: 자산 변경 + 영수증.</strong> <strong>한 트랜잭션</strong>으로 쓴다. 둘 중 하나만 남는 일이 없어야 한다.</li><li><strong>DB → GameNode: 커밋.</strong> 여기서부터 구매는 일어난 일이다.</li><li><strong>GameNode → 클라이언트: 결과 (사라짐).</strong> 연결이 끊겼다.</li><li><strong>클라이언트 → GameNode: 다시: 작업 ID 7.</strong> <strong>새 ID를 만들지 않는다.</strong> 새 ID면 새 구매다.</li><li><strong>GameNode → DB: ID 7의 영수증?.</strong> 쓰기 전에 먼저 찾는다.</li><li><strong>DB → GameNode: 저장해 둔 결과.</strong> 있으면 아무것도 바꾸지 않는다.</li><li><strong>GameNode → 클라이언트: 같은 결과.</strong> 플레이어는 한 번 산 것으로 본다.</li></ol></figure>
+<figure class="stepper"><figcaption><span class="tag">그림 부록-5</span> 응답이 사라져도 효과는 한 번</figcaption><div class="diagram-wrap" tabindex="0"><svg class="diagram" viewBox="0 0 570 484" style="min-width:456px;max-width:570px" role="img" aria-labelledby="seq-18"><title id="seq-18">응답이 사라져도 효과는 한 번. 순서는 아래 목록과 같다.</title><rect class="box" x="12" y="6" width="166" height="32" rx="6"/><text x="95" y="27" text-anchor="middle">클라이언트</text><line class="life" x1="95" y1="38" x2="95" y2="478"/><rect class="box" x="202" y="6" width="166" height="32" rx="6"/><text x="285" y="27" text-anchor="middle">GameNode</text><line class="life" x1="285" y1="38" x2="285" y2="478"/><rect class="box" x="392" y="6" width="166" height="32" rx="6"/><text x="475" y="27" text-anchor="middle">DB</text><line class="life" x1="475" y1="38" x2="475" y2="478"/><g data-step="1"><path class="arrow" d="M95 86 H279"/><path class="tip" d="M285 86 l-10 -5 v10 z"/><text class="label" x="190" y="78" text-anchor="middle">1. 구매 (작업 ID 7)</text></g><g data-step="2"><path class="arrow" d="M285 138 H469"/><path class="tip" d="M475 138 l-10 -5 v10 z"/><text class="label" x="380" y="130" text-anchor="middle">2. 자산 변경 + 영수증</text></g><g data-step="3"><path class="arrow reply" d="M475 190 H291"/><path class="tip" d="M285 190 l10 -5 v10 z"/><text class="label" x="380" y="182" text-anchor="middle">3. 커밋</text></g><g data-step="4"><path class="arrow reply" d="M285 242 H101"/><path class="tip" d="M95 242 l10 -5 v10 z"/><text class="label" x="190" y="234" text-anchor="middle">4. 결과 (사라짐)</text></g><g data-step="5"><path class="arrow" d="M95 294 H279"/><path class="tip" d="M285 294 l-10 -5 v10 z"/><text class="label" x="190" y="286" text-anchor="middle">5. 다시: 작업 ID 7</text></g><g data-step="6"><path class="arrow" d="M285 346 H469"/><path class="tip" d="M475 346 l-10 -5 v10 z"/><text class="label" x="380" y="338" text-anchor="middle">6. ID 7의 영수증?</text></g><g data-step="7"><path class="arrow reply" d="M475 398 H291"/><path class="tip" d="M285 398 l10 -5 v10 z"/><text class="label" x="380" y="390" text-anchor="middle">7. 저장해 둔 결과</text></g><g data-step="8"><path class="arrow reply" d="M285 450 H101"/><path class="tip" d="M95 450 l10 -5 v10 z"/><text class="label" x="190" y="442" text-anchor="middle">8. 같은 결과</text></g></svg></div><ol><li><strong>클라이언트 → GameNode: 구매 (작업 ID 7).</strong> 클라이언트가 ID를 만들고, 결과를 받을 때까지 기억한다.</li><li><strong>GameNode → DB: 자산 변경 + 영수증.</strong> <strong>한 트랜잭션</strong>으로 쓴다. 둘 중 하나만 남는 일이 없어야 한다.</li><li><strong>DB → GameNode: 커밋.</strong> 여기서부터 구매는 일어난 일이다.</li><li><strong>GameNode → 클라이언트: 결과 (사라짐).</strong> 연결이 끊겼다.</li><li><strong>클라이언트 → GameNode: 다시: 작업 ID 7.</strong> <strong>새 ID를 만들지 않는다.</strong> 새 ID면 새 구매다.</li><li><strong>GameNode → DB: ID 7의 영수증?.</strong> 쓰기 전에 먼저 찾는다.</li><li><strong>DB → GameNode: 저장해 둔 결과.</strong> 있으면 아무것도 바꾸지 않는다.</li><li><strong>GameNode → 클라이언트: 같은 결과.</strong> 플레이어는 한 번 산 것으로 본다.</li></ol></figure>
 <figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/CombatRepository.cs">src/Server/SirupSaga.Persistence/CombatRepository.cs</a> 259–265행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line" data-ln="259"><span class="k">private</span> <span class="k">static</span> <span class="k">async</span> Task&lt;T?&gt; Receipt&lt;T&gt;(DbSession session, DbTransaction? tx, <span class="k">string</span> operationId, <span class="k">string</span> kind, <span class="k">string</span> hash, CancellationToken ct) where T : <span class="k">class</span></span>
 <span class="line" data-ln="260">{</span>
 <span class="line" data-ln="261">    <span class="k">var</span> rows = <span class="k">await</span> ReadAsync(session, <span class="s">&quot;SELECT Kind,PayloadHash,ResultJson FROM CombatOperations WHERE OperationId=@operationId&quot;</span>, <span class="k">new</span> { operationId }, tx, ct);</span>
@@ -253,7 +260,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 
 <h3 id="p-lease">카드 6. lease와 epoch</h3>
 <p><strong>문제.</strong> 서버 A가 잠깐 멈췄다. 죽은 줄 알고 B에게 넘겼는데 A가 깨어나 옛 메모리를 저장한다. B가 쌓은 것이 덮인다. 밖에서는 "죽은 서버"와 "느린 서버"를 구별할 수 없다.</p>
-<figure class="stepper"><figcaption><span class="tag">그림 부록-6</span> 옛 주인의 늦은 쓰기를 DB가 거절한다</figcaption><div class="diagram-wrap" tabindex="0"><svg class="diagram" viewBox="0 0 570 328" style="min-width:456px;max-width:570px" role="img" aria-labelledby="seq-14"><title id="seq-14">옛 주인의 늦은 쓰기를 DB가 거절한다. 순서는 아래 목록과 같다.</title><rect class="box" x="12" y="6" width="166" height="32" rx="6"/><text x="95" y="27" text-anchor="middle">Node A</text><line class="life" x1="95" y1="38" x2="95" y2="322"/><rect class="box" x="202" y="6" width="166" height="32" rx="6"/><text x="285" y="27" text-anchor="middle">DB</text><line class="life" x1="285" y1="38" x2="285" y2="322"/><rect class="box" x="392" y="6" width="166" height="32" rx="6"/><text x="475" y="27" text-anchor="middle">Node B</text><line class="life" x1="475" y1="38" x2="475" y2="322"/><g data-step="1"><path class="arrow" d="M95 86 H279"/><path class="tip" d="M285 86 l-10 -5 v10 z"/><text class="label" x="190" y="78" text-anchor="middle">1. 맵의 주인 요청</text></g><g data-step="2"><path class="arrow" d="M95 124 h36 v18 h-30"/><path class="tip" d="M95 142 l10 -5 v10 z"/><text class="label" x="141" y="135" text-anchor="start">2. 오래 멈춘다</text></g><g data-step="3"><path class="arrow" d="M475 190 H291"/><path class="tip" d="M285 190 l10 -5 v10 z"/><text class="label" x="380" y="182" text-anchor="middle">3. 만료 뒤 주인 요청</text></g><g data-step="4"><path class="arrow" d="M95 242 H279"/><path class="tip" d="M285 242 l-10 -5 v10 z"/><text class="label" x="190" y="234" text-anchor="middle">4. epoch 1로 저장</text></g><g data-step="5"><path class="arrow reply" d="M285 294 H101"/><path class="tip" d="M95 294 l10 -5 v10 z"/><text class="label" x="190" y="286" text-anchor="middle">5. 거절</text></g></svg></div><ol><li><strong>Node A → DB: 맵의 주인 요청.</strong> DB가 A를 주인으로 적는다. epoch 1, 기한은 지금부터 15초.</li><li><strong>Node A: 오래 멈춘다.</strong> 갱신(heartbeat)이 끊겨 기한이 지난다. A는 자신이 멈춘 줄 모른다.</li><li><strong>Node B → DB: 만료 뒤 주인 요청.</strong> 기한이 지났으므로 B가 가져간다. epoch는 2가 된다.</li><li><strong>Node A → DB: epoch 1로 저장.</strong> 깨어난 A가 옛 자격으로 쓰려고 한다.</li><li><strong>DB → Node A: 거절.</strong> 저장 트랜잭션의 조건에 주인·epoch·기한이 있어 한 행도 바뀌지 않는다.</li></ol></figure>
+<figure class="stepper"><figcaption><span class="tag">그림 부록-6</span> 옛 주인의 늦은 쓰기를 DB가 거절한다</figcaption><div class="diagram-wrap" tabindex="0"><svg class="diagram" viewBox="0 0 570 328" style="min-width:456px;max-width:570px" role="img" aria-labelledby="seq-19"><title id="seq-19">옛 주인의 늦은 쓰기를 DB가 거절한다. 순서는 아래 목록과 같다.</title><rect class="box" x="12" y="6" width="166" height="32" rx="6"/><text x="95" y="27" text-anchor="middle">Node A</text><line class="life" x1="95" y1="38" x2="95" y2="322"/><rect class="box" x="202" y="6" width="166" height="32" rx="6"/><text x="285" y="27" text-anchor="middle">DB</text><line class="life" x1="285" y1="38" x2="285" y2="322"/><rect class="box" x="392" y="6" width="166" height="32" rx="6"/><text x="475" y="27" text-anchor="middle">Node B</text><line class="life" x1="475" y1="38" x2="475" y2="322"/><g data-step="1"><path class="arrow" d="M95 86 H279"/><path class="tip" d="M285 86 l-10 -5 v10 z"/><text class="label" x="190" y="78" text-anchor="middle">1. 맵의 주인 요청</text></g><g data-step="2"><path class="arrow" d="M95 124 h36 v18 h-30"/><path class="tip" d="M95 142 l10 -5 v10 z"/><text class="label" x="141" y="135" text-anchor="start">2. 오래 멈춘다</text></g><g data-step="3"><path class="arrow" d="M475 190 H291"/><path class="tip" d="M285 190 l10 -5 v10 z"/><text class="label" x="380" y="182" text-anchor="middle">3. 만료 뒤 주인 요청</text></g><g data-step="4"><path class="arrow" d="M95 242 H279"/><path class="tip" d="M285 242 l-10 -5 v10 z"/><text class="label" x="190" y="234" text-anchor="middle">4. epoch 1로 저장</text></g><g data-step="5"><path class="arrow reply" d="M285 294 H101"/><path class="tip" d="M95 294 l10 -5 v10 z"/><text class="label" x="190" y="286" text-anchor="middle">5. 거절</text></g></svg></div><ol><li><strong>Node A → DB: 맵의 주인 요청.</strong> DB가 A를 주인으로 적는다. epoch 1, 기한은 지금부터 15초.</li><li><strong>Node A: 오래 멈춘다.</strong> 갱신(heartbeat)이 끊겨 기한이 지난다. A는 자신이 멈춘 줄 모른다.</li><li><strong>Node B → DB: 만료 뒤 주인 요청.</strong> 기한이 지났으므로 B가 가져간다. epoch는 2가 된다.</li><li><strong>Node A → DB: epoch 1로 저장.</strong> 깨어난 A가 옛 자격으로 쓰려고 한다.</li><li><strong>DB → Node A: 거절.</strong> 저장 트랜잭션의 조건에 주인·epoch·기한이 있어 한 행도 바뀌지 않는다.</li></ol></figure>
 <figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/DistributedLeaseRepository.cs">src/Server/SirupSaga.Persistence/DistributedLeaseRepository.cs</a> 88–89행 · 기준 <code>866ec080</code></figcaption><pre tabindex="0"><code><span class="line noted" data-n1 data-ln="❶ 88">Require(same || r.Long(<span class="s">&quot;LeaseUntil&quot;</span>) &lt;= now || !currentNode, <span class="s">&quot;map_owned&quot;</span>);</span>
 <span class="line noted" data-n2 data-ln="❷ 89">epoch = same &amp;&amp; r.Long(<span class="s">&quot;LeaseUntil&quot;</span>) &gt; now ? r.Long(<span class="s">&quot;OwnerEpoch&quot;</span>) : <span class="k">checked</span>(r.Long(<span class="s">&quot;OwnerEpoch&quot;</span>) + 1);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 남의 lease가 살아 있으면 가져올 수 없다(그 노드의 heartbeat가 끊긴 경우는 예외다).</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> 주인이 바뀌거나 만료된 뒤 다시 잡으면 번호가 커진다. "시간"만 비교하면 시계 차이에 속지만 번호는 되돌아가지 않는다.</li></ol></figure>
 <p><strong>이 코드의 위치.</strong> 맵은 <code>DistributedLeaseRepository.AcquireMapLeaseAsync</code>(15초), 캐릭터는 <code>RenewLeaseAsync</code>(10초, 2초마다 갱신), 쓰기 조건은 <code>CombatRepository</code>의 <code>ValidateCombatOwner</code>. 인계는 <a href="08-handoff.html#commit">8장</a>.</p>
@@ -345,7 +352,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 </svg>
 </div>
 </figure>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 11"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 12"><table>
 <tr><th scope="col">값</th><th scope="col">두는 곳</th><th scope="col">GameNode가 갑자기 죽으면</th><th scope="col">잃어도 되나</th></tr>
 <tr><td>캐릭터의 위치·속도</td><td>메모리. 위치는 주로 접속을 끝낼 때(종료, 인계, 서버 정상 종료) DB에 저장하고, 속도는 저장하지 않는다</td><td>마지막 저장 뒤의 이동이 사라진다</td><td>된다</td></tr>
 <tr><td>캐릭터의 HP·MP</td><td>평범한 피격은 메모리. 사망, 상태이상·특수 버프가 걸린 피격, 다른 자산을 저장할 때, 접속을 끝낼 때 DB</td><td>마지막으로 저장한 값으로 돌아간다</td><td>이 저장소는 감수한다. 내 게임에서 손해가 크면 더 자주 저장한다</td></tr>
@@ -366,7 +373,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 <p>체크 칸은 읽으면서 표시하는 용도이며 저장되지 않는다(새로 고치면 지워진다). "이 저장소" 열은 여기 있는 코드와 <a href="../../docs/education/verification.md">검증 기록</a>의 상태다. <strong>이 저장소는 한 PC 안에서 실습하는 교재이며 인터넷에 열어 운영하는 설정이 아니다.</strong></p>
 
 <h3 id="check-security">보안</h3>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 12"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 13"><table>
 <tr><th scope="col">점검</th><th scope="col">확인 방법</th><th scope="col">이 저장소</th></tr>
 <tr><td><label><input type="checkbox"> 비밀번호를 느린 해시로 저장한다</label></td><td>DB를 열어 원문이 없는지 본다</td><td>한다(PBKDF2-SHA256 210,000회, 계정별 salt)</td></tr>
 <tr><td><label><input type="checkbox"> 로그인과 입장권 발급의 횟수를 제한한다</label></td><td>빠르게 반복해 429가 오는지 본다</td><td>한다. IP당 분당 30회(인증)·60회(입장권)이고, 로그인 실패가 5회 쌓인 계정은 30초 잠근다(<code>AuthRepository</code>)</td></tr>
@@ -381,7 +388,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 </table></div>
 
 <h3 id="check-duplicate">중복</h3>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 13"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 14"><table>
 <tr><th scope="col">점검</th><th scope="col">확인 방법</th><th scope="col">이 저장소</th></tr>
 <tr><td><label><input type="checkbox"> 입장권은 한 번만 쓴다</label></td><td>같은 입장권으로 두 번 접속한다</td><td>한다(<code>admission</code> 실습)</td></tr>
 <tr><td><label><input type="checkbox"> 지난 순번의 패킷을 받지 않는다</label></td><td>같은 패킷을 다시 보낸다</td><td>한다(Gateway와 GameNode)</td></tr>
@@ -391,7 +398,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 </table></div>
 
 <h3 id="check-failure">장애</h3>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 14"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 15"><table>
 <tr><th scope="col">점검</th><th scope="col">확인 방법</th><th scope="col">이 저장소</th></tr>
 <tr><td><label><input type="checkbox"> 서버를 정상 종료하면 진행 중인 저장을 마친다</label></td><td>플레이 중 종료하고 다시 들어온다</td><td>코드는 최대 8초 동안 완료를 적용한다. 8초 안에 못 끝낸 저장은 경고만 남는다</td></tr>
 <tr><td><label><input type="checkbox"> 노드가 강제 종료돼도 주인이 둘이 되지 않는다</label></td><td>프로세스를 죽이고 옛 주인의 쓰기를 시도한다</td><td>분산 검사로 확인했다(한 PC)</td></tr>
@@ -403,7 +410,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 </table></div>
 
 <h3 id="check-performance">성능</h3>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 15"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 16"><table>
 <tr><th scope="col">점검</th><th scope="col">확인 방법</th><th scope="col">이 저장소</th></tr>
 <tr><td><label><input type="checkbox"> 틱 시간의 p50·p99와 실제 틱 수를 잰다</label></td><td><code>Frame__Profile=true</code>, <code>/performance</code>, <code>/health</code></td><td>잰다(<a href="09-performance.html">9장</a>)</td></tr>
 <tr><td><label><input type="checkbox"> 사람이 한곳에 몰리는 배치를 따로 잰다</label></td><td><code>load --layout hotspot</code></td><td>봇 96개까지 쟀다. <strong>수용 인원이 아니다</strong></td></tr>
@@ -417,7 +424,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 <p>파일을 열고 "찾을 이름"을 검색한다. <code>FrameRuntime</code>은 <code>Frame*.cs</code> 여러 파일에 나뉜 하나의 클래스다.</p>
 
 <h3 id="map-entry">접속과 로그인</h3>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 16"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 17"><table>
 <tr><th scope="col">궁금한 것</th><th scope="col">파일</th><th scope="col">찾을 이름</th></tr>
 <tr><td>비밀번호는 어떻게 저장하나</td><td><a href="../../src/Server/SirupSaga.Persistence/PasswordHasher.cs">PasswordHasher.cs</a></td><td><code>Iterations</code></td></tr>
 <tr><td>쿠키, CSRF, 서비스 서명</td><td><a href="../../src/Server/SirupSaga.Api/RequestSecurity.cs">RequestSecurity.cs</a></td><td><code>CheckCsrf</code></td></tr>
@@ -427,7 +434,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 </table></div>
 
 <h3 id="map-network">패킷과 중계</h3>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 17"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 18"><table>
 <tr><th scope="col">궁금한 것</th><th scope="col">파일</th><th scope="col">찾을 이름</th></tr>
 <tr><td>패킷의 모양과 크기 검사</td><td><a href="../../src/Shared/SirupSaga.Protocol/PacketCodec.cs">PacketCodec.cs</a></td><td><code>ReadHeader</code></td></tr>
 <tr><td>본문의 문자열·배열 한도</td><td><a href="../../src/Shared/SirupSaga.Protocol/BodyGuard.cs">BodyGuard.cs</a></td><td><code>MaxStringBytes</code></td></tr>
@@ -438,7 +445,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 </table></div>
 
 <h3 id="map-tick">틱, 이동, 전투</h3>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 18"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 19"><table>
 <tr><th scope="col">궁금한 것</th><th scope="col">파일</th><th scope="col">찾을 이름</th></tr>
 <tr><td>틱 한 번의 순서</td><td><a href="../../src/Server/SirupSaga.GameNode/FrameRuntime.cs">FrameRuntime.cs</a></td><td><code>Loop</code>, <code>Admin</code></td></tr>
 <tr><td>section 병렬 실행의 순서</td><td><a href="../../src/Framework/Mmo.Core/StaticGraph.cs">StaticGraph.cs</a></td><td><code>StaticGraph</code></td></tr>
@@ -452,7 +459,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 </table></div>
 
 <h3 id="map-persistence">저장과 분산</h3>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 19"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 20"><table>
 <tr><th scope="col">궁금한 것</th><th scope="col">파일</th><th scope="col">찾을 이름</th></tr>
 <tr><td>틱 밖 저장과 결과 적용</td><td><a href="../../src/Server/SirupSaga.GameNode/IoCompletionBridge.cs">IoCompletionBridge.cs</a></td><td><code>ApplyReady</code></td></tr>
 <tr><td>트랜잭션과 재시도</td><td><a href="../../src/Server/SirupSaga.Persistence/GameRepository.cs">GameRepository.cs</a></td><td><code>TransactionAsync</code></td></tr>
@@ -466,7 +473,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 </table></div>
 
 <h3 id="map-client">클라이언트와 도구</h3>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 20"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 21"><table>
 <tr><th scope="col">궁금한 것</th><th scope="col">파일</th><th scope="col">찾을 이름</th></tr>
 <tr><td>접속 상태의 흐름</td><td><a href="../../client/src/game/net/SessionMachine.ts">SessionMachine.ts</a></td><td><code>SessionMachine</code></td></tr>
 <tr><td>서버로 보내는 명령</td><td><a href="../../client/src/game/net/commands.ts">commands.ts</a></td><td><code>attackUse</code></td></tr>
@@ -477,7 +484,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 </table></div>
 
 <h2 id="cut">작은 게임이면 덜어낼 것</h2>
-<div class="table-wrap" role="region" tabindex="0" aria-label="표 21"><table>
+<div class="table-wrap" role="region" tabindex="0" aria-label="표 22"><table>
 <tr><th scope="col">내 게임</th><th scope="col">가져간다</th><th scope="col">뒤로 미룬다</th></tr>
 <tr><td>친구 몇 명이 하는 방 하나</td><td>틱, 입력 큐, 서버 권위, 입력 한도, 작업 ID. 저장하는 값이 있으면 트랜잭션, 영수증, owner epoch 조건</td><td>AOI, 병렬 task graph, Gateway 분리, lease</td></tr>
 <tr><td>서버 한 대의 작은 RPG</td><td>위의 것 + 틱 밖 DB, 영수증, 입장권, 캐릭터 owner epoch 조건, 측정</td><td>여러 GameNode, 인계, coordinator</td></tr>
