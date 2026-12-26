@@ -31,7 +31,7 @@ $env:SirupSaga__ServiceKey = [Convert]::ToBase64String($keyBytes)
 $processes = @()
 try {
     foreach ($entry in @(@{Name='Api';Port=25042},@{Name='GameNode';Port=25045},@{Name='Gateway';Port=25043})) {
-        $dll = Join-Path $taskRoot "src/Server/SirupSaga.$($entry.Name)/bin/$Configuration/net10.0/SirupSaga.$($entry.Name).dll"
+        $dll = Join-Path $taskRoot "src/Server/SirupSaga.$($entry.Name)/bin/$Configuration/net11.0/SirupSaga.$($entry.Name).dll"
         $arguments = @('"' + $dll + '"', '--urls', "http://127.0.0.1:$($entry.Port)", '--ContentCatalogRoot', ('"' + $contentPath + '"'), '--Frame:Mode', $FrameMode)
         $process = Start-Process -FilePath 'dotnet' -ArgumentList $arguments -WorkingDirectory $taskRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runtimeRoot "$($entry.Name).log") -RedirectStandardError (Join-Path $runtimeRoot "$($entry.Name).error.log")
         $processes += [pscustomobject]@{Name=$entry.Name;Pid=$process.Id;StartTime=$process.StartTime.ToUniversalTime().ToString('O');Dll=$dll;Port=$entry.Port}

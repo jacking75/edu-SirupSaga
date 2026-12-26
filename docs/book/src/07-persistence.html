@@ -381,7 +381,7 @@ $connection = 'Server=127.0.0.1;Port=3306;User ID=root;Password=&lt;비밀번호
 $env:Database__Provider = "MySql"
 $env:Database__ConnectionString = $connection
 $env:SIRUP_PRACTICE_MYSQL = $connection
-dotnet src/Server/SirupSaga.Api/bin/Debug/net10.0/SirupSaga.Api.dll --migrate --ContentCatalogRoot "$PWD/content"
+dotnet src/Server/SirupSaga.Api/bin/Debug/net11.0/SirupSaga.Api.dll --migrate --ContentCatalogRoot "$PWD/content"
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBuild
 dotnet run --project tools/SirupSaga.PracticeClient -- shop
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1

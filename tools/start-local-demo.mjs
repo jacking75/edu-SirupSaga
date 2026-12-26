@@ -22,7 +22,7 @@ const services = [
   ["GameNode", 25045, body => body.frames > 0 && !body.fatalError],
   ["Gateway", 25043, body => body.ready === true]
 ];
-const dll = name => join(root, "src", "Server", `SirupSaga.${name}`, "bin", "Debug", "net10.0", `SirupSaga.${name}.dll`);
+const dll = name => join(root, "src", "Server", `SirupSaga.${name}`, "bin", "Debug", "net11.0", `SirupSaga.${name}.dll`);
 
 // 외부 DB·분산 노드·개발 모드 설정을 상속하지 않는다.
 const inheritedConfig = /^(?:ASPNETCORE_|DOTNET_ENVIRONMENT$|(?:Database|Coordinator|Distributed|Server|Node|Gateway|Api|Events|Frame|SirupSaga)(?:__|:))/i;

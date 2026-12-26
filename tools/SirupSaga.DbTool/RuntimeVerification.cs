@@ -406,7 +406,7 @@ internal static class RuntimeVerification
             var entries = transfer ? new[] { ("World", worldPort, "", 0, 0), ("Api", apiPort, "", 0, 0), ("GameNode", nodePort, "browser-node-a", transportPort, 1), ("GameNode", nodeBPort, "browser-node-b", nodeBTransport, 2), ("Gateway", gatewayPort, "", 0, 0) } : new[] { ("Api", apiPort, "", 0, 0), ("GameNode", nodePort, "", 0, 0), ("Gateway", gatewayPort, "", 0, 0) };
             foreach (var (name, port, nodeId, tcpPort, channel) in entries)
             {
-                var dll = Path.Combine(root, "src", "Server", "SirupSaga." + name, "bin", "Debug", "net10.0", "SirupSaga." + name + ".dll");
+                var dll = Path.Combine(root, "src", "Server", "SirupSaga." + name, "bin", "Debug", "net11.0", "SirupSaga." + name + ".dll");
                 if (!string.IsNullOrWhiteSpace(serviceArtifacts)) dll=Path.Combine(Path.GetFullPath(serviceArtifacts),"bin","SirupSaga."+name,"debug","SirupSaga."+name+".dll");
                 if (!File.Exists(dll)) throw new PersistenceException("runtime_build_missing");
                 var environment = new Dictionary<string, string>(runtimeEnvironment);

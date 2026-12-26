@@ -12,7 +12,7 @@ foreach ($taskPort in @(25042,25043,25044,25045,25046,25047,25048)) {
         throw "개발 포트 $taskPort 를 사용하는 프로세스가 있다. DB를 쓰는 서비스를 종료한 뒤 초기화한다."
     }
 }
-$api = Join-Path $taskRoot 'src/Server/SirupSaga.Api/bin/Debug/net10.0/SirupSaga.Api.dll'
+$api = Join-Path $taskRoot 'src/Server/SirupSaga.Api/bin/Debug/net11.0/SirupSaga.Api.dll'
 if (-not (Test-Path -LiteralPath $api)) { throw '빌드 결과가 없다. 먼저 dotnet build SirupSaga.slnx를 실행한다.' }
 $database = Join-Path $runtimeRoot 'sirupsaga-p02.sqlite'
 foreach ($file in @($database, "$database-wal", "$database-shm")) {

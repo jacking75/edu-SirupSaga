@@ -182,4 +182,4 @@ AOI에서 actor를 제거하고 slot을 재사용할 때 handle generation이 �
 
 선별한 핵심 회귀 검증은 중복 reward/교환·old epoch 저장·인계 응답 유실·과거 generation 적용·발판 뚫림·NPC 단계 재실행 같은 실제 결함을 대상으로 한다. UI 검증은 실제 서버를 통과하는 browser E2E를 포함한다. 기능 성공 로그와 시각 품질 검증, bot 부하와 실제 브라우저 렌더 성능은 별도로 보고한다.
 
-대상 프레임워크와 직접 참조하는 NuGet 패키지 버전은 각 `.csproj`에 명시한다. 버전을 변경할 때는 복원과 빌드 후 `dotnet run --project tools/SirupSaga.ProtocolTool -- check`로 TypeScript 생성물이 일치하는지 확인한다. [SqlKata compiler 문서](https://sqlkata.com/docs/compilers)는 SQLite/MySQL 지원을 확인하는 근거이며, provider 간 transaction·잠금 동등성은 실제 실행으로 검증한다. [ASP.NET Core WebSocket 문서](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/websockets?view=aspnetcore-10.0)는 Gateway transport 구현 근거로 사용한다.
+대상 프레임워크와 직접 참조하는 NuGet 패키지 버전은 각 `.csproj`에 명시한다. 버전을 변경할 때는 복원과 빌드 후 `dotnet run --project tools/SirupSaga.ProtocolTool -- check`로 TypeScript 생성물이 일치하는지 확인한다. [SqlKata compiler 문서](https://sqlkata.com/docs/compilers)는 SQLite/MySQL 지원을 확인하는 근거이며, provider 간 transaction·잠금 동등성은 실제 실행으로 검증한다. [ASP.NET Core WebSocket 문서](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/websockets?view=aspnetcore-11.0)는 Gateway transport 구현 근거로 사용한다.

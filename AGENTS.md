@@ -2,7 +2,7 @@
 
 - 대화와 문서는 한글 평서형으로 작성한다.
 - 구현 전 `docs/server-architecture.md`를 읽는다. 설계 확정 전에는 게임 구현을 시작하지 않는다.
-- C#/.NET 10, three.js/TypeScript HTML 클라이언트, WebSocket Gateway, MemoryPack, SqlKata를 사용한다. EF는 사용하지 않는다. 개발은 SQLite, 분산 검증은 MySQL을 DI 설정으로 선택한다.
+- C#/.NET 11, three.js/TypeScript HTML 클라이언트, WebSocket Gateway, MemoryPack, SqlKata를 사용한다. EF는 사용하지 않는다. 개발은 SQLite, 분산 검증은 MySQL을 DI 설정으로 선택한다.
 - `global.json`, `Directory.Packages.props`, `Directory.Build.props`를 사용하지 않는다. 대상 프레임워크와 빌드 옵션, 직접 참조하는 NuGet 패키지 버전은 각 `.csproj`에 명시한다.
 - `C:\github_dev\mmo-taskgraph\MmoLogicThreads2`를 기반으로 태스크 그래프와 `0 → A → B → C → D` 페이즈·상태 소유권을 유지한다. DB·네트워크 I/O는 게임 계산 밖에서 수행한다.
 - 단계는 서버·프로토콜·브라우저 클라이언트·복구·검증을 함께 마친다. 문서 선두의 태스크는 실제 완료할 때 즉시 갱신하고, 미완료·차단 항목을 완료로 표시하지 않는다.

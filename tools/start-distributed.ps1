@@ -40,7 +40,7 @@ try {
         @{Name='Gateway';Project='Gateway';Port=25043;Options=@('--Coordinator:BaseUrl','http://127.0.0.1:25048','--Node:Port','25044')}
     )
     foreach ($entry in $entries) {
-        $dll = Join-Path $taskRoot "src/Server/SirupSaga.$($entry.Project)/bin/Debug/net10.0/SirupSaga.$($entry.Project).dll"
+        $dll = Join-Path $taskRoot "src/Server/SirupSaga.$($entry.Project)/bin/Debug/net11.0/SirupSaga.$($entry.Project).dll"
         $arguments = @('"' + $dll + '"','--urls',"http://127.0.0.1:$($entry.Port)",'--ContentCatalogRoot',('"' + (Join-Path $taskRoot 'content') + '"'),'--Frame:Mode',$FrameMode) + $entry.Options
         if ($CoordinatorReplica) { $arguments += @('--Coordinator:Replicas:0','http://127.0.0.1:25049') }
         $process = Start-Process -FilePath 'dotnet' -ArgumentList $arguments -WorkingDirectory $taskRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runtimeRoot "$($entry.Name).log") -RedirectStandardError (Join-Path $runtimeRoot "$($entry.Name).error.log")

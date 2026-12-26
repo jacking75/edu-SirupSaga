@@ -31,7 +31,7 @@
 
 | 대상(경로) | 작성자·원출처 / 취득 | 이용 조건 원문·확인 | 허용 범위 | 변경 내역 | 판정과 근거 |
 |---|---|---|---|---|---|
-| `src/Framework/**` | MmoLogicThreads2(Choi HeungBae) 커밋 `2d86a4d`를 벤더링, 2026 | MIT, [`src/Framework/LICENSE`](../../src/Framework/LICENSE), 2026-12-25 | 소·실·책 | 수정 없음(`node tools/verify-framework.mjs`가 25개 파일의 SHA 확인) | 고지 후 사용. MIT 고지를 보존한다 |
+| `src/Framework/**` | MmoLogicThreads2(Choi HeungBae) 커밋 `2d86a4d`를 벤더링, 2026 | MIT, [`src/Framework/LICENSE`](../../src/Framework/LICENSE), 2026-12-25 | 소·실·책 | 코어 구현은 유지하고 [프로젝트별 빌드 설정](../../src/Framework/README.md)에 .NET 11 대상과 패키지 버전을 반영했다 | 고지 후 사용. MIT 고지를 보존한다 |
 | Valhalla에서 옮긴 규칙·수치 (`src/Shared/SirupSaga.Content`, `content/rules`) | Hucaru의 Go 서버 [`third-party/Valhalla`](../../third-party/Valhalla/LICENSE) | MIT(2018), 2026-12-25 | 소·실·책 | Go 로직·스크립트를 C#·JSON으로 옮김 | 고지 후 사용. MIT는 Valhalla의 코드에 대한 허락이며 원작 게임의 권리는 아래 "콘텐츠" 행에서 따로 다룬다 |
 | NuGet 직접·전이 29종 | nuget.org 복원(저장소에 미포함) | MIT: MemoryPack 1.21.4, Microsoft.*(아래 하나 제외), SqlKata 4.0.1, MySqlConnector 2.6.2, Humanizer.Core 2.8.26, NETStandard.Library 2.0.3, System.Buffers 4.5.1, System.Memory 4.5.5, System.Numerics.Vectors 4.5.0, System.Threading.Tasks.Extensions 4.5.4. Apache-2.0: Dapper 2.0.123, SQLitePCLRaw 2.1.13. Microsoft .NET Library 약관: Microsoft.NETCore.Platforms 1.1.0. 각 nuspec의 license 값(2026-12-25), 값 없이 licenseUrl만 있는 여섯 패키지는 패키지 안의 라이선스 파일(2026-12-26) | 소(참조만) | Microsoft.Data.Sqlite 10.0.0→10.0.13(SQLitePCLRaw 취약점 NU1903 해소) | 유지. 컴파일 결과를 배포하려면 각 고지를 동봉해야 한다(고지 후 사용) |
 | npm 런타임: three 0.186.1, preact 11.0.0, @preact/signals 2.11.3, signals-core 1.14.4 | npm | 모두 MIT, `package-lock.json`, 2026-12-25 | 소·실·책 | 없음 | 고지 후 사용. 전문을 고지 파일에 수록했다 |
@@ -85,7 +85,7 @@
 
 ```powershell
 node tools/content/verify-content.mjs      # 원작 영문 문장·원작 지명 검사
-node tools/verify-framework.mjs            # 벤더 코드 무수정
+node tools/verify-framework.mjs            # 프레임워크 파일과 교육판 기준 해시 대조
 node tools/assets/verify-assets.mjs        # 자산 manifest 정합(tools/assets에서 npm ci 필요)
 git archive HEAD --worktree-attributes | tar -t   # 출판 묶음 목록
 ```
