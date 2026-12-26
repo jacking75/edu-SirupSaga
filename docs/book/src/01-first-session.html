@@ -38,6 +38,7 @@
 </svg>
 </div>
 </figure>
+<p>실습에서는 브라우저의 HTTP와 WebSocket이 화면을 보내는 개발 서버(Vite, 25041 포트)를 거쳐 API와 Gateway에 닿는다. 그림은 이 중계를 뺐다.</p>
 <table>
 <caption>그림의 낯선 말</caption>
 <tr><th>말</th><th>쉬운 뜻</th><th>자세히</th></tr>
@@ -193,12 +194,12 @@ npm.cmd --prefix client run dev      # 별도 터미널</code></pre>
 <p>"단일 노드"는 <dfn>GameNode</dfn>가 하나라는 뜻이지 프로세스가 하나라는 뜻이 아니다. <code>SirupSaga.Persistence</code>는 프로세스가 아니라 여러 프로세스가 함께 쓰는 라이브러리다.</p>
 
 <table>
-<caption>배치도 번호에서 무엇을 관찰하는가</caption>
+<caption>위 "자세한 전체 구조도"의 번호에서 무엇을 관찰하는가</caption>
 <tr><th>번호</th><th>구간</th><th>관찰하는 곳</th></tr>
 <tr><td>①</td><td>브라우저 → API의 HTTP</td><td>개발자 도구 Network의 <code>/api/*</code> 요청</td></tr>
 <tr><td>②⑥</td><td>API·GameNode → DB</td><td>처치·구매 뒤 다시 접속해 남은 값(7장)</td></tr>
 <tr><td>③</td><td>WebSocket</td><td>개발자 도구 Network → WS의 프레임</td></tr>
-<tr><td>④</td><td>Gateway → API</td><td>입장할 때 한 번만 오간다. 거절 결과는 <code>admission</code> 실습(2장)에서 본다</td></tr>
+<tr><td>④</td><td>Gateway → API</td><td>입장할 때 입장권을 확인하고, 접속이 끝나면 예약 취소를 요청한다. 걷기·공격 때는 오가지 않는다. 거절 결과는 <code>admission</code> 실습(2장)에서 본다</td></tr>
 <tr><td>⑤</td><td>Gateway → GameNode</td><td><code>trace</code> 실습의 구간별 시각(3장)</td></tr>
 <tr><td>—</td><td>GameNode 틱</td><td><code>http://127.0.0.1:25045/health</code>의 <code>tick</code>과 <code>sessions</code></td></tr>
 </table>
@@ -209,13 +210,13 @@ npm.cmd --prefix client run dev      # 별도 터미널</code></pre>
 <p>손님이 많아져 운영실을 둘로 늘리면 "이 놀이기구는 지금 어느 운영실 담당인가"를 정해 줄 사람이 필요하다. 그 총괄이 World다. 총괄은 놀이기구를 직접 돌리지 않고 담당을 정하고 바꾼다.</p>
 </aside>
 <details class="full-diagram">
-<summary>자세한 전체 구조도 펼치기: 분산 검증 구성. 검증 도구가 프로세스 다섯 개를 띄운다.</summary>
+<summary>자세한 전체 구조도 펼치기: 분산 검증 구성. 프로세스 다섯 개를 <code>tools/start-distributed.ps1</code>(8장)이나 검증 도구가 띄운다.</summary>
 <figure>
 <img src="../education/diagrams/edu-02-distributed.png" alt="브라우저, API, Gateway에 World와 GameNode 두 개가 더해진 구성. World는 소유권 commit과 복구를 맡고, GameNode는 DB에 직접 쓴다.">
-<figcaption data-figure>분산 검증 구성. 검증 도구가 프로세스 다섯 개를 띄운다. <a class="full" href="../education/diagrams/edu-02-distributed.png">원본 크기로 보기</a></figcaption>
+<figcaption data-figure>분산 검증 구성. 프로세스 다섯 개를 <code>tools/start-distributed.ps1</code>(8장)이나 검증 도구가 띄운다. <a class="full" href="../education/diagrams/edu-02-distributed.png">원본 크기로 보기</a></figcaption>
 </figure>
 </details>
-<p><dfn>World</dfn>(Coordinator)는 게임을 계산하지 않는다. "이 맵과 캐릭터의 주인이 누구인가"를 바꾸는 순간과 그 복구를 맡는다. <code>start-local.ps1</code>은 World를 띄우지 않는다. 그림 아래 설명에 나오는 L4 로드밸런서(Gateway 여러 대 앞에서 접속을 나눠 주는 장비)는 이 실습에서 실행하지 않는다.</p>
+<p><dfn>World</dfn>(Coordinator)는 게임을 계산하지 않는다. "이 맵과 캐릭터의 주인이 누구인가"를 바꾸는 순간과 그 복구를 맡는다. <code>start-local.ps1</code>은 World를 띄우지 않는다. 펼친 그림의 맨 아래 설명에 나오는 L4 로드밸런서(Gateway 여러 대 앞에서 접속을 나눠 주는 장비)는 이 실습에서 실행하지 않는다.</p>
 
 <table>
 <caption>프로세스 하나가 멈출 때 미치는 범위</caption>
@@ -223,13 +224,13 @@ npm.cmd --prefix client run dev      # 별도 터미널</code></pre>
 <tr><td>Api</td><td>로그인과 새 입장권 발급이 안 된다. 접속 중인 세션은 Api를 거치지 않으므로 이어진다</td><td>코드</td></tr>
 <tr><td>Gateway</td><td>그 Gateway를 지나는 모든 WebSocket이 끊긴다. 노드는 끊긴 세션을 저장한 뒤 정리한다. 맵 상태와 DB는 남고, 새 입장권으로 다시 들어온다</td><td>코드</td></tr>
 <tr><td>GameNode (단일 구성)</td><td>접속 중인 화면이 모두 끊기고 입장이 실패한다. 다시 띄우면 저장된 상태에서 시작한다</td><td>실행(1장 실패 재현)</td></tr>
-<tr><td>GameNode 하나 (분산 구성)</td><td>그 노드의 세션만 끊긴다. 맵 소유권은 lease(기한이 있는 소유권) 만료 뒤 다른 실행 세대가 가져간다</td><td>검사(<code>DistributedRuntimeChecks --crashes</code>)</td></tr>
+<tr><td>GameNode 하나 (분산 구성)</td><td>그 노드의 세션만 끊긴다. 맵 소유권은 lease(임대, 기한이 있는 소유권) 만료 뒤 다른 노드(또는 다시 띄운 노드)가 가져간다</td><td>검사(<code>DistributedRuntimeChecks --crashes</code>)</td></tr>
 <tr><td>World</td><td>새 입장과 채널 이동이 안 된다. 분산 구성의 맵 포탈도 인계라서 누른 접속의 입력이 동결된다. 인계 중이 아닌 접속의 플레이는 이어진다</td><td>실행(2026-12-26), 포탈 동결은 코드</td></tr>
 <tr><td>DB</td><td>저장과 lease 갱신이 늦어지거나 실패한다. 갱신이 실패하면 그 세션은 닫힌다. SQLite 쓰기 잠금 3초는 견뎠고, 12초 잠금에서는 7초쯤부터 응답이 멈춘 뒤 닫혔으며 저장하지 못한 이동은 사라졌다</td><td>코드, 실행(2026-12-26, 각 1회)</td></tr>
 </table>
 
 <h2 id="node">GameNode 안</h2>
-<p>GameNode는 틱 하나를 정해진 다섯 단계(페이즈)로 처리한다. 지금은 "밖에서 온 것은 0에서만 들어오고, 밖으로 나가는 것은 D에서 만든다"만 기억한다. 왜 이렇게 나누는지는 <a href="04-task-graph.html">4장</a>에서 다룬다. 영어 이름은 코드와 아래 그림에서 쓰는 이름이다.</p>
+<p>GameNode는 틱 하나를 정해진 다섯 단계(페이즈)로 처리한다. 지금은 "밖에서 온 것은 0에서만 들어오고, 접속에게 보낼 게임 결과는 D에서 만든다"만 기억한다. DB에 맡기는 저장 요청은 0에서 시작한다. 왜 이렇게 나누는지는 <a href="04-task-graph.html">4장</a>에서 다룬다. 영어 이름은 코드와 아래 그림에서 쓰는 이름이다.</p>
 <ol class="flow">
 <li><b>0 준비 Admin</b>입력, DB 완료, 끊긴 연결을 반영</li>
 <li><b>A 비공간 NonSpatial</b>위치와 무관한 작업</li>
@@ -315,7 +316,7 @@ Stop-Process -Id $node.Pid</code></pre>
 
 <h2 id="task">독립 과제와 해설</h2>
 <ol>
-<li>위의 배치도에서 "Gateway가 죽으면" 영향을 받는 범위를 표시한다.</li>
+<li><a href="#overview">한눈에 보는 그림</a>에서 "Gateway가 죽으면" 영향을 받는 범위를 표시한다.</li>
 <li>브라우저 개발자 도구에서 이동할 때 오가는 WebSocket 메시지의 크기와 빈도를 본다. API로 가는 HTTP 요청도 함께 생기는가?</li>
 </ol>
 <details>

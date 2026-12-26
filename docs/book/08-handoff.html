@@ -376,7 +376,7 @@ dotnet run --no-build --artifacts-path .runtime/p11-process --project tools/Siru
 <h2 id="check">스스로 확인</h2>
 <details>
 <summary>저장 SQL에서 <code>OwnerEpoch=@ownerEpoch</code> 조건만 빼고 기한 조건은 남기면 무엇이 뚫리는가?</summary>
-<p>새 주인이 연장 중이라 lease 행의 기한이 유효하므로 조건이 참이 된다. 옛 주인의 늦은 저장이 새 주인의 위치·HP를 덮어쓴다. 기한은 "지금 누군가 주인인가"를, 번호는 "그 주인이 나인가"를 말한다.</p>
+<p>새 주인이 연장 중이라 lease 행의 기한이 유효하므로 그 문장의 조건은 참이 된다. 옛 주인의 늦은 저장이 새 주인의 값(위치 등)을 덮어쓸 수 있다. 실제 저장 함수는 커밋 직전에도 번호를 한 번 더 확인하므로 한 곳만 빼면 거기서 걸려 롤백되지만, 번호 비교를 모두 빼면 뚫린다. 기한은 "지금 누군가 주인인가"를, 번호는 "그 주인이 나인가"를 말한다.</p>
 </details>
 <details>
 <summary>대상 노드 확인(<code>TargetReady</code>)을 커밋 뒤로 옮기면 어떤 일이 생기는가?</summary>

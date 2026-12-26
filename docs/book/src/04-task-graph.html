@@ -271,7 +271,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- graph --layout spread</co
 <p>뒤의 절반은 계산(B), 게시(C), 전달(D)이다.</p>
 <excerpt src="src/Server/SirupSaga.GameNode/FrameRuntime.cs" from="// B: section 의존 그래프" lines="18">
 <note at="if (_single) _spatial.RunFrameSingleThreaded(); else _spatial.RunFrame();"><code>Frame:Mode=Single</code>이 바꾸는 유일한 줄이다. 결과가 이상할 때 Single로 바꿔 재현되는지 보면 병렬 문제인지 가릴 수 있다.</note>
-<note at="PublishMovement();">B에서는 각자 자기 위치만 바꿨다. 여러 캐릭터가 함께 쓰는 격자와 section 소속은 여기서 thread 하나가 고친다.</note>
+<note at="PublishMovement();">B의 이동 계산은 각자 자기 위치만 바꿨다. 여러 캐릭터가 함께 쓰는 격자와 section 소속은 여기서 thread 하나가 고친다.</note>
 <note at="_world.PublishViewSnapshot();">D가 읽을 사본을 만든다. D의 worker들은 이 사본을 함께 읽고 아무도 고치지 않는다.</note>
 <note at="Parallel.ForEach(_sessions.Values, Deliver);">세션 100개면 100개의 보낼 목록을 나눠 만든다. 모두 끝나야 반환하므로 다음 틱의 0과 겹치지 않는다.</note>
 </excerpt>

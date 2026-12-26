@@ -226,7 +226,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1</code>
 <span class="line noted" data-n2 data-ln="❷ 275">    .Select(p =&gt; <span class="k">new</span> CombatContribution(p.Key, p.Value, p.Value == target.Rule.MaxHp || (<span class="k">long</span>)p.Value * 100 &gt; (<span class="k">long</span>)target.Rule.MaxHp * 60</span>
 <span class="line" data-ln="276">        ? AbilityRules.ExperienceWithHolySymbol(target.Rule.Exp, p.Key.Abilities)</span>
 <span class="line" data-ln="277">        : AbilityRules.ExperienceWithHolySymbol(Math.Max(1, target.Rule.Exp / 4), p.Key.Abilities))).ToArray();</span>
-<span class="line noted" data-n3 data-ln="❸ 278">target.Kill = <span class="k">new</span>(Guid.NewGuid(), intent.AttackId, target, fighter, contributors);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 마지막 일격만이 아니라 <strong>한 번이라도 피해를 준 모두</strong>가 목록에 든다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> <code>Value * 100 &gt; MaxHp * 60</code>: 60%를 나눗셈 없이 정수 곱셈으로 비교한다. 소수점 반올림에 따라 경험치가 갈리는 일이 없다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 여기서 <strong>보상 ID</strong>가 태어난다. 이후의 저장 시도는 모두 이 ID를 쓴다.</li></ol></figure>
+<span class="line noted" data-n3 data-ln="❸ 278">target.Kill = <span class="k">new</span>(Guid.NewGuid(), intent.AttackId, target, fighter, contributors);</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> 마지막 일격만이 아니라 <strong>한 번이라도 피해를 준 모두</strong>가 목록에 든다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> <code>Value * 100 &gt; MaxHp * 60</code>: 60%를 나눗셈 없이 정수 곱셈으로 비교한다. 소수점 반올림에 따라 경험치가 갈리는 일이 없다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 여기서 <strong>보상 ID</strong>가 태어난다. 저장 재시도는 이 ID를 그대로 쓴다. 트랜잭션이 거절돼 영수증이 없음을 확인하고 분배를 처음부터 다시 짤 때(파티 확인 충돌, lease 상실)만 새 ID를 받는다.</li></ol></figure>
 <p>피해 비율대로 나누지 않는다. 최대 HP의 60%를 <strong>넘게</strong> 때렸으면 전액, 아니면 4분의 1(최소 1)이다. HP 8, 경험치 3인 달팽이를 두 사람이 4씩 때리면 둘 다 1이다. 이 시점은 B이고 아직 아무것도 저장되지 않았다.</p>
 
 <h3 id="party">파티 분배: 다음 0에서 정해진다</h3>
@@ -252,7 +252,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1</code>
 <span class="line" data-ln="289">        pool.FirstOrDefault(c =&gt; ReferenceEquals(c.Fighter, p.Key))?.Damage ?? 0, shares[p.Value.Binding.CharacterId])).ToArray();</span>
 <span class="line" data-ln="290">    mob.Kill = kill <span class="k">with</span> { Contributors = [..outside, ..distributed] };</span>
 <span class="line noted" data-n4 data-ln="❹ 291">    _partyRewards[mob] = <span class="k">new</span>(kill.RewardId, original, <span class="k">new</span>(partyId, party.Revision, shares.Keys.Order().ToArray()));</span>
-<span class="line" data-ln="292">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> <code>_partyRewards</code>: 보상 ID 하나당 한 번만 계산한다. 저장을 다시 시도할 때 분배가 달라지면 안 된다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> <code>live</code>: 나눠 가질 사람은 <strong>지금</strong> 같은 맵에 살아 있고 연결이 정상인 파티원이다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 파티원이 각자 받을 몫을 먼저 합친 뒤 다시 나눈다.</li><li data-n="4"><b class="mark" aria-hidden="true">❹</b> 이때의 파티 <code>Revision</code>(구성원이 바뀔 때마다 커지는 번호)을 함께 저장 명령에 담는다. 커밋 시점에 구성원이 바뀌었으면 트랜잭션이 거절한다.</li></ol></figure>
+<span class="line" data-ln="292">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> <code>_partyRewards</code>: 보상 ID 하나당 한 번만 계산한다. 저장을 다시 시도할 때 분배가 달라지면 안 된다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> <code>live</code>: 나눠 가질 사람은 <strong>지금</strong> 같은 맵에 살아 있고 연결이 정상인 파티원이다.</li><li data-n="3"><b class="mark" aria-hidden="true">❸</b> 파티원이 각자 받을 몫을 먼저 합친 뒤 다시 나눈다.</li><li data-n="4"><b class="mark" aria-hidden="true">❹</b> 이때의 <code>Revision</code>(월드의 친구·파티 기록이 바뀔 때마다 커지는 번호)을 함께 저장 명령에 담는다. 커밋 시점에 번호나 구성원이 다르면 트랜잭션이 거절한다.</li></ol></figure>
 <p>처치를 판정한 틱이 아니라 <strong>보상 저장을 예약하는 다음 0</strong>의 파티 상태로 나눈다. 처치자(마지막 타격)가 파티원이고, 같은 채널·맵·인스턴스에 처치자를 포함해 살아 있는 파티원이 2명 이상일 때만 나눈다. 이들이 대상이고, 파티원들의 기여분을 합쳐 균등하게 나눈다. 나머지는 <code>CharacterId</code> 순서의 앞사람이 받는다. 보상 ID마다 한 번만 계산한다.</p>
 
 <h3 id="reward-id">보상 저장: 한 번의 처치에 이름표 하나</h3>
@@ -313,7 +313,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1</code>
 <span class="line noted" data-n2 data-ln="❷ 121">        <span class="k">if</span> (!DirectRange(fighter, mob, level, intent.Direction)) <span class="k">throw</span> <span class="k">new</span> AbilityException(<span class="s">&quot;ability_target_out_of_range&quot;</span>);</span>
 <span class="line" data-ln="122">    }</span>
 <span class="line" data-ln="123">}</span></code></pre><ol class="notes"><li data-n="1"><b class="mark" aria-hidden="true">❶</b> <code>fresh</code>: 클라이언트가 본 상태(revision 네 개)와 지금이 같은지 본다.</li><li data-n="2"><b class="mark" aria-hidden="true">❷</b> <code>DirectRange</code>: 여기서 거절되면 저장을 요청하지 않는다. MP도 줄지 않는다.</li></ol></figure>
-<p>기본 공격은 B에서 바로 판정하지만, MP·아이템이 들거나 재사용 대기가 있는 스킬은 0에서 검증한 뒤 저장을 요청하고, 완료를 적용하는 틱에 효과가 난다. 비용과 재사용 대기, 영수증이 한 트랜잭션이라 "MP는 줄었는데 스킬은 안 나간" 상태가 남지 않는다. <code>ValidateCast</code>의 검사는 클라이언트가 본 revision이 지금과 같을 때만 의미가 있고, 다르면 저장 단계가 revision 충돌로 거절한다.</p>
+<p>기본 공격은 B에서 바로 판정하지만, 스킬 시전(<code>AbilityUse</code>)은 0에서 검증한 뒤 저장을 요청하고, 완료를 적용하는 틱에 효과가 난다. 비용과 재사용 대기, 영수증이 한 트랜잭션이라 "MP는 줄었는데 스킬은 안 나간" 상태가 남지 않는다. <code>ValidateCast</code>의 검사는 클라이언트가 본 revision이 지금과 같을 때만 의미가 있고, 다르면 저장 단계가 revision 충돌로 거절한다.</p>
 
 <h3 id="drop">드롭: 조건부 갱신이 주인을 정한다</h3>
 <p>드롭은 처음 30초 동안 처치한 사람만 주울 수 있고, 생긴 지 120초 뒤에 사라진다. 줍기는 저장 트랜잭션 안에서 "아직 아무도 줍지 않았을 때만" 주인을 적고, 같은 트랜잭션에서 가방에 넣고 영수증을 남긴다. 두 요청이 겹치면 DB가 한쪽만 통과시킨다. 게임 thread에 잠금을 두지 않아도 되는 이유다.</p>
@@ -401,7 +401,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- party</code></pre>
 <tr><td>B가 같은 맵으로 다시 접속</td><td>1 또는 2</td><td>2 또는 1</td></tr>
 </tbody>
 </table></div>
-<p>3을 둘로 나눈 나머지 1은 캐릭터 ID가 작은 쪽이 받는다. 도구는 실행할 때마다 캐릭터를 새로 만들므로 어느 쪽인지는 실행마다 바뀔 수 있다. 예약과 커밋 사이에 구성원이 바뀌는 좁은 구간은 저장 트랜잭션이 파티 revision으로 거절하고(<code>SocialDbChecks</code>), 서버는 원래 기여분에서 새 구성으로 다시 계산해 저장한다. 실행 서버에서 그 타이밍을 만들어 보지는 않았다.</p>
+<p>3을 둘로 나눈 나머지 1은 캐릭터 ID가 작은 쪽이 받는다. 도구는 실행할 때마다 캐릭터를 새로 만들므로 어느 쪽인지는 실행마다 바뀔 수 있다. 예약과 커밋 사이에 구성원이 바뀌는 좁은 구간은 저장 트랜잭션이 친구·파티 기록의 revision과 구성원 확인으로 거절하고(<code>SocialDbChecks</code>), 서버는 원래 기여분에서 새 구성으로 다시 계산해 저장한다. 실행 서버에서 그 타이밍을 만들어 보지는 않았다.</p>
 
 <h3 id="replay">같은 공격을 다시 보내기</h3>
 <pre tabindex="0"><code># 실행

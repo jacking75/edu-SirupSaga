@@ -347,7 +347,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 </figure>
 <div class="table-wrap" role="region" tabindex="0" aria-label="표 11"><table>
 <tr><th scope="col">값</th><th scope="col">두는 곳</th><th scope="col">GameNode가 갑자기 죽으면</th><th scope="col">잃어도 되나</th></tr>
-<tr><td>캐릭터의 위치·속도</td><td>메모리. 주로 접속을 끝낼 때(종료, 인계, 서버 정상 종료) DB에 저장</td><td>마지막 저장 뒤의 이동이 사라진다</td><td>된다</td></tr>
+<tr><td>캐릭터의 위치·속도</td><td>메모리. 위치는 주로 접속을 끝낼 때(종료, 인계, 서버 정상 종료) DB에 저장하고, 속도는 저장하지 않는다</td><td>마지막 저장 뒤의 이동이 사라진다</td><td>된다</td></tr>
 <tr><td>캐릭터의 HP·MP</td><td>평범한 피격은 메모리. 사망, 상태이상·특수 버프가 걸린 피격, 다른 자산을 저장할 때, 접속을 끝낼 때 DB</td><td>마지막으로 저장한 값으로 돌아간다</td><td>이 저장소는 감수한다. 내 게임에서 손해가 크면 더 자주 저장한다</td></tr>
 <tr><td>몬스터의 HP·위치, 기본 공격 간격</td><td>메모리</td><td>처음 상태로 다시 시작한다</td><td>된다. 오래 잡는 보스라면 다시 판단한다</td></tr>
 <tr><td>경험치, 재화, 아이템, 퀘스트, 스킬 재사용 대기</td><td>DB</td><td>커밋된 것은 그대로다</td><td>안 된다</td></tr>
@@ -385,7 +385,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -NoBui
 <tr><th scope="col">점검</th><th scope="col">확인 방법</th><th scope="col">이 저장소</th></tr>
 <tr><td><label><input type="checkbox"> 입장권은 한 번만 쓴다</label></td><td>같은 입장권으로 두 번 접속한다</td><td>한다(<code>admission</code> 실습)</td></tr>
 <tr><td><label><input type="checkbox"> 지난 순번의 패킷을 받지 않는다</label></td><td>같은 패킷을 다시 보낸다</td><td>한다(Gateway와 GameNode)</td></tr>
-<tr><td><label><input type="checkbox"> 보상·구매·저장에 작업 ID와 영수증이 있다</label></td><td>커밋 직후 끊고 같은 ID로 다시 보낸다</td><td>한다(<code>handin</code>, <code>shop</code> 실습)</td></tr>
+<tr><td><label><input type="checkbox"> 보상·구매처럼 자산을 바꾸는 요청에 작업 ID와 영수증이 있다</label></td><td>커밋 직후 끊고 같은 ID로 다시 보낸다</td><td>한다(<code>handin</code>, <code>shop</code> 실습)</td></tr>
 <tr><td><label><input type="checkbox"> 동시에 줍기·사기에서 하나만 성공한다</label></td><td>두 클라이언트가 같은 것을 동시에 요청한다</td><td>한다(<code>pickup</code> 실습)</td></tr>
 <tr><td><label><input type="checkbox"> 다른 곳에서 로그인하면 이전 접속이 정리된다</label></td><td>같은 계정으로 두 창을 연다</td><td>한다. 첫 창은 끊기고 로그인 화면으로 돌아간다</td></tr>
 </table></div>

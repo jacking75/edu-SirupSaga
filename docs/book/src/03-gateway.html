@@ -36,7 +36,7 @@ $env:SIRUP_TRACE_ATTACK = '1'
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1
 dotnet run --project tools/SirupSaga.PracticeClient -- trace --scenario normal</code></pre>
 <p>마지막 명령은 단계별 시각 표를 화면에 찍고 <code>.runtime/trace-normal.md</code>에도 남긴다. 단계 이름의 앞글자는 위치다. <code>C</code>는 실습 클라이언트, <code>G</code>는 Gateway, <code>N</code>은 GameNode다. 예를 들어 <code>N1.inbox-enqueued</code>에서 <code>N2.inbox-dequeued</code>까지의 시간이 대기열에서 다음 틱을 기다린 시간이다. 아래 <a href="#run-normal">관찰표</a>는 이 출력을 우리말로 옮겨 일부만 뽑은 것이다.</p>
-<p>추적은 환경 변수 <code>SIRUP_TRACE_ATTACK=1</code>일 때만 켜진다. 단계 이름, 세션 세대, <code>AttackId</code>, 틱 번호만 남기고 입장권과 패킷 원문은 남기지 않는다. <code>start-local.ps1</code>의 출력을 <code>| Out-Null</code>로 넘기면 서버가 파이프를 물려받아 명령이 끝나지 않으니 그대로 둔다.</p>
+<p>추적은 환경 변수 <code>SIRUP_TRACE_ATTACK=1</code>일 때만 켜진다. 단계 이름, 세션 세대, <code>AttackId</code>, 틱 번호, 판정 결과 같은 짧은 설명만 남기고 입장권과 패킷 원문은 남기지 않는다. <code>start-local.ps1</code>의 출력을 <code>| Out-Null</code>로 넘기면 서버가 파이프를 물려받아 명령이 끝나지 않으니 그대로 둔다.</p>
 
 <h2 id="predict">예상해 보기</h2>
 <p>실행하기 전에 적어 본다.</p>

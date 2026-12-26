@@ -51,7 +51,7 @@
 <rect class="good" x="560" y="20" width="154" height="100" rx="8"/>
 <text x="637" y="48" text-anchor="middle">④ 캐릭터 임대</text>
 <text x="637" y="76" text-anchor="middle">누가 움직이는가</text>
-<text class="small" x="637" y="102" text-anchor="middle">epoch · 10초씩 갱신</text>
+<text class="small" x="637" y="102" text-anchor="middle">10초 · 2초마다 연장</text>
 <text class="small" x="85" y="142" text-anchor="middle">API가 발급</text>
 <text class="small" x="269" y="142" text-anchor="middle">API가 발급·소비</text>
 <text class="small" x="453" y="142" text-anchor="middle">Gateway가 소유</text>
@@ -359,7 +359,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- admission</code></pre>
 <li>캐릭터의 소유권은 기한이 있게 두고 갱신한다. 서버가 죽었을 때 사람이 손대지 않아도 풀려야 한다.</li>
 </ul>
 <p><strong>먼저 볼 파일</strong>: <code>SirupSaga.Persistence/AdmissionsRepository.cs</code> → <code>SirupSaga.Gateway/GatewaySession.cs</code> → <code>SirupSaga.GameNode/SessionLifecycle.cs</code></p>
-<p><strong>작은 게임이면</strong>: 서버가 프로세스 하나라면 Gateway와 API 사이의 서명, 여러 노드 가운데 누가 맵을 맡는지 정하는 맵 임대는 없어도 된다. 그래도 <strong>캐릭터의 owner epoch 조건</strong>, 접속마다 올리는 번호, "계정당 접속 하나", 끊긴 뒤 저장이 끝나야 다시 들어오게 하는 순서는 처음부터 둔다. 끊긴 옛 접속의 저장이 늦게 도착해 새 값을 덮는 일은 서버가 하나여도 생긴다.</p>
+<p><strong>작은 게임이면</strong>: 서버가 프로세스 하나라면 Gateway와 API 사이의 서명, 여러 노드 가운데 누가 맵을 맡는지 정하는 맵 임대는 없어도 된다. 그래도 <strong>캐릭터의 소유권 번호(epoch) 조건</strong>, 접속마다 올리는 번호(세션 세대),"계정당 접속 하나", 끊긴 뒤 저장이 끝나야 다시 들어오게 하는 순서는 처음부터 둔다. 끊긴 옛 접속의 저장이 늦게 도착해 새 값을 덮는 일은 서버가 하나여도 생긴다.</p>
 </aside>
 
 <h2 id="check">스스로 확인</h2>
@@ -389,7 +389,7 @@ dotnet run --project tools/SirupSaga.PracticeClient -- admission</code></pre>
 <summary>해설</summary>
 <ol>
 <li><code>Api:TicketRequestsPerMinute</code>이며 기본값은 IP당 60이다. 로그인·가입 쪽은 <code>Api:AuthRequestsPerMinute</code>(30)이다. 부하 실험에서는 환경 변수 <code>Api__TicketRequestsPerMinute</code>로 올린다.</li>
-<li>API다. 소비 요청에서 거절하므로 Gateway는 신원을 얻지 못하고, 브라우저는 <code>ticket_rejected</code>를 받는다.</li>
+<li>API다. 소비 요청에서 거절하므로 Gateway는 신원을 얻지 못한다. 신원 없는 <code>Authenticate</code>를 받은 GameNode가 답해 브라우저는 <code>ticket_rejected</code>를 받는다.</li>
 </ol>
 </details>
 
