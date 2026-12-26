@@ -14,7 +14,7 @@ SirupSaga는 2D 횡스크롤 온라인 RPG의 서버와 브라우저 클라이�
 | **실습 시작** | [실습 환경](docs/education/environment.md) → 아래 [로컬 실행](#로컬-실행) → [실습 도구](tools/SirupSaga.PracticeClient/Program.cs) | 두 창 접속, 공격 추적, 장애 재현, 부하 측정 |
 | **서버 코드 탐색** | [코드 지도](docs/education/code-map.md) → [구조](docs/education/architecture.md) → [콘텐츠 흐름](docs/education/content-flows.md) | 요청 경로의 실제 타입·메서드·실행 주체·실패 책임 |
 
-> **교육판**은 [9장짜리 HTML 기술서 계획](docs_working/server-education-plan-2026-12-25.md)에 따라 정리했다. 무엇을 실행해 확인했고 무엇을 확인하지 못했는지는 [검증 기록](docs/education/verification.md), 사용 조건과 보류 항목은 [배포 판정표](docs/education/distribution.md)에 있다. 저장소의 자체 코드와 원고에는 아직 이용 조건을 정하지 않았다.
+> **교육판**은 [9장짜리 HTML 기술서](docs/book/index.html)로 정리했다. 무엇을 실행해 확인했고 무엇을 확인하지 못했는지는 [검증 기록](docs/education/verification.md), 사용 조건과 판정 근거는 [배포 판정표](docs/education/distribution.md)에 있다. 소스 코드와 게임 데이터는 [MIT](LICENSE)이고, 원고와 그림·음원·영상의 권리는 [저작권자에게 있다](LICENSE-CONTENT.md). 원고의 초안은 AI 코딩 도구가 작성했고 사람의 감수를 거치지 않았다.
 
 ## 첫 코드 실습
 
@@ -75,7 +75,7 @@ DB와 네트워크 I/O는 게임 계산 밖에서 수행한다. 저장이 끝나
 
 ## 학습 순서
 
-아래는 [기술서 집필 계획](docs_working/server-education-plan-2026-12-25.md)에 맞춘 소스 탐색 순서다. 링크는 지금 읽을 수 있는 설계 문서와 코드로 연결된다.
+아래는 [기술서](docs/book/index.html)의 차례에 맞춘 소스 탐색 순서다. 링크는 지금 읽을 수 있는 설계 문서와 코드로 연결된다.
 
 | 장 | 학습 주제 | 읽기 시작할 곳 |
 |---|---|---|
@@ -121,7 +121,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 <details>
 <summary>포트, 개발 화면과 로컬 데모</summary>
 
-[개발 도구](http://127.0.0.1:25041/dev/)에서 콘텐츠를 확인한다. 개발 서버의 `/?scene=physics` 등으로 개별 장면을 열 수 있다. 별도 SQLite를 사용하는 초대판은 다른 로컬 서비스를 종료한 뒤 `node tools/start-local-demo.mjs`로 실행한다. [데모 절차](docs_working/playtest.md)를 참고한다.
+[개발 도구](http://127.0.0.1:25041/dev/)에서 콘텐츠를 확인한다. 개발 서버의 `/?scene=physics` 등으로 개별 장면을 열 수 있다. 별도 SQLite를 사용하는 초대판은 다른 로컬 서비스를 종료한 뒤 `node tools/start-local-demo.mjs`로 실행한다. 데모 절차는 저장소의 작업 기록 `docs_working/playtest.md`에 있으며 출판 묶음에는 없다.
 
 </details>
 
@@ -189,4 +189,4 @@ MySQL 검사는 실습 전용 환경에서 실행한다. 예를 들어 전투 DB
 
 - [서버·프로토콜·DB 계약](docs/contracts.md)과 [클라이언트 설계](docs/client-implementation-plan.md)에서 각 구성 요소의 경계를 확인할 수 있다.
 - [기존 구현 계획](docs/design-and-implementation-plan.md)과 [출처 분석](docs/source-analysis.md)은 교육판 전환 전의 설계 근거와 미확정 범위를 기록한다. 과거 단계의 완료 표시는 현재 커밋의 실행 검증과 구분한다.
-- [Mmo 프레임워크 고지](src/Framework/LICENSE)와 [Valhalla 고지](third-party/Valhalla/LICENSE)를 보존한다. 게임 데이터, 그림, 음원, 책에 쓰는 자료의 출처와 배포 조건은 [교육판 계획 E03~E05](docs_working/server-education-plan-2026-12-25.md)에서 별도로 검토한다.
+- [Mmo 프레임워크 고지](src/Framework/LICENSE)와 [Valhalla 고지](third-party/Valhalla/LICENSE)를 보존한다. 게임 데이터, 그림, 음원, 책에 쓰는 자료의 출처와 배포 조건은 [배포 판정표](docs/education/distribution.md)에 정리했다. 자체 코드는 [LICENSE](LICENSE), 원고와 그림·음원·영상은 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)를 따른다.
