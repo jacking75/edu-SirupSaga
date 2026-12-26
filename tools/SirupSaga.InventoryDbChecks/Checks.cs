@@ -13,17 +13,31 @@ internal static class Checks
     internal static async Task Exec(IDbSessionFactory sessions,string sql,object? args=null)
     {
         await using var s=await sessions.OpenAsync(CancellationToken.None);await using var c=s.Connection.CreateCommand();c.CommandText=sql;
-        if(args is not null)foreach(var p in args.GetType().GetProperties()){var v=c.CreateParameter();v.ParameterName="@"+p.Name;v.Value=p.GetValue(args)??DBNull.Value;c.Parameters.Add(v);}
+        if(args is not null)Bind(c,args);
         await c.ExecuteNonQueryAsync();
+    }
+    private static void Bind(DbCommand command,object args)
+    {
+        foreach(var p in args.GetType().GetProperties()){var v=command.CreateParameter();v.ParameterName="@"+p.Name;v.Value=p.GetValue(args)??DBNull.Value;command.Parameters.Add(v);}
     }
     private static async Task<long> Count(IDbSessionFactory sessions,string sql)
     {await using var s=await sessions.OpenAsync(CancellationToken.None);await using var c=s.Connection.CreateCommand();c.CommandText=sql;return Convert.ToInt64(await c.ExecuteScalarAsync());}
     private static async Task SetItems(IDbSessionFactory sessions,string characterId,IEnumerable<InventoryItem> items)
     {
-        string owner=Id(characterId); await Exec(sessions,"DELETE FROM InventoryItems WHERE CharacterId=@owner",new{owner});
+        // 큰 가방은 천 행이 넘는다. 행마다 커밋하면 MySQL에서 준비만으로 검사 캐릭터의 lease(15초)를 넘길 수 있어 한 번에 커밋한다.
+        string owner=Id(characterId);
+        await using var session=await sessions.OpenAsync(CancellationToken.None);
+        await using var transaction=await session.Connection.BeginTransactionAsync();
+        async Task Run(string sql,object args)
+        {
+            await using var command=session.Connection.CreateCommand();command.Transaction=transaction;command.CommandText=sql;
+            Bind(command,args);await command.ExecuteNonQueryAsync();
+        }
+        await Run("DELETE FROM InventoryItems WHERE CharacterId=@owner",new{owner});
         foreach(var item in items)
-            await Exec(sessions,"INSERT INTO InventoryItems(InstanceId,CharacterId,ItemId,Category,Slot,Quantity,Flags,ExpiresAt,UpgradeSlots,ScrollLevel,StatsJson) VALUES(@id,@owner,@itemId,@category,@slot,@quantity,@flags,@expires,@upgrades,@scroll,@stats)",
+            await Run("INSERT INTO InventoryItems(InstanceId,CharacterId,ItemId,Category,Slot,Quantity,Flags,ExpiresAt,UpgradeSlots,ScrollLevel,StatsJson) VALUES(@id,@owner,@itemId,@category,@slot,@quantity,@flags,@expires,@upgrades,@scroll,@stats)",
                 new{id=item.InstanceId.ToString("N"),owner,itemId=item.ItemId,category=item.Category,slot=item.Slot,quantity=item.Quantity,flags=item.Flags,expires=item.ExpiresAt,upgrades=item.UpgradeSlots,scroll=item.ScrollLevel,stats=JsonSerializer.Serialize(item.Stats)});
+        await transaction.CommitAsync();
     }
     public static async Task Run(GameRepository repo,IDbSessionFactory sessions,ItemRules items,CombatRules combat)
     {
