@@ -3,11 +3,11 @@
 <tr><th>용어</th><th>코드의 이름</th><th>뜻</th><th>장</th></tr>
 <tr><td>틱</td><td><code>Tick</code></td><td>GameNode가 50ms마다 도는 한 번의 처리</td><td><a href="03-gateway.html">3</a></td></tr>
 <tr><td>페이즈</td><td><code>LogicPhase</code></td><td>틱을 나눈 다섯 단계 0 → A → B → C → D</td><td><a href="04-task-graph.html">4</a></td></tr>
-<tr><td>섹션</td><td><code>section</code></td><td>맵을 256px로 나눈 칸. B의 병렬 단위</td><td><a href="04-task-graph.html">4</a></td></tr>
+<tr><td>section(섹션)</td><td><code>section</code></td><td>맵을 256px로 나눈 칸. B의 병렬 단위</td><td><a href="04-task-graph.html">4</a></td></tr>
 <tr><td>배타 작업</td><td><code>ExclusiveTask</code></td><td>선언한 자원이 겹치면 순서대로 실행되는 작업</td><td><a href="04-task-graph.html">4</a></td></tr>
 <tr><td>입력 마감</td><td><code>cutoff</code></td><td>틱 시작 시점에 쌓여 있던 입력까지만 처리하는 경계</td><td><a href="03-gateway.html">3</a></td></tr>
 <tr><td>입장권</td><td><code>GameTicket</code></td><td>한 번만 쓸 수 있는, 채널에 묶인 접속 증표</td><td><a href="02-entry.html">2</a></td></tr>
-<tr><td>세션 세대</td><td><code>SessionGeneration</code></td><td>다시 접속할 때마다 커지는 번호. 이전 연결의 응답을 거른다</td><td><a href="02-entry.html">2</a></td></tr>
+<tr><td>세션 세대</td><td><code>SessionGeneration</code></td><td>연결마다 새로 받는 번호. 이전 연결의 응답을 거른다(Gateway를 다시 띄우면 1부터 시작한다)</td><td><a href="02-entry.html">2</a></td></tr>
 <tr><td>소유권 임대</td><td><code>Lease</code></td><td>기한이 있는 주인 자격</td><td><a href="08-handoff.html">8</a></td></tr>
 <tr><td>소유권 번호</td><td><code>OwnerEpoch</code></td><td>주인이 바뀔 때마다 커지는 번호</td><td><a href="08-handoff.html">8</a></td></tr>
 <tr><td>기준 번호</td><td><code>BaselineId</code></td><td>어느 전체 상태 위의 변화분인지 나타내는 번호</td><td><a href="05-movement-aoi.html">5</a></td></tr>

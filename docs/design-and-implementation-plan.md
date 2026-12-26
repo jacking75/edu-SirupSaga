@@ -40,7 +40,7 @@
 
 로컬 `C:\WorkingDev\Valhalla-master`의 글로벌 v28 콘텐츠와 플레이 흐름을 기준으로 C#/.NET 10 분산 서버와 three.js/TypeScript HTML 클라이언트를 새로 만든다. 게임 통신은 WebSocket Gateway와 MemoryPack을 사용한다. DB는 SqlKata로 접근하며 EF를 사용하지 않는다. SQLite와 MySQL은 DI 설정으로 선택한다. 로그인은 ASP.NET Core Web API로 구현한다.
 
-태스크 그래프를 통한 멀티스레드 활용은 핵심 수용 기준이다. `C:\github_dev\mmo-taskgraph\MmoLogicThreads2`의 실행 엔진·소유권·5개 페이즈를 활용하고 게임 도메인을 별도로 구현한다. 프로세스 내부 병렬성과 여러 GameNode의 분산 처리를 각각 검증한다.
+태스크 그래프를 통한 멀티스레드 활용은 핵심 수용 기준이다. `mmo-taskgraph/MmoLogicThreads2`의 실행 엔진·소유권·5개 페이즈를 활용하고 게임 도메인을 별도로 구현한다. 프로세스 내부 병렬성과 여러 GameNode의 분산 처리를 각각 검증한다.
 
 원본 데이터와 클라이언트 소스는 없다. 코드·스크립트·JSON에서 확인한 콘텐츠 규칙을 보존하고, 빠진 지형·수치·시각 정보는 웹 자료로 재구성한다. 완전한 원본 동일성을 보증할 수 없는 항목은 `verified/inferred/provisional/missing`으로 추적한다. 관련 근거와 제약은 [source-analysis.md](source-analysis.md)에 기록한다.
 

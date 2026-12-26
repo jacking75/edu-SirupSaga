@@ -56,7 +56,7 @@ function excerpt(attributes, page) {
   const code = selected.map(l => l.slice(indent)).join("\n");
   const language = src.endsWith(".cs") ? "cs" : src.endsWith(".ts") ? "ts" : src.endsWith(".ps1") ? "ps" : "text";
   const omit = get("omit") ? ` · 생략: ${escape(get("omit"))}` : "";
-  return `<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../${src}">${src}</a> ${start + 1}–${start + selected.length}행 · 기준 <code>${meta.baseCommit}</code>${omit}</figcaption><pre tabindex="0"><code>${highlight(code, language)}</code></pre></figure>`;
+  return `<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../${src}">${src}</a> ${selected.length === 1 ? start + 1 : `${start + 1}–${start + selected.length}`}행 · 기준 <code>${meta.baseCommit}</code>${omit}</figcaption><pre tabindex="0"><code>${highlight(code, language)}</code></pre></figure>`;
 }
 
 const pages = meta.pages;
@@ -81,7 +81,8 @@ function render(page, position) {
 
   const order = pages.indexOf(page);
   const previous = chapters[chapters.indexOf(page) - 1] ?? (page.chapter === 1 ? pages[0] : undefined);
-  const next = page.file === "index.html" ? chapters[0] : chapters[chapters.indexOf(page) + 1];
+  // 용어집·정오표 같은 부록에는 "다음 장"이 없다.
+  const next = page.file === "index.html" ? chapters[0] : page.chapter ? chapters[chapters.indexOf(page) + 1] : undefined;
   const link = (p, label, rel) => p ? `<a rel="${rel}" href="${p.file}">${label}: ${escape(p.title)}</a>` : "<span></span>";
   const contents = [...body.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)]
     .map(([, id, text]) => `<li><a href="#${id}">${text.replace(/<[^>]+>/g, "")}</a></li>`).join("");

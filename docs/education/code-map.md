@@ -10,7 +10,7 @@
 | 2 | 입장권 발급 | `POST /api/admissions` → `GameRepository.IssueTicketAsync` | API 요청 thread | 채널이 없으면 `channel_required`. 브라우저 로비가 오류를 보여 준다 |
 | 3 | 접속과 인증 | `GatewaySession.RunAsync` → `AdmissionApi.ConsumeAsync` → API `/internal/tickets/consume` | Gateway 연결 task, API | 입장권은 한 번만 쓴다. 거절되면 Gateway는 신원 없이 `Authenticate`를 넘기고 GameNode가 `ticket_rejected`를 돌려준다 |
 | 4 | 중계 | `NodeRelay.Send` → `NodeLane.Send` → `NodeLane.SendLoop` | 세션 task → lane 송신 task | `Send`가 `false`면 `GatewaySession`이 처리한다. 쓰기가 5초를 넘으면 lane이 연결을 버리고 1초 뒤 다시 맺는다. 그 lane의 세션은 닫힌다 |
-| 5 | 노드 수신 | `NodeListener` → `FrameRuntime.TryEnqueue` | 노드의 연결 task | 한도 초과면 `NodeListener`가 연결 전체를 닫는다 |
+| 5 | 노드 수신 | `NodeListener` → `FrameRuntime.TryEnqueue` | 노드의 연결 task | 한도 초과면 `NodeListener`가 그 세션만 끊는다. 전체 대기열이 차 종료 알림까지 못 넣으면 연결을 닫는다 |
 | 6 | 입력 확정 | `FrameRuntime.Admin` → `PacketCodec.Decode` → 기능별 `Accept*` | 틱 thread, 0 | 순번 역행·해석 불가는 `ProtocolViolationException`. 세대·epoch가 다르면 버린다 |
 | 7 | 입장 저장 | `AuthenticateSession` → `IoCompletionBridge.Begin` → `GameRepository.ActivateAndLoadAsync` | ThreadPool worker | 예외는 completion의 `Error`로 돌아온다. 커밋 여부가 모호하면 같은 admission ID로 다시 확인한다 |
 | 8 | 계산 | `StaticGraph` → `StepCombat` → `CombatSystem.Attack` | worker(섹션 의존 순서), B | 거절은 결과 코드다. 예외는 틱 루프를 멈추고 모든 연결을 끊는다 |

@@ -93,3 +93,13 @@
 - **수정:** 순간이동을 시작한 틱에는 출발 노드가 아직 소유자이므로 D에서 기능 출력을 한 번 내보낸다(`TakeSourceOutputs`).
 - **수정 후:** 택시·부활 구간을 포함해 `Distributed runtime sqlite PASS`.
 - **회귀 방지:** 기존 `DistributedRuntimeChecks --routes`의 `taxi_cost_committed`. 새 검사를 더하지 않았다. 부활 외의 나머지 순간이동 경로는 개별로 재현하지 않았다.
+
+## 9. 접속 하나의 폭주가 모든 접속을 끊음 (결함, 수정)
+
+- **입력:** 플레이어 한 명이 접속한 상태에서 로그인하지 않은 접속이 60 KiB 메시지 16개를 보낸다. `... -- flood` (2026-12-26)
+- **기대:** 보낸 접속만 끊긴다.
+- **관찰:** 먼저 접속한 플레이어도 끊겼다. GameNode 로그는 `Internal peer closed: InvalidDataException`이다.
+- **원인:** `NodeListener`가 세션 입력 한도(256 KiB)를 넘으면 예외를 던져 Gateway 연결 전체를 닫았다. Gateway는 65,536바이트까지의 메시지를 본문 검사 없이 넘기고 개수(초당 100개)만 제한했다.
+- **수정:** `NodeListener`는 빈 packet을 돌려보내 그 접속만 닫게 한다. 종료 알림에는 세션 한도를 적용하지 않는다. Gateway는 접속당 1초에 64 KiB까지만 받는다(`1441f382`).
+- **수정 후:** GameNode만 고쳐도 다른 플레이어는 유지됐고, Gateway까지 고치면 `Rate exceeded`로 Gateway에서 끝났다.
+- **회귀 방지:** `flood`는 먼저 접속한 플레이어가 Ping에 응답하지 않으면 실패한다. 두 방어 가운데 하나만 남아도 통과하므로, 어느 한쪽의 제거는 잡지 못한다.

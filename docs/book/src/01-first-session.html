@@ -12,10 +12,10 @@
 <p>.NET SDK와 Node.js가 필요하다. 확인한 판과 실패 기록은 <a href="index.html#env">실행 환경 안내</a>에 있다.</p>
 <pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
 dotnet build SirupSaga.slnx
-npm --prefix client ci
+npm.cmd --prefix client ci
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/reset-practice-db.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1
-npm --prefix client run dev      # 별도 터미널</code></pre>
+npm.cmd --prefix client run dev      # 별도 터미널</code></pre>
 <p>브라우저 두 개(또는 일반 창과 시크릿 창)에서 <code>http://127.0.0.1:25041</code>을 열고 각각 계정을 만들어 <strong>같은 채널</strong>을 골라 입장한다. 처음 상태로 돌아가려면 <code>stop-local.ps1</code> → <code>reset-practice-db.ps1</code> → <code>start-local.ps1</code> 순서로 실행한다.</p>
 
 <h2 id="predict">예상해 보기</h2>
@@ -37,10 +37,10 @@ npm --prefix client run dev      # 별도 터미널</code></pre>
 <h2 id="deploy">실습에서 뜨는 것</h2>
 <figure>
 <img src="../education/diagrams/edu-01-single.png" alt="브라우저가 API에는 HTTP로, Gateway에는 WebSocket으로 접속한다. Gateway는 TCP로 GameNode 하나에 연결하고, API와 GameNode는 SQLite DB를 쓴다.">
-<figcaption data-figure>단일 실습 구성. 프로세스는 API, Gateway, GameNode 셋이다.</figcaption>
+<figcaption data-figure>단일 실습 구성. 서버 프로세스는 API, Gateway, GameNode 셋이고, 브라우저는 Vite 개발 서버를 거쳐 접속한다.</figcaption>
 </figure>
 <p>"단일 노드"는 <dfn>GameNode</dfn>가 하나라는 뜻이지 프로세스가 하나라는 뜻이 아니다. <code>SirupSaga.Persistence</code>는 프로세스가 아니라 여러 프로세스가 함께 쓰는 라이브러리다.</p>
-<excerpt src="tools/start-local.ps1" from="foreach ($entry in @(@{Name='Api'" lines="3"></excerpt>
+<excerpt src="tools/start-local.ps1" from="foreach ($entry in @(@{Name='Api'" lines="3" omit="프로세스를 시작하고 기록하는 부분"></excerpt>
 
 <div class="table-wrap" tabindex="0"><table>
 <caption>배치도 번호에서 무엇을 관찰하는가</caption>
@@ -48,7 +48,8 @@ npm --prefix client run dev      # 별도 터미널</code></pre>
 <tr><td>①</td><td>브라우저 → API의 HTTP</td><td>개발자 도구 Network의 <code>/api/*</code> 요청</td></tr>
 <tr><td>②⑥</td><td>API·GameNode → DB</td><td>처치·구매 뒤 다시 접속해 남은 값(7장)</td></tr>
 <tr><td>③</td><td>WebSocket</td><td>개발자 도구 Network → WS의 프레임</td></tr>
-<tr><td>④⑤</td><td>Gateway → API, Gateway → GameNode</td><td><code>trace</code> 실습의 구간별 시각(3장)</td></tr>
+<tr><td>④</td><td>Gateway → API</td><td>입장할 때 한 번만 오간다. 거절 결과는 <code>admission</code> 실습(2장)에서 본다</td></tr>
+<tr><td>⑤</td><td>Gateway → GameNode</td><td><code>trace</code> 실습의 구간별 시각(3장)</td></tr>
 <tr><td>—</td><td>GameNode 틱</td><td><code>http://127.0.0.1:25045/health</code>의 <code>tick</code>과 <code>sessions</code></td></tr>
 </table></div>
 
@@ -57,17 +58,17 @@ npm --prefix client run dev      # 별도 터미널</code></pre>
 <img src="../education/diagrams/edu-02-distributed.png" alt="브라우저, API, Gateway에 World와 GameNode 두 개가 더해진 구성. World는 소유권 commit과 복구를 맡고, GameNode는 DB에 직접 쓴다.">
 <figcaption data-figure>분산 검증 구성. 검증 도구가 프로세스 다섯 개를 띄운다.</figcaption>
 </figure>
-<p><dfn>World</dfn>(Coordinator)는 게임을 계산하지 않는다. "이 맵과 캐릭터의 주인이 누구인가"를 바꾸는 순간과 그 복구를 맡는다. 로컬 실습 스크립트는 World를 띄우지 않으며, 그림의 L4 로드밸런서는 실습에서 관찰한 장비가 아니다.</p>
+<p><dfn>World</dfn>(Coordinator)는 게임을 계산하지 않는다. "이 맵과 캐릭터의 주인이 누구인가"를 바꾸는 순간과 그 복구를 맡는다. <code>start-local.ps1</code>은 World를 띄우지 않으며, 그림의 L4 로드밸런서는 실습에서 관찰한 장비가 아니다.</p>
 
 <div class="table-wrap" tabindex="0"><table>
 <caption>프로세스 하나가 멈출 때 미치는 범위</caption>
 <tr><th>멈춘 것</th><th>영향</th><th>근거</th></tr>
 <tr><td>Api</td><td>로그인과 새 입장권 발급이 안 된다. 접속 중인 세션은 Api를 거치지 않으므로 이어진다</td><td>코드</td></tr>
-<tr><td>Gateway</td><td>그 Gateway를 지나는 모든 WebSocket이 끊긴다. GameNode의 상태와 DB는 남고, 새 입장권으로 다시 들어온다</td><td>코드</td></tr>
+<tr><td>Gateway</td><td>그 Gateway를 지나는 모든 WebSocket이 끊긴다. 노드는 끊긴 세션을 저장한 뒤 정리한다. 맵 상태와 DB는 남고, 새 입장권으로 다시 들어온다</td><td>코드</td></tr>
 <tr><td>GameNode (단일 구성)</td><td>접속 중인 화면이 모두 끊기고 입장이 실패한다. 다시 띄우면 저장된 상태에서 시작한다</td><td>실행(1장 실패 재현)</td></tr>
 <tr><td>GameNode 하나 (분산 구성)</td><td>그 노드의 세션만 끊긴다. 맵 소유권은 lease 만료 뒤 다른 실행 세대가 가져간다</td><td>검사(<code>DistributedRuntimeChecks --crashes</code>)</td></tr>
 <tr><td>World</td><td>새 입장과 채널 이동이 안 된다. 접속 중인 플레이는 이어진다</td><td>실행(2026-12-26)</td></tr>
-<tr><td>DB</td><td>저장과 lease 갱신이 실패하고, lease를 잃은 세션은 닫힌다</td><td>코드(실행하지 않음)</td></tr>
+<tr><td>DB</td><td>저장과 lease 갱신이 실패한다. 갱신이 한 번 실패해도 그 세션은 닫힌다</td><td>코드(실행하지 않음)</td></tr>
 </table></div>
 
 <h2 id="node">GameNode 안</h2>
@@ -77,8 +78,8 @@ npm --prefix client run dev      # 별도 터미널</code></pre>
 </figure>
 <div class="table-wrap" tabindex="0"><table>
 <tr><th>상태</th><th>누가 가지는가</th><th>재시작하면</th></tr>
-<tr><td>캐릭터 위치, 몬스터 HP, 쿨다운</td><td>GameNode 메모리</td><td>마지막 저장 위치에서 시작하고 몬스터는 처음 상태가 된다</td></tr>
-<tr><td>경험치, 재화, 아이템, 퀘스트</td><td>DB(커밋된 것이 정답)</td><td>그대로다</td></tr>
+<tr><td>캐릭터 위치, 몬스터 HP, 기본 공격 간격</td><td>GameNode 메모리</td><td>마지막 저장 위치에서 시작하고 몬스터는 처음 상태가 된다</td></tr>
+<tr><td>경험치, 재화, 아이템, 퀘스트, 스킬 재사용 대기</td><td>DB(커밋된 것이 정답)</td><td>그대로다</td></tr>
 <tr><td>어느 노드가 쓸 수 있는가</td><td>DB의 lease와 <dfn>epoch</dfn></td><td>lease가 만료된 뒤 다른 노드가 가져갈 수 있다</td></tr>
 <tr><td>어떤 세션이 어느 노드로 가는가</td><td>Gateway 메모리의 route</td><td>연결이 끊기고 입장권부터 다시 받는다</td></tr>
 </table></div>
@@ -101,7 +102,7 @@ Stop-Process -Id $node.Pid</code></pre>
 <details>
 <summary>해설</summary>
 <ol>
-<li>그 Gateway에 붙은 모든 연결이 끊긴다. GameNode의 게임 상태와 DB는 남는다. 다시 들어오려면 채널을 골라 입장권을 새로 받는다.</li>
-<li>이동은 WebSocket만 쓴다. HTTP는 로그인, 캐릭터 목록, 입장권 발급에서만 쓴다.</li>
+<li>그 Gateway에 붙은 모든 연결이 끊긴다. 세션은 저장 뒤 정리되고 맵 상태와 DB는 남는다. 다시 들어오려면 채널을 골라 입장권을 새로 받는다.</li>
+<li>이동은 WebSocket만 쓴다. HTTP는 로그인, 캐릭터·채널 목록, 입장권 발급, 게임 파일 받기에 쓴다.</li>
 </ol>
 </details>

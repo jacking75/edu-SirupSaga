@@ -102,7 +102,7 @@ GameNode는 노드 등록, heartbeat, 인계 준비·활성화를 World의 HTTP�
 ![접속 순서](diagrams/edu-04-join.png)
 
 - 채널 선택은 필수이다. `POST /api/game-tickets`는 `channelId`가 없으면 `channel_required`로 거절한다(`AdmissionsRepository.IssueTicketAsync`). ticket과 admission은 고른 채널에 묶인다.
-- Gateway는 상태 기계를 가진다(`GatewaySession.RunAsync`): Hello 전에는 다른 패킷을 거절하고, 순번이 증가하지 않거나 초당 100개를 넘으면 연결을 끊는다.
+- Gateway는 상태 기계를 가진다(`GatewaySession.RunAsync`): Hello 전에는 다른 패킷을 거절하고, 순번이 증가하지 않거나 1초에 100개 또는 64 KiB를 넘으면 연결을 끊는다.
 - Gateway는 ticket을 직접 검사하지 않고 Api에서 한 번만 소비하게 한다.
 
 ## 6. 채널 이동

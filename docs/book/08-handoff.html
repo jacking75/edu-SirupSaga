@@ -14,7 +14,7 @@
 </header>
 <main id="main">
 <h1>8장. 주인이 바뀌는 맵</h1>
-<p class="meta">예상 시간 90분(추정, 독자 실습으로 보정하지 않았다) · 기준 커밋 <code>9c90c372</code></p>
+<p class="meta">예상 시간 90분(추정, 독자 실습으로 보정하지 않았다) · 기준 커밋 <code>1441f382</code></p>
 <nav class="toc" aria-label="이 장의 차례"><ol><li><a href="#goal">사건과 학습 목표</a></li><li><a href="#setup">선행 개념과 실행 상태</a></li><li><a href="#predict">예상해 보기</a></li><li><a href="#read">실제 코드 읽기</a></li><li><a href="#fail">실패 재현</a></li><li><a href="#fix">수정과 대안 비교</a></li><li><a href="#task">독립 과제와 해설</a></li></ol></nav>
 <p class="lead">채널 2로 옮기는 중에 원래 서버가 멈췄다. 새 서버도 "내가 주인"이라 하고, 잠시 뒤 되살아난 옛 서버도 "아직 내 캐릭터"라며 저장한다. 둘 다 저장에 성공하면 무슨 일이 생길까?</p>
 
@@ -42,10 +42,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-distributed.ps1<
 <h2 id="read">실제 코드 읽기</h2>
 <h3 id="states">네 상태</h3>
 <figure>
-<img src="../education/diagrams/edu-05-transfer.png" alt="원본 GameNode가 Prepare를 요청하고, 대상이 TargetReady를 표시하고, 원본이 Commit으로 소유권을 옮긴 뒤 대상이 Activate하는 순서도. 소유권은 Commit 한 번으로 옮겨진다.">
+<img src="../education/diagrams/edu-05-transfer.png" alt="원본 GameNode가 Prepare를 요청하고, 대상이 Ready로 답하면 원본이 TargetReady를 기록하고 Commit으로 소유권을 옮긴 뒤 대상이 Activate하는 순서도. 소유권은 Commit 한 번으로 옮겨진다.">
 <figcaption><span class="tag">그림 8-1</span> 채널 이동 순서</figcaption>
 </figure>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/DistributedTransferRepository.cs">src/Server/SirupSaga.Persistence/DistributedTransferRepository.cs</a> 21–26행 · 기준 <code>9c90c372</code></figcaption><pre tabindex="0"><code><span class="c">// 인계 상태: Prepared → TargetReady → OwnerTransferred → Activated. Prepared·TargetReady만 Cancelled로 갈 수 있다.</span>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/DistributedTransferRepository.cs">src/Server/SirupSaga.Persistence/DistributedTransferRepository.cs</a> 21–26행 · 기준 <code>1441f382</code></figcaption><pre tabindex="0"><code><span class="c">// 인계 상태: Prepared → TargetReady → OwnerTransferred → Activated. Prepared·TargetReady만 Cancelled로 갈 수 있다.</span>
 <span class="c">// 각 단계는 한 트랜잭션이고 World 잠금 아래에서 coordinator·lease를 다시 확인한다.</span>
 <span class="c">//  - 이미 지난 단계를 다시 부르면 저장된 영수증을 그대로 돌려준다(쓰기 없음).</span>
 <span class="c">//  - 같은 TransferId의 다른 내용은 transfer_payload_conflict다.</span>
@@ -53,7 +53,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-distributed.ps1<
 <span class="c">// 응답을 잃은 호출자는 QueryTransferAsync로 상태를 읽은 뒤 그 다음 단계를 부른다.</span></code></pre></figure>
 
 <h3 id="commit">소유권이 옮겨지는 한 줄</h3>
-<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/DistributedTransferRepository.cs">src/Server/SirupSaga.Persistence/DistributedTransferRepository.cs</a> 134–134행 · 기준 <code>9c90c372</code></figcaption><pre tabindex="0"><code>Require(<span class="k">await</span> ExecuteAsync(s, <span class="s">&quot;UPDATE CharacterLeases SET OwnerNodeId=@target,OwnerEpoch=OwnerEpoch+1,LeaseUntil=@until,Revision=Revision+1 WHERE CharacterId=@character AND OwnerNodeId=@source AND OwnerEpoch=@epoch AND LeaseUntil&gt;@now&quot;</span>, <span class="k">new</span> { target = r.TargetMap.Owner.OwnerId, until = leaseUntil, character = c.Source.CharacterId, source = c.Source.NodeId, epoch = c.Source.OwnerEpoch, now }, tx, token) == 1, <span class="s">&quot;lease_lost&quot;</span>);</code></pre></figure>
+<figure class="code"><figcaption><span class="tag">실제 코드</span> <a href="../../src/Server/SirupSaga.Persistence/DistributedTransferRepository.cs">src/Server/SirupSaga.Persistence/DistributedTransferRepository.cs</a> 134행 · 기준 <code>1441f382</code></figcaption><pre tabindex="0"><code>Require(<span class="k">await</span> ExecuteAsync(s, <span class="s">&quot;UPDATE CharacterLeases SET OwnerNodeId=@target,OwnerEpoch=OwnerEpoch+1,LeaseUntil=@until,Revision=Revision+1 WHERE CharacterId=@character AND OwnerNodeId=@source AND OwnerEpoch=@epoch AND LeaseUntil&gt;@now&quot;</span>, <span class="k">new</span> { target = r.TargetMap.Owner.OwnerId, until = leaseUntil, character = c.Source.CharacterId, source = c.Source.NodeId, epoch = c.Source.OwnerEpoch, now }, tx, token) == 1, <span class="s">&quot;lease_lost&quot;</span>);</code></pre></figure>
 <p>조건에 <strong>지금의 주인, 지금의 epoch, 아직 유효한 기한</strong>이 모두 들어 있다. 갱신된 행이 1이 아니면 <code>lease_lost</code>다. 이 트랜잭션에는 캐릭터 위치와 HP·MP, 채널 입장 수, route가 함께 들어 있으므로 일부만 옮겨진 상태가 없다. 그 뒤 옛 서버가 옛 epoch로 쓰려 하면 같은 종류의 조건에 걸린다.</p>
 
 <h3 id="stop">어디서 멈추면 누가 쓸 수 있는가</h3>
@@ -88,7 +88,7 @@ dotnet run --no-build --artifacts-path .runtime/p11-process --project tools/Siru
 
 <h2 id="task">독립 과제와 해설</h2>
 <ol>
-<li>대상 서버가 <code>TargetReady</code>를 표시한 뒤 원본이 2초 멈췄다가 살아났다. 인계는 어떻게 되는가?</li>
+<li>원본이 대상의 Ready 응답을 받아 <code>TargetReady</code>를 기록한 뒤 2초 멈췄다가 살아났다. 인계는 어떻게 되는가?</li>
 <li>lease 기한이 DB 시각 기준인 이유는 무엇인가?</li>
 <li>"주인이 잠깐 아무도 없는" 구간과 "주인이 둘인" 구간 가운데 무엇을 허용해야 하는가?</li>
 </ol>

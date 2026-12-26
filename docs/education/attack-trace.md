@@ -43,7 +43,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 
 **Gateway(G1·G2).** `GatewaySession.RunAsync`는 `EndOfMessage`까지 WebSocket 조각을 모으고 버퍼를 넘으면 끊는다. 헤더의 순번은 반드시 증가해야 하고, 연결 상태마다 허용하는 패킷 ID가 정해져 있으며, 1초에 100개를 넘으면 끊는다. `Hello`와 `Authenticate`는 Gateway가 직접 처리하고, 월드 안의 패킷은 본문을 해석하지 않고 현재 경로의 GameNode로 넘긴다. **공격마다 World나 API를 거치지 않는다.**
 
-**노드 전달(G3·N1).** 내부 봉투(`NodeEnvelope`)에 세션 ID·세션 세대·admission·소유권 버전이 붙는다. GameNode 입력은 세션당 256개·256 KiB, 전체 8192개로 제한한다. 한도를 넘으면 `NodeListener`가 예외를 던져 **그 Gateway와의 연결 전체**를 닫는다. 한 세션의 적체가 같은 연결의 다른 세션까지 끊는 구조이므로 남은 위험으로 적어 둔다(틱이 2.5초 이상 멈춰야 Gateway의 빈도 제한 안에서 도달한다).
+**노드 전달(G3·N1).** 내부 봉투(`NodeEnvelope`)에 세션 ID·세션 세대·admission·소유권 버전이 붙는다. GameNode 입력은 세션당 256개·256 KiB, 전체 8192개로 제한한다. 한도를 넘으면 `NodeListener`가 빈 packet을 돌려보내 Gateway가 그 접속만 닫는다. Gateway는 접속마다 1초에 100개와 64 KiB를 넘지 못하게 하므로 세션 한도에는 틱이 2초 안팎으로 멈춰야 닿는다([실패 재현 9](failures.md)).
 
 **입력 확정(N2·N3).** 0은 시작 시점의 대기 건수만큼만 꺼낸다. `AcceptAttack`은 맵·baseline·세션 세대·소유권 버전이 현재와 다르면 응답 없이 버린다(`FenceRejected`). `QueueAttack`의 분기는 다음과 같다.
 

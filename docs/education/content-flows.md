@@ -24,11 +24,11 @@
 **과제: 발판 하나 더하기.** 운영 콘텐츠를 건드리지 않고 후보를 만든다.
 
 ```powershell
-Copy-Item assets-src/maps/designs/100000000.json .runtime/my-map.json   # footholds에 겹치지 않는 id(예: 908)로 한 줄 추가
+Copy-Item assets-src/maps/designs/100000000.json .runtime/my-map.json   # footholds에 겹치지 않는 id(예: 950. 908은 연습 다리가 쓴다)로 한 줄 추가
 node tools/content/apply-map-design.mjs .runtime/my-map.json --out .runtime/exercise/foothold
 node tools/content/verify-content.mjs .runtime/exercise/foothold
 dotnet run --project tools/SirupSaga.EventTool -- --reach .runtime/exercise/foothold 100000000
-powershell -File tools/start-local.ps1 -ContentRoot .runtime/exercise/foothold
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -ContentRoot .runtime/exercise/foothold
 ```
 
 코드 변경은 없다. 두 화면에서 새 발판에 오르내리고, 섹션(256px 칸) 경계를 넘을 때 상대 화면에 캐릭터가 나타나고 사라지는지 본다. 브라우저의 지형 그림과 asset manifest는 다시 만들어야 맞으며, 그 전에는 "게임 파일이 최신이 아닙니다" 안내가 뜬다.
@@ -144,10 +144,10 @@ powershell -File tools/start-local.ps1 -ContentRoot .runtime/exercise/foothold
 ```powershell
 node tools/exercises/collect-handin.mjs --out .runtime/exercise/collect
 node tools/content/verify-content.mjs .runtime/exercise/collect
-powershell -File tools/reset-practice-db.ps1
-powershell -File tools/start-local.ps1 -ContentRoot .runtime/exercise/collect
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/reset-practice-db.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -ContentRoot .runtime/exercise/collect
 dotnet run --project tools/SirupSaga.PracticeClient -- handin
-powershell -File tools/stop-local.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 ```
 
 허용되는 결과는 둘뿐이다. 영수증이 있고 껍질 −2·포션 +1이거나, 영수증이 없고 둘 다 그대로다. 같은 `OperationId`를 다시 보내도 포션은 한 번만 늘어난다. 도구는 사다리를 오르는 대신 접속을 끊고 저장 위치를 NPC 앞으로 옮긴다. 채널을 옮겨도 재료와 보상, 영수증은 DB에 있으므로 따라온다.

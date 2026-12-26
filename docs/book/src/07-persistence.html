@@ -9,9 +9,10 @@
 
 <h2 id="setup">선행 개념과 실행 상태</h2>
 <p>2장의 세션과 6장의 드롭 획득을 안다고 가정한다. 이 장의 실습은 규칙 데이터만 바꾼 콘텐츠 후보로 서버를 띄운다. 운영 <code>content/</code>는 바꾸지 않는다.</p>
-<pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
+<pre tabindex="0"><code># 실행: PowerShell, 저장소 루트. 후보가 이미 있으면 첫 줄은 건너뛴다.
 node tools/exercises/collect-handin.mjs --out .runtime/exercise/collect
 node tools/content/verify-content.mjs .runtime/exercise/collect
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/reset-practice-db.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -ContentRoot .runtime/exercise/collect</code></pre>
 <p>조합식은 "달팽이 껍질 2개 → 빨간 포션 1개"다. 마을의 제작 NPC에게 말을 걸어 수량을 고르고 확인하면 된다.</p>
@@ -29,12 +30,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1 -Conte
 <p>SQL은 SqlKata로 만들거나 직접 쓴다. EF처럼 객체의 변화를 모아 저장하는 계층이 없으므로 <strong>무엇이 한 트랜잭션인지가 코드의 이 경계에 그대로 보인다.</strong></p>
 
 <h3 id="receipt">영수증을 두 번 읽는다</h3>
-<excerpt src="src/Server/SirupSaga.Persistence/InventoryRepository.cs" from="// 인벤토리 변경 하나. 호출자가" lines="6"></excerpt>
+<excerpt src="src/Server/SirupSaga.Persistence/InventoryRepository.cs" from="var receipt=await InventoryReceipt(s,tx,id,characterId,hash,token)" lines="5"></excerpt>
 <p>영수증을 잠금 전에 한 번, 소유권 잠금 뒤에 다시 한 번 읽는다. 두 요청이 거의 동시에 첫 확인을 지나도 잠금 뒤의 확인에서 늦은 쪽이 걸러진다. 그래도 겹치면 <code>OperationId</code>의 유일 제약이 마지막 방어선이고, 위반을 잡아 저장된 영수증을 돌려준다. NPC 대화의 저장(<code>NpcOperations</code>)도 같은 모양이다.</p>
 
 <h3 id="close">끊긴 세션은 저장이 끝날 때까지 기다린다</h3>
-<excerpt src="src/Server/SirupSaga.GameNode/SessionLifecycle.cs" from="private void MaintainSessions()" lines="12"></excerpt>
-<p>연결이 끊기면 <code>Closing</code>이 되지만 진행 중인 저장(<code>AssetOperation</code>)이 있으면 세션을 지우지 않는다. 완료를 다음 0에서 적용한 뒤 final save를 하고 지운다. 그래서 다시 접속하려는 클라이언트는 잠시 <code>character_active</code>를 받을 수 있다.</p>
+<excerpt src="src/Server/SirupSaga.GameNode/SessionLifecycle.cs" from="private void MaintainSessions()" lines="17"></excerpt>
+<p>연결이 끊기면 <code>Closing</code>이 되지만 진행 중인 저장(<code>AssetOperation</code>)이 있으면 세션을 지우지 않는다. 완료를 다음 0에서 적용한 뒤 final save를 하고 지운다. 그래서 다시 접속하려는 클라이언트는 잠시 <code>account_active_or_session_invalid</code>를 받을 수 있다(2장).</p>
 
 <h3 id="points">어디서 끊기면 무엇이 남는가</h3>
 <p>끊긴 시점을 골라 DB와 다시 접속한 화면을 확인한다. 껍질 2개, 포션 0개에서 시작한다.</p>
@@ -87,8 +88,10 @@ dotnet run --project tools/SirupSaga.PracticeClient -- handin</code></pre>
 <p>재료가 모자라거나 가방이 가득 차면 <code>npc_material_missing</code>, <code>inventory_full</code>이 영수증으로 남는다. 껍질은 그대로다. 잔액이 모자란 상점 구매는 <code>insufficient_mesos</code>이며 mesos와 가방이 그대로다.</p>
 
 <h3 id="shop">구매가 실패할 때와 두 번 보낼 때</h3>
-<p>상점 구매 한 건으로 실패 전후의 자산을 대조한다. 도구는 캐릭터를 잡화상 옆에 놓고 첫 번째 상품(검, 50 mesos)을 산다. 잔액과 위치는 접속 전에 실습 DB에 넣는다.</p>
-<pre tabindex="0"><code># 실행: 저장소 루트, start-local.ps1로 띄운 상태
+<p>상점 구매 한 건으로 실패 전후의 자산을 대조한다. 도구는 캐릭터를 잡화상 옆에 놓고 첫 번째 상품(검, 50 mesos)을 산다. 잔액과 위치는 접속 전에 실습 DB에 넣는다. 이 실습은 기본 콘텐츠로 하므로 앞 절의 후보 서버를 끄고 다시 띄운다.</p>
+<pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1
 dotnet run --project tools/SirupSaga.PracticeClient -- shop</code></pre>
 <table>
 <tr><th>한 일</th><th>결과</th><th>mesos</th><th>검</th></tr>

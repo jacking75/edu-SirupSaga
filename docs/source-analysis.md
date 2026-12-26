@@ -9,7 +9,7 @@
 
 ## 1. 확인한 입력과 사용자 결정
 
-분석일은 2026-10-03이다. 구현 저장소는 `C:\github_dev\SirupSaga`이며 초기에는 README와 .gitignore만 있었다. 현재 P00~P07을 구현·검증했고 P08의 직업·AP/SP·스킬·버프 운영 연결을 진행하고 있다. 대표 NPC8개의 실제 양 DB 브라우저·재접속·서비스 재시작이 통과했으며 전체 script·NX 콘텐츠 복원으로 보고하지 않는다. 이후 단계는 [계획](design-and-implementation-plan.md)과 개별 검증 문서에서 진행 상태를 추적한다.
+분석일은 2026-10-03이다. 구현 저장소는 `SirupSaga`이며 초기에는 README와 .gitignore만 있었다. 현재 P00~P07을 구현·검증했고 P08의 직업·AP/SP·스킬·버프 운영 연결을 진행하고 있다. 대표 NPC8개의 실제 양 DB 브라우저·재접속·서비스 재시작이 통과했으며 전체 script·NX 콘텐츠 복원으로 보고하지 않는다. 이후 단계는 [계획](design-and-implementation-plan.md)과 개별 검증 문서에서 진행 상태를 추적한다.
 
 | 항목 | 확인 결과 | 근거 |
 |---|---|---|
@@ -21,7 +21,7 @@
 | 화면 | 2D 횡스크롤을 유지한다 | 사용자 확정 |
 | 채널 선택 | 로그인 후 인게임 입장 전 사용자가 채널을 선택하며 ticket/route에 바인딩한다 | 사용자 추가 지시 |
 | 이미지 제작 순서 | 마지막 P17에서 정식 제작하며 이전 단계는 형태·크기를 맞춘 테스트용 임시 리소스를 사용한다 | 사용자 추가 지시 |
-| 서버 실행 기반 | `C:\github_dev\mmo-taskgraph\MmoLogicThreads2`이다 | 사용자 지시 |
+| 서버 실행 기반 | `mmo-taskgraph/MmoLogicThreads2`이다 | 사용자 지시 |
 | 개발 환경 | .NET SDK 10.0.400과 Node 22.17.1이 설치되어 있다 | `dotnet --list-sdks`, `node --version` |
 | DB | 개발 SQLite, 분산 실행·검증 MySQL이다. 필요 시 Redis를 사용한다 | 사용자 지시. 설계 분석 당시에는 실행하지 않았으며 이후 각 구현 단계에서 격리 DB의 migration·실제 서비스·재시작을 검증했다 |
 

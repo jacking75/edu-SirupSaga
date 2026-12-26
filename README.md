@@ -93,7 +93,7 @@ DB와 네트워크 I/O는 게임 계산 밖에서 수행한다. 저장이 끝나
 
 처음 실행은 [실습 환경 문서](docs/education/environment.md)에 준비 신호, 오류 복구, DB 초기화까지 정리했다.
 
-Windows PowerShell에서 저장소 루트를 기준으로 실행한다. 프로젝트의 대상은 .NET 10이며 기존 개발 환경은 SDK 10.0.400과 Node.js 22 이상이다. 먼저 SQLite와 GameNode 하나로 시작한다.
+Windows PowerShell에서 저장소 루트를 기준으로 실행한다. 프로젝트의 대상은 .NET 10이며 확인한 개발 환경은 SDK 10.0.400과 Node.js 26이다([환경 기록](docs/education/environment.md)). 먼저 SQLite와 GameNode 하나로 시작한다.
 
 ```powershell
 dotnet build SirupSaga.slnx

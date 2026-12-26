@@ -17,7 +17,7 @@
 </ul>
 <p>이 장의 첫 실험은 서버 없이 돌아간다. 저장소 루트에서 다음을 실행할 수 있으면 된다.</p>
 <pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
-dotnet run -c Release --project tools/SirupSaga.PracticeClient -- graph --layout spread</code></pre>
+dotnet run --project tools/SirupSaga.PracticeClient -- graph --layout spread</code></pre>
 
 <h2 id="predict">예상해 보기</h2>
 <ol>
@@ -83,7 +83,7 @@ dotnet run -c Release --project tools/SirupSaga.PracticeClient -- graph --layout
 </figure>
 
 <h3 id="wavefront">B의 순서: 9색 wavefront</h3>
-<p>section (x, y)의 색은 <code>(x % 3) + 3 × (y % 3)</code>이다. 같은 색끼리는 가로세로로 3칸 이상 떨어져 있어 3×3이 겹치지 않는다. 겹치는 두 section 사이에는 색이 낮은 쪽에서 높은 쪽으로 간선을 둔다.</p>
+<p>section (x, y)의 색은 <code>(x % 3) + 3 × (y % 3)</code>이다. 같은 색끼리는 가로나 세로 한쪽이라도 3칸 이상 떨어져 있어 3×3이 겹치지 않는다. 겹치는 두 section 사이에는 색이 낮은 쪽에서 높은 쪽으로 간선을 둔다.</p>
 <figure>
 <table>
 <tr><th>y \ x</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
@@ -109,15 +109,15 @@ dotnet run -c Release --project tools/SirupSaga.PracticeClient -- graph --layout
 <h2 id="fail">실패 재현: 순서를 세워 보기</h2>
 <p><code>graph</code> 명령은 서버와 같은 <code>StaticGraph</code>와 <code>WavefrontGrid</code>에 시간을 쓰는 가짜 작업을 올린다. 총 작업량 36ms를 18칸에 고르게 나누거나(<code>spread</code>) 한 칸에 몰아넣고(<code>hotspot</code>), Single과 Graph를 차례로 실행해 각 section의 thread와 시작·끝 시각을 출력한다.</p>
 <pre tabindex="0"><code># 실행
-dotnet run -c Release --project tools/SirupSaga.PracticeClient -- graph --layout spread
-dotnet run -c Release --project tools/SirupSaga.PracticeClient -- graph --layout hotspot</code></pre>
+dotnet run --project tools/SirupSaga.PracticeClient -- graph --layout spread
+dotnet run --project tools/SirupSaga.PracticeClient -- graph --layout hotspot</code></pre>
 <table>
 <caption>graph 명령 실행 결과(2026-12-25, 논리 프로세서 20개, Debug 빌드, 가짜 작업 36ms)</caption>
 <tr><th>실행기</th><th>배치</th><th>전체 시간</th><th>사용한 thread</th><th>선행 위반</th><th>겹친 동시 실행</th></tr>
-<tr><td>Single</td><td>spread</td><td>36.0 ms</td><td>1</td><td>0</td><td>0</td></tr>
-<tr><td>Graph</td><td>spread</td><td>18.2 ms</td><td>2</td><td>0</td><td>0</td></tr>
-<tr><td>Single</td><td>hotspot</td><td>36.0 ms</td><td>1</td><td>0</td><td>0</td></tr>
-<tr><td>Graph</td><td>hotspot</td><td>36.1 ms</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>Single</td><td>spread</td><td>36.0ms</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>Graph</td><td>spread</td><td>18.2ms</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><td>Single</td><td>hotspot</td><td>36.0ms</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>Graph</td><td>hotspot</td><td>36.1ms</td><td>1</td><td>0</td><td>0</td></tr>
 </table>
 <p><code>spread</code>에서도 thread는 2개다. 6×3 grid에서는 가로로 3칸 이상 떨어진 section만 겹치지 않는다. <code>hotspot</code>에서는 무거운 칸 뒤의 section이 모두 기다리므로 worker가 남아도 시간이 줄지 않는다.</p>
 <p>thread 번호와 시작 순서는 실행마다 달라진다. 외우지 말고 두 불변식을 확인한다. <strong>선행 section이 끝나기 전에 시작한 section이 없고, 3×3이 겹치는 두 section이 동시에 돌지 않았다.</strong></p>

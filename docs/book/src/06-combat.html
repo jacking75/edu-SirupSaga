@@ -10,6 +10,7 @@
 <h2 id="setup">선행 개념과 실행 상태</h2>
 <p>3장의 공격 흐름과 4장의 페이즈를 안다고 가정한다. 필요한 개념은 <dfn>멱등성</dfn>(idempotency)이다. 같은 요청을 여러 번 처리해도 효과는 한 번이어야 한다는 성질이며, 보통 요청마다 ID를 두고 처리 결과를 그 ID로 남긴다.</p>
 <pre tabindex="0"><code># 실행: PowerShell, 저장소 루트
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/reset-practice-db.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1</code></pre>
 
@@ -22,8 +23,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1</code>
 
 <h2 id="read">실제 코드 읽기</h2>
 <h3 id="ai">몬스터: B에서 가까운 상대를 고른다</h3>
-<excerpt src="src/Server/SirupSaga.GameNode/CombatSystem.cs" from="public static void StepMob(CombatMob mob" lines="14"></excerpt>
-<p>높이 차가 64 이하인 살아 있는 플레이어 가운데 가로로 가장 가까운 사람을 쫓는다. 따로 원거리 공격이 있는 것이 아니라 가로 30, 세로 48 안에 닿으면 접촉 피해를 준다. 저장이 끝나지 않은 자산을 가진 플레이어(<code>AssetPending</code>)는 잠시 대상에서 빠진다.</p>
+<excerpt src="src/Server/SirupSaga.GameNode/CombatSystem.cs" from="public static void StepMob(CombatMob mob" lines="14" omit="이동과 접촉 피해"></excerpt>
+<p>높이 차가 64 이하인 살아 있는 플레이어 가운데 가로로 가장 가까운 사람을 쫓는다. 따로 원거리 공격이 있는 것이 아니라 가로 30, 세로 48 안에 닿으면 접촉 피해를 준다(발췌 뒤의 코드). 저장이 끝나지 않은 자산을 가진 플레이어(<code>AssetPending</code>)는 잠시 대상에서 빠진다.</p>
 
 <h3 id="kill">처치: 기여한 사람마다 경험치가 정해진다</h3>
 <excerpt src="src/Server/SirupSaga.GameNode/CombatSystem.cs" from="// Valhalla pools.go grants full Exp" lines="7"></excerpt>
@@ -31,10 +32,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1</code>
 
 <h3 id="party">파티 분배: 다음 0에서 정해진다</h3>
 <excerpt src="src/Server/SirupSaga.GameNode/FrameCombat.cs" from="private void PreparePartyReward(CombatMob mob)" lines="23" omit="긴 조건의 일부는 화면 밖"></excerpt>
-<p>처치를 판정한 틱이 아니라 <strong>보상 저장을 예약하는 다음 0</strong>의 파티 상태로 나눈다. 같은 채널·맵·인스턴스에 살아 있는 파티원이 대상이고, 파티원들의 기여분을 합쳐 균등하게 나눈다. 나머지는 <code>CharacterId</code> 순서의 앞사람이 받는다. 보상 ID마다 한 번만 계산한다.</p>
+<p>처치를 판정한 틱이 아니라 <strong>보상 저장을 예약하는 다음 0</strong>의 파티 상태로 나눈다. 처치자(마지막 타격)가 파티원이고, 같은 채널·맵·인스턴스에 처치자를 포함해 살아 있는 파티원이 2명 이상일 때만 나눈다. 이들이 대상이고, 파티원들의 기여분을 합쳐 균등하게 나눈다. 나머지는 <code>CharacterId</code> 순서의 앞사람이 받는다. 보상 ID마다 한 번만 계산한다.</p>
 
 <h3 id="skill">스킬: 접수는 검증만 하고 저장 완료에서 반영한다</h3>
-<excerpt src="src/Server/SirupSaga.GameNode/FrameAbility.cs" from="private void ValidateCast(CombatFighter fighter" lines="20"></excerpt>
+<excerpt src="src/Server/SirupSaga.GameNode/FrameAbility.cs" from="private void ValidateCast(CombatFighter fighter" lines="18"></excerpt>
 <p>기본 공격은 B에서 바로 판정하지만, MP·아이템·쿨다운이 드는 스킬은 0에서 검증한 뒤 저장을 요청하고, 완료를 적용하는 틱에 효과가 난다. 비용과 쿨다운, 영수증이 한 트랜잭션이라 "MP는 줄었는데 스킬은 안 나간" 상태가 남지 않는다. <code>ValidateCast</code>의 검사는 클라이언트가 본 revision이 지금과 같을 때만 의미가 있고, 다르면 저장 단계가 revision 충돌로 거절한다.</p>
 
 <h3 id="drop">드롭: 조건부 갱신이 주인을 정한다</h3>
@@ -78,10 +79,11 @@ dotnet run --project tools/SirupSaga.PracticeClient -- party</code></pre>
 <tr><td>B가 같은 맵으로 다시 접속</td><td>1 또는 2</td><td>2 또는 1</td></tr>
 </tbody>
 </table>
-<p>3을 둘로 나눈 나머지 1은 캐릭터 ID가 작은 쪽이 받으므로 실행마다 바뀐다. 예약과 커밋 사이에 구성원이 바뀌는 좁은 구간은 저장 트랜잭션이 파티 revision으로 거절하며(<code>SocialDbChecks</code>), 실행 서버에서 그 타이밍을 만들어 보지는 않았다.</p>
+<p>3을 둘로 나눈 나머지 1은 캐릭터 ID가 작은 쪽이 받으므로 실행마다 바뀐다. 예약과 커밋 사이에 구성원이 바뀌는 좁은 구간은 저장 트랜잭션이 파티 revision으로 거절하고(<code>SocialDbChecks</code>), 서버는 원래 기여분에서 새 구성으로 다시 계산해 저장한다. 실행 서버에서 그 타이밍을 만들어 보지는 않았다.</p>
 
 <h3 id="replay">같은 공격을 다시 보내기</h3>
 <pre tabindex="0"><code># 실행
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/stop-local.ps1
 $env:SIRUP_TRACE_ATTACK = '1'
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-local.ps1
 dotnet run --project tools/SirupSaga.PracticeClient -- trace --scenario replay</code></pre>

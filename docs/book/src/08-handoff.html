@@ -24,7 +24,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-distributed.ps1<
 <h2 id="read">실제 코드 읽기</h2>
 <h3 id="states">네 상태</h3>
 <figure>
-<img src="../education/diagrams/edu-05-transfer.png" alt="원본 GameNode가 Prepare를 요청하고, 대상이 TargetReady를 표시하고, 원본이 Commit으로 소유권을 옮긴 뒤 대상이 Activate하는 순서도. 소유권은 Commit 한 번으로 옮겨진다.">
+<img src="../education/diagrams/edu-05-transfer.png" alt="원본 GameNode가 Prepare를 요청하고, 대상이 Ready로 답하면 원본이 TargetReady를 기록하고 Commit으로 소유권을 옮긴 뒤 대상이 Activate하는 순서도. 소유권은 Commit 한 번으로 옮겨진다.">
 <figcaption data-figure>채널 이동 순서</figcaption>
 </figure>
 <excerpt src="src/Server/SirupSaga.Persistence/DistributedTransferRepository.cs" from="// 인계 상태: Prepared" lines="6"></excerpt>
@@ -65,7 +65,7 @@ dotnet run --no-build --artifacts-path .runtime/p11-process --project tools/Siru
 
 <h2 id="task">독립 과제와 해설</h2>
 <ol>
-<li>대상 서버가 <code>TargetReady</code>를 표시한 뒤 원본이 2초 멈췄다가 살아났다. 인계는 어떻게 되는가?</li>
+<li>원본이 대상의 Ready 응답을 받아 <code>TargetReady</code>를 기록한 뒤 2초 멈췄다가 살아났다. 인계는 어떻게 되는가?</li>
 <li>lease 기한이 DB 시각 기준인 이유는 무엇인가?</li>
 <li>"주인이 잠깐 아무도 없는" 구간과 "주인이 둘인" 구간 가운데 무엇을 허용해야 하는가?</li>
 </ol>
