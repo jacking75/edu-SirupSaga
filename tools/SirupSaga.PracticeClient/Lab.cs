@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Mmo.Data;
+using MySqlConnector;
 using SirupSaga.Content;
 using SirupSaga.Persistence;
 using SirupSaga.Protocol;
@@ -20,17 +21,28 @@ internal sealed class Lab
     public Lab(string? contentRoot = null)
     {
         Root = FindRoot();
-        if (Environment.GetEnvironmentVariable("Database__ConnectionString") is not null || Environment.GetEnvironmentVariable("Database__Provider") is not null)
-            throw new InvalidOperationException("Database__ 환경 변수가 설정돼 있다. 이 도구는 실습 SQLite만 사용한다. 새 창에서 실행한다.");
-        var database = Path.Combine(Root, ".runtime", "sirupsaga-p02.sqlite");
-        if (!File.Exists(database)) throw new InvalidOperationException("실습 DB가 없다. tools/reset-practice-db.ps1과 tools/start-local.ps1을 먼저 실행한다.");
-        var options = new DbOptions { AutoMigrate = false, ConnectionString = "Data Source=" + database };
-        Db = PersistenceSetup.Create(options);
+        Db = PersistenceSetup.Create(Options(Root));
         Content = ContentCatalog.Load(contentRoot is null ? Path.Combine(Root, "content") : Path.GetFullPath(contentRoot, Root));
         Repository = new GameRepository(Db, Content.Items, Content.Abilities);
     }
 
     public string Runtime(string name) => Path.Combine(Root, ".runtime", name);
+
+    // 기본은 실습 SQLite다. MySQL 대조는 SIRUP_PRACTICE_MYSQL을 지정할 때만 하고, 이름이 실습용인 DB만 건드린다.
+    private static DbOptions Options(string root)
+    {
+        if (Environment.GetEnvironmentVariable("SIRUP_PRACTICE_MYSQL") is { } mysql)
+        {
+            if (!new MySqlConnectionStringBuilder(mysql).Database.StartsWith("sirupsaga_practice", StringComparison.Ordinal))
+                throw new InvalidOperationException("SIRUP_PRACTICE_MYSQL의 Database 이름은 sirupsaga_practice로 시작해야 한다.");
+            return new DbOptions { AutoMigrate = false, Provider = DbProviderKind.MySql, ConnectionString = mysql };
+        }
+        if (Environment.GetEnvironmentVariable("Database__ConnectionString") is not null || Environment.GetEnvironmentVariable("Database__Provider") is not null)
+            throw new InvalidOperationException("Database__ 환경 변수가 설정돼 있다. 이 도구는 실습 DB만 사용한다. 새 창에서 실행한다.");
+        var database = Path.Combine(root, ".runtime", "sirupsaga-p02.sqlite");
+        if (!File.Exists(database)) throw new InvalidOperationException("실습 DB가 없다. tools/reset-practice-db.ps1과 tools/start-local.ps1을 먼저 실행한다.");
+        return new DbOptions { AutoMigrate = false, ConnectionString = "Data Source=" + database };
+    }
 
     private static string FindRoot()
     {

@@ -12,7 +12,7 @@ internal static class HandinScenario
     // NpcAction: Yes=2, Choose=4, Number=5
     private const int Yes = 2, Choose = 4, Number = 5;
 
-    public static async Task<bool> RunAsync(Lab lab)
+    public static async Task<bool> RunAsync(Lab lab, int cutMs)
     {
         var report = new StringBuilder().AppendLine("# 종합 실습: 파티 사냥과 수집품 반납").AppendLine().AppendLine("| 단계 | 기대 | 관찰 |").AppendLine("|---|---|---|");
         bool ok = true;
@@ -129,7 +129,8 @@ internal static class HandinScenario
         // 5. 확인을 보내고 응답을 읽기 전에 연결을 끊는다.
         var confirm = Step(Yes);
         await again.Send(PacketId.NpcUse, confirm);
-        await Task.Delay(30);
+        // 반납 확인을 보낸 뒤 이 시간이 지나면 끊는다. 짧으면 커밋 앞, 길면 커밋 뒤가 된다.
+        await Task.Delay(cutMs);
         await again.DisposeAsync();
         var moved = lab.NewPlayer(900);
         await moved.SignIn(a.Player);
@@ -190,7 +191,14 @@ internal static class HandinScenario
         if (!result.Accepted) throw new PersistenceException("social_" + result.Code);
     }
 
-    private static Task<long> Exp(Lab lab, Guid id) => lab.SqlAsync("SELECT Exp FROM Characters WHERE CharacterId=@id", true, ("id", id.ToString("N")));
+    // 레벨이 오르면 Exp 열은 줄어든다. 지난 레벨의 요구량을 더한 누적값으로 센다.
+    private static async Task<long> Exp(Lab lab, Guid id)
+    {
+        long level = await lab.SqlAsync("SELECT Level FROM Characters WHERE CharacterId=@id", true, ("id", id.ToString("N")));
+        long total = await lab.SqlAsync("SELECT Exp FROM Characters WHERE CharacterId=@id", true, ("id", id.ToString("N")));
+        for (int passed = 1; passed < level; passed++) total += lab.Content.Combat.ExpToNext(passed);
+        return total;
+    }
 
     private static async Task<ActorView> WaitMonsterAsync(Bot bot)
     {
